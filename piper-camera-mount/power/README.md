@@ -10,7 +10,7 @@ A lab Pi 5 has already lost its USB-C socket to a yanked cable
 ([#234](https://github.com/vertical-cloud-lab/byu-vcl/pull/234#issuecomment-5841723129), the CubXL
 Pi). So besides getting power up the arm, the socket must never be what takes the pull.
 
-## Parts for the 12 V route: a Mean Well supply, the cord, the pigtail (28 November 2026, second pass)
+## Parts for the 12 V route: a Mean Well supply, the cord, the pigtail, the housing (28 November 2026, second pass)
 
 sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) for the four things
 the first pass (next section) left open: a Mean Well 12 V supply from DigiKey or Mouser, the gauge of
@@ -52,31 +52,93 @@ costs $6.75 less, and Mean Well publishes its cord.
   file E245650, Level VI). No datasheet for that model turned up, and the gauge printed along the cord
   is too small to read in the photo. Anyone with the adapter can read it off the cord.
 
-**The pigtail: an [Adafruit 4473](https://www.adafruit.com/product/4473), cut short.** It's a 0.3 m
-USB-A to USB-C cable. Cut off the A end and keep 15 to 20 cm. Solder red (VBUS) to the regulator's
-VOUT and black to GND, and trim the white and green data wires.
+**The pigtail: an [Adafruit 4473](https://www.adafruit.com/product/4473).** It's a 0.3 m USB-A to
+USB-C cable. Cut off the A end, solder red (VBUS) to the regulator's VOUT and black to GND, and trim
+the white and green data wires. The housing has no room on the carrier and rides on the arm side of
+J6 (below), so the pigtail has to cross the J6 service loop. Keep all 30 cm of it.
 
 - **Why this one:** its molded C plug has its own strain-relief boot, and its round 4.5 mm jacket
   suits the housing's clamp. As an A-to-C cable, its C plug holds the 56 kΩ pull-up that tells the
   Pi a plain 5 V source is attached.
 - **Where:** DigiKey 1528-4473-ND ($3.95, 2,252 in stock), Mouser 485-4473 ($3.95, 454), or Adafruit
   ($3.95).
-- **Its power wires are 24 AWG,** thinner than the 20 AWG assumed in the first pass, so keep it short.
-  Volts at the Pi from a D36V28F5 (5 V ±4 %), with the lowest unit in its tolerance in brackets:
+- **Its power wires are 24 AWG,** thinner than the 20 AWG assumed in the first pass. Volts at the Pi
+  from a D36V28F5 (5 V ±4 %), with the lowest unit in its tolerance in brackets:
 
   | Pigtail | at 1.5 A | at 2.0 A | at 2.5 A |
   |---|---|---|---|
   | 0.15 m of 20 AWG (assumed in the first pass) | 4.96 V (4.76 V) | 4.94 V (4.74 V) | 4.93 V (4.73 V) |
-  | **Adafruit 4473 cut to 0.2 m (24 AWG)** | **4.92 V (4.72 V)** | **4.89 V (4.69 V)** | **4.87 V (4.67 V)** |
-  | Adafruit 4473 uncut, 0.3 m | 4.89 V (4.69 V) | 4.86 V (4.66 V) | 4.82 V (4.62 V, low) |
+  | Adafruit 4473 cut to 0.2 m (24 AWG) | 4.92 V (4.72 V) | 4.89 V (4.69 V) | 4.87 V (4.67 V) |
+  | **Adafruit 4473 whole, 0.3 m, to span the J6 loop** | **4.89 V (4.69 V)** | **4.86 V (4.66 V)** | **4.82 V (4.62 V, low)** |
+  | 0.3 m of 20 AWG on a USB-C plug | 4.94 V (4.74 V) | 4.92 V (4.72 V) | 4.90 V (4.70 V) |
 
-- **For more margin:** the 5.3 V regulator (D42V55F5.3) adds 0.3 V. Or build a 20 AWG pigtail on
-  Adafruit's USB-C plug breakout ([5978](https://www.adafruit.com/product/5978), $2.95), at the cost of
-  a rigid board in the Pi's socket. Its 5.1 kΩ on CC1 is a sink's resistor rather than a source's
-  pull-up, so the Pi would see no source attached, though VBUS still powers it.
+- **So check it on the arm.** A typical regulator leaves the Pi at about 4.82 V even at 2.5 A, but
+  one at the bottom of its tolerance would sit just under 4.63 V. Read `vcgencmd pmic_read_adc
+  EXT5V_V` during the real job (steps under "Checking it on the arm" in [The plan](#the-plan-extend-the-official-supply-24-october-2026)).
+  If it reads under about 4.7 V, swap in a 20 AWG pigtail or the 5.3 V regulator.
+
+- **For more margin from the start:** the 5.3 V regulator (D42V55F5.3) adds 0.3 V. Or build a 20 AWG
+  pigtail on Adafruit's USB-C plug breakout ([5978](https://www.adafruit.com/product/5978), $2.95), at
+  the cost of a rigid board in the Pi's socket. Its 5.1 kΩ on CC1 is a sink's resistor rather than a
+  source's pull-up, so the Pi would see no source attached, though VBUS still powers it.
 - **Like any non-PD supply,** either way the Pi caps its USB ports at 600 mA, as the first pass said.
 - **No plain USB-C-to-wire-leads assembly turned up at DigiKey or Mouser.** Octopart's keyword search
   sent those queries to other categories, and both distributors' own sites refused the browser (below).
+
+**The housing: inline on the lead, on the arm rather than the carrier**
+([`cad/regulator_housing.py`](../cad/regulator_housing.py)).
+
+![The regulator housing, closed and exploded](../renders/regulator_housing.png)
+
+- **What it is:** a 48.6 × 30.3 × 15.7 mm box in PAHT-CF, built around Pololu's own STEP of the
+  D36V28F5. The STEP is fetched into `cad/.cache/` at run time with a pinned sha256, like AgileX's
+  gripper, and none of it goes into the exports. The 12 V lead comes in at one end next to VIN, and
+  the pigtail leaves at the other next to VOUT. A 5 mm gutter along the board's pin edge takes the
+  solder joints.
+- **The board** sits on two 3 mm standoffs, held by M2 × 6 screws into nuts trapped underneath. Its
+  lowest part is 1.9 mm off the floor, and the lid clears the tallest capacitor by 1.0 mm.
+- **Strain relief at both ends:** each cable lies in a 6.4 mm ribbed channel under a clamp bar held by
+  two M2 × 8 screws. The bar is reversible. Ridge down, it grips 0.8 to 3.2 mm (two loose 20 AWG
+  wires). Flat face down, it grips 3.2 to 5.6 mm (a 4 to 6 mm two-core lead, or the 4473's 4.5 mm
+  jacket). A pull on either cable goes into the clamp and the housing, not the solder joints. Tongues
+  on the lid close the slots over the jackets.
+- **Heat:** 1.6 mm vent slots in both side walls and six in the lid, for the regulator's roughly 1 W.
+- **Lid:** two M2 × 6 screws into side nut slots, plus a locating lip. There's no snap fit, since it
+  rides on a moving arm.
+- **Mounting:** two zip-tie grooves (4.0 × 1.8 mm) under the base for ties round the link, and two
+  M2.5 holes for screwing it to a flat face.
+- **Printing:** all three parts print without supports: the base floor down, the lid top face down,
+  and the two clamp bars flat face down. The overlap checks between the parts, the board, its wires,
+  and every screw and nut all come out at zero
+  ([`exports/regulator_housing.json`](../exports/regulator_housing.json)).
+
+| Fastener | Count | Where | In the Prototyping Lab drawer? |
+|---|---|---|---|
+| M2 × 6 pan head and nut | 2 | board | yes |
+| M2 × 6 pan head and nut | 2 | lid | yes |
+| M2 × 8 pan head and nut | 4 | clamp bars | **no:** it has 6, 12, 18 and 25 mm. A 6 is too short for the bar's travel, and a 12 stands above the lid |
+| zip tie, 2.5 to 3.6 mm wide, about 300 mm long | 2 | round the link | |
+
+- **There's no room on the carrier,** so it goes on the arm side of J6: zip-tied round the link just
+  behind the flange, with the pigtail crossing the J6 service loop. The numbers are under `placement`
+  in the JSON:
+  - Flat on the carrier plate's inner face, behind the collar: there are 19.0 mm between the collar
+    and the J6 flange face, and the housing is 30.3 mm wide. Even the bare board would leave only 1.2 mm
+    for walls.
+  - The same pocket with the housing on its side clears everything, by 1.0 mm from the gripper body, but
+    it sticks 15.9 mm out past the carrier's top or bottom edge, and only its outlet end would touch
+    the carrier. That needs a new bracket on the carrier.
+  - The triangular pockets between the collar's gussets and the plate are too small: 25.9 mm for
+    width plus height, against the housing's 46.0. The clamp-screw channels cross them too.
+- **Putting it on the gripper side instead** means adding that bracket to the carrier and reprinting
+  it. Then 12 V would cross the J6 loop instead of 5 V, and a 15 to 20 cm pigtail would do.
+- **Not checked:**
+  - whether the housing clears the arm at J5's extremes. It stands about 17 mm proud of a link about
+    66 mm across.
+  - how hard a pull the clamps hold, and how hot it gets inside.
+  - the gripper's real shape: the placement check used a plain Ø57 cylinder for the gripper body in
+    place of AgileX's STEP, which wasn't downloaded for this run. That can't change the no-fit result.
+- **To rebuild it:** `cd cad && xvfb-run -a -s "-screen 0 1920x1080x24" python regulator_housing.py`.
 
 **How the search ran** ([screenshots](search_2026-11-28_distributors.png)): headed Chrome on the
 runner, driven with xdotool (mouse moves, clicks and typed text, with no DevTools connection), with
@@ -132,7 +194,7 @@ Friday sale; [`shopping_2026-11-28_pololu.json`](shopping_2026-11-28_pololu.json
 | Qty | Part | Price | In stock |
 |---|---|---|---|
 | 1 | [D36V28F5, 5 V 3.2 A step-down regulator (#3782)](https://www.pololu.com/product/3782). 5.3 to 50 V in, 5 V ±4 %. At 12 V in, Pololu's graphs give about 4 A continuous and 93 % efficiency at 2.5 A. 17.8 × 20.3 × 8.8 mm, two M2 holes. Reverse-voltage, over-current and thermal protection | $23.95 | 189 |
-| 1 | [Wall power adapter, 12 V 3 A, 36 W (#1774)](https://www.pololu.com/product/1774). UL-listed, 100 to 240 V AC, 1.5 m cord, 5.5 × 2.1 mm centre-positive plug. **Second pass: buy Mean Well's GST36U12-P1J instead** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-28-november-2026-second-pass)) | $21.95 | 1,165 |
+| 1 | [Wall power adapter, 12 V 3 A, 36 W (#1774)](https://www.pololu.com/product/1774). UL-listed, 100 to 240 V AC, 1.5 m cord, 5.5 × 2.1 mm centre-positive plug. **Second pass: buy Mean Well's GST36U12-P1J instead** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass)) | $21.95 | 1,165 |
 | 1 | [DC barrel jack to 2-pin terminal block (#2449)](https://www.pololu.com/product/2449). Takes the adapter's plug at the base of the arm; the lead up the arm goes into its screw terminals | $2.95 | 851 |
 | | **Pololu subtotal** (shipping is free in the US over $75) | **$48.85** | |
 
@@ -142,7 +204,7 @@ Plus, from campus or the lab:
   service loops best. The ELC sells 16 to 18 AWG hookup wire at $0.13 a foot.
 - **A USB-C plug pigtail** of about 15 cm, from the regulator's VOUT and GND to the Pi. No Pololu
   part does this. The ELC's 24-pin USB-C male breakout ($2.20) is another way to make one. **Second
-  pass: an Adafruit 4473 cut to 15 to 20 cm** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-28-november-2026-second-pass)).
+  pass: an Adafruit 4473, kept whole (30 cm) to cross the J6 loop** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass)).
 
 Choices and cautions:
 
@@ -157,7 +219,7 @@ Choices and cautions:
 - **The 24 V supply already in the BOM's optional list works with the same regulators** (they take
   up to 50 and 60 V). At 12 V the regulator wastes less as heat.
 
-**The housing** (not drawn yet):
+**The housing** (drawn in the second pass, [above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass); it doesn't fit on the carrier):
 
 - **The board:** the D36V28F5 is 17.8 × 20.3 × 8.8 mm with two Ø2.2 mm holes for M2, the D42V55F5
   25.4 mm square with three. Take the hole positions from Pololu's dimension diagram.

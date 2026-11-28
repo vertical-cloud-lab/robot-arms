@@ -464,6 +464,24 @@
         4.66,
         4.62
       ]
+    },
+    {
+      "pigtail": "0.3 m of 20 AWG, e.g. on a USB-C plug breakout",
+      "amps at the Pi": [
+        1.5,
+        2.0,
+        2.5
+      ],
+      "volts at the Pi (nominal)": [
+        4.94,
+        4.92,
+        4.9
+      ],
+      "volts at the Pi (lowest in tolerance)": [
+        4.74,
+        4.72,
+        4.7
+      ]
     }
   ]
 }

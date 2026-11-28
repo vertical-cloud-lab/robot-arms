@@ -169,14 +169,17 @@ def main() -> None:
                                       "regulator's minimum input (V)": round(v_min_in, 2)})
         print(f"| {name} | " + " | ".join(f"{x:.2f} V" for x in vin) + " |")
     # The pigtail: Adafruit #4473 (a 0.3 m USB-A to C cable with 24 AWG power wires and the C plug's
-    # 56 kOhm pull-up), cut to 0.2 m, against the 0.15 m of 20 AWG assumed above.
+    # 56 kOhm pull-up), cut to 0.2 m, against the 0.15 m of 20 AWG assumed above. The housing
+    # (cad/regulator_housing.py) has no room on the carrier and rides on the arm side of J6, so the
+    # pigtail spans the J6 service loop: hence the uncut 0.3 m, and 0.3 m of 20 AWG for comparison.
     out["pigtail"] = []
     print(f"\n| D36V28F5 (5 V ±4 %) through the pigtail: volts at the Pi (lowest unit) | "
           + " | ".join(f"at {a} A" for a in amps) + " |")
     print("|---|" + "---|" * len(amps))
     for name, metres, g in (("0.15 m of 20 AWG (assumed above)", 0.15, 20),
                             ("Adafruit #4473 cut to 0.2 m (24 AWG power wires)", 0.2, 24),
-                            ("Adafruit #4473 uncut, 0.3 m", 0.3, 24)):
+                            ("Adafruit #4473 uncut, 0.3 m", 0.3, 24),
+                            ("0.3 m of 20 AWG, e.g. on a USB-C plug breakout", 0.3, 20)):
         r = 2 * metres * OHM_PER_M[g] + R_MATED
         v = [5.0 - a * r for a in amps]
         lo = [5.0 * 0.96 - a * r for a in amps]
