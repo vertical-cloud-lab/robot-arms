@@ -10,6 +10,88 @@ A lab Pi 5 has already lost its USB-C socket to a yanked cable
 ([#234](https://github.com/vertical-cloud-lab/byu-vcl/pull/234#issuecomment-5841723129), the CubXL
 Pi). So besides getting power up the arm, the socket must never be what takes the pull.
 
+## Parts for the 12 V route: a Mean Well supply, the cord, the pigtail (28 November 2026, second pass)
+
+sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) for the four things
+the first pass (next section) left open: a Mean Well 12 V supply from DigiKey or Mouser, the gauge of
+the 12 V cord, a USB-C pigtail, and the housing. Prices and stock were read on 28 November, 22:26 to
+22:58 UTC ([`shopping_2026-11-28_meanwell.json`](shopping_2026-11-28_meanwell.json)).
+
+**Buy a Mean Well GST36U12-P1J in place of Pololu's 12 V adapter (#1774).** It has the same rating,
+costs $6.75 less, and Mean Well publishes its cord.
+
+| Supply | Output | DC cord, from Mean Well's datasheet | DigiKey | Mouser |
+|---|---|---|---|---|
+| **[GST36U12-P1J](https://www.meanwell.com/Upload/PDF/GST36U/GST36U-SPEC.PDF)** | 12 V 3 A, 36 W, wall plug | 1.0 m of UL2468 16 AWG | 1866-2135-ND, $15.20, 120 in stock | 709-GST36U12-P1J, $15.20, none in stock |
+| [GST25U12-P1J](https://www.meanwell.com/Upload/PDF/GST25U/GST25U-SPEC.PDF) | 12 V 2.08 A, 25 W, wall plug | 1.0 m of UL2468 16 AWG | 1866-2113-ND, $14.30, 626 in stock | 709-GST25U12-P1J, $14.30, 194 in stock |
+| [GST40A12-P1J](https://www.meanwell.com/Upload/PDF/GST40A/GST40A-SPEC.PDF) | 12 V 3.34 A, 40 W, desktop brick with a C14 inlet | 1.0 m of UL1185 16 AWG | 1866-2141-ND, $17.90, 880 in stock | 709-GST40A12-P1J, $17.90, 1,836 in stock |
+| Pololu #1774, for comparison | 12 V 3 A, 36 W, wall plug | 1.5 m, gauge not given | | (Pololu: $21.95) |
+
+- **Any of the three is enough for the D36V28F5.** It gives about 4 A at 5 V from 12 V, which
+  takes 1.8 A from the supply, so even the 25 W GST25U12-P1J covers it. That one is in stock at both
+  distributors. For the D42V55F5 (up to 5 A at the Pi, about 27 W from 12 V), take the 36 W or the
+  40 W. The 40 W needs a mains cord with a C13 plug, the usual computer kind.
+- **Their cords are 1.0 m, half a metre shorter than Pololu's,** so the lead up the arm becomes
+  2.5 m rather than 2 m. The tables below already use 2.5 m.
+- **All three have Mean Well's P1J plug** (5.5 × 2.1 mm, centre positive), which fits Pololu's
+  barrel-jack terminal block (#2449).
+
+**The 12 V cord's gauge doesn't matter.** At 12 V the cord carries only about 1.3 A for the Pi's
+2.5 A. From [`voltage_drop.py`](voltage_drop.py), with the lead up the arm at its longest (2.5 m of
+22 AWG), the regulator sees at least 10.7 V even if Pololu's cord were 28 AWG. It needs 6.3 V.
+
+| 12 V cord + 2.5 m lead (22 AWG): volts at the regulator | at 1.5 A | at 2.0 A | at 2.5 A |
+|---|---|---|---|
+| Pololu #1774, 1.5 m cord, if 18 AWG | 11.73 V | 11.64 V | 11.54 V |
+| Pololu #1774, 1.5 m cord, if 22 AWG (as assumed before) | 11.66 V | 11.54 V | 11.42 V |
+| Pololu #1774, 1.5 m cord, if 26 AWG | 11.46 V | 11.27 V | 11.07 V |
+| Pololu #1774, 1.5 m cord, if 28 AWG | 11.27 V | 11.00 V | 10.72 V |
+| Mean Well GST36U12-P1J, GST25U12-P1J or GST40A12-P1J (1.0 m of 16 AWG) | 11.76 V | 11.68 V | 11.59 V |
+
+- **Pololu's adapter is an MLF-E021203000CU**, according to the label in Pololu's own photo (MLF, UL
+  file E245650, Level VI). No datasheet for that model turned up, and the gauge printed along the cord
+  is too small to read in the photo. Anyone with the adapter can read it off the cord.
+
+**The pigtail: an [Adafruit 4473](https://www.adafruit.com/product/4473), cut short.** It's a 0.3 m
+USB-A to USB-C cable. Cut off the A end and keep 15 to 20 cm. Solder red (VBUS) to the regulator's
+VOUT and black to GND, and trim the white and green data wires.
+
+- **Why this one:** its molded C plug has its own strain-relief boot, and its round 4.5 mm jacket
+  suits the housing's clamp. As an A-to-C cable, its C plug holds the 56 kΩ pull-up that tells the
+  Pi a plain 5 V source is attached.
+- **Where:** DigiKey 1528-4473-ND ($3.95, 2,252 in stock), Mouser 485-4473 ($3.95, 454), or Adafruit
+  ($3.95).
+- **Its power wires are 24 AWG,** thinner than the 20 AWG assumed in the first pass, so keep it short.
+  Volts at the Pi from a D36V28F5 (5 V ±4 %), with the lowest unit in its tolerance in brackets:
+
+  | Pigtail | at 1.5 A | at 2.0 A | at 2.5 A |
+  |---|---|---|---|
+  | 0.15 m of 20 AWG (assumed in the first pass) | 4.96 V (4.76 V) | 4.94 V (4.74 V) | 4.93 V (4.73 V) |
+  | **Adafruit 4473 cut to 0.2 m (24 AWG)** | **4.92 V (4.72 V)** | **4.89 V (4.69 V)** | **4.87 V (4.67 V)** |
+  | Adafruit 4473 uncut, 0.3 m | 4.89 V (4.69 V) | 4.86 V (4.66 V) | 4.82 V (4.62 V, low) |
+
+- **For more margin:** the 5.3 V regulator (D42V55F5.3) adds 0.3 V. Or build a 20 AWG pigtail on
+  Adafruit's USB-C plug breakout ([5978](https://www.adafruit.com/product/5978), $2.95), at the cost of
+  a rigid board in the Pi's socket. Its 5.1 kΩ on CC1 is a sink's resistor rather than a source's
+  pull-up, so the Pi would see no source attached, though VBUS still powers it.
+- **Like any non-PD supply,** either way the Pi caps its USB ports at 600 mA, as the first pass said.
+- **No plain USB-C-to-wire-leads assembly turned up at DigiKey or Mouser.** Octopart's keyword search
+  sent those queries to other categories, and both distributors' own sites refused the browser (below).
+
+**How the search ran** ([screenshots](search_2026-11-28_distributors.png)): headed Chrome on the
+runner, driven with xdotool (mouse moves, clicks and typed text, with no DevTools connection), with
+its traffic sent through camera Pi 2 over an SSH SOCKS tunnel capped at 300 KB/s.
+
+- **Chromium never ran on the Pi.** Its load and free memory were the same before and after, and its
+  livestream ran throughout.
+- **DigiKey's Cloudflare check never passed:** it kept reloading with a new Ray ID and offered no
+  checkbox, and I didn't try to get round it.
+- **Mouser refused searches and product pages** with its "Access Denied" page, from the runner and
+  through the Pi, with and without DevTools attached.
+- **So the DigiKey and Mouser listings above come from Octopart (through the Pi) and Findchips,**
+  which show each distributor's own stock and prices. Octopart marked the DigiKey and Mouser rows as
+  updated less than a minute earlier. Mean Well's datasheets came from meanwell.com.
+
 ## Is the extension enough? Not for a busy Pi: 12 V and a Pololu step-down (28 November 2026)
 
 sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) whether the
@@ -50,7 +132,7 @@ Friday sale; [`shopping_2026-11-28_pololu.json`](shopping_2026-11-28_pololu.json
 | Qty | Part | Price | In stock |
 |---|---|---|---|
 | 1 | [D36V28F5, 5 V 3.2 A step-down regulator (#3782)](https://www.pololu.com/product/3782). 5.3 to 50 V in, 5 V ±4 %. At 12 V in, Pololu's graphs give about 4 A continuous and 93 % efficiency at 2.5 A. 17.8 × 20.3 × 8.8 mm, two M2 holes. Reverse-voltage, over-current and thermal protection | $23.95 | 189 |
-| 1 | [Wall power adapter, 12 V 3 A, 36 W (#1774)](https://www.pololu.com/product/1774). UL-listed, 100 to 240 V AC, 1.5 m cord, 5.5 × 2.1 mm centre-positive plug | $21.95 | 1,165 |
+| 1 | [Wall power adapter, 12 V 3 A, 36 W (#1774)](https://www.pololu.com/product/1774). UL-listed, 100 to 240 V AC, 1.5 m cord, 5.5 × 2.1 mm centre-positive plug. **Second pass: buy Mean Well's GST36U12-P1J instead** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-28-november-2026-second-pass)) | $21.95 | 1,165 |
 | 1 | [DC barrel jack to 2-pin terminal block (#2449)](https://www.pololu.com/product/2449). Takes the adapter's plug at the base of the arm; the lead up the arm goes into its screw terminals | $2.95 | 851 |
 | | **Pololu subtotal** (shipping is free in the US over $75) | **$48.85** | |
 
@@ -59,7 +141,8 @@ Plus, from campus or the lab:
 - **The lead:** 2 to 2.5 m of two-core wire, 22 AWG or heavier. High-flex silicone wire suits the
   service loops best. The ELC sells 16 to 18 AWG hookup wire at $0.13 a foot.
 - **A USB-C plug pigtail** of about 15 cm, from the regulator's VOUT and GND to the Pi. No Pololu
-  part does this. The ELC's 24-pin USB-C male breakout ($2.20) is another way to make one.
+  part does this. The ELC's 24-pin USB-C male breakout ($2.20) is another way to make one. **Second
+  pass: an Adafruit 4473 cut to 15 to 20 cm** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-28-november-2026-second-pass)).
 
 Choices and cautions:
 

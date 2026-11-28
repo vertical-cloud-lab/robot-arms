@@ -416,10 +416,11 @@ its own lead up the arm, with a service loop at each joint. It does not share th
   both cameras (about 1.5 A, measured on the 8 GB board), but under 4.63 V at 2.5 A with a busy CPU.
   So check it on the arm, and change to one of the routes below if it sags.
 - **For a busy Pi, send 12 V and convert next to it (28 November).** At the 2 to 2.5 A that a model
-  beside the cameras takes, the extension leaves 4.57 to 4.67 V. Pololu's 12 V 3 A adapter, a
-  two-core lead up the arm, and a Pololu D36V28F5 step-down in a printed housing on the carrier hold
-  the Pi at about 4.93 V, for $48.85 in parts
-  ([`power/README.md`](power/README.md#is-the-extension-enough-not-for-a-busy-pi-12-v-and-a-pololu-step-down-28-november-2026)).
+  beside the cameras takes, the extension leaves 4.57 to 4.67 V. A Mean Well 12 V 3 A adapter
+  (GST36U12-P1J), a two-core lead up the arm, a Pololu D36V28F5 step-down in a printed housing and a
+  short USB-C pigtail cut from an Adafruit 4473 hold the Pi at about 4.87 V, for $46.05 in parts
+  ([`power/README.md`](power/README.md#is-the-extension-enough-not-for-a-busy-pi-12-v-and-a-pololu-step-down-28-november-2026),
+  [parts](power/README.md#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-28-november-2026-second-pass)).
   A 6 V supply leaves the regulator too little headroom, and a 24 V one works with the same
   regulator. Most converters like these don't speak USB-PD, so the Pi assumes 3 A, which the CSI
   cameras don't notice. Set `PSU_MAX_CURRENT=5000` in the Pi's EEPROM only if the converter really

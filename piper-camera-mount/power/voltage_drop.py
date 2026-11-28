@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-OHM_PER_M = {17: 0.0167, 18: 0.0210, 20: 0.0333, 22: 0.0530, 24: 0.0842, 26: 0.1339, 28: 0.2129}
+OHM_PER_M = {16: 0.0132, 17: 0.0167, 18: 0.0210, 20: 0.0333, 22: 0.0530, 24: 0.0842, 26: 0.1339, 28: 0.2129}
 R_MATED = 0.020            # ohm per mated USB-C pair, VBUS + GND
 UV = 4.63                  # V, Pi 5 under-voltage threshold
 LOADS = (1.5, 2.5)         # A: two cameras streaming; plus a busy CPU and the fan at full speed
@@ -143,6 +143,47 @@ def main() -> None:
                                               "volts at the Pi (lowest in tolerance)": [round(x, 2) for x in lo]})
         print(f"| 12 V, {name}: volts at the Pi (lowest unit) | " + " | ".join(
             f"{x:.2f} V ({y:.2f} V)" for x, y in zip(v, lo)) + " |")
+    # 28 November 2026, second run: does the 12 V cord's gauge matter? Pololu doesn't give the
+    # gauge of #1774's 1.5 m cord (an MLF-E021203000CU, per its label), so sweep it from 18 to
+    # 28 AWG, with the lead up the arm at its longest (2.5 m of 22 AWG) and the same 30 mOhm barrel
+    # pair and 85 % regulator. Mean Well publishes its cords: the GST25U12-P1J has 1.0 m of UL2468
+    # 16 AWG, the GST40A12-P1J 1.0 m of UL1185 16 AWG (their datasheets, cable tables on p. 4).
+    # The regulator needs 5 V plus its dropout, about 1.3 V at 3 A, so 6.3 V covers every load here.
+    out["cord_gauge_12v"] = []
+    v_min_in = 5.0 + dropout(3.0)
+
+    def v_regulator(v0: float, r: float, a: float) -> float:
+        p_in, v = 5.0 * a / 0.85, v0
+        for _ in range(50):
+            v = v0 - r * p_in / v
+        return v
+    print(f"\n| 12 V cord + 2.5 m lead (22 AWG) to the regulator | " + " | ".join(f"at {a} A" for a in amps) + " |")
+    print("|---|" + "---|" * len(amps))
+    cords = [(f"Pololu #1774, 1.5 m cord if {g} AWG", 1.5, g) for g in (18, 20, 22, 24, 26, 28)]
+    cords += [("Mean Well GST25U12-P1J or GST40A12-P1J, 1.0 m of 16 AWG", 1.0, 16)]
+    for name, metres, g in cords:
+        r = 2 * (metres * OHM_PER_M[g] + 2.5 * OHM_PER_M[22]) + 0.030
+        vin = [v_regulator(12.0, r, a) for a in amps]
+        out["cord_gauge_12v"].append({"cord": name, "amps at the Pi": list(amps),
+                                      "volts at the regulator": [round(x, 2) for x in vin],
+                                      "regulator's minimum input (V)": round(v_min_in, 2)})
+        print(f"| {name} | " + " | ".join(f"{x:.2f} V" for x in vin) + " |")
+    # The pigtail: Adafruit #4473 (a 0.3 m USB-A to C cable with 24 AWG power wires and the C plug's
+    # 56 kOhm pull-up), cut to 0.2 m, against the 0.15 m of 20 AWG assumed above.
+    out["pigtail"] = []
+    print(f"\n| D36V28F5 (5 V ±4 %) through the pigtail: volts at the Pi (lowest unit) | "
+          + " | ".join(f"at {a} A" for a in amps) + " |")
+    print("|---|" + "---|" * len(amps))
+    for name, metres, g in (("0.15 m of 20 AWG (assumed above)", 0.15, 20),
+                            ("Adafruit #4473 cut to 0.2 m (24 AWG power wires)", 0.2, 24),
+                            ("Adafruit #4473 uncut, 0.3 m", 0.3, 24)):
+        r = 2 * metres * OHM_PER_M[g] + R_MATED
+        v = [5.0 - a * r for a in amps]
+        lo = [5.0 * 0.96 - a * r for a in amps]
+        out["pigtail"].append({"pigtail": name, "amps at the Pi": list(amps),
+                               "volts at the Pi (nominal)": [round(x, 2) for x in v],
+                               "volts at the Pi (lowest in tolerance)": [round(x, 2) for x in lo]})
+        print(f"| {name} | " + " | ".join(f"{x:.2f} V ({y:.2f} V)" for x, y in zip(v, lo)) + " |")
     (Path(__file__).with_suffix(".json")).write_text(json.dumps(out, indent=2) + "\n")
 
 
