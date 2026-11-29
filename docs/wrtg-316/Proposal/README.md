@@ -9,7 +9,7 @@ source list in [`../edison/Final_Selection.md`](../edison/Final_Selection.md).
 
 | File | What it holds |
 | --- | --- |
-| `main.tex` | Preamble, title block, and the order of the sections. |
+| `proposal.tex` | Preamble, title block, and the order of the sections. |
 | `sections/1-introduction.tex` | Introduction: the research issue, questions and thesis, justification. |
 | `sections/2-qualifications.tex` | Capability, library research skills, Review of Literature, Annotated Bibliography. |
 | `sections/3-research-plan.tex` | Methods, proposed outline of the paper, timeline. |
@@ -23,7 +23,7 @@ source list in [`../edison/Final_Selection.md`](../edison/Final_Selection.md).
 ## Building
 
 ```bash
-latexmk -pdf main.tex      # or: pdflatex main.tex, twice
+latexmk -pdf proposal.tex      # or: pdflatex proposal.tex, twice
 ```
 
 There is no BibTeX step. IEEE's current guide (V 3.28.2025) puts an article number after the

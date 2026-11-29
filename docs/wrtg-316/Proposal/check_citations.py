@@ -1,7 +1,7 @@
 """Check that the Works Cited is numbered in IEEE order (order of first citation).
 
 Run from this folder: python3 check_citations.py
-It follows main.tex's \\input order, lists each \\cite key in the order it first appears,
+It follows proposal.tex's \\input order, lists each \\cite key in the order it first appears,
 and compares that with the \\bibitem order in sections/5-works-cited.tex. Standard library
 only.
 """
@@ -23,7 +23,7 @@ def expand(name):
     return re.sub(r"\\input\{([^}]+)\}", lambda m: expand(m.group(1)), read(name))
 
 
-body = expand("main.tex").split(r"\begin{document}", 1)[1]
+body = expand("proposal.tex").split(r"\begin{document}", 1)[1]
 body = body.split(r"\begin{thebibliography}", 1)[0]
 cited = []
 for keys in re.findall(r"\\cite\{([^}]+)\}", body):
