@@ -39,16 +39,24 @@ HOLDER_TAG_SIZE_MM = 30.0        # edge of the tag's black square (not the white
 HOLDER_CLIP_TOP_ABOVE_AXIS_MM = 21.0
 
 # --------------------------------------------------------------------------------------------
-# The box the auger goes into. Its inside is 10 mm longer and 10 mm wider than the auger.
+# The box the auger goes into: box/auger_box.stl, made by box/make_box.py from these numbers.
+# Its inside is 10 mm longer and 10 mm wider than the auger.
 #
-# BOX FRAME: origin at the centre of the box's inside floor, x along its long side, z up.
-# Default tags: on the table, one against the middle of each short end, outside the box.
+# On a flat floor the auger would rest tilted on its gear with one end in the air, so the box
+# has a ledge at each end. The tube lies level on the ledges and the gear hangs in the well
+# between them, clear of the floor. The walls rise just past the tube's centre line.
+#
+# BOX FRAME: origin at the centre of the box's inside floor (the bottom of the well), x along
+# its long side, z up. The tags go in the pockets on the box's two end blocks, so their
+# positions come from the box: nothing to measure.
 # --------------------------------------------------------------------------------------------
 BOX_INSIDE_MM = (AUGER_LENGTH_MM + 10.0, AUGER_GEAR_DIAMETER_MM + 10.0)  # length, width
-BOX_WALL_HEIGHT_MM = 40.0        # inside floor to the top of the walls     MEASURE
-BOX_TAGS = {                     # tag36h11 id: (x, y, z) of the tag's centre, mm   MEASURE
-    203: (-158.0, 0.0, -3.0),
-    204: (158.0, 0.0, -3.0),
+BOX_LEDGE_MM = 14.0              # inside floor to the top of the ledges the tube lies on
+BOX_WALL_HEIGHT_MM = 28.0        # inside floor to the top of the walls (14 mm above the ledges)
+BOX_FLOOR_MM = 2.0               # the inside floor's height above the table
+BOX_TAGS = {                     # tag36h11 id: (x, y, z) of the tag's centre, mm
+    203: (-151.0, 0.0, 27.5),    # in the end blocks' pockets (either tag in either pocket)
+    204: (151.0, 0.0, 27.5),
 }
 BOX_TAG_SIZE_MM = 30.0
 

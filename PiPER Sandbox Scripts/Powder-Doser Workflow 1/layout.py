@@ -28,7 +28,7 @@ def rectangle(obj, length, width, dx=0.0):
     return [obj.to_arm((x, y, 0))[:2] for x, y in pts]
 
 
-def plan_all(holder_z=60.0, box_z=3.0):
+def plan_all(holder_z=60.0, box_z=S.BOX_FLOOR_MM):
     """{spot: Plan or the reason there's none}, from the expected layout."""
     holder = V.Found(*S.HOLDER_EXPECTED[:2], holder_z, S.HOLDER_EXPECTED[2], [], 0.0)
     ready = K.UD.level([0.0, S.READY_LIFT_DEG, -S.READY_LIFT_DEG, S.J4_DEG, 24.0, S.PARK_J6_DEG])
@@ -118,8 +118,9 @@ def draw_frames(path):
     for ax, title, obj_tags, size in (
             (axes[0], "HOLDER frame: origin on the auger's axis at its middle,\n"
              "x toward the gear (outlet) end, z up", S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM),
-            (axes[1], "BOX frame: origin at the middle of the inside floor,\n"
-             "x along the long side, z up", S.BOX_TAGS, S.BOX_TAG_SIZE_MM)):
+            (axes[1], "BOX frame (box/auger_box.stl): origin at the middle of the inside\n"
+             "floor, x along the long side, z up; the tags sit in its pockets", S.BOX_TAGS,
+             S.BOX_TAG_SIZE_MM)):
         o = V.Found(0, 0, 0, 0, [], 0)
         if obj_tags is S.HOLDER_TAGS:
             L, r = S.AUGER_LENGTH_MM, S.AUGER_TUBE_DIAMETER_MM / 2
@@ -152,7 +153,8 @@ def draw_frames(path):
         ax.set_ylim(-110, 110)
         ax.grid(alpha=0.2)
         ax.set_xlabel("mm")
-    fig.suptitle("Tag centres (x, y, z) in mm, as settings.py takes them: measure yours", fontsize=10)
+    fig.suptitle("Tag centres (x, y, z) in mm, as settings.py takes them: measure the holder's",
+                 fontsize=10)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)

@@ -63,6 +63,7 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 | [`report.py`](report.py) | Grades and rates per spot with 95% intervals, and repeatability. Writes `results/report.md` and `grades.png`. |
 | [`layout.py`](layout.py) | Plans each spot from `settings.py` with no arm or camera. Draws `layout.png`, and `frames.png` (what to measure). |
 | [`make_tags.py`](make_tags.py) | Writes `tags_to_print.pdf`, this workflow's tags at their real size. |
+| [`box/`](box/) | **The box to place the auger in:** [`auger_box.stl`](box/auger_box.stl) and [`auger_box.step`](box/auger_box.step) to print, [`auger_box_dimensions.png`](box/auger_box_dimensions.png), and [`make_box.py`](box/make_box.py), which makes all three from `settings.py` and checks the auger's STL fits. |
 | [`kinematics.py`](kinematics.py) | Inverse kinematics for picking from above, straight and swinging paths, and the reach, J1, J6, table and keep-out checks. Uses `Up_and_Down.fk`. |
 | [`vision.py`](vision.py) | Takes stills (borrowing the camera from mpzy's livestream), detects tags, and finds the holder and the box from them. |
 | [`arm.py`](arm.py) | Rises from the rest and parks the arm the way teleop does, using `Up_and_Down.py`. Streams the planned paths with snag checks, and opens and closes the gripper. |
@@ -106,6 +107,30 @@ roughly. Measure where they really are in the arm's frame and edit the numbers. 
 layout uses the table in front of and to the left of the arm, so move the big cardboard box
 off it.
 
+### The box
+
+![The box's dimensions](box/auger_box_dimensions.png)
+
+[`box/auger_box.stl`](box/auger_box.stl) (and [`.step`](box/auger_box.step)) is the box the
+auger is placed in. Its inside is 260 × 56 mm, 10 mm longer and 10 mm wider than the auger: the
+auger is 250 mm long and 46 mm across its gear (powder-doser PR 200's STL). Outside, it is
+344 × 62 × 30 mm.
+
+- **Ledges at the ends.** On a flat floor the auger would rest tilted on its gear, one end
+  in the air. Here the tube lies level on a ledge at each end, and the gear hangs in the well
+  between them, 4 mm clear of the floor, whichever way round the auger is.
+- **Shallow.** The walls rise 14 mm above the ledges, 1.5 mm past the tube's centre line, so it
+  can't roll out. The auger stands 11 mm proud of the rim, and the gear 21 mm.
+- **The tags are part of the box.** Each end block has a pocket for one of the box's printed tags,
+  so their positions in `BOX_TAGS` come from the box, and there is nothing to measure.
+- **Printing.** It is too long for the A1 mini and for the H2D's plate laid straight: turn it
+  about 40° on the H2D. It prints flat side down with no supports.
+
+`python box/make_box.py` (needs `pip install build123d trimesh manifold3d matplotlib`) remakes
+the STL, the STEP and the drawing from `settings.py`. It also downloads the auger's STL and
+checks that it fits: lying on the ledges both ways round, and 4.9 mm off toward each wall and
+each end.
+
 ### Tags
 
 `python make_tags.py` writes [`tags_to_print.pdf`](tags_to_print.pdf). Print it at 100% and
@@ -120,11 +145,11 @@ tag. Stick the tags flat.
   put it in `HOLDER_TAGS`. The holder frame has its origin on the auger's axis at the auger's
   middle, x toward the gear end, and z up. A tag on the block's top is about 29 mm below
   the axis, which is where the clips hold it.
-- **Box, tags 203 and 204.** Put them on the table against the middle of each short end. Measure
-  them into `BOX_TAGS`, in the box frame: origin at the middle of the inside floor, x along the
-  long side. The box's inside is 10 mm longer and 10 mm wider than the auger, which makes it
-  260 × 56 mm for the 250 mm auger with its 46 mm gear (`BOX_INSIDE_MM`). Set
-  `BOX_WALL_HEIGHT_MM` too.
+- **Box, tags 203 and 204.** Press one into each of the box's end pockets, either tag in either
+  pocket. The pockets fix where they are, so `BOX_TAGS` is already right. If you'd rather use
+  another box, measure its tags into `BOX_TAGS` in the box frame: origin at the middle of the
+  inside floor, x along the long side. Then set `BOX_INSIDE_MM`, `BOX_LEDGE_MM` (0 for a flat
+  floor) and `BOX_WALL_HEIGHT_MM` to match.
 - **Two tags per object, both seen.** All the corners are fitted together, so two tags act as
   one big tag. In the simulation the holder and box came out within 0.2–1.6 mm with two tags.
   A single tag on its own was 5–19 mm off in distance, so a lone tag is only used once that
@@ -289,8 +314,9 @@ Copy `results/` off the Pi, then run `python report.py`.
 
 ## Still to do
 
-- [ ] Measure everything marked `MEASURE` in `settings.py`: the tag offsets, the grip point, TCP
-      and fingertip lengths, the box, and the A1 mini and shelf keep-out boxes.
+- [ ] Measure everything marked `MEASURE` in `settings.py`: the holder's tag offsets, the grip
+      point, TCP and fingertip lengths, and the A1 mini and shelf keep-out boxes.
+- [ ] Print the box, [`box/auger_box.stl`](box/auger_box.stl), on the H2D.
 - [ ] Install numpy and OpenCV in mpzy's `~/piper-venv`, clone the repo there, and record both
       in CLAUDE.md.
 - [ ] Print the tags and the calibration card, then calibrate.

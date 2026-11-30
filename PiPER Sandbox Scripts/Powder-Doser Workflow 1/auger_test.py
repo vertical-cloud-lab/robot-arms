@@ -98,7 +98,7 @@ class Eyes:
         if not S.AUGER_TAG or S.AUGER_TAG["id"] not in det or box is None:
             return None
         tag = {S.AUGER_TAG["id"]: S.AUGER_TAG["pos"]}
-        z = box.z + S.AUGER_GEAR_DIAMETER_MM / 2  # lying on the box's floor
+        z = box.z + S.BOX_LEDGE_MM + S.AUGER_TUBE_DIAMETER_MM / 2  # lying on the box's ledges
         f = V.locate(det, tag, S.AUGER_TAG["size_mm"], self.camera, z)
         if f is None:
             return None

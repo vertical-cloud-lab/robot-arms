@@ -79,7 +79,7 @@ def scene(holder, box, turns=None):
 def test_tags_locate_the_holder_and_box():
     cam = V.Camera.nominal()  # full resolution, as on mpzy
     holder = V.Found(313, -66.5, 60, 78, [], 0)
-    box = V.Found(*S.SPOTS["2"][:2], 3, S.SPOTS["2"][2], [], 0)
+    box = V.Found(*S.SPOTS["2"][:2], S.BOX_FLOOR_MM, S.SPOTS["2"][2], [], 0)
     det = V.detect(V.render(cam, scene(holder, box, {202: 90, 203: 180})))  # two stuck on turned
     for truth, tags, size in ((holder, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM),
                               (box, S.BOX_TAGS, S.BOX_TAG_SIZE_MM)):

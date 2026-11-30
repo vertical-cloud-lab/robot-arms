@@ -30,7 +30,7 @@ class SimCell:
     stuck: the auger won't come out of the clips (the grip slips). scale: rendered image size
     relative to the real camera's (smaller is faster)."""
 
-    def __init__(self, spot="1", holder=None, holder_z=60.0, box=None, box_z=3.0,
+    def __init__(self, spot="1", holder=None, holder_z=60.0, box=None, box_z=S.BOX_FLOOR_MM,
                  auger="holder", stuck=False, scale=0.5, cal_tag=False):
         h = holder or S.HOLDER_EXPECTED
         self.holder = V.Found(h[0], h[1], holder_z, h[2], [], 0.0)
@@ -161,8 +161,8 @@ class SimCell:
             low = mid[2] - S.AUGER_GEAR_DIAMETER_MM / 2 - self.box.z
             ok = all(inside) and -1.0 <= low <= S.BOX_WALL_HEIGHT_MM
         if ok:
-            self.auger, self.auger_pose = "box", ([mid[0], mid[1], self.box.z
-                                                  + S.AUGER_GEAR_DIAMETER_MM / 2], axis)
+            self.auger, self.auger_pose = "box", ([mid[0], mid[1], self.box.z + S.BOX_LEDGE_MM
+                                                  + S.AUGER_TUBE_DIAMETER_MM / 2], axis)
         else:
             self.auger, self.auger_pose = "dropped", ([mid[0], mid[1], 12.5], axis)
 
