@@ -1,0 +1,44 @@
+{
+ "what": "One auger box (box/auger_box.stl at b28d838) for Powder-Doser Workflow 1, in white PLA on the H2D's left 0.4 mm nozzle",
+ "result": "SENT at 2026-11-30T20:30:09Z; printing (heating, then the H2D's own heatbed foreign-object check) by 20:31:10. Outcome to follow",
+ "request": "https://github.com/vertical-cloud-lab/robot-arms/pull/83 (claytonblodgett, 2026-11-30T20:06:12Z, @claude-print): slice and print one copy on the H2D, 100% scale, flat on its base, turned about 40 degrees, one nozzle, no supports; check the slice fits the nozzle's print area and the plate is clear",
+ "printer": {
+  "name_in_studio": "BYU VCL H2D - Théoden (Bambu Lab H2D); the selected device matched H2D_SERIAL (compared on the runner, not printed)",
+  "state_before": "idle at 20:14 UTC: last job under_deck_stirrer_frame_collar_x2 Finished 100 %, layer 100/100; left nozzle 28 C, right 26 C, bed 25 C, chamber 26 C, heaters off",
+  "hms": "no faults; two maintenance reminders (clean and lubricate the X rail, YZ rods and extruder lift rail; lubricate the threaded rods)",
+  "nozzles": "Printer Parts at 20:17:34: 0.4 mm hardened steel standard flow, and 0.6 mm hardened steel TPU high flow. Studio's Switch diameter dialog at 20:20:12 placed them: left 0.4 mm, right 0.6 mm",
+  "ams": "left nozzle: 4-slot AMS, A1 empty, A2 black PLA, A3 white PLA (RFID), A4 blue PLA; right nozzle: 1-slot unit, empty, and an external spool",
+  "mode": "Bambu cloud, through Bambu Studio 02.08.02.61 on the runner (Xvfb), logged in with password plus a bambu-totp authenticator code (no e-mailed code asked for)"
+ },
+ "slice": {
+  "source": "box/auger_box.stl, sha256 5cce55f26fe48101bb8716006eb17d92f5a35d4e58ae98f487c21755a7d768a7: 344.0 x 62.0 x 30.0 mm, base on z = 0, 346.2 cm3",
+  "placement": "imported into a new project after Sync info; 100 % scale, flat on its base as modelled, turned 40 degrees about Z (absolute), centred at X 162.5, Y 160 so it sits inside the left nozzle's area (extruder_printable_area 0-325 x 0-320 mm in Studio's H2D profile)",
+  "settings": "Bambu Lab H2D 0.4 nozzle; 0.20mm Standard @BBL H2D (only change: arc fitting off, which Studio set itself); Bambu PLA Basic @BBL H2D, white, mapped to AMS A3; Textured PEI Plate; 2 walls, 15 % grid infill, supports off, skirt 0, brim auto (none generated), prime tower none; filament grouping Custom: filament 1 on the left nozzle, nothing on the right",
+  "checks": "G-code (MD5 50d3139ad7372cc339c05a7f87d2c21d): one filament (T0 only), filament_map = 1 (left), filament_map_mode = Manual, nozzle 220 C, textured plate 55 C, 150 layers to 30.00 mm, 140.14 g (46.24 m), 2 h 28 min 20 s; no Brim, Support or Prime tower features; every extrusion within X 12.25-312.75, Y 27.13-292.87 mm (first layer X 12.44-312.56, Y 27.32-292.68), inside the left nozzle's 0-325 x 0-320 mm with at least 12 mm to spare. slice_info.config: outside=false, support_used=false, filament on extruder_id 1 (left), 0.4 mm Standard",
+  "sent_file": "auger_box_H2D_left_0.4_PLA.gcode.3mf: the 3MF Studio uploaded at Send (from /tmp/bamboo_model), with 3D/3dmodel.model's DesignerUserId blanked; its plate_1.gcode has the MD5 above"
+ },
+ "plate_check": {
+  "rule": "CLAUDE.md's plate rule of 2026-10-23 (90 s wait): frame first, the run reads the plate, at least 90 s for objections, a fresh frame before Send",
+  "first_frame": "20261130T201559Z_h2d_camera_live.jpg (Studio live view, full screen) and 20261130T201359Z_h2d_printer_preview.jpg; posted in the tracking comment at 20:18:42 UTC",
+  "read": "clear: no parts or objects on the textured PEI plate. Four thin light outlines mid-plate are flat footprint marks with no height; the same outlines are on this plate in byu-vcl's 2026-10-08 frame (bambu/evidence/2026-10-08/deck-h2d-studio/20261008T194651Z_h2d_camera_studio.jpg at f910ed5). A wooden stand with a blue printed part, and a cardboard box, are behind the printer, outside it: their legs pass behind the plate's back edge, and this camera sees the room through the back of the printer",
+  "wait": "frame posted 20:18:42; thread polled at 20:20 (window passed 20:20:12), 20:23:22, 20:28:14, 20:29:13 and 20:30:08: no replies",
+  "pre_send_frame": "20261130T202847Z_h2d_camera_presend.jpg: plate unchanged (mean absolute difference of the plate region from the first frame, downscaled 8x and blurred: 0.0077, i.e. 2/255)",
+  "replies": []
+ },
+ "send_dialog": "20261130T203010Z_send_dialog.png: BYU VCL H2D - Théoden, 0.4/0.6 mm; PEI; left nozzle PLA -> A3, right nozzle none; timelapse Off; auto bed levelling On; flow dynamics calibration On; nozzle offset calibration Off; job name auger_box",
+ "timeline_utc": {
+  "request": "2026-11-30T20:06:12Z",
+  "job_started": "2026-11-30T20:08:03Z (tracking comment)",
+  "studio_started": "2026-11-30T20:10:13Z (first run: certificate prompt, wizard with North America, plug-in, Cancel on the profile update, three Beta prompts); screen recording from 20:10:08",
+  "login": "Log In 20:12:53, authenticator code typed 20:13:08, Confirm 20:13:10",
+  "device_page_h2d": "2026-11-30T20:14:02Z",
+  "first_frame": "2026-11-30T20:15:59Z (posted 20:18:42)",
+  "hms": "2026-11-30T20:17:15Z",
+  "printer_parts": "2026-11-30T20:17:34Z",
+  "nozzle_sides": "2026-11-30T20:20:12Z",
+  "sliced": "2026-11-30T20:26:43Z",
+  "pre_send_frame": "2026-11-30T20:28:47Z",
+  "send": "2026-11-30T20:30:09Z (upload done by 20:30:31)",
+  "printing": "2026-11-30T20:31:10Z: left nozzle 144/140 C, bed 42/55 C, right nozzle cold; 'Heatbed surface foreign object detection'; estimated finish 22:59"
+ }
+}
