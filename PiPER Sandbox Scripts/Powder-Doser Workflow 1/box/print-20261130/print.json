@@ -1,6 +1,6 @@
 {
  "what": "One auger box (box/auger_box.stl at b28d838) for Powder-Doser Workflow 1, in white PLA on the H2D's left 0.4 mm nozzle",
- "result": "SENT at 2026-11-30T20:30:09Z; printing (heating, then the H2D's own heatbed foreign-object check) by 20:31:10. Outcome to follow",
+ "result": "PRINTED: sent at 20:30:09 UTC, layer 1 from about 20:43, layer 150/150 with heaters off at 23:16:56 and the job panel at 100 % with its 'Printing' label gone at 23:17:07 (2 h 47 min after Send including about 13 min of start-up; Studio's estimate 2 h 28 min 20 s). No dialog, HMS pop-up or new HMS alert during or after the print, and no replies in the thread",
  "request": "https://github.com/vertical-cloud-lab/robot-arms/pull/83 (claytonblodgett, 2026-11-30T20:06:12Z, @claude-print): slice and print one copy on the H2D, 100% scale, flat on its base, turned about 40 degrees, one nozzle, no supports; check the slice fits the nozzle's print area and the plate is clear",
  "printer": {
   "name_in_studio": "BYU VCL H2D - Théoden (Bambu Lab H2D); the selected device matched H2D_SERIAL (compared on the runner, not printed)",
@@ -39,6 +39,21 @@
   "sliced": "2026-11-30T20:26:43Z",
   "pre_send_frame": "2026-11-30T20:28:47Z",
   "send": "2026-11-30T20:30:09Z (upload done by 20:30:31)",
-  "printing": "2026-11-30T20:31:10Z: left nozzle 144/140 C, bed 42/55 C, right nozzle cold; 'Heatbed surface foreign object detection'; estimated finish 22:59"
- }
+  "printing": "2026-11-30T20:31:10Z: left nozzle 144/140 C, bed 42/55 C, right nozzle cold; 'Heatbed surface foreign object detection'",
+  "start_sequence": "20:33 changing filament (A3 into the left nozzle), 20:35 cleaning nozzle, 20:37-20:40 auto bed levelling, 20:41 vibration compensation",
+  "layer_1": "about 20:43:30 (seen 20:44:01); first layer took about 9 min",
+  "layer_14": "2026-11-30T21:18:18Z (26 %)",
+  "layer_55": "2026-11-30T21:47:12Z (44 %)",
+  "layer_84": "2026-11-30T22:22:35Z (67 %)",
+  "layer_121": "2026-11-30T22:45:06Z (80 %)",
+  "layer_150": "2026-11-30T23:11:57Z",
+  "heaters_off": "bed target 0 at 23:16:32, nozzle target 0 at 23:16:56",
+  "finished": "2026-11-30T23:17:07Z",
+  "final_frame": "2026-11-30T23:19:54Z",
+  "hms_after": "2026-11-30T23:20:07Z (the same two lubrication reminders, nothing new)",
+  "token_reminted": "20:52, 21:21, 21:51, 22:23 and 23:19 UTC (scripts/refresh_github_app_token.py); tracking comment updated over REST after 21:07"
+ },
+ "watching": "monitor.jsonl: an adaptation of byu-vcl's watch_studio.py on Studio's Device page, OCR of temperatures and the job panel every ~11 s from 20:33:35 to 23:19:14, a camera frame every 2-5 min (frames/; montage.jpg), the thread polled every 60 s. Left nozzle 219-221 C and bed 55 C throughout; the right nozzle stayed unheated (target 0; its 'R 140' readings are OCR reading the R icon as a 1). Layers advanced steadily; no new window or dialog; no replies",
+ "after": "the box is on the plate, heaters off and cooling (left nozzle 115 C, bed 51 C at 23:19). Someone needs to take it off once the bed is cool, and check the tag pockets and the inside against box/auger_box_dimensions.png (inside 260 x 56 mm)",
+ "recording": "the runner's screen was recorded (ffmpeg x11grab, 5 fps, 5 min segments, from 20:10:08) but not published: it shows the account e-mail during login, print runs have no YouTube token, and video doesn't go in this repo. Deleted at the end of the run"
 }
