@@ -123,8 +123,9 @@ auger is 250 mm long and 46 mm across its gear (powder-doser PR 200's STL). Outs
   can't roll out. The auger stands 11 mm proud of the rim, and the gear 21 mm.
 - **The tags are part of the box.** Each end block has a pocket for one of the box's printed tags,
   so their positions in `BOX_TAGS` come from the box, and there is nothing to measure.
-- **Printing.** It is too long for the A1 mini and for the H2D's plate laid straight: turn it
-  about 40° on the H2D. It prints flat side down with no supports.
+- **Printing.** At 344 mm it is too long for the A1 mini, and for one H2D nozzle's 325 mm when
+  laid straight, so turn it about 40° on the H2D's plate. It prints flat side down with no
+  supports.
 
 `python box/make_box.py` (needs `pip install build123d trimesh manifold3d matplotlib`) remakes
 the STL, the STEP and the drawing from `settings.py`. It also downloads the auger's STL and
