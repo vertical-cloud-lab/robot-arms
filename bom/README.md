@@ -98,7 +98,7 @@ parts; generic words over-count and are only in the CSV (see [Caveats](#caveats)
 - **Microcontrollers:** Arduino Uno on the CubXL tool heads (capper, stirrer, pipette), Pico W
   in the wireless color sensor, Pi Zero 2 W in the powder-doser design.
 - **Printing is everywhere:** PLA by default, PETG for load and heat, TPU for compliant parts
-  (gripper finger sleeves here, tension members in tensegrity-optimization).
+  (the TPU pads on the PiPER's gripper sleeves, tension members in tensegrity-optimization).
 - **The basic toolset is already ordered.** byu-vcl's
   [lab-supplies list](https://github.com/vertical-cloud-lab/byu-vcl/blob/f1deaa4/docs/lab-supplies.md)
   went in as ME orders 13641–13643 on 2026-11-04: soldering station, insert bundle, M2–M4 screw
@@ -117,8 +117,9 @@ and, in robot-arms, the arm's [IoT Relay power control (#60)](https://github.com
 
 ## What's missing: lines marked `gap`
 
-Things the projects mention but nobody has ordered. None of them is expensive, and several are
-what a person reaches for first when prototyping:
+Things the projects mention that aren't in any lab order or project BOM in these repos. The lab
+may own some already, so check the shelf before ordering. Several are what a person reaches for
+first when prototyping:
 
 - **Measuring and hand tools:** digital calipers, metric ball-end hex L-keys (1.5–10 mm),
   a precision screwdriver set, flush cutters, wire strippers, a Dupont/JST crimper, tweezers,
