@@ -5,13 +5,13 @@ A kinematic MuJoCo scene, not a physics simulation and not a plan of the real be
 is MuJoCo Menagerie's AgileX PiPER (MIT). The printed mounting plate is the real one-piece
 plate from powder-doser's 25-doser build branch, and the augers are powder-doser's
 Archimedes auger. Everything else (bins, holsters, fixture, presenter, outbox) is a
-placeholder box. Joint targets come from damped-least-squares IK on a fingertip site, so
+placeholder box. Joint targets come from damped-least-squares IK on a grip-point site, so
 every pose shown is inside the PiPER's joint limits.
 
     pip install mujoco pillow numpy
     sudo apt-get install -y libegl1 libegl-mesa0 gifsicle fonts-dejavu-core   # headless Linux
     MUJOCO_GL=egl python animate_station.py --out station_concept.gif
-    MUJOCO_GL=egl python animate_station.py --preview 40,160,300             # a few PNG stills
+    MUJOCO_GL=egl python animate_station.py --preview 0,200,400              # a few PNG stills
 """
 
 from __future__ import annotations
@@ -494,7 +494,7 @@ class Timeline:
         if pose is not None:
             self.obj[name] = (np.array(pose[0], float), np.array(pose[1], float))
 
-    def wrist_turn(self, angle: float, dz: float, dur: float, carry: str | None = None) -> None:
+    def wrist_turn(self, angle: float, dz: float, dur: float) -> None:
         """Turn joint 6 while sinking dz (driving a screw)."""
         q0, n = self.q.copy(), self.n(dur)
         p0, _ = self.arm.fk(q0)
@@ -759,7 +759,6 @@ def main() -> None:
     a = ap.parse_args()
 
     model_dir = fetch_assets()
-    scene_xml(model_dir)
     (model_dir / "cell.xml").write_text(scene_xml(model_dir))
     m = mujoco.MjModel.from_xml_path(str(model_dir / "cell.xml"))
     d = mujoco.MjData(m)
