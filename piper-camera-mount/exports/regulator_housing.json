@@ -1,0 +1,473 @@
+{
+  "board": {
+    "part": "Pololu D36V28F5, 5 V 3.2 A step-down (#3782)",
+    "step_url": "https://www.pololu.com/file/0J1660/d36v28fx-step-down-voltage-regulators.step",
+    "step_sha256": "78e0d5084186903f29fc2c422b7a39790b7cdc6ef16312d105acf9b9ac1f8eff",
+    "drawing_url": "https://www.pololu.com/file/0J1659/d36v28fx-step-down-voltage-regulators-dimensions.pdf",
+    "pcb": [
+      17.78,
+      20.32,
+      1.575
+    ],
+    "parts above the PCB": 6.1,
+    "parts below it": 1.1,
+    "overall": 8.775,
+    "note": "Pololu's 8.8 mm is the board with its parts on both sides; no header pins",
+    "holes (board frame, \u00d82.18)": [
+      [
+        2.159,
+        2.159
+      ],
+      [
+        15.621,
+        18.161
+      ]
+    ],
+    "pins (board frame, y = 1.27, \u00d81.02)": {
+      "EN": 6.35,
+      "VIN": 8.89,
+      "GND in": 11.43,
+      "GND out": 13.97,
+      "VOUT": 16.51
+    },
+    "PG": [
+      6.35,
+      3.81
+    ]
+  },
+  "outer_mm": {
+    "length": 48.58,
+    "width": 30.32,
+    "height": 15.675,
+    "height over the lid screw heads": 17.275
+  },
+  "walls_mm": {
+    "side walls": 2.0,
+    "end walls": 1.6,
+    "outside the clamp pockets": 1.6,
+    "floor": 2.0,
+    "lid": 2.0,
+    "floor over the zip-tie grooves": 1.6,
+    "floor under the cable channels": 2.2,
+    "beside the clamp pockets": 1.56,
+    "between a channel and its nut slots": 1.05
+  },
+  "checks": {
+    "overlap_mm3": {
+      "base vs lid": 0.0,
+      "base vs bar_in": 0.0,
+      "base vs bar_out": 0.0,
+      "lid vs bar_in": 0.0,
+      "lid vs bar_out": 0.0,
+      "board vs base": 0.0,
+      "board vs lid": 0.0,
+      "board vs board_screws": 0.0,
+      "board vs m25": 0.0,
+      "joints vs base": 0.0,
+      "wires_pos vs lid": 0.0,
+      "wires_neg vs lid": 0.0,
+      "wires_pos vs base": 0.0,
+      "wires_neg vs base": 0.0,
+      "board_screws vs base": 0.0,
+      "clamp_screws vs base": 0.0,
+      "clamp_screws vs bar_in": 0.0,
+      "clamp_screws vs bar_out": 0.0,
+      "lid_screws vs lid": 0.0,
+      "lid_screws vs base": 0.0,
+      "board_nuts vs base": 0.0,
+      "clamp_nuts vs base": 0.0,
+      "lid_nuts vs base": 0.0
+    },
+    "gap_mm": {
+      "board to the lid (tallest capacitor)": 1.0,
+      "board to the base, standoffs aside": 1.0,
+      "board edge to the side wall, away from the pins": 1.0,
+      "board's pin edge to the side wall (gutter)": 5.0,
+      "pin centres to the side wall": 6.27,
+      "board ends to the end walls (bay + end clearance)": 5.6,
+      "controller (lowest part) to the floor": 1.9,
+      "solder joints under the pins to the floor": 1.928,
+      "M2.5 heads (DIN 7985, 2.0 mm) to the board": 0.45,
+      "board screw heads to the lid": 4.0,
+      "clamp screw heads to the lid": 2.809
+    },
+    "pass": true
+  },
+  "clamps": {
+    "channel": {
+      "width": 6.4,
+      "depth from rib tips to the shoulders": 3.2,
+      "ribs": "0.6 mm, every 2 mm, in the clamp pocket",
+      "floor under it": 2.2
+    },
+    "bar": {
+      "size": [
+        6.0,
+        17.6,
+        2.2
+      ],
+      "ridge": "5.6 wide x 2.4 tall with its ribs",
+      "screw spacing": 12.8
+    },
+    "gap ranges (channel rib tips to the bar)": {
+      "ridge down": [
+        0.8,
+        3.2
+      ],
+      "flat face down": [
+        3.2,
+        5.6
+      ]
+    },
+    "which face for what": {
+      "two loose 20 AWG silicone wires (1.8 mm), side by side": "ridge down, gap about 1.4",
+      "3 mm cable": "ridge down, gap about 2.5",
+      "4 mm cable": "flat face down, gap about 3.4",
+      "4.5 mm jacket of the Adafruit 4473 pigtail (outlet)": "flat face down, gap about 3.9",
+      "5 mm (the modelled 12 V lead)": "flat face down, gap about 4.3",
+      "6 mm lead": "flat face down, gap about 5.2 (the channel is 6.4 wide)"
+    },
+    "pocket depth over the bar": "the bar, its screw heads and an upturned ridge all stay below the top",
+    "positions": {
+      "ridge down, smallest gap": {
+        "gap": 0.8,
+        "bar plate z": [
+          6.0,
+          8.2
+        ],
+        "highest point of bar or screw head": 9.8,
+        "tip above the underside": 0.2,
+        "tip past the nut's far face": 3.2
+      },
+      "ridge down, largest": {
+        "gap": 3.19,
+        "bar plate z": [
+          8.39,
+          10.59
+        ],
+        "highest point of bar or screw head": 12.19,
+        "tip above the underside": 2.59,
+        "tip past the nut's far face": 0.81
+      },
+      "flat face down, smallest": {
+        "gap": 3.2,
+        "bar plate z": [
+          6.0,
+          8.2
+        ],
+        "highest point of bar or screw head": 10.6,
+        "tip above the underside": 0.2,
+        "tip past the nut's far face": 3.2
+      },
+      "flat face down, largest": {
+        "gap": 5.6,
+        "bar plate z": [
+          8.4,
+          10.6
+        ],
+        "highest point of bar or screw head": 13.0,
+        "tip above the underside": 2.6,
+        "tip past the nut's far face": 0.8
+      }
+    },
+    "pull path": "cable -> channel ribs and bar -> two M2 screws and the end block; the joints only see what gets past the clamp"
+  },
+  "screws": [
+    {
+      "size": "M2",
+      "length": 6.0,
+      "count": 2,
+      "head": "pan (ISO 7045 or the drawer's)",
+      "nut": "M2 x 2",
+      "where": "board onto the standoffs; nuts in hex pockets in the underside",
+      "stock": "Prototyping Lab drawer"
+    },
+    {
+      "size": "M2",
+      "length": 8.0,
+      "count": 4,
+      "head": "pan",
+      "nut": "M2 x 4",
+      "where": "clamp bars; nuts slide into slots from the end faces",
+      "stock": "not in the drawer (it has 6, 12, 18, 25): a 6 is too short for the travel, a 12 too long"
+    },
+    {
+      "size": "M2",
+      "length": 6.0,
+      "count": 2,
+      "head": "pan",
+      "nut": "M2 x 2",
+      "where": "lid ears; nuts slide into slots from the side face",
+      "stock": "Prototyping Lab drawer"
+    },
+    {
+      "size": "M2.5",
+      "length": "floor 2 mm + the face + nut",
+      "count": 2,
+      "head": "pan",
+      "where": "only for a flat face: holes (A) under the board's far corner and (B) in the gutter, heads inside on the floor",
+      "stock": "nylon kit has 6, 8, 12"
+    },
+    {
+      "size": "zip tie",
+      "length": "300 mm (12 in) round a 66 mm link",
+      "count": 2,
+      "width": "2.5 to 3.6 mm",
+      "where": "grooves under the bays, 4.0 x 1.8 mm"
+    }
+  ],
+  "print": {
+    "material": "PAHT-CF on the H2D, like the other arm parts",
+    "supports": "none",
+    "base": "floor down, as modelled: nut slots and groove roofs bridge 4.3 mm or less, wall vents are pointed",
+    "lid": "top face down: the lip and tongues grow upward",
+    "clamps": "flat face down, ridge up (both bars in one STL)",
+    "downward faces off the bed, by part": {
+      "base": {
+        "faces": 10,
+        "widest bridge": 4.3,
+        "list": [
+          {
+            "z": 1.8,
+            "size": [
+              4.0,
+              30.32
+            ]
+          },
+          {
+            "z": 1.8,
+            "size": [
+              4.0,
+              30.32
+            ]
+          },
+          {
+            "z": 2.23,
+            "size": [
+              4.3,
+              4.97
+            ]
+          },
+          {
+            "z": 2.23,
+            "size": [
+              4.3,
+              4.97
+            ]
+          },
+          {
+            "z": 5.0,
+            "size": [
+              7.38,
+              4.3
+            ]
+          },
+          {
+            "z": 5.0,
+            "size": [
+              7.38,
+              4.3
+            ]
+          },
+          {
+            "z": 5.0,
+            "size": [
+              7.38,
+              4.3
+            ]
+          },
+          {
+            "z": 5.0,
+            "size": [
+              7.38,
+              4.3
+            ]
+          },
+          {
+            "z": 11.78,
+            "size": [
+              4.3,
+              7.14
+            ]
+          },
+          {
+            "z": 11.78,
+            "size": [
+              4.3,
+              7.14
+            ]
+          }
+        ]
+      },
+      "lid": {
+        "faces": 0,
+        "widest bridge": 0.0,
+        "list": []
+      },
+      "clamp bar": {
+        "faces": 0,
+        "widest bridge": 0.0,
+        "list": []
+      }
+    }
+  },
+  "placement": {
+    "pod (mm)": {
+      "L": 48.58,
+      "W": 30.32,
+      "H": 15.675,
+      "H with lid screw heads": 17.275
+    },
+    "gripper model": "\u00d857 cylinder proxy, y 14.48 to 64.98 (AgileX STEP not used)",
+    "behind the collar, base on the plate's inner face (x = 27)": {
+      "room along y, collar's back face (46.0) to the J6 flange face (64.98)": 18.98,
+      "pod's narrower base side": 30.32,
+      "fits": false,
+      "short by": 11.34,
+      "note": "even the bare board, its 17.78 mm side along y, leaves 1.2 mm for walls"
+    },
+    "behind the collar, pod's height along y (best case)": {
+      "orientation": "length along x",
+      "fits within the carrier's outline": false,
+      "overhang beyond the carrier's ends (z -42.08 / 45.92)": 15.85,
+      "pod extent x, y, z": [
+        [
+          -21.6,
+          27.0
+        ],
+        [
+          46.5,
+          63.8
+        ],
+        [
+          31.5,
+          61.8
+        ]
+      ],
+      "overlap_mm3": {
+        "gripper body": 0.0,
+        "carrier": 0.0,
+        "bracket": 0.0,
+        "pod": 0.0,
+        "pi5": 0.0,
+        "pi_spacers": 0.0,
+        "hq_mount": 0.0,
+        "hq_lens": 0.0,
+        "cm_module": 0.0,
+        "behind the J6 flange face": 0.0,
+        "Active Cooler intake (10 mm over the fan)": 0.0,
+        "clamp-screw access channels": 0.0
+      },
+      "gap_mm": {
+        "gripper body": 1.03,
+        "carrier": 0.0,
+        "bracket": 0.5,
+        "pod": 20.66,
+        "pi5": 9.0,
+        "pi_spacers": 9.45,
+        "hq_mount": 36.47,
+        "hq_lens": 48.35,
+        "cm_module": 53.23,
+        "Active Cooler intake (10 mm over the fan)": 27.11,
+        "clamp-screw access channels": 4.75
+      },
+      "note": "its only face on the carrier would be its +X end (the outlet clamp) against the plate, so it would also need a new bracket off the carrier's end"
+    },
+    "between the ear gussets and the plate, above or below the web": {
+      "cross-section": "x + |z - 1.92| >= 45.09 (gusset), x <= 27.0 (plate), |z - 1.92| from 24.0 (web) to 44.0 (plate's end); y from 15 to 46",
+      "largest box there, width along x + height along z": "<= 25.91",
+      "pod's two smallest sides added": 46.0,
+      "fits": false,
+      "also": "the four clamp-screw access channels (\u00d86.5 at |z - 1.92| = 38.65, y = 22 and 38.5) cross it"
+    },
+    "result": "No room on the carrier without changing it. The pocket behind the collar is 18.98 mm deep along y and the pod's base is 30.32 mm wide; turned on its side the pod clears everything only if it sticks 15.9 mm past the carrier's end (above or below) on a new bracket. The gusset pockets are far too small. So it rides on the arm side of the J6 service loop, zip-tied to the link."
+  },
+  "params": {
+    "board_x": 17.78,
+    "board_y": 20.32,
+    "pcb_t": 1.575,
+    "top_h": 6.1,
+    "bot_h": 1.1,
+    "holes": [
+      [
+        2.159,
+        2.159
+      ],
+      [
+        15.621,
+        18.161
+      ]
+    ],
+    "pin_y": 1.27,
+    "pins": [
+      [
+        "EN",
+        6.35
+      ],
+      [
+        "VIN",
+        8.89
+      ],
+      [
+        "GND in",
+        11.43
+      ],
+      [
+        "GND out",
+        13.97
+      ],
+      [
+        "VOUT",
+        16.51
+      ]
+    ],
+    "pg": [
+      6.35,
+      3.81
+    ],
+    "wall": 2.0,
+    "floor": 2.0,
+    "lid_t": 2.0,
+    "standoff_h": 3.0,
+    "standoff_d": 5.0,
+    "standoff_base_d": 6.2,
+    "gutter": 5.0,
+    "side_c": 1.0,
+    "end_c": 1.0,
+    "lid_c": 1.0,
+    "bay": 4.6,
+    "bay_floor": 3.4,
+    "corner_r": 2.5,
+    "edge_ch": 0.6,
+    "ch_y": -4.5,
+    "ch_w": 6.4,
+    "ch_floor": 2.2,
+    "rib_h": 0.6,
+    "rib_pitch": 2.0,
+    "gap_min": 0.8,
+    "gap_max": 5.6,
+    "bar_w": 6.0,
+    "bar_t": 2.2,
+    "bar_len": 17.6,
+    "ridge_w": 5.6,
+    "clamp_s": 6.4,
+    "pocket_c": 0.3,
+    "outer_wall": 1.6,
+    "inner_wall": 1.6,
+    "m2_clear_d": 2.4,
+    "m2_nut_af": 4.3,
+    "m2_nut_h": 1.6,
+    "m2_slot_h": 1.9,
+    "m25_clear_d": 2.8,
+    "board_screw_len": 6.0,
+    "clamp_screw_len": 8.0,
+    "lid_screw_len": 6.0,
+    "lid_screw_y": 10.5,
+    "tie_w": 4.0,
+    "tie_d": 1.8,
+    "tie_in": 0.6,
+    "vent_w": 1.6,
+    "lid_vents": 6,
+    "wall_vents": 5
+  }
+}

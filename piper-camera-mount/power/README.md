@@ -10,7 +10,368 @@ A lab Pi 5 has already lost its USB-C socket to a yanked cable
 ([#234](https://github.com/vertical-cloud-lab/byu-vcl/pull/234#issuecomment-5841723129), the CubXL
 Pi). So besides getting power up the arm, the socket must never be what takes the pull.
 
+## Parts for the 12 V route: a Mean Well supply, the cord, the pigtail, the housing (28 November 2026, second pass)
+
+sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) for the four things
+the first pass (next section) left open: a Mean Well 12 V supply from DigiKey or Mouser, the gauge of
+the 12 V cord, a USB-C pigtail, and the housing. Prices and stock were read on 28 November, 22:26 to
+22:58 UTC ([`shopping_2026-11-28_meanwell.json`](shopping_2026-11-28_meanwell.json)).
+
+**Buy a Mean Well GST36U12-P1J in place of Pololu's 12 V adapter (#1774).** It has the same rating,
+costs $6.75 less, and Mean Well publishes its cord.
+
+| Supply | Output | DC cord, from Mean Well's datasheet | DigiKey | Mouser |
+|---|---|---|---|---|
+| **[GST36U12-P1J](https://www.meanwell.com/Upload/PDF/GST36U/GST36U-SPEC.PDF)** | 12 V 3 A, 36 W, wall plug | 1.0 m of UL2468 16 AWG | 1866-2135-ND, $15.20, 120 in stock | 709-GST36U12-P1J, $15.20, none in stock |
+| [GST25U12-P1J](https://www.meanwell.com/Upload/PDF/GST25U/GST25U-SPEC.PDF) | 12 V 2.08 A, 25 W, wall plug | 1.0 m of UL2468 16 AWG | 1866-2113-ND, $14.30, 626 in stock | 709-GST25U12-P1J, $14.30, 194 in stock |
+| [GST40A12-P1J](https://www.meanwell.com/Upload/PDF/GST40A/GST40A-SPEC.PDF) | 12 V 3.34 A, 40 W, desktop brick with a C14 inlet | 1.0 m of UL1185 16 AWG | 1866-2141-ND, $17.90, 880 in stock | 709-GST40A12-P1J, $17.90, 1,836 in stock |
+| Pololu #1774, for comparison | 12 V 3 A, 36 W, wall plug | 1.5 m, gauge not given | | (Pololu: $21.95) |
+
+- **Any of the three is enough for the D36V28F5.** It gives about 4 A at 5 V from 12 V, which
+  takes 1.8 A from the supply, so even the 25 W GST25U12-P1J covers it. That one is in stock at both
+  distributors. For the D42V55F5 (up to 5 A at the Pi, about 27 W from 12 V), take the 36 W or the
+  40 W. The 40 W needs a mains cord with a C13 plug, the usual computer kind.
+- **Their cords are 1.0 m, half a metre shorter than Pololu's,** so the lead up the arm becomes
+  2.5 m rather than 2 m. The tables below already use 2.5 m.
+- **All three have Mean Well's P1J plug** (5.5 × 2.1 mm, centre positive), which fits Pololu's
+  barrel-jack terminal block (#2449).
+
+**The 12 V cord's gauge doesn't matter.** At 12 V the cord carries only about 1.3 A for the Pi's
+2.5 A. From [`voltage_drop.py`](voltage_drop.py), with the lead up the arm at its longest (2.5 m of
+22 AWG), the regulator sees at least 10.7 V even if Pololu's cord were 28 AWG. It needs 6.3 V.
+
+| 12 V cord + 2.5 m lead (22 AWG): volts at the regulator | at 1.5 A | at 2.0 A | at 2.5 A |
+|---|---|---|---|
+| Pololu #1774, 1.5 m cord, if 18 AWG | 11.73 V | 11.64 V | 11.54 V |
+| Pololu #1774, 1.5 m cord, if 22 AWG (as assumed before) | 11.66 V | 11.54 V | 11.42 V |
+| Pololu #1774, 1.5 m cord, if 26 AWG | 11.46 V | 11.27 V | 11.07 V |
+| Pololu #1774, 1.5 m cord, if 28 AWG | 11.27 V | 11.00 V | 10.72 V |
+| Mean Well GST36U12-P1J, GST25U12-P1J or GST40A12-P1J (1.0 m of 16 AWG) | 11.76 V | 11.68 V | 11.59 V |
+
+- **Pololu's adapter is an MLF-E021203000CU**, according to the label in Pololu's own photo (MLF, UL
+  file E245650, Level VI). No datasheet for that model turned up, and the gauge printed along the cord
+  is too small to read in the photo. Anyone with the adapter can read it off the cord.
+
+**The pigtail: an [Adafruit 4473](https://www.adafruit.com/product/4473).** It's a 0.3 m USB-A to
+USB-C cable. Cut off the A end, solder red (VBUS) to the regulator's VOUT and black to GND, and trim
+the white and green data wires. The housing has no room on the carrier and rides on the arm side of
+J6 (below), so the pigtail has to cross the J6 service loop. Keep all 30 cm of it.
+
+- **Why this one:** its molded C plug has its own strain-relief boot, and its round 4.5 mm jacket
+  suits the housing's clamp. As an A-to-C cable, its C plug holds the 56 kΩ pull-up that tells the
+  Pi a plain 5 V source is attached.
+- **Where:** DigiKey 1528-4473-ND ($3.95, 2,252 in stock), Mouser 485-4473 ($3.95, 454), or Adafruit
+  ($3.95).
+- **Its power wires are 24 AWG,** thinner than the 20 AWG assumed in the first pass. Volts at the Pi
+  from a D36V28F5 (5 V ±4 %), with the lowest unit in its tolerance in brackets:
+
+  | Pigtail | at 1.5 A | at 2.0 A | at 2.5 A |
+  |---|---|---|---|
+  | 0.15 m of 20 AWG (assumed in the first pass) | 4.96 V (4.76 V) | 4.94 V (4.74 V) | 4.93 V (4.73 V) |
+  | Adafruit 4473 cut to 0.2 m (24 AWG) | 4.92 V (4.72 V) | 4.89 V (4.69 V) | 4.87 V (4.67 V) |
+  | **Adafruit 4473 whole, 0.3 m, to span the J6 loop** | **4.89 V (4.69 V)** | **4.86 V (4.66 V)** | **4.82 V (4.62 V, low)** |
+  | 0.3 m of 20 AWG on a USB-C plug | 4.94 V (4.74 V) | 4.92 V (4.72 V) | 4.90 V (4.70 V) |
+
+- **So check it on the arm.** A typical regulator leaves the Pi at about 4.82 V even at 2.5 A, but
+  one at the bottom of its tolerance would sit just under 4.63 V. Read `vcgencmd pmic_read_adc
+  EXT5V_V` during the real job (steps under "Checking it on the arm" in [The plan](#the-plan-extend-the-official-supply-24-october-2026)).
+  If it reads under about 4.7 V, swap in a 20 AWG pigtail or the 5.3 V regulator.
+
+- **For more margin from the start:** the 5.3 V regulator (D42V55F5.3) adds 0.3 V. Or build a 20 AWG
+  pigtail on Adafruit's USB-C plug breakout ([5978](https://www.adafruit.com/product/5978), $2.95), at
+  the cost of a rigid board in the Pi's socket. Its 5.1 kΩ on CC1 is a sink's resistor rather than a
+  source's pull-up, so the Pi would see no source attached, though VBUS still powers it.
+- **Like any non-PD supply,** either way the Pi caps its USB ports at 600 mA, as the first pass said.
+- **No plain USB-C-to-wire-leads assembly turned up at DigiKey or Mouser.** Octopart's keyword search
+  sent those queries to other categories, and both distributors' own sites refused the browser (below).
+
+**The housing: inline on the lead, on the arm rather than the carrier**
+([`cad/regulator_housing.py`](../cad/regulator_housing.py)).
+
+![The regulator housing, closed and exploded](../renders/regulator_housing.png)
+
+- **What it is:** a 48.6 × 30.3 × 15.7 mm box in PAHT-CF, built around Pololu's own STEP of the
+  D36V28F5. The STEP is fetched into `cad/.cache/` at run time with a pinned sha256, like AgileX's
+  gripper, and none of it goes into the exports. The 12 V lead comes in at one end next to VIN, and
+  the pigtail leaves at the other next to VOUT. A 5 mm gutter along the board's pin edge takes the
+  solder joints.
+- **The board** sits on two 3 mm standoffs, held by M2 × 6 screws into nuts trapped underneath. Its
+  lowest part is 1.9 mm off the floor, and the lid clears the tallest capacitor by 1.0 mm.
+- **Strain relief at both ends:** each cable lies in a 6.4 mm ribbed channel under a clamp bar held by
+  two M2 × 8 screws. The bar is reversible. Ridge down, it grips 0.8 to 3.2 mm (two loose 20 AWG
+  wires). Flat face down, it grips 3.2 to 5.6 mm (a 4 to 6 mm two-core lead, or the 4473's 4.5 mm
+  jacket). A pull on either cable goes into the clamp and the housing, not the solder joints. Tongues
+  on the lid close the slots over the jackets.
+- **Heat:** 1.6 mm vent slots in both side walls and six in the lid, for the regulator's roughly 1 W.
+- **Lid:** two M2 × 6 screws into side nut slots, plus a locating lip. There's no snap fit, since it
+  rides on a moving arm.
+- **Mounting:** two zip-tie grooves (4.0 × 1.8 mm) under the base for ties round the link, and two
+  M2.5 holes for screwing it to a flat face.
+- **Printing:** all three parts print without supports: the base floor down, the lid top face down,
+  and the two clamp bars flat face down. The overlap checks between the parts, the board, its wires,
+  and every screw and nut all come out at zero
+  ([`exports/regulator_housing.json`](../exports/regulator_housing.json)).
+
+| Fastener | Count | Where | In the Prototyping Lab drawer? |
+|---|---|---|---|
+| M2 × 6 pan head and nut | 2 | board | yes |
+| M2 × 6 pan head and nut | 2 | lid | yes |
+| M2 × 8 pan head and nut | 4 | clamp bars | **no:** it has 6, 12, 18 and 25 mm. A 6 is too short for the bar's travel, and a 12 stands above the lid |
+| zip tie, 2.5 to 3.6 mm wide, about 300 mm long | 2 | round the link | |
+
+- **There's no room on the carrier,** so it goes on the arm side of J6: zip-tied round the link just
+  behind the flange, with the pigtail crossing the J6 service loop. The numbers are under `placement`
+  in the JSON:
+  - Flat on the carrier plate's inner face, behind the collar: there are 19.0 mm between the collar
+    and the J6 flange face, and the housing is 30.3 mm wide. Even the bare board would leave only 1.2 mm
+    for walls.
+  - The same pocket with the housing on its side clears everything, by 1.0 mm from the gripper body, but
+    it sticks 15.9 mm out past the carrier's top or bottom edge, and only its outlet end would touch
+    the carrier. That needs a new bracket on the carrier.
+  - The triangular pockets between the collar's gussets and the plate are too small: 25.9 mm for
+    width plus height, against the housing's 46.0. The clamp-screw channels cross them too.
+- **Putting it on the gripper side instead** means adding that bracket to the carrier and reprinting
+  it. Then 12 V would cross the J6 loop instead of 5 V, and a 15 to 20 cm pigtail would do.
+- **Not checked:**
+  - whether the housing clears the arm at J5's extremes. It stands about 17 mm proud of a link about
+    66 mm across.
+  - how hard a pull the clamps hold, and how hot it gets inside.
+  - the gripper's real shape: the placement check used a plain Ø57 cylinder for the gripper body in
+    place of AgileX's STEP, which wasn't downloaded for this run. That can't change the no-fit result.
+- **To rebuild it:** `cd cad && xvfb-run -a -s "-screen 0 1920x1080x24" python regulator_housing.py`.
+
+**How the search ran** ([screenshots](search_2026-11-28_distributors.png)): headed Chrome on the
+runner, driven with xdotool (mouse moves, clicks and typed text, with no DevTools connection), with
+its traffic sent through camera Pi 2 over an SSH SOCKS tunnel capped at 300 KB/s.
+
+- **Chromium never ran on the Pi.** Its load and free memory were the same before and after, and its
+  livestream ran throughout.
+- **DigiKey's Cloudflare check never passed:** it kept reloading with a new Ray ID and offered no
+  checkbox, and I didn't try to get round it.
+- **Mouser refused searches and product pages** with its "Access Denied" page, from the runner and
+  through the Pi, with and without DevTools attached.
+- **So the DigiKey and Mouser listings above come from Octopart (through the Pi) and Findchips,**
+  which show each distributor's own stock and prices. Octopart marked the DigiKey and Mouser rows as
+  updated less than a minute earlier. Mean Well's datasheets came from meanwell.com.
+
+## Is the extension enough? Not for a busy Pi: 12 V and a Pololu step-down (28 November 2026)
+
+sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) whether the
+extension is solid, or whether the wrist needs a buck regulator, such as a Pololu in a printed
+housing, fed with 12 V or 6 V. The six AINOPE extensions on ME order 13562 should already be in the
+lab.
+
+- **The extension should be fine for streaming, but not for a busy Pi.**
+  - Streaming both cameras, the 8 GB board drew 1.5 A at most. At that, the model gives 4.78 V
+    at the Pi, 0.15 V over the 4.63 V limit, if the AINOPE's wires really are 20 AWG.
+  - Running a model or the arm's control beside the cameras takes 2 to 2.5 A. That gives
+    4.67 to 4.57 V, at the limit or under it, where the Pi throttles its CPU. Doing that work is
+    why the 8 GB board is on the wrist.
+  - Two USB-C joints flexing on a moving arm only lose margin.
+- **So yes: send 12 V up the arm and make 5 V on the carrier.** At 12 V the lead carries about
+  1.2 A for the Pi's 2.5 A, the regulator sees 11.5 V or more, and the Pi gets the regulator's own
+  output, whatever the lead does.
+- **Not 6 V.** At 6 V the lead carries about as much current as at 5 V, so it drops almost as
+  much. The regulator would see 4.8 to 5.3 V. The D36V28F5 needs 5 V plus its dropout, which
+  Pololu's graph puts at 1.0 to 1.2 V at these loads, so 6.0 to 6.2 V.
+
+From [`voltage_drop.py`](voltage_drop.py), with a 3.5 m lead of 22 AWG (the 12 V adapter's 1.5 m
+cord plus 2 m), a 30 mΩ barrel joint, an 85 % efficient regulator (Pololu's graph gives 93 %, so
+this is cautious), and a 15 cm USB-C pigtail of 20 AWG to the Pi:
+
+| Supply up 3.5 m (22 AWG) to a Pololu 5 V step-down | at 1.5 A | at 2.0 A | at 2.5 A |
+|---|---|---|---|
+| 12 V supply: volts at the regulator's input | 11.70 V | 11.59 V | 11.49 V |
+| 6 V supply: volts at the regulator's input | 5.34 V (under its minimum) | 5.07 V (under its minimum) | 4.76 V (under its minimum) |
+| 12 V, D36V28F5 (5 V ±4 %): volts at the Pi (lowest unit) | 4.96 V (4.76 V) | 4.94 V (4.74 V) | 4.93 V (4.73 V) |
+| 12 V, D42V55F5 (5 V ±3 %): volts at the Pi (lowest unit) | 4.96 V (4.81 V) | 4.94 V (4.79 V) | 4.93 V (4.78 V) |
+| 12 V, D42V55F5.3 (5.3 V ±3 %): volts at the Pi (lowest unit) | 5.26 V (5.10 V) | 5.24 V (5.08 V) | 5.23 V (5.07 V) |
+| For comparison, the 27 W supply + 2 m extension (20 AWG) | 4.78 V | 4.67 V | 4.57 V (low) |
+
+**What to buy, all from Pololu** (read on 28 November through camera Pi 2, during Pololu's Black
+Friday sale; [`shopping_2026-11-28_pololu.json`](shopping_2026-11-28_pololu.json)):
+
+| Qty | Part | Price | In stock |
+|---|---|---|---|
+| 1 | [D36V28F5, 5 V 3.2 A step-down regulator (#3782)](https://www.pololu.com/product/3782). 5.3 to 50 V in, 5 V ±4 %. At 12 V in, Pololu's graphs give about 4 A continuous and 93 % efficiency at 2.5 A. 17.8 × 20.3 × 8.8 mm, two M2 holes. Reverse-voltage, over-current and thermal protection | $23.95 | 189 |
+| 1 | [Wall power adapter, 12 V 3 A, 36 W (#1774)](https://www.pololu.com/product/1774). UL-listed, 100 to 240 V AC, 1.5 m cord, 5.5 × 2.1 mm centre-positive plug. **Second pass: buy Mean Well's GST36U12-P1J instead** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass)) | $21.95 | 1,165 |
+| 1 | [DC barrel jack to 2-pin terminal block (#2449)](https://www.pololu.com/product/2449). Takes the adapter's plug at the base of the arm; the lead up the arm goes into its screw terminals | $2.95 | 851 |
+| | **Pololu subtotal** (shipping is free in the US over $75) | **$48.85** | |
+
+Plus, from campus or the lab:
+
+- **The lead:** 2 to 2.5 m of two-core wire, 22 AWG or heavier. High-flex silicone wire suits the
+  service loops best. The ELC sells 16 to 18 AWG hookup wire at $0.13 a foot.
+- **A USB-C plug pigtail** of about 15 cm, from the regulator's VOUT and GND to the Pi. No Pololu
+  part does this. The ELC's 24-pin USB-C male breakout ($2.20) is another way to make one. **Second
+  pass: an Adafruit 4473, kept whole (30 cm) to cross the J6 loop** ([above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass)).
+
+Choices and cautions:
+
+- **For more margin, the [D42V55F5 (#5571)](https://www.pololu.com/product/5571):** 5 V ±3 %,
+  6 A, 25.4 mm square with three M2 holes, $47.95, 103 in stock. At 2.5 A it's far from its limit,
+  so it runs cooler inside a closed housing. Its [5.3 V version (#5572)](https://www.pololu.com/product/5572)
+  would put the Pi at about 5.2 V, like the official supply, but Pololu had only 4.
+- **Not the D36V50F5** (5 V 5.5 A, $44.95). It's on backorder.
+- **None of these offers USB-PD,** so the Pi assumes a 3 A supply and caps its USB ports at
+  600 mA. The CSI cameras don't use them. Leave `PSU_MAX_CURRENT` alone with the D36V28F5, since
+  3.2 A is all it gives. With a D42V55F5, `PSU_MAX_CURRENT=5000` is honest.
+- **The 24 V supply already in the BOM's optional list works with the same regulators** (they take
+  up to 50 and 60 V). At 12 V the regulator wastes less as heat.
+
+**The housing** (drawn in the second pass, [above](#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass); it doesn't fit on the carrier):
+
+- **The board:** the D36V28F5 is 17.8 × 20.3 × 8.8 mm with two Ø2.2 mm holes for M2, the D42V55F5
+  25.4 mm square with three. Take the hole positions from Pololu's dimension diagram.
+- **Heat:** about 1 W at 2.5 A from 12 V. Pololu warns the board can get hot enough to burn, so print
+  the housing in PAHT-CF like the other arm parts, not PLA, give it vent slots, and hold the board
+  on standoffs.
+- **Strain relief:** clamp the 12 V lead where it enters, so a pull loads the housing and the
+  carrier, not the solder joints. The same goes for the pigtail where it leaves, with 10 to 15 cm
+  of slack to the Pi's socket.
+- **On the carrier:** screw or zip-tie the housing beside the Pi, clear of the Active Cooler's
+  intake.
+
+**A check that needs no purchase:** when the 8 GB board is back online (it and the arm Pi were
+offline on 28 November), power it from a 27 W supply through one of the lab's AINOPE extensions,
+stream both cameras, add `stress-ng --cpu 4`, and read `vcgencmd pmic_read_adc EXT5V_V` and
+`vcgencmd get_throttled`. If it holds above about 4.75 V, the extension is enough for now. If not,
+the parts above settle it.
+
+**How the search ran:** headed Chromium on camera Pi 2's desktop, driven from the runner with
+mouse moves, clicks and typed searches, with downloads capped at 300 KB/s
+([screenshot](headed-chromium_camera-pi-2_2026-11-28.png),
+[D36V28F5 page](pololu_d36v28f5_2026-11-28.jpg)).
+
+- **Pololu loaded fine.** DigiKey answered with a Cloudflare check.
+- **Use the 8 GB board for heavier sites.** Camera Pi 2 is a 1 GB board running a livestream.
+  While DigiKey's check ran, its swap filled, so I closed Chromium after one try. The livestream
+  kept running.
+
+## The plan: extend the official supply (24 October 2026)
+
+sgbaird's call on [#10](https://github.com/vertical-cloud-lab/robot-arms/pull/10): keep Raspberry
+Pi's 27 W supply and add a USB-C extension. The 12 V and 24 V routes further down stay as the
+fallbacks if the Pi sags.
+
+**What to buy:** [AINOPE USB-C extension, 240 W, 6.6 ft (2 m), B09FDWG61C](https://www.amazon.com/dp/B09FDWG61C),
+$8.99, in stock on 24 October ([`shopping_2026-10-24.json`](shopping_2026-10-24.json)).
+
+- **It's rated 5 A** (48 V / 5 A), which is the most the supply can push. It's male to female with
+  all 24 pins, so the CC line carries the supply's 5.1 V / 5 A USB-PD offer through to the Pi.
+- **Reach:** with the supply's 1.2 m lead, 3.2 m. It has 4.7 stars from 33,714 ratings (model H338-2M).
+- **Shorter, if the supply can plug in nearer the arm:** [Faracent 240 W, 5 ft (1.5 m), B0BX34WY6W](https://www.amazon.com/dp/B0BX34WY6W)
+  ($12.23) or [Cable Matters USB4 240 W, 3.3 ft (1 m), B0CNY9NJ4B](https://www.amazon.com/dp/B0CNY9NJ4B)
+  ($13.99). Each metre less gives the Pi about 0.1 V more at 1.5 A.
+- **Not** the UGREEN 30205: its title says 100 W, but its spec table says 3 A.
+- **Distributors:** Tripp Lite's USB-C extensions (the U421 series) are 3 A / 60 W parts, and Adafruit's
+  2 m one (5216, also at DigiKey) lists 31/32 AWG wire and no current rating, so neither.
+- **McMaster-Carr** turned up no plain USB-C extension: a search of its site found only active USB
+  extenders (a transmitter and a receiver). Its catalogue pages need JavaScript, so I couldn't read
+  part numbers from it.
+- **No listing gives the gauge of the power wires**, so the voltages below assume 20 AWG.
+
+**The draw, measured on the 8 GB board** ([`measured_2026-10-24.json`](measured_2026-10-24.json)).
+Camera Pi 1 has the HQ Camera and the Camera Module 3 Wide. Both ran for 30 s, encoding H.264 in
+software at 30 fps (2028 × 1520 and 2304 × 1296), with the output thrown away.
+
+- The PMIC's own rail readings went from 2.1 W idle to 4.4–5.9 W. Taking 85 % for the PMIC's
+  efficiency, that's about 0.5 A idle and 1.1 to 1.5 A streaming at the input, 1.3 A on average.
+  That's within the 1.5 A this page has always used.
+- Robot control or vision models on the same board push it toward 2 to 2.5 A.
+
+**What it leaves at the Pi** ([`voltage_drop.py`](voltage_drop.py)): the official supply at 5.1 V
+plus one 240 W extension.
+
+| Official 27 W supply + one 240 W extension (20 AWG) | at 1.5 A | at 2.0 A | at 2.5 A |
+|---|---|---|---|
+| 1 m extension, 2.2 m in all | 4.88 V | 4.81 V | 4.73 V |
+| 1.5 m extension, 2.7 m in all | 4.83 V | 4.74 V | 4.65 V |
+| 2 m extension, 3.2 m in all | 4.78 V | 4.67 V | 4.57 V (low) |
+| 3 m extension, 4.2 m in all | 4.68 V | 4.54 V (low) | 4.40 V (low) |
+
+- **Streaming two cameras, the 2 m extension leaves 4.78 V,** 0.15 V above the 4.63 V limit. At a
+  busier 2.5 A it goes under, and only the 1 m one keeps a clear margin.
+- **The 27 W supplies on the arm Pi and camera Pi 2 read 5.12 to 5.15 V at the Pi, idle,** a little
+  above the 5.1 V the model uses.
+
+**The 8 GB board isn't on a 27 W supply now.** Camera Pi 1's supply offers no USB-PD, so the Pi
+assumes 3 A. It has flagged under-voltage since this boot (`throttled=0x50000`), and in the test it
+sagged to 4.67–4.82 V, which is no better than the extension should give. The arm Pi and camera Pi 2
+are on Raspberry Pi 27 W supplies (PD vendor 0x2e8a, offering 5.1 V / 5 A). Move the 8 GB board to
+one of the lab's 27 W supplies now, without waiting for the extension.
+
+**Which board rides on the wrist** (sgbaird, 24 October): the 8 GB, or else the 8 GB goes on
+whichever camera Pi streams and controls the arm. Either way the 8 GB board does the most work, so
+it's the one the extension has to carry. Swapping SD cards between boards is fine: the hostname,
+Tailscale identity and logins live on the card, so the role moves with the card and the RAM stays
+with the board.
+
+**Checking it on the arm:**
+
+1. Plug the extension between the 27 W supply's lead and the Pi, with the lead clamped to the
+   carrier ([below](#stopping-a-yank-from-reaching-the-socket)).
+2. Check that the Pi still sees 5 A: `od -An -tu4 --endian=big /proc/device-tree/chosen/power/max_current`
+   should print 5000. It prints 3000 if the extension drops the PD offer.
+3. Stream both cameras, run the real job, and read `vcgencmd pmic_read_adc EXT5V_V` and
+   `vcgencmd get_throttled`. Above about 4.7 V, with bits 0 and 16 clear after a fresh boot, it's
+   fine.
+4. If not, keep the supply and the extension and add the PD step-down board
+   ([below](#supplies-not-made-by-raspberry-pi-8-october-2026)): it asks the same supply for 12 V
+   and makes 5 V on the carrier.
+
+## A supply with a longer lead instead? (24 October 2026)
+
+sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) whether a different
+supply with a longer cable could do it. At 5 V, no. A third search through camera Pi 2 ran 17
+Amazon searches (360 results), opened 10 product pages, and checked PiShop.us, Adafruit, SparkFun
+and Vilros. DigiKey, Mouser, Newark, Jameco and Micro Center answered 403 to the Pi. The results
+are in [`shopping_2026-10-24_long-leads.json`](shopping_2026-10-24_long-leads.json).
+
+- **Every supply that gives 5 V at 3 A or more has a captive lead of 1.5 m at most.**
+  - Pi 5 supplies (5.1 V / 5 A): Raspberry Pi's 45 W has 1.5 m of 17 AWG, Argon's 27 W 1.5 m,
+    TRASKIT's 59 in and Vilros's 27 W 5 ft. The others that give a length are 1.2 m.
+  - Vilros's own page says its cable is attached, which answers the question left open on
+    8 October. No Pi 5 listing describes a USB-C socket that would take a longer cable.
+  - Pi 4 supplies (3 to 4 A) are no longer: CanaKit's 3.5 A has 5 ft of 18 AWG, and Adafruit's
+    5 V / 4 A has 1.5 m of 20 AWG.
+- **Everything with a lead of 8 ft or more gives 3 A or less at 5 V.**
+  - The 10 ft and 16 ft 5 V adapters are 1 to 2 A, for security cameras.
+  - JSAUX's 45 W Steam Deck charger ([B0BHYN49SV](https://www.amazon.com/dp/B0BHYN49SV), $25.99)
+    has a 10 ft captive cable, but its 5 V profile is 3 A.
+  - Phone and laptop chargers sold with 10 or 15 ft cables give 5 V at 3 A at most. That's the "any
+    PD charger" row [below](#why-not-a-usb-c-extension).
+
+What the longer leads would leave at the Pi ([`voltage_drop.py`](voltage_drop.py), same model):
+
+| Supply and lead | Reach | at 1.5 A | at 2.0 A | at 2.5 A |
+|---|---|---|---|---|
+| Raspberry Pi 27 W (1.2 m, 17 AWG) + 2 m extension: the plan | 3.2 m | 4.78 V | 4.67 V | 4.57 V (low) |
+| Raspberry Pi 45 W (1.5 m, 17 AWG) + 1.5 m extension | 3.0 m | 4.81 V | 4.72 V | 4.62 V (low) |
+| Raspberry Pi 45 W (1.5 m, 17 AWG) + 2 m extension | 3.5 m | 4.77 V | 4.65 V | 4.54 V (low) |
+| iUniker 5.25 V / 4 A (1.5 m, if 18 AWG) + 2 m extension | 3.5 m | 4.90 V | 4.78 V | 4.66 V |
+| JSAUX 45 W, its own 10 ft lead at 5 V / 3 A (if 20 AWG), no extension | 3.05 m | 4.67 V | 4.55 V (low) | 4.44 V (low) |
+
+- **If 3.2 m turns out short, use Raspberry Pi's 45 W supply** (SC1731): $16.95 and in stock at
+  [PiShop.us](https://www.pishop.us/product/raspberry-pi-45w-usb-c-power-supply-white/), $16.50
+  and in stock at [Adafruit](https://www.adafruit.com/product/6320). It makes the same 5.1 V / 5 A
+  PD offer as the 27 W, on a lead 0.3 m longer and just as thick. With the same 2 m extension it
+  reaches 3.5 m, the far end of the run, and leaves the Pi what the 27 W does at 3.2 m. It adds
+  reach, not margin.
+- **A longer lead can't add margin on its own.** Each metre of 20 AWG costs about 0.1 V at 1.5 A,
+  so the Pi only gets more if the supply starts higher. The iUniker's 5.25 V (its 8 October
+  listing) does that, but it has no PD, so the Pi assumes 3 A. It's already in the BOM as the other
+  cheap test.
+- **The JSAUX's single 10 ft cable is worse than the extension.** A charger's 5 V profile is
+  nominally 5.0 V, not 5.1 V, and no listing gives the wire, so 20 AWG is the best case.
+- **One cable with real margin means sending more than 5 V:** 12 V over USB-C to the PD step-down
+  board, 24 V to a buck converter, or PoE ([below](#what-people-do-instead-send-a-higher-voltage-and-convert-at-the-pi)).
+
 ## Why not a USB-C extension
+
+The background from 27 September and 8 October, and the reason the plan above gets checked on the
+arm.
+
 
 - **At 5 V, every milliohm counts.** The Pi 5 flags under-voltage below **4.63 V**, measured after
   its input fuse. A 5.1 V supply leaves 0.47 V for everything between the supply and the board.

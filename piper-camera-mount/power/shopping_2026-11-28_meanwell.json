@@ -1,0 +1,190 @@
+{
+ "fetched": "2026-11-28, 22:26 to 22:58 UTC",
+ "how": "Headed Google Chrome 158 on an Xvfb display on the GitHub runner, driven with xdotool: mouse moves along curved paths, clicks and typed text, with no DevTools connection (a first Mouser try used Playwright over DevTools and was refused the same way). For DigiKey, Mouser and Octopart the browser's traffic went out through camera Pi 2 over an SSH SOCKS tunnel, capped at 300 KB/s down and 100 KB/s up by a relay on the runner, so Chromium never ran on the 1 GB Pi. Findchips, Adafruit, Pololu and Mean Well were reached from the runner directly. Page text was copied with Ctrl+A / Ctrl+C; prices and stock were read from the pages and screenshots.",
+ "pi_side_effects": "Camera Pi 2 only forwarded the tunnel (tailscaled's SSH server). Before: load 1.94, 395 MB available, 373 MB swap used. After: load 2.02, 402 MB available, 377 MB swap used. Its livestream (rpicam-vid and picam-stream/device.py) ran throughout. Nothing on it was changed.",
+ "blocked": {
+  "digikey.com": "403 to the runner. Through camera Pi 2, Cloudflare's 'Performing security verification' page reloaded with a new Ray ID instead of passing; it offered no checkbox, and no attempt was made to get round it.",
+  "mouser.com": "The home page loads, but a search ('Mean Well 12V adapter') and a product page (/ProductDetail/MEAN-WELL/GST36A12-P1J) both returned Mouser's 'Access Denied' page, from the runner and through camera Pi 2, with and without DevTools attached."
+ },
+ "distributor_listings_via_octopart": {
+  "source": "octopart.com search pages, through camera Pi 2; each row showed 'updated <1m' for DigiKey and Mouser",
+  "GST25U12-P1J": {
+   "digikey": {
+    "sku": "1866-2113-ND",
+    "stock": 626,
+    "usd": {
+     "1": 14.3,
+     "10": 13.0,
+     "100": 12.6
+    },
+    "package": "Box"
+   },
+   "mouser": {
+    "sku": "709-GST25U12-P1J",
+    "stock": 194,
+    "usd": {
+     "1": 14.3,
+     "10": 13.0,
+     "100": 12.59
+    }
+   }
+  },
+  "GST40A12-P1J": {
+   "digikey": {
+    "sku": "1866-2141-ND",
+    "stock": 880,
+    "usd": {
+     "1": 17.9,
+     "10": 16.3,
+     "100": 15.8
+    },
+    "package": "Box"
+   },
+   "mouser": {
+    "sku": "709-GST40A12-P1J",
+    "stock": 1836,
+    "usd": {
+     "1": 17.9,
+     "10": 16.3,
+     "100": 15.79
+    }
+   }
+  },
+  "Adafruit 4473": {
+   "digikey": {
+    "sku": "1528-4473-ND",
+    "stock": 2252,
+    "usd": {
+     "1": 3.95
+    }
+   },
+   "mouser": {
+    "sku": "485-4473",
+    "stock": 454,
+    "usd": {
+     "1": 3.95
+    }
+   }
+  },
+  "GST36U12-P1J": {
+   "digikey": {
+    "sku": "1866-2135-ND",
+    "stock": 120,
+    "usd": {
+     "1": 15.2,
+     "10": 13.8,
+     "100": 13.4
+    },
+    "package": "Box"
+   },
+   "mouser": "not in Octopart's list for this part; see Findchips"
+  }
+ },
+ "mouser_listings_via_findchips": {
+  "source": "findchips.com search pages, from the runner (Findchips does not list DigiKey)",
+  "GST25U12-P1J": {
+   "sku": "709-GST25U12-P1J",
+   "stock": 194,
+   "usd": {
+    "1": 14.3,
+    "5": 13.6,
+    "10": 13.0
+   },
+   "description": "Wall Mount AC Adapters 25W 12V 2.08A Level VI USA plug"
+  },
+  "GST25U15-P1J": {
+   "sku": "709-GST25U15-P1J",
+   "stock": 24,
+   "usd": {
+    "1": 14.3
+   }
+  },
+  "GST40A12-P1J": {
+   "sku": "709-GST40A12-P1J",
+   "stock": 1841,
+   "usd": {
+    "1": 17.9,
+    "5": 17.0,
+    "10": 16.3
+   },
+   "description": "Desktop AC Adapters 40W 12V 3.34A Level VI 2.1x5.5plug"
+  },
+  "GST60A12-P1J": {
+   "sku": "709-GST60A12-P1J",
+   "stock": 3406,
+   "usd": {
+    "1": 19.4,
+    "5": 18.5,
+    "10": 17.6
+   },
+   "description": "Desktop AC Adapters 60W 12V 5A Level VI 2.1x5.5plug"
+  },
+  "GST36U12-P1J": {
+   "sku": "709-GST36U12-P1J",
+   "stock": 0,
+   "usd": {
+    "1": 15.2,
+    "5": 14.5,
+    "10": 13.8
+   },
+   "description": "Wall Mount AC Adapters 36W 12V 3A Level VI USA plug",
+   "note": "'Order Now', none in stock"
+  }
+ },
+ "mean_well_datasheets": {
+  "GST36U12-P1J": {
+   "output": "12 V, 3 A, 36 W",
+   "form": "wall plug, US blades",
+   "size_mm": "79 x 54 x 33",
+   "dc_cord": "UL2468 16AWG, 1000 +/- 50 mm",
+   "plug": "P1J: 5.5 x 2.1 mm, centre positive"
+  },
+  "source": "meanwell.com/Upload/PDF/<series>/<series>-SPEC.PDF, fetched from the runner; cable tables on p. 4",
+  "GST25U12-P1J": {
+   "output": "12 V, 2.08 A, 25 W",
+   "form": "wall plug, US blades",
+   "size_mm": "79 x 54 x 33",
+   "dc_cord": "UL2468 16AWG, 1000 +/- 50 mm (5 to 12 V models)",
+   "plug": "P1J: 5.5 x 2.1 mm, centre positive"
+  },
+  "GST25U15-P1J and higher voltages": {
+   "dc_cord": "UL1185 18AWG, 1800 +/- 50 mm (15 to 48 V models)"
+  },
+  "GST18U12-P1J": {
+   "output": "12 V, 1.5 A, 18 W (too little)",
+   "dc_cord": "UL1185 16AWG, 1200 +/- 50 mm"
+  },
+  "GST40A12-P1J": {
+   "output": "12 V, 3.34 A, 40 W",
+   "form": "desktop, IEC 320-C14 inlet (needs a mains cord)",
+   "size_mm": "125 x 50 x 31.5",
+   "dc_cord": "UL1185 16AWG, 1000 +/- 50 mm (5 to 15 V models)"
+  },
+  "GST60A12-P1J": {
+   "output": "12 V, 5 A, 60 W",
+   "form": "desktop",
+   "dc_cord": "UL1185 16AWG, 1000 +/- 50 mm (12 to 15 V)"
+  },
+  "GE24I12-P1J": {
+   "output": "12 V, 2 A, 24 W",
+   "form": "wall plug, interchangeable blades",
+   "dc_cord": "AWM2468 16AWG, 1000 +/- 50 mm (5 to 12 V)"
+  },
+  "GS25U12-P1J": {
+   "output": "12 V, 25 W (older GS series, UL60950-1)",
+   "dc_cord": "UL1185 16AWG, 1230 +/- 50 mm"
+  },
+  "not_found": "No GST36A or NGE30U/NGE24U datasheet at that URL pattern (404)"
+ },
+ "pololu_1774_cord": {
+  "label": "Pololu's photo of the label (picture 0J11688): 'MLF AC Adapter, MODEL: MLF-E021203000CU, INPUT 100-240V~ 50/60Hz 1.5A max, OUTPUT 12V 3A, Pololu#0J13555', Level VI, cULus listed I.T.E. power supply, file E245650",
+  "gauge": "Not published by Pololu, and no datasheet for MLF-E021203000CU turned up in a web search. The cord's printed marking is too small to read in Pololu's 1200-pixel photo. Reading it off the cord in the lab settles it."
+ },
+ "pigtail": {
+  "pick": "Adafruit 4473: USB Type A to Type C cable, 0.3 m, cut at the A end",
+  "adafruit_page": "adafruit.com/product/4473, read from the runner: $3.95, in stock; 'Diameter: 4.5mm', '28AWG data wires and 24AWG power wires'; 'The cable has built in resistors to force it to 5V power'",
+  "why": "A molded C plug with its own strain-relief boot on a round 4.5 mm jacket that the housing can clamp. Being an A-to-C cable, its C plug holds the 56 kOhm pull-up from CC to VBUS that marks a plain 5 V source, so the Pi sees a source attached. Only VBUS (red) and GND (black) are used; the data pair is cut back.",
+  "alternative": "Adafruit 5978, USB Type C plug breakout, $2.95, in stock, 24.1 x 14.3 x 3.1 mm: lets the pigtail be 20 AWG of our own, but it is a rigid board at the Pi's socket (Adafruit: 'will not survive purposeful bending'), and its one 5.1 kOhm resistor on CC1 is a sink's pull-down, not a source's pull-up.",
+  "not_found": "No plain USB-C-plug-to-wire-leads assembly at DigiKey or Mouser turned up through Octopart's keyword search, which sends such queries to other categories."
+ }
+}
