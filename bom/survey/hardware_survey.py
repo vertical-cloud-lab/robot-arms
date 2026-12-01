@@ -62,6 +62,8 @@ EXCLUDE = re.compile(
     r"|(^|/)(results|data_log|optical|SEM)(/|$)"  # run data, not hardware docs
     r"|^bom/",  # this survey's own output, when robot-arms is scanned
 )
+# Pi hostnames and tailnet addresses never go into examples.md (see CLAUDE.md).
+HOSTLIKE = re.compile(r"rpi-5-[a-z0-9]{4}|[\w.-]+\.ts\.net|\b100\.\d+\.\d+\.\d+\b")
 MAX_BYTES = 300_000  # bigger files are data dumps (run logs, results JSON)
 
 I = re.IGNORECASE
@@ -376,7 +378,7 @@ def main() -> None:
         for iid, _cat, label, _rx in compiled:
             fh.write(f"## {label} (`{iid}`)\n\n")
             for ex in examples[iid] or ["(no file matches)"]:
-                ex = ex.replace("|", "\\|")
+                ex = HOSTLIKE.sub("<host>", ex).replace("|", "\\|")
                 fh.write(f"- {ex}\n")
             fh.write("\n")
     print(f"wrote {len(rows)} items to {args.out}")
