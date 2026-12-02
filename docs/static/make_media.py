@@ -56,6 +56,8 @@ GH = [
     ("camera_refit", "robot-arms", "e258e11", "docs/issue-19/test1-2026-10-16-shelf-to-start/camera_refit.json"),
     # The fourth parking run of #54, 50 Hz joint angles and currents
     ("park_run4", "robot-arms", "56eef28", "PiPER Sandbox Scripts/runs/2026-10-30_issue54_run3/run4_trace.csv"),
+    # The prototyping cell as a concept, with MuJoCo physics (#94, #95)
+    ("station_concept", "robot-arms", "59f17f6", "bom/station-concept/station_concept.gif"),
 ]
 
 # Images attached to public issue comments: key -> URL
@@ -180,6 +182,9 @@ def build():
     # Auger swap with the finger fixture (render, custom fingers, tilt-lock slider), 7.14 fps GIF.
     x264(src("auger_swap_cf"), VID / "auger_swap.mp4", "scale=960:-2:flags=lanczos", crf=24, fps=15)
     poster(VID / "auger_swap.mp4", IMG / "auger_swap.jpg", 19)
+    # The prototyping cell (simulation, 10 fps GIF, 71.5 s).
+    x264(src("station_concept"), VID / "prototyping_cell.mp4", "scale=768:-2:flags=lanczos", crf=25, fps=10)
+    poster(VID / "prototyping_cell.mp4", IMG / "prototyping_cell.jpg", 36)
     # Generative prototyping of the wrist-camera mount: the assembly steps (render).
     x264(src("mount_steps"), VID / "camera_mount_assembly.mp4", "scale=760:-2:flags=lanczos", crf=24, fps=15)
     poster(VID / "camera_mount_assembly.mp4", IMG / "camera_mount_assembly.jpg", 40)

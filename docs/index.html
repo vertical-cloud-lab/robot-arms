@@ -434,7 +434,7 @@
       <figcaption><b>The same swap in the physics twin.</b> In MuJoCo, the arm peels the installed auger out of its two clips (18.0 and 16.7&nbsp;N), parks it, and rolls a second one in (18.1 and 19.1&nbsp;N), seated within 0.24&nbsp;mm with its gear meshing; the clip model had predicted 17.9&nbsp;N. The simulation also caught a design problem: a closed collar around the tube can't let the auger out, so the real collar needs an open top or a hinge (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77#issuecomment-6873360279">#77</a>).</figcaption>
     </figure>
     <div class="prose lead">
-      <p>People still redesign what the agents make. Two screen recordings on the lab's channel show it: a student <a href="https://youtu.be/9xfo0sK6lpc">redesigning an agent-made tap collar</a> in CAD, and <a href="https://youtu.be/iHHqM0oNW2M">re-dimensioning the auger bracket</a> so the auger comes out more easily (2 Dec 2026). An agent has also tried the swap in simulation, following Apple's AMP1 prompt in Apple's harness on a simulated PiPER. It succeeded in 4 of 7 episodes across print removal, the auger swap (1 of 2) and loading the atomizer's charge cups, and it showed that the atomizer's lid latch and collection cup are too heavy for an arm rated at 1.5&nbsp;kg. Nothing from it has run on the real arm (<a href="https://youtu.be/sYAtdW0rxBI">video</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87#issuecomment-7237740571">#87</a>).</p>
+      <p>People still redesign what the agents make. Two screen recordings on the lab's channel show it: a student <a href="https://youtu.be/9xfo0sK6lpc">redesigning an agent-made tap collar</a> in CAD, and <a href="https://youtu.be/iHHqM0oNW2M">re-dimensioning the auger bracket</a> so the auger comes out more easily (2 Dec 2026). An agent has also tried the swap in simulation, following Apple's AMP1 prompt in Apple's harness on a simulated PiPER. It succeeded in 4 of 7 episodes: print removal (2 of 2, both by pushing the print off), the auger swap (1 of 2) and loading the atomizer's charge cups (1 of 3). It also showed that the atomizer's lid latch, at about 100 to 200&nbsp;N, and its 6&nbsp;kg collection cup are beyond an arm rated at 1.5&nbsp;kg. Nothing from it has run on the real arm (<a href="https://youtu.be/sYAtdW0rxBI">video</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87#issuecomment-7237740571">#87</a>).</p>
     </div>
   </div>
 </section>
@@ -454,6 +454,18 @@
       </div>
       <figcaption><b>In a vertical lab, equipment is brought to the operator.</b> A mobile arm opens the atomizer and sets a charged cup on the crucible floor, in the design study's 3-D animation (a render). From the MRS talk, starting at 29:13.</figcaption>
     </figure>
+    <h3>Closer to hand: a cell that builds things</h3>
+    <div class="prose lead">
+      <p>The PI asked what the arm could do with hand tools and fasteners within reach, and automatic ordering of whatever runs out, "such as building the 25 powder dosers". The agent's first answer was a 97-line parts list drawn from nine repos and a station animated without physics (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/94">#94</a>). The PI's review named what it got wrong: the stepper motor would tip over, the arm's two wrist cameras were missing, and the PiPER has no continuous rotation. The second version answers each point, with physics, printed helpers that hold the parts, the real camera mount, and screws driven by a ratchet within J6's range (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a>).</p>
+    </div>
+    <figure>
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/prototyping_cell.jpg" width="768" height="432" aria-label="Simulation: a grey PiPER arm on a table of labelled bins and printed fixtures places a printed plate, a saddle and a small stepper motor, drives four screws with a ratchet, then reads the tags on the parts boxes">
+        <source src="static/videos/prototyping_cell.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>The prototyping cell as a concept, in simulation.</b> In MuJoCo, the PiPER, with its wrist-camera mount, builds a powder doser's motor sub-assembly: a printed saddle holds the NEMA-11 stepper at the bore's height (without it, the motor tipped 24.5&deg; in 2&nbsp;s), and four M2.5 screws go in with a bit ratchet the arm swings 40&deg; a stroke, 40 strokes a screw (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a>).
+        <details><summary>What it does and doesn't model</summary><p>The parts are free bodies with mass and friction, and the printed helpers are a nest, a saddle, a saddle rack, a ratchet holster and a screw comb. The 160 ratchet strokes take 96&nbsp;s of the 2.6&nbsp;min sub-assembly, and the animation speeds through them. The arm follows its planned joint path exactly, with no force simulation; a grasp is a weld, and the screws aren't threaded. At the end, the wrist camera reads each parts box's tag, and a count under its reorder point becomes a draft order. Nothing in it has been built.</p></details>
+      </figcaption>
+    </figure>
     <h3>Next steps, each with a thread</h3>
     <div class="grid">
       <div class="card"><h4>The auger swap on the real arm</h4><p>Print the finger fixture, slider and sleeves, measure how hard the clips hold, and run the swap the twin already passes. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44">#44</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a></p></div>
@@ -467,7 +479,7 @@
       <div class="card"><h4>The atomizer's real cycle</h4><p>Measure the turnaround from one composition to the next, and what a mobile arm could take over. <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/332">byu-vcl #332</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/353">#353</a></p></div>
       <div class="card"><h4>A cell that machines charge cups</h4><p>Cups turned, washed and dried without a person, since every melt starts with one. <a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/367">byu-vcl #367</a>, <a href="https://github.com/vertical-cloud-lab/digital-alloy-lab/issues/250">DAL #250</a></p></div>
       <div class="card"><h4>Agentic manipulation policies</h4><p>Let a language-model policy plan the arm's motions, first in simulation. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/85">#85</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a></p></div>
-      <div class="card"><h4>An autonomous prototyping cell</h4><p>An arm that prints, assembles and tests a powder doser by itself. So far an animation with physics. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/94">#94</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a></p></div>
+      <div class="card"><h4>An autonomous prototyping cell</h4><p>Tools, fasteners and printed helpers within reach, so the arm can assemble powder dosers and reorder what runs low. So far a simulation, above. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/94">#94</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a></p></div>
       <div class="card"><h4>Projects ranked by impact</h4><p>The running list of vision-guided arm workflows worth doing next, ranked. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/1">#1</a></p></div>
       <div class="card"><h4>Remote demos for visitors</h4><p>A menu of things a visitor can run from a phone, with the cell camera live. <a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/437">byu-vcl #437</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/438">#438</a></p></div>
     </div>
@@ -494,7 +506,7 @@
     </div>
     <h3>Simulations and design</h3>
     <div class="grid">
-      <div class="card"><h4><a href="https://youtu.be/sYAtdW0rxBI">The PiPER in simulation, driven by AMP1</a></h4><p><b>Simulation.</b> Print removal, an auger swap and an atomizer charge (28 Nov 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/sYAtdW0rxBI">The PiPER in simulation, driven by AMP1</a></h4><p><b>Simulation.</b> Print removal, an auger swap and loading the atomizer's charge cups, one or two tries each (28 Nov 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/9xfo0sK6lpc">Human redesign of an AI-made part: tap collar</a></h4><p>A screen recording of the CAD work (2 Jul 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/iHHqM0oNW2M">Auger bracket redimension</a></h4><p>Re-dimensioning the bracket for easier auger removal, a screen recording (2 Dec 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/eUNQRj4TdqA">Fall MRS 2026 talk</a></h4><p>Agentic Lifestyles for Materials Research in the Era of AI (44 min); the arm is at 18:05.</p></div>

@@ -36,6 +36,7 @@ names only their folders.
 | `videos/teleop.mp4` | [`E3Q9NqakqIE`](https://youtu.be/E3Q9NqakqIE), *Teleoperation between SO-101 Leader and PiPER*, posted 13 Nov 2026 (robot-arms #47, #68, #73). | 60 to 100 s, shown at 1.5×. Cropped to the leader arm, the laptop and the cell (1040×600 from x=240, y=120). |
 | `videos/swap_strategies.mp4` | robot-arms [`2678913`](https://github.com/vertical-cloud-lab/robot-arms/tree/2678913/end-effectors/auger-swap) `end-effectors/auger-swap/renders/`: `s1.gif`, `s2.gif`, `alt_a.gif` and `alt_b.gif`, the four strategies generated in robot-arms #42. **Renders.** | A 2×2 grid of 640×416 cells, cut at 20.5 s, where the shortest ends. Each GIF carries its own title. |
 | `videos/auger_swap.mp4` | robot-arms [`2678913`](https://github.com/vertical-cloud-lab/robot-arms/tree/2678913/end-effectors/auger-swap) `end-effectors/auger-swap/renders/alt_a_cf.gif`. **Render.** | GIF to H.264 at 15 fps, 960 px wide. |
+| `videos/prototyping_cell.mp4` | robot-arms [`59f17f6`](https://github.com/vertical-cloud-lab/robot-arms/tree/59f17f6/bom/station-concept) `bom/station-concept/station_concept.gif`: the prototyping cell as a concept, with MuJoCo physics (robot-arms #94, #95). **Simulation.** | GIF to H.264 at its own 10 fps and 768×432, 71.5 s. The GIF carries its own titles. |
 | `videos/camera_mount_assembly.mp4` | robot-arms [`c0c0a16`](https://github.com/vertical-cloud-lab/robot-arms/tree/c0c0a16/piper-camera-mount) `piper-camera-mount/renders/assembly_steps.gif`. **Render.** | GIF to H.264 at 15 fps, 760 px wide. |
 | `videos/cell_build.mp4` | Five dated photos of the PiPER cell going up:<br>1. 1 Oct 2026, attached to robot-arms [#2](https://github.com/vertical-cloud-lab/robot-arms/issues/2).<br>2. 7 Oct 2026, also on #2.<br>3. 22 Oct 2026, attached to robot-arms [#38](https://github.com/vertical-cloud-lab/robot-arms/issues/38).<br>4. A second 22 Oct photo on #38.<br>5. The front camera's still from the 30 Oct camera check, in robot-arms `e1e21dd` `docs/issue-24/camera-check-2026-10-30/` (robot-arms #24), fetched by blob SHA. | Each photo is fitted to 1280×720 over a blurred copy of itself and captioned. 2.6 s per photo with 0.6 s crossfades, 10.6 s. No video of the build exists. |
 
@@ -44,7 +45,7 @@ names only their folders.
 | File | Source | What was done |
 |---|---|---|
 | `images/teaser.jpg` | `videos/teaser.mp4` at 3 s | Poster frame |
-| `images/twin_replay.jpg`, `twin_vs_real.jpg`, `tape_pick.jpg`, `teleop.jpg`, `print_removal.jpg`, `auger_swap.jpg`, `camera_mount_assembly.jpg` | Their clips at 9, 10, 11, 8, 13.5, 19 and 40 s | Poster frames |
+| `images/twin_replay.jpg`, `twin_vs_real.jpg`, `tape_pick.jpg`, `teleop.jpg`, `print_removal.jpg`, `auger_swap.jpg`, `camera_mount_assembly.jpg`, `prototyping_cell.jpg` | Their clips at 9, 10, 11, 8, 13.5, 19, 40 and 36 s | Poster frames |
 | `images/swap_strategies.jpg`, `cell_build.jpg` | Their clips at 9 and 0.5 s | Poster frames |
 | `images/talk_title.jpg`, `talk_vertical_lab.jpg` | [`eUNQRj4TdqA`](https://youtu.be/eUNQRj4TdqA), the Fall MRS 2026 talk, at 2 and 1815 s | Poster frames for the click-to-play embeds |
 | `images/robot_cell.jpg` | robot-arms `c0c0a16` `docs/media/mrs-2026/enclosure_cameras.jpg`: a composite of two stills from the 30 Oct 2026 camera check (robot-arms #40) | Resized to 1600 px |
