@@ -54,6 +54,8 @@ GH = [
     ("run4_trace", "robot-arms", "e258e11", "docs/issue-19/test2-2026-10-16-seek/run4_trace.csv"),
     ("run4_vision", "robot-arms", "e258e11", "docs/issue-19/test2-2026-10-16-seek/run4_vision.csv"),
     ("camera_refit", "robot-arms", "e258e11", "docs/issue-19/test1-2026-10-16-shelf-to-start/camera_refit.json"),
+    # How the SO-101 leader's five joints map onto the PiPER's six (#47)
+    ("joint_map", "robot-arms", "99cda88", "SO-101 leader/analysis/joint_map.png"),
     # The fourth parking run of #54, 50 Hz joint angles and currents
     ("park_run4", "robot-arms", "56eef28", "PiPER Sandbox Scripts/runs/2026-10-30_issue54_run3/run4_trace.csv"),
     # The prototyping cell as a concept, with MuJoCo physics (#94, #95)
@@ -192,6 +194,7 @@ def build():
     jpg(src("swap_twin_frames"), IMG / "auger_swap_twin.jpg", width=1920)
     jpg(src("cell_photo"), IMG / "robot_cell.jpg", width=1600)
     jpg(src("test1_figure"), IMG / "arm_accuracy.jpg", width=1375, quality=88)
+    jpg(src("joint_map"), IMG / "joint_map.jpg", width=1600, quality=90)
     mount_photos()
     swap_strategies()
     cell_build()
