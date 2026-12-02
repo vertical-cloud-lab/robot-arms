@@ -539,8 +539,8 @@
 
 <section id="videos" class="light">
   <div class="container">
-    <h2>Videos</h2>
-    <p class="muted">All public, on the lab's YouTube channel except the talk. Renders and simulations are marked.</p>
+    <h2>Videos, code and files</h2>
+    <p class="muted">The videos are all public, on the lab's YouTube channel except the talk. Renders and simulations are marked.</p>
     <h3>The arm</h3>
     <div class="grid">
       <div class="card"><h4><a href="https://youtu.be/M5MEyZLKfgI">Camera-guided tape pick</a></h4><p>Test 2, run 4, seen by the cell camera (16 Oct 2026).</p></div>
@@ -554,6 +554,20 @@
       <div class="card"><h4><a href="https://youtu.be/9xfo0sK6lpc">Human redesign of an AI-made part: tap collar</a></h4><p>A screen recording of the CAD work (2 Jul 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/iHHqM0oNW2M">Auger bracket redimension</a></h4><p>Re-dimensioning the bracket for easier auger removal, a screen recording (2 Dec 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/eUNQRj4TdqA">Fall MRS 2026 talk</a></h4><p>Agentic Lifestyles for Materials Research in the Era of AI (44 min); the arm is at 18:05.</p></div>
+    </div>
+    <h3 id="code">Code and files</h3>
+    <p class="muted">Each link goes to a folder on main, or to the pull request that holds the files with the thread that made them.</p>
+    <div class="grid">
+      <div class="card"><h4>Arm control</h4><p>Power the arm through its relay, park it gently and log its joints as it is moved by hand, with a simulated arm for tests. A folder on main. <a href="https://github.com/vertical-cloud-lab/robot-arms/tree/main/PiPER%20Sandbox%20Scripts/Arm%20Control">Arm Control</a></p></div>
+      <div class="card"><h4>Teleoperation</h4><p>The SO-101 leader on a laptop, the follower on the arm's Pi, and the joint-map analysis. A folder on main. <a href="https://github.com/vertical-cloud-lab/robot-arms/tree/main/PiPER%20Sandbox%20Scripts/Teleoperation">Teleoperation</a></p></div>
+      <div class="card"><h4>Wrist-camera mount</h4><p>CadQuery source, STEP and STL exports, renders, print slices and the finite-element checks. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/10">#10</a></p></div>
+      <div class="card"><h4>Camera-guided tape pick</h4><p>The vision and inverse-kinematics scripts, with the runs' logs, joint traces and the camera fit. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20">#20</a></p></div>
+      <div class="card"><h4>Digital twin and tag cubes</h4><p>The MuJoCo model of the cell with its tests, and the AprilTag cubes as STL and 3MF. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a></p></div>
+      <div class="card"><h4>Auger-swap end effectors</h4><p>The generated strategies as STEP, STL and renders, with the scripts that build them. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44">#44</a></p></div>
+      <div class="card"><h4>Powder-Doser Workflow 1</h4><p>The AprilTag pick-and-place workflow, its tests on a simulated arm, and the printed auger box. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/83">#83</a></p></div>
+      <div class="card"><h4>AMP1 in simulation</h4><p>AMP1 on CaP-Gym's tasks and on the simulated PiPER's scenes, with every episode's logs and frames. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a></p></div>
+      <div class="card"><h4>Prototyping cell</h4><p>The MuJoCo concept and the script that animates it. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a></p></div>
+      <div class="card"><h4>This page</h4><p>The page, its clips and stills, and the scripts that rebuild them and check its references. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/97">#97</a></p></div>
     </div>
   </div>
 </section>
