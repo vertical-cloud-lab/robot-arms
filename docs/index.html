@@ -336,7 +336,7 @@
 
     <h3>How well do the joint angles match the camera?</h3>
     <div class="prose lead">
-      <p>The tape runs were also the first accuracy check. In test&nbsp;1 the arm carried the roll along a known arc, and about 900 camera frames of that carry were enough to fit the camera's pose, focal length and distortion. They also taught one lesson the hard way. In test&nbsp;2 the base joint's reading jumped by 8&deg; when the motors switched on, without the arm moving, and the fingers came down 65&nbsp;mm beside the roll. The joint sensors reported nothing wrong; only the camera saw it. The script then learned to compare J1 before and after the motors switch on: on the next run it caught a 24&deg; jump and refused to move, and on the run after that the roll landed within about 3&nbsp;mm of its target (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6207992243">#20</a>). A month later the base joint's zero was reset in the firmware, after it read 15.2&deg; with the base centred by eye.</p>
+      <p>The tape runs were also the first accuracy check. In test&nbsp;1 the arm carried the roll along a known arc, and about 900 camera frames of that carry were enough to fit the camera's pose, focal length and distortion. They also taught one lesson the hard way. In test&nbsp;2 the base joint's reading jumped by 8&deg; when the motors switched on, without the arm moving, and the fingers came down 65&nbsp;mm beside the roll. The joint sensors reported nothing wrong; only the camera saw it. The script then learned to compare J1 before and after the motors switch on: on the next run it caught a 24&deg; jump and refused to move, and on the run after that the roll landed within about 3&nbsp;mm of its target (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6207992243">#20</a>). A month later the base joint's zero was reset in the arm's firmware, after it read 15.2&deg; with the base centred by eye (<a href="https://github.com/vertical-cloud-lab/robot-arms/commit/d36efc8">d36efc8</a>), so ranges measured on J1 before then may be off by that much.</p>
     </div>
     <figure>
       <a href="static/images/arm_accuracy.jpg"><img src="static/images/arm_accuracy.jpg" alt="Left: a top view of the roll's path around the arm base, computed from the joint angles. Right: a camera frame of the arm with an orange line for where the joint angles put the roll and green dots where the camera saw it, nearly on top of each other" loading="lazy" width="1375" height="594"></a>
@@ -346,8 +346,9 @@
       <div class="stat"><b>56</b><span>times a second the arm re-aimed at the roll during run&nbsp;4's single continuous arc</span></div>
       <div class="stat"><b>8&deg;</b><span>jump in J1's reading at motor-on in test&nbsp;2, which the camera caught and the joint sensors did not</span></div>
       <div class="stat"><b>3&nbsp;mm</b><span>run&nbsp;4's miss, by the camera: the roll set down at 248&nbsp;mm and 0.6&deg;, aiming for 247&nbsp;mm and 0&deg;</span></div>
-      <div class="stat"><b>0.07&nbsp;mm</b><span>frame-to-frame scatter of a 25&nbsp;mm AprilTag at about 1&nbsp;m, sideways</span></div>
+      <div class="stat"><b>15.2&deg;</b><span>J1's reading a month later with the base centred by eye, before its zero was set again</span></div>
     </div>
+    <p class="note">Sources: the tape runs in <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6207992243">#20</a>, and the re-zero in commit <a href="https://github.com/vertical-cloud-lab/robot-arms/commit/d36efc8">d36efc8</a>.</p>
 
     <h3>Parking without a drop</h3>
     <div class="prose lead">
@@ -529,7 +530,8 @@
 <pre><code>@misc{spiesman2026robotarms,
   title        = {Robot Arms in the Vertical Cloud Lab: a low-cost robot arm cell,
                   built with AI agents and checked against its digital twin},
-  author       = {Spiesman, Josh and Policky, Chris and Blodgett, Clay and Baird, Sterling G.},
+  author       = {Spiesman, Josh and Policky, Chris and Blodgett, Clay and
+                  Baird, Sterling G.},
   year         = {2026},
   howpublished = {\url{https://github.com/vertical-cloud-lab/robot-arms}},
   note         = {Brigham Young University}
