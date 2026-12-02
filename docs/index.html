@@ -113,6 +113,20 @@
     /* Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin-top: 1rem; }
     .card { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: .85rem 1rem; }
+    .tablewrap { overflow-x: auto; margin: .8rem 0 .4rem; }
+    table.status { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .93rem; line-height: 1.45; }
+    table.status th, table.status td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); }
+    table.status th { font-size: .82rem; color: var(--soft); font-weight: 600; }
+    table.status td:first-child { width: 34%; }
+    table.status td:first-child b { display: block; }
+    table.status .thr { font-size: .82rem; color: var(--soft); }
+    @media (max-width: 640px) {
+      table.status { min-width: 0; }
+      table.status thead { display: none; }
+      table.status tr { display: block; padding: .55rem 0; border-bottom: 1px solid var(--rule); }
+      table.status td, table.status td:first-child { display: block; width: auto; border: 0; padding: .12rem 0; }
+      table.status td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); font-size: .82rem; }
+    }
     .card h4 { margin: 0 0 .25rem; font-size: 1rem; font-weight: 600; }
     .card p { margin: 0; font-size: .9rem; color: var(--muted); }
     .muted { color: var(--muted); font-size: .95rem; margin: .25rem 0 0; }
@@ -442,6 +456,23 @@
 <section id="future">
   <div class="container">
     <h2>Future work</h2>
+    <h3>Where each job stands</h3>
+    <div class="tablewrap">
+      <table class="status">
+        <thead><tr><th>Job</th><th>On the real arm</th><th>In simulation or renders</th></tr></thead>
+        <tbody>
+        <tr><td><b>Find a roll of tape with a camera and move it</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/issues/19">#19</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20">#20</a></span></td><td data-label="On the real arm">Done, 16 Oct 2026: set down within about 3&nbsp;mm of its target</td><td data-label="In simulation or renders">Replayed in the twin from the run's joint log</td></tr>
+        <tr><td><b>Park without dropping onto its own cable</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/issues/54">#54</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/60">#60</a></span></td><td data-label="On the real arm">Done, 30 Oct: at most 0.6&deg; of drop at power-off; the park now gates the arm's power</td><td data-label="In simulation or renders">None</td></tr>
+        <tr><td><b>Take a print off the A1 mini</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/pull/73">#73</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a></span></td><td data-label="On the real arm">By teleoperation, posted 14 Nov</td><td data-label="In simulation or renders">AMP1 pushed the print off, 2 of 2</td></tr>
+        <tr><td><b>Pick an auger out of its clamp and box it, found by AprilTags</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/pull/83">#83</a></span></td><td data-label="On the real arm">Test 1, 1 Dec: the tags were read, and the run stopped before power-on</td><td data-label="In simulation or renders">The workflow's code, tested in simulation</td></tr>
+        <tr><td><b>Swap the powder doser's auger through its tap collar</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/issues/42">#42</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44">#44</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a></span></td><td data-label="On the real arm">Not yet</td><td data-label="In simulation or renders">Four strategies rendered; the swap run in MuJoCo; AMP1 1 of 2</td></tr>
+        <tr><td><b>Load the atomizer's charge cups</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a></span></td><td data-label="On the real arm">Not yet</td><td data-label="In simulation or renders">AMP1 1 of 3; the lid latch and the 6&nbsp;kg cup are beyond the arm</td></tr>
+        <tr><td><b>Assemble a powder doser's motor</b><span class="thr"><a href="https://github.com/vertical-cloud-lab/robot-arms/issues/94">#94</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a></span></td><td data-label="On the real arm">Not yet</td><td data-label="In simulation or renders">A MuJoCo concept, below</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">AMP1 is the agentic manipulation policy from Apple's paper <i>On Agentic Manipulation Policies</i>. Here each episode was a fresh Claude agent given only AMP1's prompt and the simulator's SDK, scored by the simulator's own check (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/85">#85</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a>).</p>
+    <h3>The bigger idea: the vertical lab</h3>
     <div class="prose lead">
       <p>The cell is a small rehearsal for a bigger idea, the <i>vertical lab</i>. Instruments sit on the powered trays of tall vertical lift modules, and mobile robot arms bring each experiment to them, so a lab with the same instruments needs less floor. In the design study, two Universal Robots arms on MiR250 mobile bases do every transfer and tend the atomizer, opening its lid and loading charge cups, all in a simulated 3-D model of the whole alloy route (<a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/303">byu-vcl #303</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/318">#318</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/353">#353</a>).</p>
       <p>It is a design study, not a built lab, and the threads are candid about it. Asked whether the vertical lab is worth it, the analysis answered "for the lab the twin simulates, no": the mobile arms would be busy only 1 to 2&nbsp;% of the time, and the bottleneck is the people tending the atomizer's crucible (<a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/410">byu-vcl #410</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/332">#332</a>). The real arm is no busier yet: a count of its days puts it at one day of science in 63 (<a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/493">byu-vcl #493</a>). So the near-term work is what would make an arm worth its floor space: jobs it can do reliably, fixtures it can grip, and a twin that has been checked against footage.</p>
