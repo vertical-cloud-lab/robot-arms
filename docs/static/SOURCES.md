@@ -9,13 +9,15 @@ Every clip and image under `docs/static/` comes from one of four places:
 
 [`make_media.py`](make_media.py) rebuilds them all, and [`make_twin_replay.py`](make_twin_replay.py) renders the twin replay.
 [`check_refs.py`](check_refs.py) looks up every DOI on the page on Crossref and writes
-[`refs_crossref.md`](refs_crossref.md).
+[`refs_crossref.md`](refs_crossref.md). [`count_sessions.py`](count_sessions.py) counts the agent sessions in the repo's threads, the
+number the overview gives.
 
 ```bash
 python make_media.py fetch --proxy socks5://127.0.0.1:1080   # sources into /tmp/robot-arms-page-src
 python make_media.py build                                    # clips, stills and the twin replay
 python make_media.py teaser                                   # the teaser
 python check_refs.py                                          # the reference check
+python count_sessions.py                                      # the session count in the overview
 ```
 
 YouTube refuses datacenter IPs, so in CI `fetch` runs through an SSH SOCKS tunnel to a lab Pi,
