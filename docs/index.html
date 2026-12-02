@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robot Arms: a low-cost arm cell for a self-driving lab, built with AI agents and checked against its digital twin</title>
+  <meta name="description" content="BYU's Vertical Cloud Lab is teaching a low-cost AgileX PiPER arm the hands-on jobs between its instruments. Students and AI agents design its cameras, fixtures and scripts in the open, and a MuJoCo digital twin replays every logged run.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Robot Arms in the Vertical Cloud Lab">
+  <meta property="og:description" content="A low-cost robot arm cell, built with AI agents in the open and checked against its digital twin. Vertical Cloud Lab, BYU.">
+  <meta property="og:image" content="https://vertical-cloud-lab.github.io/robot-arms/static/images/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --text: #363636;
+      --muted: #4a4a4a;
+      --soft: #7a7a7a;
+      --link: #3273dc;
+      --button: #363636;
+      --light: #f5f5f5;
+      --rule: #e8e8e8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #fff;
+      font-family: "Noto Sans", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+    .narrow { max-width: 820px; }
+
+    /* Title block */
+    .hero { padding: 3.5rem 0 1rem; text-align: center; }
+    .title {
+      font-family: "Google Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 2.4rem; font-weight: 600; line-height: 1.2; margin: 0 auto 1.25rem; max-width: 900px;
+    }
+    .tagline { font-size: 1.3rem; margin: -.4rem auto 1.1rem; max-width: 820px; color: var(--muted); }
+    .authors { font-size: 1.2rem; margin: 0 0 .35rem; }
+    .authors span { display: inline-block; margin: 0 .4rem; white-space: nowrap; }
+    .affiliations { font-size: 1.05rem; color: var(--muted); margin: 0; }
+    .venue { font-size: 1.05rem; margin: .9rem 0 0; }
+    .venue span { display: inline-block; }
+    .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.4rem 0 0; }
+    .button {
+      display: inline-flex; align-items: center; gap: .45em;
+      background: var(--button); color: #fff; border-radius: 9999px;
+      padding: .5em 1.1em; font-size: 1rem; line-height: 1.2;
+    }
+    .button:hover { background: #222; text-decoration: none; }
+    .button svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Teaser */
+    .teaser { padding: 1.5rem 0 0; }
+    .teaser video { width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
+    .teaser .subtitle { text-align: center; font-size: 1.25rem; margin: 1rem auto .25rem; max-width: 820px; }
+    .teaser .credit { text-align: center; font-size: .9rem; color: var(--soft); margin: 0 auto; max-width: 820px; }
+
+    /* Sections */
+    section { padding: 2.5rem 0; }
+    section.light { background: var(--light); }
+    h2 {
+      font-family: "Google Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 2rem; font-weight: 600; text-align: center; margin: 0 0 1.1rem; line-height: 1.25;
+    }
+    h3 { font-size: 1.3rem; font-weight: 600; margin: 2.2rem 0 .6rem; }
+    .prose p { text-align: justify; hyphens: auto; margin: 0 0 1rem; }
+    .prose ul { padding-left: 1.3rem; } .prose li { margin: .3rem 0; }
+    .lead { max-width: 820px; margin: 0 auto; }
+
+    /* Figures and clips */
+    figure { margin: 1.75rem 0; }
+    figure img, figure video { width: 100%; height: auto; display: block; }
+    figure video { border-radius: 6px; background: #000; }
+    figure.mid, figure.clip { max-width: 820px; margin-left: auto; margin-right: auto; }
+    .clips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 1.5rem; margin: 1.75rem 0; align-items: start; }
+    .clips figure { margin: 0; }
+    figcaption { font-size: .92rem; color: var(--muted); margin-top: .7rem; line-height: 1.5; }
+    figcaption b { color: var(--text); }
+    details { margin-top: .45rem; }
+    details > summary { cursor: pointer; color: var(--link); font-size: .9rem; }
+    details > summary:hover { text-decoration: underline; }
+    details p { margin: .4rem 0; }
+
+    /* Video embed: click-to-play, so YouTube's player loads only when someone presses play. */
+    .embed { position: relative; width: 100%; padding-top: 56.25%; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--rule); }
+    .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .yt { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #000; }
+    .yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .yt .play { position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; background: rgba(33, 33, 33, .85); border-radius: 12px; }
+    .yt .play::after { content: ""; position: absolute; left: 26px; top: 14px; border-style: solid; border-width: 10px 0 10px 18px; border-color: transparent transparent transparent #fff; }
+    .yt:hover .play, .yt:focus-visible .play { background: #f00; }
+
+    /* Chapters */
+    .chapters { columns: 2; column-gap: 2rem; padding: 0; margin: 1rem 0 0; list-style: none; font-size: .95rem; }
+    .chapters li { break-inside: avoid; margin: 0 0 .3rem; }
+    .chapters a.t { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; }
+
+    /* Numbers */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; margin: 1.5rem 0 .5rem; }
+    .stat { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: .8rem .9rem; text-align: center; }
+    .stat b { display: block; font-size: 1.6rem; line-height: 1.2; color: var(--text); font-weight: 600; }
+    .stat span { font-size: .85rem; color: var(--muted); }
+
+    /* Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; margin-top: 1rem; }
+    .card { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: .85rem 1rem; }
+    .card h4 { margin: 0 0 .25rem; font-size: 1rem; font-weight: 600; }
+    .card p { margin: 0; font-size: .9rem; color: var(--muted); }
+    .muted { color: var(--muted); font-size: .95rem; margin: .25rem 0 0; }
+    .note { font-size: .85rem; color: var(--soft); margin: .2rem 0 0; }
+
+    /* References: author-year, hanging indent */
+    ul.refs { list-style: none; padding: 0; margin: .3rem 0 1.1rem; font-size: .9rem; color: var(--muted); }
+    ul.refs li { margin: 0 0 .5rem; padding-left: 1.2rem; text-indent: -1.2rem; }
+    ul.refs .why { color: var(--soft); }
+
+    pre {
+      background: var(--light); padding: 1.1rem 1.4rem; border-radius: 6px; overflow-x: auto;
+      font-size: .85rem; line-height: 1.45; margin: 0;
+    }
+    section.light pre { background: #fff; }
+    footer { padding: 2rem 0 3rem; text-align: center; font-size: .9rem; color: var(--muted); background: var(--light); }
+    footer p { margin: .3rem 0; }
+
+    @media (max-width: 720px) {
+      .hero { padding-top: 2.25rem; }
+      .title { font-size: 1.6rem; }
+      .tagline { font-size: 1.1rem; }
+      .affiliations { font-size: .95rem; }
+      h2 { font-size: 1.6rem; }
+      .teaser .subtitle { font-size: 1.1rem; }
+      .prose p { text-align: left; }
+      .clips { grid-template-columns: 1fr; }
+      .chapters { columns: 1; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <h1 class="title">Robot Arms in the Vertical Cloud Lab</h1>
+    <p class="tagline">A low-cost robot arm cell, built by students and AI agents in the open and checked against its digital twin, rehearsing the hands-on jobs of a self-driving lab</p>
+    <p class="authors"><span>Josh Spiesman</span> <span>Chris Policky</span> <span>Clay Blodgett</span> <span>Sterling G. Baird</span></p>
+    <p class="affiliations">Department of Mechanical Engineering, Brigham Young University</p>
+    <p class="venue"><span>Shown in an <a href="#talk">invited talk at the 2026 MRS Fall Meeting</a></span></p>
+
+    <nav class="buttons" aria-label="Links">
+      <a class="button" href="https://github.com/vertical-cloud-lab/robot-arms">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+        <span>Code and threads</span>
+      </a>
+      <a class="button" href="#talk">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>
+        <span>Talk</span>
+      </a>
+      <a class="button" href="#cell">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h8M8 20v-4l4-6 5 2"/><circle cx="12" cy="10" r="1.6"/><circle cx="8" cy="16" r="1.6"/><path d="M17 12l3-3"/></svg>
+        <span>The cell</span>
+      </a>
+      <a class="button" href="#twin">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="11" height="11" rx="1.5"/><rect x="10" y="3" width="11" height="11" rx="1.5"/></svg>
+        <span>Digital twin</span>
+      </a>
+      <a class="button" href="#teleop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+        <span>Teleoperation</span>
+      </a>
+      <a class="button" href="#auger">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 6l8 3M8 10l8 3M8 14l8 3"/></svg>
+        <span>Auger swap</span>
+      </a>
+      <a class="button" href="#future">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+        <span>Future work</span>
+      </a>
+      <a class="button" href="#videos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></svg>
+        <span>Videos</span>
+      </a>
+      <a class="button" href="#refs">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>
+        <span>References</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<section class="teaser">
+  <div class="container">
+    <video autoplay muted loop playsinline poster="static/images/teaser.jpg" width="1280" height="720" aria-label="Two real clips: a person moves a small blue leader arm and the PiPER in its canvas-walled cell follows; then the PiPER picks a roll of tape off a shelf and sets it down, beside its digital twin replaying the same joint log">
+      <source src="static/videos/teaser.mp4" type="video/mp4">
+    </video>
+    <p class="subtitle">A low-cost arm in a canvas-walled cell, driven by hand from a leader arm, guided by a camera, and replayed in its digital twin.</p>
+    <p class="credit">Real footage, except the twin panel on the right of the second clip, which is a simulation. Teleoperation from an SO-101 leader arm, posted 13 Nov 2026, shown 1.5 times real speed. A camera-guided pick of a roll of tape on 16 Oct 2026, four times real speed, beside the MuJoCo twin driven by the run's own joint log. Both clips are below in full.</p>
+  </div>
+</section>
+
+<section id="overview">
+  <div class="container narrow">
+    <h2>Overview</h2>
+    <div class="prose">
+      <p>A self-driving lab needs hands as well as instruments. Someone has to load the corrosion station, swap the powder doser's auger and take prints off the printer, and in BYU's Vertical Cloud Lab that someone should eventually be a robot arm. This repository is where the lab's first arm learns those jobs. It is an AgileX PiPER, a six-axis arm that costs a few thousand dollars, standing in a cube of PVC pipe and canvas that students built in October 2026, watched by Raspberry Pi cameras on two corner posts and on its own gripper.</p>
+      <p>Most of what is on this page was made through AI agents (Claude Code) called from GitHub issues and pull requests: the camera mounts and fixtures, the motion scripts, the digital twin and the analysis. A student describes what they need in a thread; the agent designs the part or writes the script, checks it in simulation, and prints it or runs it on the arm once a person approves. Each session's prompt, logs and reply are public. Self-driving labs, where robots run the experiments that algorithms choose, are well established in chemistry and materials (<a class="ref" href="https://doi.org/10.1038/s44160-022-00231-0">Abolhasani and Kumacheva 2023</a>; <a class="ref" href="https://doi.org/10.1021/acs.chemrev.4c00055">Tom et al. 2024</a>), and an arm that works a lab's existing instruments goes back to the mobile robotic chemist (<a class="ref" href="https://doi.org/10.1038/s41586-020-2442-2">Burger et al. 2020</a>). What this project adds is a cheap arm, printed parts, and agents doing much of the building (<a class="ref" href="https://doi.org/10.1016/j.matt.2022.11.007">Baird and Sparks 2022</a>; <a class="ref" href="https://doi.org/10.1039/D3DD00223C">Lo et al. 2024</a>).</p>
+      <p>Where it stands in December 2026: the arm has picked up a roll of tape it found with a camera, been driven remotely from a leader arm, and learned to park itself without dropping onto its own camera cable. Its digital twin replays the real runs and has rehearsed an auger swap that the real arm has not done yet. No accuracy or reliability campaign has run; the protocol for one is written. Sibling pages cover the <a href="https://vertical-cloud-lab.github.io/powder-doser/">powder doser</a> and the lab's <a href="https://vertical-cloud-lab.github.io/tensegrity-optimization/">tensegrity robots</a>.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>$120</b><span>for the enclosure: PVC pipe, a canvas drop cloth and spring clamps</span></div>
+      <div class="stat"><b>2.4&nbsp;px</b><span>median gap between where the joint angles put the roll and where the camera saw it</span></div>
+      <div class="stat"><b>34&nbsp;ms</b><span>median round trip from the operator's laptop to the arm in the first teleoperation sessions</span></div>
+      <div class="stat"><b>0.6&deg;</b><span>largest joint drop at power-off once the arm parks itself, down from about 2&deg;</span></div>
+    </div>
+    <p class="note">Sources: the enclosure's cost in <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/38">#38</a>, the tape test in <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6206324136">#20</a>, teleoperation in <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/73">#73</a>, and the parking runs in <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/54#issuecomment-6515079421">#54</a>.</p>
+  </div>
+</section>
+
+<section id="talk" class="light">
+  <div class="container">
+    <h2>Talk</h2>
+    <div class="lead">
+      <div class="embed">
+        <button class="yt" type="button" data-id="eUNQRj4TdqA" data-start="1085" aria-label="Play the talk from 18:05: robot-arm wrist cameras and a digital twin">
+          <img src="static/images/talk_title.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play"></span>
+        </button>
+      </div>
+      <p style="margin:.9rem 0 0"><b>Agentic Lifestyles for Materials Research in the Era of AI.</b> Sterling Baird's invited talk at the 2026 MRS Fall Meeting in Boston (MT03.02.02, 30 Nov 2026), recorded afterwards, 44&nbsp;min. The player starts at the robot-arm chapter. Everything from the talk is on <a href="https://sgbaird.github.io/mrs-2026/">its own page</a>.</p>
+      <ul class="chapters" aria-label="Chapters">
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=876">14:36</a> "Claude, dispense 8&nbsp;g": an agent works through two errors</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=1046">17:26</a> A one-shot camera mount for the OT-2</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=1085">18:05</a> Robot-arm wrist cameras and a digital twin</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=1607">26:47</a> Floor space: conventional, automated and vertical labs</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=1749">29:09</a> The vertical lab in operation</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=1869">31:09</a> Inside the vertical lab, station by station</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=1959">32:39</a> 6,000 sessions, FAIR at birth</li>
+        <li><a class="t" href="https://youtu.be/eUNQRj4TdqA?t=2004">33:24</a> How a lab agent session works</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="cell">
+  <div class="container">
+    <h2>A cell built in a month</h2>
+    <div class="prose lead">
+      <p>The arm arrived in early October 2026. By the end of the month it stood on a plywood base inside a 48-inch cube of PVC pipe with canvas walls, which a student designed with the agent and built for $120.30 (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/2">#2</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/38">#38</a>), with a Bambu Lab A1 mini printer for it to unload, a shelf and a bin. Nobody filmed the build, so the clip below is made from dated photos in the threads.</p>
+    </div>
+    <figure>
+      <a href="static/images/robot_cell.jpg"><img src="static/images/robot_cell.jpg" alt="The PiPER cell: an A1 mini printer, the arm with its wrist cameras, a black shelf and a pink bin on a plywood table, with the back camera on a post; insets show the back camera and the wrist cameras" width="1600" height="719"></a>
+      <figcaption><b>The cell, from its front camera.</b> The arm with its two wrist cameras, the A1 mini it will unload, a shelf and a bin. Insets: the back camera, and the wrist cameras seen from it. Two stills from the camera check on 30 Oct 2026 (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/40">#40</a>; <a href="https://github.com/vertical-cloud-lab/robot-arms/blob/c0c0a16/docs/media/mrs-2026/README.md">how the composite was made</a>).</figcaption>
+    </figure>
+    <figure class="mid">
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/cell_build.jpg" width="1280" height="720" aria-label="Five dated photos of the cell going up: a shelf sketched over the table, the shelf, the PVC frame, its first canvas wall, and the walled cell seen from its front camera">
+        <source src="static/videos/cell_build.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Building the cell, October 2026.</b> Five dated photos, not a timelapse: the plan sketched over a photo of the table (1 Oct) and the shelf it became (7 Oct, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/2">#2</a>), the PVC frame and its first canvas wall (22 Oct, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/38">#38</a>), and the walled cell from its own front camera (30 Oct, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/24">#24</a>).
+        <details><summary>Full caption</summary><p>The enclosure is twelve 48-inch lengths of &frac34;-inch PVC pipe joined by three-way elbows, a 9 by 12 foot canvas drop cloth and eight spring clamps, on a 48-inch square of &frac34;-inch plywood. It cost $120.30 against $112.72 requested, and leaves about 13.5 inches of headroom over the arm's reach. Asked for next time: video of the assembly from a head-worn camera (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/38#issuecomment-6349385470">#38</a>).</p></details>
+      </figcaption>
+    </figure>
+
+    <h3>Where to put the cameras</h3>
+    <div class="prose lead">
+      <p>Two Raspberry Pi Camera Module 3 Wide cameras on corner posts watch the whole cell, and two more ride on the gripper. Before any were mounted, the agent asked the twin where they should go. Over 400 simulated arm poses, one camera overhead and one at the right end of the table saw the fingertips from at least two views in 89&nbsp;% of poses, with a median error of about 1&nbsp;mm in 3-D for one pixel of noise; the camera taped to the table at the time saw them from two views in none. The best pair that the lab's 500&nbsp;mm camera ribbons could reach scored 92&nbsp;%, against 94&nbsp;% for the best pair with no limit (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/24#issuecomment-6169873927">#24</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/24#issuecomment-6326320116">cable check</a>). The cameras now stream to YouTube, with faces blurred on each Pi before a frame leaves the lab; blurring takes most of each Pi's processor (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/40#issuecomment-6666130639">#40</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/61">#61</a>).</p>
+    </div>
+
+    <h3>Generative prototyping: the wrist-camera mount</h3>
+    <div class="clips">
+      <figure>
+        <video class="lazy" muted loop playsinline preload="none" poster="static/images/camera_mount_assembly.jpg" width="760" height="570" aria-label="Render: the wrist-camera mount assembling onto the PiPER gripper, step by step">
+          <source src="static/videos/camera_mount_assembly.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>The mount going together, step by step (a render)</b> from the agent's CadQuery model (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/10">#10</a>).</figcaption>
+      </figure>
+      <div class="prose">
+        <p>The mount holds a Raspberry Pi&nbsp;5, an HQ Camera with a 6&nbsp;mm lens and a Camera Module&nbsp;3 Wide on the PiPER's two-finger gripper. The agent wrote it as parametric CadQuery in the frame of AgileX's own gripper model: a bracket on the gripper's camera tab, a clamp collar around its body, and a pod that turns both cameras 17&deg; toward the gripper axis. It checked every pair of parts for interference with the fingers closed and open, and sliced the set as one plate for the A1 mini.</p>
+        <p>Then the printed parts met real hardware. The lens's thumbscrews hit the cradle, and a raised lip blocked the aperture set screw; a student posted a photo with the problem circled, and the next revision fixed it. Prints go through an approval gate: the agent slices the plate, posts a fresh frame from the printer's camera, and sends the job only after a person approves the run (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/45">#45</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/52">#52</a>). That loop, from prompt to printed part to photo to revision, is how most of the cell's fixtures are made (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/10">#10</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/4">#4</a>).</p>
+      </div>
+    </div>
+    <figure class="mid">
+      <a href="static/images/mount_photos.jpg"><img src="static/images/mount_photos.jpg" alt="Two photos of the printed mount on the PiPER's gripper: the HQ camera with its lens on top, the wide camera beside it, and the Pi 5 board underneath" loading="lazy" width="1600" height="900"></a>
+      <figcaption><b>The printed mount on the arm.</b> The HQ camera and its lens, the wide camera and the Pi&nbsp;5, on the gripper (30 Oct 2026, photos from <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/54">#54</a>).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tape" class="light">
+  <div class="container">
+    <h2>First tasks, from a comment</h2>
+    <div class="prose lead">
+      <p>The arm's first motion driven from a GitHub comment was a plain up-and-down. The agent wrote the script, tested it against a simulated arm, and waited for a student to reply that the workspace was clear; then the arm ran three of three cycles, each move reaching its target within 1.5&deg; (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/29#issuecomment-6203503431">#29</a>, 15 Oct 2026). The agent also says no. Asked to move a roll of tape onto the shelf, it first refused, because its own camera stills showed two people with their hands on the shelf although the request said the workstation was clear; it ran once a student confirmed nobody was at the table (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/30#issuecomment-6203684238">#30</a>).</p>
+    </div>
+    <div class="clips">
+      <figure>
+        <video class="lazy" muted loop playsinline preload="none" poster="static/images/tape_pick.jpg" width="916" height="720" aria-label="The PiPER rises, steers its gripper to a roll of tape on the shelf, grasps it, carries it around its base and sets it down on the table">
+          <source src="static/videos/tape_pick.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>Camera-guided pick, test&nbsp;2, run&nbsp;4</b> (16 Oct 2026), three times real speed (<a href="https://youtu.be/M5MEyZLKfgI">full video</a>).</figcaption>
+      </figure>
+      <div class="prose">
+        <p>The first real task was to find a roll of tape with a camera, pick it up and put it somewhere else. The green box marks where the camera sees the roll. The arm re-aims at it on every frame as it closes in, comes straight down, checks its grip by the gripper's effort, then carries the roll around its base and sets it down.</p>
+        <p>Getting there took a series of short runs in the thread: a pre-grasp pose, a straight-line descent streamed in small steps after an unsynchronized joint move stuttered and dropped the roll, a softer park, and a seek for a roll moved to a new spot (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/19">#19</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20">#20</a>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="twin">
+  <div class="container">
+    <h2>The digital twin, next to the real arm</h2>
+    <div class="prose lead">
+      <p>The arm's twin is a MuJoCo model (<a class="ref" href="https://doi.org/10.1109/IROS.2012.6386109">Todorov et al. 2012</a>) built from AgileX's URDF and the cell as measured, with the cameras where they really are. Its forward kinematics match the arm's own to a millionth of a millimetre, so a logged run replays in it exactly (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a>). Before a run, the agent can play the planned motion in the twin and check it for collisions, as MATTERIX does for chemistry labs (<a class="ref" href="https://doi.org/10.1038/s43588-025-00924-4">Darvish et al. 2026</a>). After a run, the twin replays the logged joint angles, so the footage and the simulation can be compared frame by frame.</p>
+    </div>
+    <figure>
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/twin_replay.jpg" width="1280" height="720" aria-label="Left, the real PiPER picking the roll of tape off the shelf, seen by the side camera. Right, the digital twin doing the same from the same viewpoint. Below, a plot of five joint angles and the gripper opening over the 90 second run, with a cursor moving along it">
+        <source src="static/videos/twin_replay.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>The tape pick, replayed in the twin from the same viewpoint.</b> Left: the cell's side camera during test&nbsp;2, run&nbsp;4 (real, 16 Oct 2026). Right: the twin driven by the run's 100&nbsp;Hz joint log, rendered from the camera pose fitted to that camera in <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20">#20</a>, with the same lens distortion. Below: the joint angles and the gripper opening, with the current moment marked. Four times real speed. Made for this page.
+        <details><summary>How it was made</summary><p>The joint log and the camera's detections share a clock, which lines the two up. The twin is the MuJoCo model from <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a> with only what stood in the cell that day: the table, the arm and the black shelf, whose footprint was estimated from the view (its height came from the camera fit). The roll in the twin is placed from the gripper's logged opening: it waits where the gripper closes on it, rides in the fingers, and stays where they open. The camera model is the fit from <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6206324136">#20</a>: a pinhole with one radial distortion term, solved from about 900 frames of a known carry. The script is <a href="https://github.com/vertical-cloud-lab/robot-arms/blob/main/docs/static/make_twin_replay.py">make_twin_replay.py</a>.</p></details>
+      </figcaption>
+    </figure>
+    <figure>
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/twin_vs_real.jpg" width="1280" height="720" aria-label="Top left, the real PiPER raising and rolling its gripper, seen by the cell camera. Top right, its digital twin replaying the same joint log. Below, what the two wrist cameras would see">
+        <source src="static/videos/twin_vs_real.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Another run, with the wrist cameras simulated too.</b> Top left: the PiPER, filmed by the cell's front camera on 30 Oct 2026, with the wrist-camera mount on its gripper; this is the only real panel. Top right: the twin driven by the run's 50&nbsp;Hz joint log. Bottom: the views of the two wrist cameras, simulated from their CAD poses. Real time, 39&nbsp;s (<a href="https://github.com/vertical-cloud-lab/robot-arms/blob/c0c0a16/docs/media/mrs-2026/README.md">how it was made</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/10#issuecomment-7282218488">#10</a>).</figcaption>
+    </figure>
+
+    <h3>How well do the joint angles match the camera?</h3>
+    <div class="prose lead">
+      <p>The tape runs were also the first accuracy check, and they taught one lesson the hard way. The arm's commanded and reported joint angles agreed to within 0.2&deg; throughout, yet in test&nbsp;2 the base joint's reading jumped by 8&deg; when the motors switched on, without the arm moving, and the fingers came down 65&nbsp;mm beside the roll. Only the camera saw it. The script then learned to compare J1 before and after the motors switch on: on the next run it caught a 24&deg; jump and refused to move, and on the run after that the roll landed within about 3&nbsp;mm of its target (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6207992243">#20</a>). A month later the base joint's zero was reset in the firmware, after it read 15.2&deg; with the base centred by eye.</p>
+    </div>
+    <figure>
+      <a href="static/images/arm_accuracy.jpg"><img src="static/images/arm_accuracy.jpg" alt="Left: a top view of the roll's path around the arm base, computed from the joint angles. Right: a camera frame of the arm with an orange line for where the joint angles put the roll and green dots where the camera saw it, nearly on top of each other" loading="lazy" width="1375" height="594"></a>
+      <figcaption><b>Tape-pick test 1, 16 Oct 2026.</b> Left: the carry from the shelf to the start, from the arm's own joint angles at 100&nbsp;Hz. Right: the same carry on the cell camera's frame. The orange line is where the joint angles put the roll, projected through the fitted camera; the green dots are where the camera saw it, every third frame. They sit a median 2.4&nbsp;px apart (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6206324136">#20</a>).</figcaption>
+    </figure>
+    <div class="stats">
+      <div class="stat"><b>2&nbsp;px</b><span>median residual of the camera fit, from about 900 frames of a known carry</span></div>
+      <div class="stat"><b>8&deg;</b><span>jump in J1's reading at motor-on in test&nbsp;2, which the camera caught and the joint sensors did not</span></div>
+      <div class="stat"><b>3&nbsp;mm</b><span>run&nbsp;4's miss, by the camera: the roll set down at 248&nbsp;mm and 0.6&deg;, aiming for 247&nbsp;mm and 0&deg;</span></div>
+      <div class="stat"><b>0.07&nbsp;mm</b><span>frame-to-frame scatter of a 25&nbsp;mm AprilTag at about 1&nbsp;m, sideways</span></div>
+    </div>
+
+    <h3>Parking without a drop</h3>
+    <div class="prose lead">
+      <p>The PiPER has no brakes, so when its motors switch off the arm sags onto its rest. Once the wrist-camera Pi was mounted under the gripper, that sag would swing its power cord into the J2 motor. A student asked for a park that lowers the arm gently and turns the gripper so the cord stays clear, and stood by the emergency stop for four runs on 30 Oct 2026. The first run jammed J6 against its cable at &minus;55&deg;, which led to per-joint current limits; by the fourth the joints dropped 0.25&deg; (J2) and 0.60&deg; (J3) at power-off, against about 2&deg; before. "Run 4 was much smoother... The result was a near silent drop", he wrote, though the gripper still did not end at the angle he wanted (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/54#issuecomment-6515378408">#54</a>). The same park now gates the arm's power: a relay switches the arm on for a job and off only once it is parked (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/60#issuecomment-6592765858">#60</a>).</p>
+    </div>
+    <figure class="mid">
+      <a href="static/images/park_trace.png"><img src="static/images/park_trace.png" alt="Two stacked plots over 45 seconds of the fourth parking run. Top: joint angles; J2 and J3 move 20 degrees up and back, J6 rolls to minus 52 degrees, J5 tilts to lower the gripper. Bottom: motor currents for J3, J5 and J6, all within about 2 amps, with J5 easing off when the gripper comes to rest" loading="lazy" width="1600" height="1000"></a>
+      <figcaption><b>The fourth parking run, from the arm's own log at 50&nbsp;Hz.</b> Top: joint angles as the arm levels the wrist, rises, rolls the gripper, comes down, lands and lowers the gripper onto its rest. Bottom: motor currents. When J5's current falls as the gripper comes to rest, the script stops and switches the motors off (30 Oct 2026, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/54#issuecomment-6515079421">#54</a>; the run's <a href="https://github.com/vertical-cloud-lab/robot-arms/blob/56eef28/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/both_angles_run4_landing.gif">two-angle footage</a>).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="tags" class="light">
+  <div class="container">
+    <h2>AprilTags for finding things</h2>
+    <div class="prose lead">
+      <p>To find the printer, the bins and the powder doser, the cameras read AprilTags (<a class="ref" href="https://doi.org/10.1109/ICRA.2011.5979561">Olson 2011</a>; <a class="ref" href="https://doi.org/10.1109/IROS.2016.7759617">Wang and Olson 2016</a>; family tag36h11), small printed squares with known size and identity. In a test from the front camera at about 1&nbsp;m, 25&nbsp;mm tags were read in every frame, with 0.07&nbsp;mm of scatter sideways and 0.3 to 0.9&nbsp;mm in depth, but only at the camera's full resolution; 10&nbsp;mm tags were never read (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/40#issuecomment-6869819000">#40</a>). One tag gives a pose, but a noisy one. Solving for all twelve corners of three tags at once, with their layout known, measures the plane of the printer's bed to about 0.1&deg;, against 2.6&deg; from three tags located one at a time. On a dark surface a tag needs a white border one cell wide, or it is not detected at all. So the tags are now designed as black-and-white cubes, with a mount for each spot in the cell (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a>).</p>
+    </div>
+    <figure>
+      <a href="static/images/apriltags.jpg"><img src="static/images/apriltags.jpg" alt="Four panels: (a) the cell's front camera with the tags it found outlined, (b) tags on the A1 mini's bed and body, (c) tag cubes in the digital twin's cell, (d) a top-down layout of the first powder-doser workflow" loading="lazy" width="1936" height="1296"></a>
+      <figcaption><b>Tags in the real cell and in its twin.</b> (a) The front camera's view on 1 Dec 2026, every tag it found outlined. (b) Tags on the A1 mini, one decoded (green) and three found but too oblique to read (orange). (c) Thirteen tag cubes in the twin's cell, rendered from the same camera pose (designed, not yet printed). (d) The plan for the first powder-doser workflow: the arm finds the auger's holder and a box by their tags, checks every pose against keep-out zones, and grades each run.
+        <details><summary>Full caption</summary><p>(a) and (d) are from <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/83">#83</a>, Powder-Doser Workflow&nbsp;1: pick an auger out of a test clamp and place it in a printed box, 30 runs at each of three spots, each graded A to F. Its first attempt (1 Dec 2026) stopped before the arm was powered, because the camera was not yet calibrated and the tags it expected were hidden; that is the panel (a) frame. (b) and (c) are from <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a>. In the twin, the cubes cut the share of flipped tag poses from 3.2&nbsp;% to none and the median position error from 8.6 to 2.7&nbsp;mm.</p></details>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="teleop">
+  <div class="container">
+    <h2>Driving the arm by hand, from anywhere</h2>
+    <div class="prose lead">
+      <p>Some jobs are easier to show than to script. An SO-101, a small open-source arm, serves as the leader: a student moves it by hand, a laptop reads its joints, and the Pi that drives the PiPER makes the arm follow, over the lab's private network, so it works from home as well as from the room (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/47">#47</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/68">#68</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/73">#73</a>). The two arms are not the same shape. The SO-101 has no joint for the PiPER's J4, so J4 is held still (and later jogged from the keyboard) and the other five joints map one to one, agreeing to 0.01&deg; over 300 random poses. The agent started in a speed-capped mode on purpose: a sign error in the fast mode would swing the arm at full speed (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/47#issuecomment-6432739880">#47</a>).</p>
+    </div>
+    <div class="clips">
+      <figure>
+        <video class="lazy" muted loop playsinline preload="none" poster="static/images/teleop.jpg" width="1040" height="600" aria-label="A person moves a small blue leader arm by hand at a desk while the PiPER in the canvas-walled cell behind follows the same motion; a laptop shows the camera view and joint readings">
+          <source src="static/videos/teleop.mp4" type="video/mp4">
+        </video>
+        <figcaption><b>The first teleoperation test</b>, posted 13 Nov 2026: the leader arm in front, the PiPER in its cell behind, 1.5 times real speed (<a href="https://youtu.be/E3Q9NqakqIE">full video</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/47#issuecomment-6846329256">#47</a>).</figcaption>
+      </figure>
+      <div class="prose">
+        <p>In the first sessions on the real arm, on 12 Nov 2026, the round trip from the operator's laptop to the arm's Pi was 34&nbsp;ms at the median, the newest command was 36&nbsp;ms old when the Pi used it, and camera frames arrived 33&nbsp;ms apart. The arm moves only while a key is held, its speed is capped at 45&deg; per second, and if the connection drops it parks itself within 10&nbsp;s (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/73">#73</a>).</p>
+        <p>The next day the arm took a print off the A1 mini this way, which is one of the jobs it is meant to do on its own. A recorded session saves every camera frame, so each one is also a demonstration that a learned policy could later train on (<a href="https://youtu.be/QHEysggd8S4">print removal</a>, <a href="https://youtu.be/iP7FLfve1CI">first attempt</a>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="auger" class="light">
+  <div class="container">
+    <h2>Swapping an auger through its tap collar</h2>
+    <div class="prose lead">
+      <p>The powder doser meters powder with an auger, a printed screw that sits in two clips on the doser and passes through a tapping collar, which stays wired to the doser. To swap augers, the arm has to get the old auger out of the clips and out of the collar, and leave the collar behind for the new one. The students' idea needs no new actuator: a printed <i>finger fixture</i> on the doser, a fork whose slot is wide enough for the auger but too narrow for the collar. The arm pulls the auger back through the fork, which strips the collar off and holds it; the new auger goes in through the same fork and picks the collar back up (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/42">#42</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44">#44</a>). Students steered each round of the design in the thread. They asked for fingers that keep the collar from falling over while a new auger goes in (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44#issuecomment-6426886312">#44</a>). Calling the fixture unnecessarily tall, they had it cut from 89 to 47&nbsp;mm, on about a sixth of the material (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44#issuecomment-6506349962">#44</a>). And when they drew on screenshots and on a printed part, red for thin supports and a black line for where to trim the slider's guide, the agent made those changes (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44#issuecomment-6508700624">29&nbsp;Oct</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44#issuecomment-6839992268">13&nbsp;Nov</a>).</p>
+      <p>The real swap has not run yet, so everything in this section is a render or a simulation.</p>
+    </div>
+    <figure>
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/swap_strategies.jpg" width="1284" height="836" aria-label="Four rendered end effectors swapping an auger side by side: two custom tools driven by servos, and two that use the stock gripper with printed sleeves">
+        <source src="static/videos/swap_strategies.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Four ways to do it, generated before anything was printed.</b> All <b>renders</b>. For each strategy the agent built a CAD model and animated the swap, then ranked them by complexity and by the weight the arm must carry: two custom tools driven by servos (top) and two that keep the stock gripper and add printed sleeves (bottom) (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/42#issuecomment-6408947353">#42</a>). Below, the sleeve version with custom fingers and a tilt-lock slider, rendered in full.</figcaption>
+    </figure>
+    <figure class="clip">
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/auger_swap.jpg" width="960" height="624" aria-label="Rendered: the arm frees the tilt-lock slider, pulls the auger out of its clips, strips the tap collar in the finger fixture, drops the old auger in a bin, fetches a new one, pushes it through the fork and collar, and presses it back into the clips">
+        <source src="static/videos/auger_swap.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>The auger swap, rendered.</b> Free the slider, pull the auger out of its clips, strip the collar in the fork, bin the old auger, fetch a new one from the rack, push it through the fork and the collar, and press it into the clips. The arm is posed by inverse kinematics from AgileX's URDF in every frame (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44">#44</a>).</figcaption>
+    </figure>
+    <figure>
+      <a href="static/images/auger_swap_twin.jpg"><img src="static/images/auger_swap_twin.jpg" alt="Eight frames from the MuJoCo simulation: the arm grips the installed auger, peels it from the clips, parks it in a rack, picks up a second auger, rolls it into both clips and seats it on the pinion" loading="lazy" width="1920" height="564"></a>
+      <figcaption><b>The same swap in the physics twin.</b> In MuJoCo, the arm peels the installed auger out of its two clips (18.0 and 16.7&nbsp;N), parks it, and rolls a second one in (18.1 and 19.1&nbsp;N), seated within 0.24&nbsp;mm with its gear meshing; the clip model had predicted 17.9&nbsp;N. The simulation also caught a design problem: a closed collar around the tube can't let the auger out, so the real collar needs an open top or a hinge (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77#issuecomment-6873360279">#77</a>).</figcaption>
+    </figure>
+    <div class="prose lead">
+      <p>People still redesign what the agents make. Two screen recordings on the lab's channel show it: a student <a href="https://youtu.be/9xfo0sK6lpc">redesigning an agent-made tap collar</a> in CAD, and <a href="https://youtu.be/iHHqM0oNW2M">re-dimensioning the auger bracket</a> so the auger comes out more easily (2 Dec 2026). In simulation, an agent following Apple's AMP1 prompt in Apple's harness has run the swap on a simulated PiPER, along with print removal and an atomizer charge (<a href="https://youtu.be/sYAtdW0rxBI">video</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87#issuecomment-7237740571">#87</a>).</p>
+    </div>
+  </div>
+</section>
+
+<section id="future">
+  <div class="container">
+    <h2>Future work</h2>
+    <div class="prose lead">
+      <p>The cell is a small rehearsal for a bigger idea, the <i>vertical lab</i>. Instruments sit on the powered trays of tall vertical lift modules, and mobile robot arms bring each experiment to them, so a lab with the same instruments needs less floor. In the design study, two Universal Robots arms on MiR250 mobile bases do every transfer and tend the atomizer, opening its lid and loading charge cups, all in a simulated 3-D model of the whole alloy route (<a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/303">byu-vcl #303</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/318">#318</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/353">#353</a>).</p>
+      <p>It is a design study, not a built lab, and the threads are candid about it. Asked whether the vertical lab is worth it, the analysis answered "for the lab the twin simulates, no": the mobile arms would be busy only 1 to 2&nbsp;% of the time, and the bottleneck is the people tending the atomizer's crucible (<a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/410">byu-vcl #410</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/332">#332</a>). The real arm is no busier yet: a count of its days puts it at one day of science in 63 (<a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/493">byu-vcl #493</a>). So the near-term work is what would make an arm worth its floor space: jobs it can do reliably, fixtures it can grip, and a twin that has been checked against footage.</p>
+    </div>
+    <figure class="clip">
+      <div class="embed">
+        <button class="yt" type="button" data-id="eUNQRj4TdqA" data-start="1753" aria-label="Play the talk from 29:13: in a vertical lab, equipment is brought to the operator">
+          <img src="static/images/talk_vertical_lab.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play"></span>
+        </button>
+      </div>
+      <figcaption><b>In a vertical lab, equipment is brought to the operator.</b> A mobile arm opens the atomizer and sets a charged cup on the crucible floor, in the design study's 3-D animation (a render). From the MRS talk, starting at 29:13.</figcaption>
+    </figure>
+    <h3>Next steps, each with a thread</h3>
+    <div class="grid">
+      <div class="card"><h4>The auger swap on the real arm</h4><p>Print the finger fixture, slider and sleeves, measure how hard the clips hold, and run the swap the twin already passes. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/44">#44</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/77">#77</a></p></div>
+      <div class="card"><h4>Powder-Doser Workflow 1</h4><p>Pick and place an auger found by AprilTags, 30 runs at each of three spots, each graded A to F. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/83">#83</a></p></div>
+      <div class="card"><h4>A pre-registered reliability campaign</h4><p>How often does a low-cost arm load an instrument correctly? The hypotheses, power analysis and analysis code are fixed before the first trial. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/21">#21</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/89">#89</a></p></div>
+      <div class="card"><h4>The first real arm in the vertical lab</h4><p>A PiPER that hands vials to the CubXL corrosion station through a printed dock. <a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/266">byu-vcl #266</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/272">#272</a></p></div>
+      <div class="card"><h4>Clearing the printer's plate</h4><p>Take prints off the A1 mini without a person, first by teleoperation, then on its own, and check the bed has cooled first. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/86">#86</a>, <a href="https://github.com/vertical-cloud-lab/digital-alloy-lab/pull/10">DAL #10</a></p></div>
+      <div class="card"><h4>Calibrated cameras</h4><p>Calibrate each lens with a ChArUco board, then the cameras against the arm, and add the overhead camera the placement study asked for. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/40">#40</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/24">#24</a></p></div>
+      <div class="card"><h4>Unattended operation, safely</h4><p>Speed caps, collision checks and a watch on every joint's motor current before the arm runs with nobody in the room. <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/23">#23</a></p></div>
+      <div class="card"><h4>Time a mobile arm at an instrument</h4><p>Dock one MiR250 with a UR arm at a bench and time the load, to replace the model's guesses with a measurement. <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/410">byu-vcl #410</a></p></div>
+      <div class="card"><h4>The atomizer's real cycle</h4><p>Measure the turnaround from one composition to the next, and what a mobile arm could take over. <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/332">byu-vcl #332</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/353">#353</a></p></div>
+      <div class="card"><h4>A cell that machines charge cups</h4><p>Cups turned, washed and dried without a person, since every melt starts with one. <a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/367">byu-vcl #367</a>, <a href="https://github.com/vertical-cloud-lab/digital-alloy-lab/issues/250">DAL #250</a></p></div>
+      <div class="card"><h4>Agentic manipulation policies</h4><p>Let a language-model policy plan the arm's motions, first in simulation. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/85">#85</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/87">#87</a></p></div>
+      <div class="card"><h4>An autonomous prototyping cell</h4><p>An arm that prints, assembles and tests a powder doser by itself. So far an animation with physics. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/94">#94</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/95">#95</a></p></div>
+      <div class="card"><h4>Projects ranked by impact</h4><p>The running list of vision-guided arm workflows worth doing next, ranked. <a href="https://github.com/vertical-cloud-lab/robot-arms/issues/1">#1</a></p></div>
+      <div class="card"><h4>Remote demos for visitors</h4><p>A menu of things a visitor can run from a phone, with the cell camera live. <a href="https://github.com/vertical-cloud-lab/byu-vcl/issues/437">byu-vcl #437</a>, <a href="https://github.com/vertical-cloud-lab/byu-vcl/pull/438">#438</a></p></div>
+    </div>
+    <h3>Ideas we haven't started</h3>
+    <div class="prose"><ul>
+      <li><b>Teleoperation sessions as training data.</b> Each recorded SO-101 session could become a demonstration for a learned policy, as ALOHA did with low-cost leader arms (<a class="ref" href="https://doi.org/10.15607/RSS.2023.XIX.016">Zhao et al. 2023</a>). The policy would then be checked in the twin before it runs on the real arm.</li>
+      <li><b>The twin as a live safety check.</b> The side camera already sees the arm, and the twin knows where the arm should be. Comparing the two on every frame, as the replay above does after the fact, could stop a run the moment they disagree, as the camera did for the jumping J1 reading.</li>
+      <li><b>A drift check at every job.</b> A tag cube at a fixed spot, read at the start of each job, would catch a joint that has lost its zero before the arm misses a grasp.</li>
+      <li><b>Visitors at the arm.</b> A visitor runs a pick from a phone, with the cell camera and the twin side by side, and watches the lab work in real time.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="videos" class="light">
+  <div class="container">
+    <h2>Videos</h2>
+    <p class="muted">All public, on the lab's YouTube channel except the talk. Renders and simulations are marked.</p>
+    <h3>The arm</h3>
+    <div class="grid">
+      <div class="card"><h4><a href="https://youtu.be/M5MEyZLKfgI">Camera-guided tape pick</a></h4><p>Test 2, run 4, seen by the cell camera (16 Oct 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/E3Q9NqakqIE">Teleoperation, first test</a></h4><p>An SO-101 leader arm drives the PiPER (13 Nov 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/QHEysggd8S4">Teleoperation and print removal</a></h4><p>Taking a print off the A1 mini through the leader arm (14 Nov 2026); <a href="https://youtu.be/iP7FLfve1CI">first attempt</a>.</p></div>
+      <div class="card"><h4><a href="https://youtu.be/A3GhipWPi3Q">PiPER, can I have a Coke?</a></h4><p>An early lead-and-follow demonstration, the week the arm arrived (5 Oct 2026).</p></div>
+    </div>
+    <h3>Simulations and design</h3>
+    <div class="grid">
+      <div class="card"><h4><a href="https://youtu.be/sYAtdW0rxBI">The PiPER in simulation, driven by AMP1</a></h4><p><b>Simulation.</b> Print removal, an auger swap and an atomizer charge (28 Nov 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/9xfo0sK6lpc">Human redesign of an AI-made part: tap collar</a></h4><p>A screen recording of the CAD work (2 Jul 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/iHHqM0oNW2M">Auger bracket redimension</a></h4><p>Re-dimensioning the bracket for easier auger removal, a screen recording (2 Dec 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/eUNQRj4TdqA">Fall MRS 2026 talk</a></h4><p>Agentic Lifestyles for Materials Research in the Era of AI (44 min); the arm is at 18:05.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="refs">
+  <div class="container narrow">
+    <h2>References and related work</h2>
+    <p class="muted">Papers this work builds on, most from the self-driving-lab literature. Citations in the text link straight to the paper.</p>
+    <h3>Self-driving labs</h3>
+    <ul class="refs">
+      <li><a href="https://doi.org/10.1038/s44160-022-00231-0">Abolhasani and Kumacheva 2023</a>. The rise of self-driving labs in chemical and materials sciences. <i>Nature Synthesis</i> 2, 483-492. <span class="why">A short review of the field.</span></li>
+      <li><a href="https://doi.org/10.1021/acs.chemrev.4c00055">Tom et al. 2024</a>. Self-driving laboratories for chemistry and materials science. <i>Chemical Reviews</i> 124, 9633-9732. <span class="why">The long review: hardware, planning, robots and digital twins.</span></li>
+      <li><a href="https://doi.org/10.1016/j.matt.2021.06.036">Stach et al. 2021</a>. Autonomous experimentation systems for materials development: a community perspective. <i>Matter</i> 4, 2702-2726. <span class="why">Where autonomy in materials stood, and what it lacked.</span></li>
+      <li><a href="https://doi.org/10.1038/s41467-024-45569-5">Volk and Abolhasani 2024</a>. Performance metrics to unleash the power of self-driving labs in chemistry and materials science. <i>Nature Communications</i> 15, 1378. <span class="why">Which numbers a self-driving lab should report, including how long it runs unattended.</span></li>
+    </ul>
+    <h3>Arms in the lab</h3>
+    <ul class="refs">
+      <li><a href="https://doi.org/10.1038/s41586-020-2442-2">Burger et al. 2020</a>. A mobile robotic chemist. <i>Nature</i> 583, 237-241. <span class="why">A mobile arm working ordinary lab instruments, the idea behind the vertical lab.</span></li>
+      <li><a href="https://doi.org/10.1016/j.matt.2024.10.015">Darvish et al. 2025</a>. ORGANA: a robotic assistant for automated chemistry experimentation and characterization. <i>Matter</i> 8, 101897. <span class="why">An arm guided by vision that takes requests in plain language.</span></li>
+      <li><a href="https://doi.org/10.1038/s43588-025-00924-4">Darvish et al. 2026</a>. MATTERIX: toward a digital twin for robotics-assisted chemistry laboratory automation. <i>Nature Computational Science</i> 6, 67-82. <span class="why">Testing a lab's robot workflows in simulation before they run.</span></li>
+      <li><a href="https://doi.org/10.1109/IROS.2012.6386109">Todorov et al. 2012</a>. MuJoCo: a physics engine for model-based control. <i>IEEE/RSJ IROS</i>, 5026-5033. <span class="why">The simulator behind the arm's twin.</span></li>
+      <li><a href="https://doi.org/10.1109/ICRA.2011.5979561">Olson 2011</a>. AprilTag: a robust and flexible visual fiducial system. <i>IEEE ICRA</i>, 3400-3407. <span class="why">The fiducials the cell uses.</span></li>
+      <li><a href="https://doi.org/10.1109/IROS.2016.7759617">Wang and Olson 2016</a>. AprilTag 2: efficient and robust fiducial detection. <i>IEEE/RSJ IROS</i>, 4193-4198. <span class="why">The detector's second version.</span></li>
+      <li><a href="https://doi.org/10.15607/RSS.2023.XIX.016">Zhao et al. 2023</a>. Learning fine-grained bimanual manipulation with low-cost hardware. <i>Robotics: Science and Systems</i> XIX. <span class="why">ALOHA: low-cost leader arms as a way to teach a robot.</span></li>
+    </ul>
+    <h3>Agents in the lab</h3>
+    <ul class="refs">
+      <li><a href="https://doi.org/10.1038/s41586-023-06792-0">Boiko et al. 2023</a>. Autonomous chemical research with large language models. <i>Nature</i> 624, 570-578. <span class="why">A language-model agent that planned and ran experiments.</span></li>
+      <li><a href="https://doi.org/10.1371/journal.pone.0229862">Roch et al. 2020</a>. ChemOS: an orchestration software to democratize autonomous discovery. <i>PLOS ONE</i> 15, e0229862. <span class="why">Software that ties instruments, optimizers and people together.</span></li>
+    </ul>
+    <h3>Low-cost and open hardware</h3>
+    <ul class="refs">
+      <li><a href="https://doi.org/10.1016/j.matt.2022.11.007">Baird and Sparks 2022</a>. What is a minimal working example for a self-driving laboratory? <i>Matter</i> 5, 4170-4178. <span class="why">The case for small, cheap self-driving labs.</span></li>
+      <li><a href="https://doi.org/10.1039/D3DD00223C">Lo et al. 2024</a>. Review of low-cost self-driving laboratories in chemistry and materials science: the "frugal twin" concept. <i>Digital Discovery</i> 3, 842-868. <span class="why">Cheap platforms as testbeds for the software.</span></li>
+      <li><a href="https://doi.org/10.1039/D4DD00411F">Doloi et al. 2025</a>. Democratizing self-driving labs: advances in low-cost 3D printing for laboratory automation. <i>Digital Discovery</i> 4, 1685-1721. <span class="why">Printed parts for lab automation, like the cell's mounts and fixtures.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="bibtex" class="light">
+  <div class="container narrow">
+    <h2>BibTeX</h2>
+<pre><code>@misc{spiesman2026robotarms,
+  title        = {Robot Arms in the Vertical Cloud Lab: a low-cost robot arm cell,
+                  built with AI agents and checked against its digital twin},
+  author       = {Spiesman, Josh and Policky, Chris and Blodgett, Clay and Baird, Sterling G.},
+  year         = {2026},
+  howpublished = {\url{https://github.com/vertical-cloud-lab/robot-arms}},
+  note         = {Brigham Young University}
+}</code></pre>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Vertical Cloud Lab &middot; Brigham Young University</p>
+    <p>Page layout after the <a href="https://nerfies.github.io/">Nerfies</a> project page. Like most of the work on it, this page was put together by an agent working in the open (<a href="https://github.com/vertical-cloud-lab/robot-arms/issues/96">#96</a>). Sources for every image and clip are in <a href="https://github.com/vertical-cloud-lab/robot-arms/blob/main/docs/static/SOURCES.md">SOURCES.md</a>, and <a href="https://github.com/vertical-cloud-lab/robot-arms/blob/main/docs/static/make_media.py">make_media.py</a> rebuilds them.</p>
+  </div>
+</footer>
+
+<script>
+  // Swap a talk's thumbnail for YouTube's player on click.
+  document.querySelectorAll('.yt').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.id + '?autoplay=1&start=' + b.dataset.start;
+      f.title = b.getAttribute('aria-label');
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    });
+  });
+  // Respect "reduce motion": stop the looping clips and give them controls instead.
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) {
+    document.querySelectorAll('video[autoplay]').forEach(function (v) {
+      v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+    });
+  }
+  // Clips below the teaser load only when scrolled to, and play only while on screen.
+  var lazy = document.querySelectorAll('video.lazy');
+  if (!reduce && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          var p = e.target.play();
+          if (p && p.catch) p.catch(function () { e.target.controls = true; });
+        } else {
+          e.target.pause();
+        }
+      });
+    }, { threshold: 0.25 });
+    lazy.forEach(function (v) { io.observe(v); });
+  } else {
+    lazy.forEach(function (v) { v.controls = true; });
+  }
+</script>
+</body>
+</html>
