@@ -8,8 +8,12 @@ finished runs were for, and the median length of the finished runs.
 
     python count_sessions.py                 # cut-off 2026-12-02T15:00:00Z, as on the page
     python count_sessions.py --before 2027-01-01T00:00:00Z
+    python count_sessions.py --weekly sessions_weekly.csv   # also the weekly counts make_media.py draws
 """
 import argparse
+import collections
+import csv
+import datetime
 import json
 import os
 import re
@@ -36,6 +40,7 @@ def comments():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--before", default="2026-12-02T15:00:00Z")
+    ap.add_argument("--weekly", help="write tracking comments per week (weeks start on Monday, UTC) to this CSV")
     args = ap.parse_args()
     bot = [c for c in comments() if c["user"]["login"] == "claude[bot]" and c["created_at"] < args.before]
     runs = []
@@ -48,6 +53,19 @@ def main():
     print(f"finished runs: {len(runs)}, for {len({who for who, _ in runs})} people")
     if runs:
         print(f"median length: {statistics.median(t for _, t in runs) / 60:.1f} min")
+    if args.weekly:
+        weeks = collections.Counter()
+        for c in bot:
+            day = datetime.date.fromisoformat(c["created_at"][:10])
+            weeks[day - datetime.timedelta(days=day.weekday())] += 1
+        with open(args.weekly, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["week_starting", "sessions"])
+            monday = min(weeks)
+            while monday <= max(weeks):
+                w.writerow([monday.isoformat(), weeks.get(monday, 0)])
+                monday += datetime.timedelta(days=7)
+        print(f"wrote {args.weekly}")
 
 
 if __name__ == "__main__":

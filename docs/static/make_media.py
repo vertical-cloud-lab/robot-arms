@@ -202,6 +202,7 @@ def build():
         poster(src("talk"), IMG / f"{name}.jpg", t)
     apriltag_figure()
     park_figure(src("park_run4"), IMG / "park_trace.png")
+    sessions_figure(HERE / "sessions_weekly.csv", IMG / "sessions.png")
     twin_replay()
 
 
@@ -490,6 +491,76 @@ def park_figure(trace_csv, out_png):
     fig.suptitle("Parking the PiPER without a drop: the fourth run, 30 Oct 2026 (robot-arms #54)",
                  x=0.07, ha="left", y=0.995, fontsize=12.5, color=INK)
     fig.subplots_adjust(left=0.08, right=0.95, top=0.88, bottom=0.09)
+    fig.savefig(out_png, facecolor="white")
+    print("  ->", Path(out_png).name)
+
+# What the arm did, by UTC date, each from the thread the page cites for it.
+MILESTONES = [
+    ("2026-10-01", "arm first runs\nin the lab (#5)"),
+    ("2026-10-09", "first move from\na comment (#16)"),
+    ("2026-10-16", "camera-guided\ntape pick (#20)"),
+    ("2026-10-22", "enclosure\ngoes up (#38)"),
+    ("2026-10-30", "parks without\na drop (#54)"),
+    ("2026-11-12", "first teleoperation\nsessions (#73)"),
+    ("2026-11-28", "AMP1 in\nsimulation (#87)"),
+    ("2026-12-01", "auger workflow,\ntest 1 (#83)"),
+]
+
+
+def sessions_figure(csv_path, out_png, last_day="2026-12-02"):
+    """Agent sessions per week in the repo's threads (from count_sessions.py --weekly), under a strip of milestones."""
+    import datetime as dt
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.dates as mdates
+    import matplotlib.pyplot as plt
+
+    rows = list(csv.DictReader(open(csv_path)))
+    weeks = [dt.date.fromisoformat(r["week_starting"]) for r in rows]
+    n = [int(r["sessions"]) for r in rows]
+    last = dt.date.fromisoformat(last_day)
+    blue = SERIES[0][2]
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12.5, "axes.edgecolor": SOFT,
+                         "axes.labelcolor": INK, "xtick.color": SOFT, "ytick.color": SOFT})
+    fig, (tl, ax) = plt.subplots(2, 1, figsize=(10, 5.0), dpi=180, sharex=True,
+                                 gridspec_kw={"height_ratios": [1, 2.1], "hspace": 0.05})
+    # The strip: milestones alternate above and below the line so their labels don't collide.
+    tl.axis("off")
+    tl.set_ylim(-1.15, 1.15)
+    tl.axhline(0, color=SOFT, lw=1)
+    for i, (d, label) in enumerate(MILESTONES):
+        x = dt.date.fromisoformat(d)
+        up = i % 2 == 0
+        tl.plot([x, x], [0, 0.32 if up else -0.32], color=SOFT, lw=0.9)
+        tl.plot([x], [0], marker="o", ms=5, color=INK, zorder=3)
+        tl.text(x, 0.38 if up else -0.38, label, ha="center", va="bottom" if up else "top",
+                fontsize=10, color=INK, linespacing=1.15)
+    # The bars: one per week, the unfinished last week paler and labelled, and only the peak numbered.
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for w, k in zip(weeks, n):
+        mid = w + dt.timedelta(days=3.5)
+        partial = w + dt.timedelta(days=6) > last
+        ax.bar(mid, k, width=5.4, color=blue, alpha=0.4 if partial else 1, lw=0)
+        if k == max(n):
+            ax.text(mid, k + 1.5, str(k), ha="center", va="bottom", fontsize=12, color=INK)
+        if partial:
+            ax.text(mid, k + 1.5, f"{k} so far", ha="center", va="bottom", fontsize=11, color=SOFT)
+    ax.set_ylim(0, 66)
+    ax.set_yticks([0, 20, 40, 60])
+    ax.set_xlim(weeks[0] - dt.timedelta(days=1), weeks[-1] + dt.timedelta(days=10))
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_minor_locator(mdates.WeekdayLocator(byweekday=0))
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%-d %b"))
+    ax.tick_params(axis="x", which="minor", length=3, color=SOFT)
+    ax.set_ylabel("sessions per week")
+    fig.suptitle("Agent sessions in this repo's threads, by week, and what the arm did",
+                 x=0.085, ha="left", y=0.985, fontsize=14, color=INK)
+    fig.text(0.085, 0.015, "Weeks start on Monday, UTC; the last bar covers three days. Counted by count_sessions.py.",
+             fontsize=10.5, color=SOFT)
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.92, bottom=0.135)
     fig.savefig(out_png, facecolor="white")
     print("  ->", Path(out_png).name)
 
