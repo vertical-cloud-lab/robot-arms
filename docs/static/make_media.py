@@ -20,6 +20,7 @@ mujoco and opencv-python for the twin replay (MUJOCO_GL=egl on a headless machin
 import argparse
 import csv
 import os
+import shutil
 import subprocess
 import sys
 import urllib.parse
@@ -58,6 +59,9 @@ GH = [
     ("joint_map", "robot-arms", "99cda88", "SO-101 leader/analysis/joint_map.png"),
     # The fourth parking run of #54, 50 Hz joint angles and currents
     ("park_run4", "robot-arms", "56eef28", "PiPER Sandbox Scripts/runs/2026-10-30_issue54_run3/run4_trace.csv"),
+    # The twin clearing seven prints off the A1 mini's plate, and where it can grasp there (#77)
+    ("twin_prints", "robot-arms", "2600668", "PiPER Sandbox Scripts/Digital Twin/docs/clear_bed_frames.jpg"),
+    ("reach_map", "robot-arms", "2600668", "PiPER Sandbox Scripts/Digital Twin/docs/reach_map.png"),
     # The prototyping cell as a concept, with MuJoCo physics (#94, #95)
     ("station_concept", "robot-arms", "59f17f6", "bom/station-concept/station_concept.gif"),
 ]
@@ -195,6 +199,8 @@ def build():
     jpg(src("cell_photo"), IMG / "robot_cell.jpg", width=1600)
     jpg(src("test1_figure"), IMG / "arm_accuracy.jpg", width=1375, quality=88)
     jpg(src("joint_map"), IMG / "joint_map.jpg", width=1600, quality=90)
+    jpg(src("twin_prints"), IMG / "twin_prints.jpg", width=1280, quality=85)
+    shutil.copyfile(src("reach_map"), IMG / "reach_map.png")  # a flat-colour chart: smaller as the original PNG
     mount_photos()
     swap_strategies()
     cell_build()
