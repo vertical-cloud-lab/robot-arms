@@ -199,11 +199,11 @@
 
 <section class="teaser">
   <div class="container">
-    <video autoplay muted loop playsinline poster="static/images/teaser.jpg" width="1280" height="720" aria-label="Two real clips: a person moves a small blue leader arm and the PiPER in its canvas-walled cell follows; then the PiPER picks a roll of tape off a shelf and sets it down, beside its digital twin replaying the same joint log">
+    <video autoplay muted loop playsinline poster="static/images/teaser.jpg" width="1280" height="720" aria-label="Two real clips: driven from a small blue leader arm, shown in an inset, the PiPER lifts a print off a 3-D printer and drops it in a box; then the PiPER picks a roll of tape off a shelf and sets it down, beside its digital twin replaying the same joint log">
       <source src="static/videos/teaser.mp4" type="video/mp4">
     </video>
     <p class="subtitle">A low-cost arm in a canvas-walled cell, driven by hand from a leader arm, guided by a camera, and replayed in its digital twin.</p>
-    <p class="credit">Real footage, except the twin panel on the right of the second clip, which is a simulation. Teleoperation from an SO-101 leader arm, posted 13 Nov 2026, shown 1.5 times real speed. A camera-guided pick of a roll of tape on 16 Oct 2026, four times real speed, beside the MuJoCo twin driven by the run's own joint log. Both clips are below in full.</p>
+    <p class="credit">Real footage, except the twin panel on the right of the second clip, which is a simulation. A print taken off the printer by teleoperation from an SO-101 leader arm (inset), posted 14 Nov 2026, real time. A camera-guided pick of a roll of tape on 16 Oct 2026, four times real speed, beside the MuJoCo twin driven by the run's own joint log. Both clips are below in full.</p>
   </div>
 </section>
 
@@ -385,7 +385,16 @@
     <h2>Driving the arm by hand, from anywhere</h2>
     <div class="prose lead">
       <p>Some jobs are easier to show than to script. An SO-101, a small open-source arm, serves as the leader: a student moves it by hand, a laptop reads its joints, and the Pi that drives the PiPER makes the arm follow, over the lab's private network, so it works from home as well as from the room (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/47">#47</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/68">#68</a>, <a href="https://github.com/vertical-cloud-lab/robot-arms/pull/73">#73</a>). The two arms are not the same shape, unlike GELLO's leaders, which are built with the same joints as the arm they drive (<a class="ref" href="https://doi.org/10.1109/IROS58592.2024.10801581">Wu et al. 2024</a>). The SO-101 has no joint for the PiPER's J4, so J4 is held still (and later jogged from the keyboard) and the other five joints map one to one, agreeing to 0.01&deg; over 300 random poses. The agent started in a speed-capped mode on purpose: a sign error in the fast mode would swing the arm at full speed (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/47#issuecomment-6432739880">#47</a>).</p>
+      <p>Videos posted two days after the first sessions show the PiPER, driven from the leader, taking a print off the A1 mini, one of the jobs it is meant to do on its own.</p>
     </div>
+    <figure>
+      <video class="lazy" muted loop playsinline preload="none" poster="static/images/print_removal.jpg" width="1280" height="720" aria-label="The PiPER reaches into a small 3-D printer, lifts a flat black print off the bed, carries it across the cell and drops it in a cardboard box. An inset shows a person moving the blue SO-101 leader arm by hand beside a laptop">
+        <source src="static/videos/print_removal.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>A print taken off the printer by teleoperation.</b> The first attempt, posted 14 Nov 2026: a person moves the SO-101 (inset) and the PiPER lifts a print off the A1 mini's bed and drops it in the box. Real time, 21&nbsp;s (<a href="https://youtu.be/iP7FLfve1CI">full clip</a>; a <a href="https://youtu.be/QHEysggd8S4">longer session</a> posted the same day).
+        <details><summary>What the full clip also shows</summary><p>The clip on the lab's channel stacks three views: the cell camera, the follower's status window and the leader arm. The status window reads a 32&nbsp;ms median round trip and video 33&nbsp;ms old, with the leader's and the arm's angles for the five mapped joints and J4 shown on its own. Here the cell camera fills the frame and the leader view is the inset; the status window is left out, and the 3&nbsp;s before the arm moves are cut.</p></details>
+      </figcaption>
+    </figure>
     <div class="clips">
       <figure>
         <video class="lazy" muted loop playsinline preload="none" poster="static/images/teleop.jpg" width="1040" height="600" aria-label="A person moves a small blue leader arm by hand at a desk while the PiPER in the canvas-walled cell behind follows the same motion; a laptop shows the camera view and joint readings">
@@ -395,7 +404,7 @@
       </figure>
       <div class="prose">
         <p>In the first sessions on the real arm, on 12 Nov 2026, the round trip from the operator's laptop to the arm's Pi was 34&nbsp;ms at the median, the newest command was 36&nbsp;ms old when the Pi used it, and camera frames arrived 33&nbsp;ms apart. The arm moves only while a key is held, its speed is capped at 45&deg; per second, and if the connection drops it parks itself within 10&nbsp;s (<a href="https://github.com/vertical-cloud-lab/robot-arms/pull/73">#73</a>).</p>
-        <p>Videos posted on 14 Nov 2026 show the arm taking a print off the A1 mini this way, one of the jobs it is meant to do on its own (<a href="https://youtu.be/QHEysggd8S4">print removal</a>, <a href="https://youtu.be/iP7FLfve1CI">first attempt</a>). A recorded session now saves every camera frame, so each session could also become a demonstration for a learned policy to train on.</p>
+        <p>A recorded session now saves every camera frame, so each session could also become a demonstration for a learned policy to train on (<a href="https://github.com/vertical-cloud-lab/robot-arms/commit/d36efc8">d36efc8</a>).</p>
       </div>
     </div>
   </div>

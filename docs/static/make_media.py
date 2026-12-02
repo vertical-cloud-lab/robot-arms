@@ -87,8 +87,12 @@ FMT = "bv*[height<=720][vcodec^=avc1]"
 YT = {
     "tape_pick": "M5MEyZLKfgI",     # PiPER camera-guided tape pick, test 2 run 4, 2026-10-16 (lab channel)
     "teleop_first": "E3Q9NqakqIE",  # Teleoperation between SO-101 Leader and PiPER, 2026-11-13 (lab channel)
+    "print_removal": "iP7FLfve1CI",  # Teleoperated Print Removal - First Attempt, posted 2026-11-14 (lab channel), 1080x1920
     "talk": "eUNQRj4TdqA",          # Fall MRS 2026 talk (posters for the click-to-play embeds only)
 }
+
+# The print-removal clip is a vertical composite, so it is fetched at full height.
+YT_FMT = {"print_removal": "bv*[height<=1920][vcodec^=avc1]"}
 
 # Poster stills for the talk embeds: output name -> seconds into the talk
 TALK_POSTERS = {"talk_title": 2, "talk_vertical_lab": 1815}
@@ -134,7 +138,7 @@ def fetch(proxy):
         if list(SRC.glob(key + ".*")):
             continue
         args = ["yt-dlp", "--no-warnings", "--no-progress", "--js-runtimes", "node", "--remote-components", "ejs:github",
-                "-f", FMT, "-o", str(SRC / (key + ".%(ext)s")), f"https://www.youtube.com/watch?v={vid}"]
+                "-f", YT_FMT.get(key, FMT), "-o", str(SRC / (key + ".%(ext)s")), f"https://www.youtube.com/watch?v={vid}"]
         if proxy:
             args[1:1] = ["--proxy", proxy, "--limit-rate", "1.5M"]
         sh(*args)
@@ -172,6 +176,7 @@ def build():
     x264(src("teleop_first"), VID / "teleop.mp4", "crop=1040:600:240:120,setpts=PTS/1.5,scale=-2:600:flags=lanczos",
          extra_in=("-ss", "60", "-t", "40"), crf=26)
     poster(VID / "teleop.mp4", IMG / "teleop.jpg", 8)
+    print_removal()
     # Auger swap with the finger fixture (render, custom fingers, tilt-lock slider), 7.14 fps GIF.
     x264(src("auger_swap_cf"), VID / "auger_swap.mp4", "scale=960:-2:flags=lanczos", crf=24, fps=15)
     poster(VID / "auger_swap.mp4", IMG / "auger_swap.jpg", 19)
@@ -193,9 +198,10 @@ def build():
 
 
 # Teaser: real clips, 1280x720, joined with a short crossfade. (key, start s, source s, speed, layout, label)
+# Both clips are built first (build()) and carry their own panel titles, so neither gets an extra label.
 TEASER = [
-    ("teleop_first", 70, 9, 1.5, "teleop", "Teleoperation: a person moves an SO-101 leader arm and the PiPER follows (1.5x)"),
-    ("twin_replay", 6.5, 13.5, 1, "full", "Camera-guided pick of a roll of tape, beside the twin replaying its joint log (4x)"),
+    ("print_removal", 10.5, 7, 1, "full", ""),
+    ("twin_replay", 6.5, 13.5, 1, "full", ""),
 ]
 XFADE = 0.5
 
@@ -205,6 +211,9 @@ def label_png(text, out):
     from PIL import Image, ImageDraw, ImageFont
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
     im = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+    if not text:  # a clip that carries its own titles gets a fully transparent overlay
+        im.save(out)
+        return
     d = ImageDraw.Draw(im)
     x0, y0 = d.textbbox((0, 0), text, font=font)[2:]
     d.rounded_rectangle([18, 720 - 18 - y0 - 20, 18 + x0 + 24, 720 - 18], 8, fill=(0, 0, 0, 165))
@@ -216,16 +225,12 @@ def teaser():
     """docs/static/videos/teaser.mp4: it opens on the action, and every panel but the twin is real footage."""
     tmp = SRC / "teaser"
     tmp.mkdir(exist_ok=True)
-    layouts = {
-        "full": "scale=1280:720:flags=lanczos",
-        "teleop": "crop=1040:585:240:128,scale=1280:720:flags=lanczos",
-    }
-    sources = {"twin_replay": VID / "twin_replay.mp4"}
+    layouts = {"full": "scale=1280:720:flags=lanczos"}
+    sources = {"twin_replay": VID / "twin_replay.mp4", "print_removal": VID / "print_removal.mp4"}
     parts = []
     for i, (key, ss, dur, speed, lay, text) in enumerate(TEASER):
         png = tmp / f"label{i}.png"
-        # The twin replay carries its own panel titles, so it gets no extra label.
-        label_png(text if key != "twin_replay" else "", png)
+        label_png(text, png)
         out = tmp / f"seg{i}.mp4"
         fc = (f"[0:v]setpts=(PTS-STARTPTS)/{speed},fps=30,{layouts[lay]},setsar=1[v];"
               f"[v][1:v]overlay=0:0,format=yuv420p[o]")
@@ -244,6 +249,44 @@ def teaser():
        "-map", "[o]", "-an", "-c:v", "libx264", "-preset", "slow", "-crf", 24, "-movflags", "+faststart",
        VID / "teaser.mp4")
     poster(VID / "teaser.mp4", IMG / "teaser.jpg", 3)
+
+
+def print_removal(start=3, dur=20.6, inset_w=380, margin=14):
+    """Teleoperated print removal, first attempt: the cell camera, with the leader arm as an inset (real time).
+
+    The source stacks three panels in a 1080x1920 frame: the cell camera (rows 0-605), the follower's status
+    window, and a phone's view of the leader arm (rows 1011-1916). The first 3 s, before the arm moves, are cut.
+    """
+    from PIL import Image, ImageDraw, ImageFont
+    tmp = SRC / "print_removal"
+    tmp.mkdir(exist_ok=True)
+    W, H = 1280, 720
+    iw = inset_w
+    ih = round(iw * 906 / 1080 / 2) * 2
+    ix, iy = W - iw - margin, H - ih - margin
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
+    small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([ix - 3, iy - 3, ix + iw + 2, iy + ih + 2], outline=(255, 255, 255, 255), width=3)
+
+    def tag(x, y, text, f):
+        x1, y1 = d.textbbox((0, 0), text, font=f)[2:]
+        d.rounded_rectangle([x, y, x + x1 + 20, y + y1 + 14], 7, fill=(0, 0, 0, 165))
+        d.text((x + 10, y + 6), text, fill=(255, 255, 255, 255), font=f)
+
+    tag(18, 18, "Cell camera: the PiPER follows the leader arm", font)
+    tag(ix + 8, iy + 8, "Leader: an SO-101, moved by hand", small)
+    png = tmp / "overlay.png"
+    im.save(png)
+    fc = ("[0:v]split[a][b];"
+          f"[a]crop=1080:606:0:0,scale={W}:{H}:flags=lanczos,setsar=1[m];"
+          f"[b]crop=1080:906:0:1011,scale={iw}:{ih}:flags=lanczos,setsar=1[i];"
+          f"[m][i]overlay={ix}:{iy}[mi];[mi][1:v]overlay=0:0,fps=30,format=yuv420p[o]")
+    sh("ffmpeg", "-v", "error", "-y", "-ss", start, "-i", src("print_removal"), "-loop", "1", "-i", png,
+       "-filter_complex", fc, "-map", "[o]", "-t", dur, "-an", "-c:v", "libx264", "-preset", "slow", "-crf", 24,
+       "-movflags", "+faststart", VID / "print_removal.mp4")
+    poster(VID / "print_removal.mp4", IMG / "print_removal.jpg", 13.5)
 
 
 def twin_replay():
