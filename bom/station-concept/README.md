@@ -60,15 +60,55 @@ through, and brings it back upright, which turns the screw. The gripper points b
 down and 40° outward. An M2.5 × 8 through a 6 mm wall has 2 mm of thread in the motor: 4.4 turns
 at 0.45 mm pitch, so 40 strokes a screw and 160 in all.
 
-## Printed helpers
+## Printed tooling
 
-| Part | What it does |
-|---|---|
-| Nest | A 4 mm tray with five posts along the plate's edges, so the plate always lies in the same place |
-| Saddle | Holds the NEMA-11 at the bore's height until its screws are in. It stands on the slab and, past the slab's edge, on the nest. It is 33 mm wide, so the fingers clear the motor as they pull it out |
-| Saddle rack | Three saddles, each on a 6 mm step like the slab |
-| Ratchet sleeve and holster | A keyed sleeve on the handle for the fingers. The holster has a low front wall under the bit; without it the ratchet tipped out |
-| Screw comb | Holds four M2.5 × 8s level, heads toward the bit |
+![All eight printed parts on one build plate](printed/build_plate.png)
+
+The cell needs eight printed parts, from six designs. [`printed_tooling.py`](printed_tooling.py)
+builds them in CadQuery from the same boxes the simulation collides with (`NEST_BOXES`,
+`SADDLE_BOXES`, `RACK_BOXES`, `HOLSTER_BOXES`, `SLEEVE_BOX` and `COMB_BOXES` in
+`animate_station.py`), so a part printed from [`printed/`](printed) has the shape the arm handled
+in the simulation. Each part has an STL and a STEP, both already turned the way up it prints. All
+eight fit on one 256 mm plate. On the A1 mini's 180 mm plate, the nest has to go on its own.
+
+| Part | Print | Size (mm) | Files | What it does |
+|---|---|---|---|---|
+| Nest | 1, flat | 120 × 160 × 16 | [STL](printed/nest.stl), [STEP](printed/nest.step) | A 4 mm tray with five posts along the plate's edges, so the plate always lies in the same place |
+| Saddle | 3, upside down | 33 × 23 × 21 | [STL](printed/saddle.stl), [STEP](printed/saddle.step) | Holds the NEMA-11 at the bore's height until its screws are in. Its shorter end stands on the plate's 6 mm slab and its taller end on the nest, with the step at the slab's edge. It is 33 mm wide, so the fingers clear the motor as they pull it out |
+| Saddle rack | 1, flat | 64 × 110 × 10 | [STL](printed/saddle_rack.stl), [STEP](printed/saddle_rack.step) | Three saddles, each on a 6 mm step like the slab, so the arm handles a saddle the same way in the rack and on the plate |
+| Ratchet holster | 1, flat | 44 × 44 × 36 | [STL](printed/ratchet_holster.stl), [STEP](printed/ratchet_holster.step) | The ratchet stands in it head down. The low front wall under the bit stops it tipping out, which it did in the simulation before the wall was added |
+| Ratchet sleeve | 1, standing | 15 × 11 × 22 | [STL](printed/ratchet_sleeve.stl), [STEP](printed/ratchet_sleeve.step) | Slides onto the ratchet's handle and gives the fingers two flat 15 × 22 mm faces. Its rectangular bore stops it turning on the handle |
+| Screw comb | 1, flat | 60 × 16 × 26.5 | [STL](printed/screw_comb.stl), [STEP](printed/screw_comb.step) | Holds four M2.5 × 8s level at a 10 mm pitch, heads out toward the bit. A person refills it |
+
+Together the eight parts are 223 cm³ of solid, so under 280 g of PLA even at 100 % infill.
+
+![Each printed part on its own, and in use in the simulation](printed/tooling_sheet.png)
+
+The CAD is the simulated shapes plus a few details, none of which moves a face that the arm or a
+part touches:
+
+- Rounded corners on the nest, rack, holster and comb.
+- Lead-in chamfers on the nest's posts (1 mm), the saddle's top and the rack's steps (0.8 mm), the
+  comb's teeth (0.5 mm) and the sleeve's outside corners (0.8 mm).
+- The sleeve's bore: the handle plus 0.2 mm a side.
+- A floor between each pair of the comb's teeth, so the screw's shank rests on it with its axis
+  where the simulation has it.
+- The holster's low front wall runs out to the side walls' outer faces. In the simulation it only
+  meets them along an edge, which made the STL non-manifold there.
+
+Before printing:
+
+- **Size the sleeve to the real ratchet.** It fits the model's 12 × 8 mm placeholder handle.
+  Measure the handle of the ratchet you buy and change `HANDLE_BOX`, which also updates the
+  simulation.
+- **Fix the fixtures down.** The simulation holds the nest, rack, holster and comb still. They have
+  no screw holes yet, so clamp or tape them at the positions in `animate_station.py`'s layout
+  constants.
+- **These parts have not been printed or tried on the arm.** They are first designs taken from the
+  model.
+
+The wrist camera mount (PR #10's design, in the model) is the cell's other printed part. It is
+already installed on the arm, so it isn't in `printed/`.
 
 ## The wrist camera mount
 
@@ -113,7 +153,8 @@ These numbers come from the model, so check them on the real arm before laying o
 | The bore, the four screw holes, and M2.5 × 8 through the wall from the pinion side | The STL, and powder-doser's [assembly notes](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ceda392b2cdfbc1027f39af57b07fbee4aa6/docs/new-dosers/assembly/README.md) |
 | Which face of the wall the motor's body is on | Assumed from those notes; the other face would mirror step 5 |
 | Augers in the rack | powder-doser's [`archimedes-auger.stl`](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ceda392b2cdfbc1027f39af57b07fbee4aa6/cad/auger/archimedes-auger.stl) |
-| NEMA-11 (28 × 28 × 32 mm), saddle, nest, bit ratchet, comb, bins, outbox, soldering station | Placeholder shapes; masses estimated |
+| Printed tooling: nest, saddles, saddle rack, ratchet holster and sleeve, screw comb | First designs in [`printed/`](printed), built from the simulated shapes; not yet printed or tried |
+| NEMA-11 (28 × 28 × 32 mm), bit ratchet, bins, outbox, soldering station | Placeholder shapes; masses estimated |
 | Stock counts, reorder points and the reorder draft | Illustrative |
 
 ## Running it
@@ -123,7 +164,11 @@ pip install mujoco pillow numpy cadquery    # CadQuery only tessellates the came
 sudo apt-get install -y libegl1 libegl-mesa0 gifsicle fonts-dejavu-core   # headless Linux
 MUJOCO_GL=egl python animate_station.py --out station_concept.gif --tip-check tipping_check.gif
 MUJOCO_GL=egl python animate_station.py --preview 0,200,400                # PNG stills only
+MUJOCO_GL=egl python printed_tooling.py      # printed/: STL + STEP, tooling sheet, build plate
 ```
+
+`printed_tooling.py` runs the station's plan once (about a minute) for the in-use stills; pass
+`--no-sim` to skip them.
 
 The full run takes about 5 minutes on 4 CPUs, 40 s of it physics and planning. It prints the
 tipping check's numbers, the parts' final positions and the arm's contact log. The script

@@ -5,7 +5,8 @@ Every printed part is built from the boxes animate_station.py simulates (NEST_BO
 RACK_BOXES, HOLSTER_BOXES, SLEEVE_BOX, COMB_BOXES), so the parts to print and the parts the arm
 handles in the simulation have the same shapes. The CAD adds only details the simulation leaves
 out, none of which moves a face that the arm or a part touches: rounded corners, lead-in chamfers,
-the sleeve's bore for the ratchet handle, and a floor under each screw in the comb.
+the sleeve's bore for the ratchet handle, a floor under each screw in the comb, and the holster's
+front wall joined to its side walls.
 
     pip install cadquery mujoco pillow numpy
     sudo apt-get install -y prusa-slicer        # optional: filament and time estimates
@@ -18,6 +19,7 @@ tooling_sheet.png (each part on its own and in use in the simulation) and build_
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -81,7 +83,11 @@ def saddle_rack() -> cq.Workplane:
 
 def ratchet_holster() -> cq.Workplane:
     base = solid(st.HOLSTER_BOXES[0]).edges("|Z").fillet(3)
-    return union(base, *[solid(b) for b in st.HOLSTER_BOXES[1:]])
+    # The simulation's low front wall only meets the side walls along an edge; run it out to
+    # their outer faces so the print is one solid.
+    x0, x1 = st.HOLSTER_BOXES[1][0], st.HOLSTER_BOXES[2][1]
+    front = (x0, x1, *st.HOLSTER_BOXES[4][2:])
+    return union(base, *[solid(b) for b in st.HOLSTER_BOXES[1:4]], solid(front))
 
 
 def ratchet_sleeve() -> cq.Workplane:
@@ -110,8 +116,8 @@ PARTS = {
     "saddle": dict(build=saddle, n=3, rgba=(0.95, 0.80, 0.15), title="Saddle", flip=True,
                    print="Upside down, so the face the motor slides on is the smooth one.",
                    does="Holds the NEMA-11 at the bore's height until its four screws are in. "
-                        "The thin end stands on the plate's 6 mm slab and the tall end on the "
-                        "nest, so its step lands against the slab's edge."),
+                        "Its shorter end stands on the plate's 6 mm slab and its taller end on "
+                        "the nest, with the step at the slab's edge."),
     "saddle_rack": dict(build=saddle_rack, n=1, rgba=(0.38, 0.40, 0.44), title="Saddle rack",
                         print="Flat, as shown.",
                         does="Keeps three saddles, each on a 6 mm step like the slab, so the "
@@ -154,7 +160,11 @@ def build_parts(out: pathlib.Path, scratch: pathlib.Path) -> dict:
                                     tolerance=0.02, angularTolerance=0.1)
         sp = for_print(s, p.get("flip", False))
         cq.exporters.export(sp, str(out / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
-        cq.exporters.export(sp, str(out / f"{name}.step"))
+        step = out / f"{name}.step"
+        cq.exporters.export(sp, str(step))
+        # a fixed header (OCC writes the export time), so an unchanged part makes no diff
+        step.write_text(re.sub(r"FILE_NAME\('Open CASCADE Shape Model','[^']*'",
+                               f"FILE_NAME('{name}.step','2026-12-02T00:00:00'", step.read_text(), count=1))
         bb = sp.BoundingBox()
         info[name] = {"size_mm": [round(bb.xlen, 1), round(bb.ylen, 1), round(bb.zlen, 1)],
                       "volume_cm3": round(s.Volume() / 1000, 2), "copies": p["n"]}
@@ -342,7 +352,8 @@ def run_station(scratch: pathlib.Path, fps: int = 10):
     """Run animate_station's plan once, noting the frame of every grasp and release."""
     model_dir = st.fetch_assets()
     m = st.build(model_dir)
-    cache = scratch / "station_frames.pkl"
+    key = hashlib.sha1(pathlib.Path(st.__file__).read_bytes()).hexdigest()[:12]
+    cache = scratch / f"station_frames_{key}.pkl"     # redone whenever animate_station.py changes
     if cache.exists():
         frames, events = pickle.loads(cache.read_bytes())
         return m, frames, events
@@ -440,12 +451,15 @@ VIEWS = {"nest": (-60, 46), "saddle": (-120, 22), "saddle_rack": (-35, 40),
          "ratchet_holster": (62, 34), "ratchet_sleeve": (-55, 38), "screw_comb": (-110, 30)}
 
 
+BARE_WH, USE_WH = (390, 300), (600, 300)   # the sheet's two images a row, in pixels
+
+
 def sheet(info: dict, est: dict, bare: dict, use: dict, path: pathlib.Path) -> None:
     W = 1000
-    BW, UW, IH = 390, 600, 300
+    UW, IH = USE_WH
     rowh = IH + 118
     head = 104
-    img = Image.new("RGB", (W, head + rowh * len(PARTS) + 54), (255, 255, 255))
+    img = Image.new("RGB", (W, head + rowh * len(PARTS) + 62), (255, 255, 255))
     dr = ImageDraw.Draw(img, "RGBA")
     n_parts = sum(p["n"] for p in PARTS.values())
     dr.text((16, 14), "Printed tooling for the PiPER cell", font=font(30, True), fill=INK)
@@ -478,8 +492,10 @@ def sheet(info: dict, est: dict, bare: dict, use: dict, path: pathlib.Path) -> N
             dr.text((16, ty + 34 + 21 * k), line, font=font(16), fill=INK)
         dr.line((0, y + rowh - 1, W, y + rowh - 1), fill=(225, 227, 231), width=2)
         y += rowh
-    dr.text((16, y + 14), "The STLs are the simulated shapes plus rounded corners, lead-in chamfers, the sleeve's bore "
-            "and the comb's screw floors.", font=font(14), fill=MUTED)
+    note = ("The STLs are the simulated shapes plus rounded corners, lead-in chamfers, the sleeve's bore, "
+            "the comb's screw floors and the holster's joined walls.")
+    for k, line in enumerate(wrap(dr, note, font(14), W - 32)):
+        dr.text((16, y + 12 + 19 * k), line, font=font(14), fill=MUTED)
     img.save(path, optimize=True)
     print("wrote", path, f"{path.stat().st_size / 1e6:.2f} MB")
 
@@ -529,11 +545,11 @@ def main() -> None:
     for name in PARTS:
         info[name]["prusaslicer"] = est[name]
     (out / "parts.json").write_text(json.dumps(info, indent=1) + "\n")
-    bare = {n: bare_render(n, scratch, 390, 300, *VIEWS[n]) for n in PARTS}
+    bare = {n: bare_render(n, scratch, *BARE_WH, *VIEWS[n]) for n in PARTS}
     if a.no_sim:
-        use = {n: Image.new("RGB", (600, 300), (240, 240, 240)) for n in PARTS}
+        use = {n: Image.new("RGB", USE_WH, (240, 240, 240)) for n in PARTS}
     else:
-        use = in_use_renders(scratch, 600, 300)
+        use = in_use_renders(scratch, *USE_WH)
     sheet(info, est, bare, use, out / "tooling_sheet.png")
     plate_image(scratch, out, info, est)
 
