@@ -254,6 +254,27 @@ SADDLE_BOXES = [  # (x0, x1, y0, y1, z0, z1), saddle frame
 # keyed sleeve on the handle for the fingers.
 BIT_TIP = 0.025
 GRIP_Z = 0.050
+# The other printed fixtures, as boxes (x0, x1, y0, y1, z0, z1) in metres, each in its own frame:
+# its spot on the bench with z = 0 at the bench top, and for the sleeve the ratchet's frame. The
+# simulation collides with these boxes, and printed_tooling.py builds the printable parts from them.
+NEST_POSTS = ((0.025, 0.0764), (0.005, 0.0764), (0.0, -0.0225), (0.057, -0.026), (-0.057, -0.026))
+NEST_BOXES = [(-0.060, 0.060, -0.080, 0.080, 0.0, NEST_H)] + [
+    (px - hx, px + hx, py - hy, py + hy, NEST_H, NEST_H + 0.012)
+    for px, py in NEST_POSTS for hx, hy in [(0.002, 0.006) if abs(px) > 0.05 else (0.006, 0.002)]]
+RACK_SLOTS = [np.array([0.008, -0.033 + 0.033 * k, JIG_H]) for k in range(3)]   # saddle origins
+RACK_BOXES = [(-0.032, 0.032, -0.055, 0.055, 0.0, JIG_H)] + [   # a 6 mm step under each, like the slab
+    (c[0] - 0.0012, c[0] + 0.020, c[1] - 0.014, c[1] + 0.014, JIG_H, JIG_H + 0.006) for c in RACK_SLOTS]
+HOLSTER_BOXES = [(-0.022, 0.022, -0.022, 0.022, 0.0, HOL_H),
+                 (-0.014, -0.011, -0.009, 0.009, HOL_H, HOL_H + 0.016),     # side walls
+                 (0.011, 0.014, -0.009, 0.009, HOL_H, HOL_H + 0.016),
+                 (-0.011, 0.011, -0.009, -0.006, HOL_H, HOL_H + 0.016),     # back wall
+                 (-0.011, 0.011, 0.009, 0.012, HOL_H, HOL_H + 0.008)]       # low front wall, under the bit
+COMB_X = (-0.015, -0.005, 0.005, 0.015)                                     # screw axes, comb frame
+COMB_BOXES = [(-0.030, 0.030, -0.008, 0.008, 0.0, PRES_Z - 0.0025)] + [     # base, then two teeth a screw
+    (x + sx * 0.0028 - 0.0015, x + sx * 0.0028 + 0.0015, -0.008, 0.008, PRES_Z - 0.0025, PRES_Z + 0.0045)
+    for x in COMB_X for sx in (-1, 1)]
+HANDLE_BOX = (-0.006, 0.006, -0.004, 0.004, 0.010, 0.056)                   # ratchet handle (placeholder)
+SLEEVE_BOX = (-0.0075, 0.0075, -0.0055, 0.0055, GRIP_Z - 0.013, GRIP_Z + 0.009)
 OUT_A = math.radians(145)
 _a = np.array([math.cos(OUT_A), math.sin(OUT_A)])
 _b = np.array([math.cos(OUT_A + math.pi / 2), math.sin(OUT_A + math.pi / 2)])
@@ -312,6 +333,13 @@ def box_from(x0, x1, y0, y1, z0, z1, rgba, extra) -> str:
                ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), rgba, extra)
 
 
+def boxes_at(boxes, origin, rgba: str, extra: str) -> list[str]:
+    """Geoms for fixture boxes (x0, x1, y0, y1, z0, z1) in a frame at origin (x, y[, z])."""
+    o = np.r_[origin, 0.0] if len(origin) == 2 else np.asarray(origin)
+    return [box_from(o[0] + x0, o[0] + x1, o[1] + y0, o[1] + y1, o[2] + z0, o[2] + z1, rgba, extra)
+            for x0, x1, y0, y1, z0, z1 in boxes]
+
+
 def motor_geoms(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool = False) -> str:
     """NEMA-11, 28 x 28 x 32 mm, axis along local +y; the 22 mm boss and shaft come out of -y."""
     R = rotz(yaw)
@@ -354,8 +382,8 @@ def ratchet_geoms(extra: str) -> str:
     qy = fmt(mat2quat(np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.0]])))
     return (f'<geom type="cylinder" quat="{qy}" size="0.010 0.005" rgba="0.72 0.74 0.78 1" {extra}/>'
             f'<geom type="cylinder" pos="0 0.015 0" quat="{qy}" size="0.0012 0.010" rgba="0.55 0.57 0.6 1" {VIS}/>'
-            + box((0, 0, 0.033), (0.006, 0.004, 0.023), "0.75 0.12 0.12 1", VIS)
-            + box((0, 0, GRIP_Z - 0.002), (0.0075, 0.0055, 0.011), "0.20 0.70 0.55 1", extra))
+            + boxes_at([HANDLE_BOX], (0, 0, 0), "0.75 0.12 0.12 1", VIS)[0]
+            + boxes_at([SLEEVE_BOX], (0, 0, 0), "0.20 0.70 0.55 1", extra)[0])
 
 
 def screw_geoms() -> str:
@@ -429,13 +457,9 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
         add(box((0.40 * math.cos(a), 0.40 * math.sin(a), 0.0006), (0.0015, 0.007, 0.0006),
                 "0.2 0.65 0.35 1", euler=a))
     # printed nest: a 4 mm tray under the plate's footprint, with locating posts on its edges
-    nx, ny = NEST
-    add(box((nx, ny, NEST_H / 2), (0.060, 0.080, NEST_H / 2), "0.22 0.24 0.27 1", FIX))
-    for px, py in ((0.025, 0.0764), (0.005, 0.0764), (0.0, -0.0225), (0.057, -0.026), (-0.057, -0.026)):
-        if abs(px) > 0.05:
-            add(box((nx + px, ny + py, NEST_H + 0.006), (0.002, 0.006, 0.006), "0.95 0.80 0.15 1", FIX))
-        else:
-            add(box((nx + px, ny + py, NEST_H + 0.006), (0.006, 0.002, 0.006), "0.95 0.80 0.15 1", FIX))
+    add(boxes_at(NEST_BOXES[:1], NEST, "0.22 0.24 0.27 1", FIX)[0])
+    for geom in boxes_at(NEST_BOXES[1:], NEST, "0.95 0.80 0.15 1", FIX):
+        add(geom)
     # print tray with one spare plate
     tx, ty = TRAY
     add(box((tx, ty, TRAY_H / 2), (0.165, 0.09, TRAY_H / 2), "0.35 0.37 0.40 1", FIX))
@@ -447,24 +471,17 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
     for k in range(1, 4):
         add(motor_geoms(VIS, np.array([mx - 0.045 + 0.045 * k, my, BIN_H + 0.014]), BIN_YAW, True))
     # rack of printed saddles (a 6 mm step under each, like the plate's slab)
-    jx, jy = JIGS
-    add(box((jx, jy, JIG_H / 2), (0.032, 0.055, JIG_H / 2), "0.30 0.32 0.36 1", FIX))
-    for k in range(3):
-        c = np.array([jx + 0.008, jy - 0.033 + 0.033 * k, JIG_H])
-        add(box_from(c[0] - 0.0012, c[0] + 0.020, c[1] - 0.014, c[1] + 0.014, JIG_H, JIG_H + 0.006,
-                     "0.30 0.32 0.36 1", FIX))
+    rack = boxes_at(RACK_BOXES, JIGS, "0.30 0.32 0.36 1", FIX)
+    add(rack[0])
+    for k, c in enumerate(RACK_SLOTS):
+        add(rack[k + 1])
         if k:
-            add(saddle_geoms(VIS, c, True))
+            add(saddle_geoms(VIS, np.r_[JIGS, 0.0] + c, True))
     # bit-ratchet holster, printed
-    hx, hy = RATCHET_HOLSTER
-    add(box((hx, hy, HOL_H / 2), (0.022, 0.022, HOL_H / 2), "0.18 0.55 0.45 1", FIX))
-    for sx in (-1, 1):
-        add(box((hx + sx * 0.0125, hy, HOL_H + 0.008), (0.0015, 0.009, 0.008), "0.18 0.55 0.45 1", FIX))
-    add(box((hx, hy - 0.0075, HOL_H + 0.008), (0.011, 0.0015, 0.008), "0.18 0.55 0.45 1", FIX))
-    add(box((hx, hy + 0.0105, HOL_H + 0.004), (0.011, 0.0015, 0.004), "0.18 0.55 0.45 1", FIX))
+    for geom in boxes_at(HOLSTER_BOXES, RATCHET_HOLSTER, "0.18 0.55 0.45 1", FIX):
+        add(geom)
     # screw presenter: a printed comb holding M2.5 x 8s level, heads toward -y
-    px, py = PRESENTER
-    add(box((px, py, (PRES_Z - 0.0025) / 2), (0.03, 0.008, (PRES_Z - 0.0025) / 2), "0.25 0.27 0.3 1", FIX))
+    add(boxes_at(COMB_BOXES[:1], PRESENTER, "0.25 0.27 0.3 1", FIX)[0])
     # other hand tools (scenery)
     hx, hy = HOLSTER
     add(box((hx, hy, HOLSTER_H / 2), (0.035, 0.09, HOLSTER_H / 2), "0.18 0.55 0.45 1", VIS, euler=0.6))
@@ -512,12 +529,7 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
     saddle0 = np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H])
     ratchet0 = np.array([RATCHET_HOLSTER[0], RATCHET_HOLSTER[1] + 0.0015, HOL_H + 0.0102])
     screws = presenter_screws()
-    comb_teeth = []
-    for s in screws:
-        for sx in (-1, 1):
-            comb_teeth.append(box((s[0] + sx * 0.0028, PRESENTER[1], PRES_Z + 0.001),
-                                  (0.0015, 0.008, 0.0035), "0.25 0.27 0.3 1", VIS))
-    statics += "\n    " + "".join(comb_teeth)
+    statics += "\n    " + "".join(boxes_at(COMB_BOXES[1:], PRESENTER, "0.25 0.27 0.3 1", VIS))
     q_plate = fmt(mat2quat(rotz(TRAY_YAW)))
     q_motor = fmt(mat2quat(rotz(BIN_YAW)))
     mass = ('<inertial pos="-0.0037 -0.0094 0.016" mass="0.075" diaginertia="0.00012 0.00009 0.00019"/>')

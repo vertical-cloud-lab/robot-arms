@@ -1,0 +1,62 @@
+{
+ "nest": {
+  "size_mm": [
+   120.0,
+   160.0,
+   16.0
+  ],
+  "volume_cm3": 79.52,
+  "copies": 1,
+  "prusaslicer": null
+ },
+ "saddle": {
+  "size_mm": [
+   33.0,
+   23.0,
+   21.1
+  ],
+  "volume_cm3": 13.5,
+  "copies": 3,
+  "prusaslicer": null
+ },
+ "saddle_rack": {
+  "size_mm": [
+   64.0,
+   110.0,
+   10.0
+  ],
+  "volume_cm3": 38.7,
+  "copies": 1,
+  "prusaslicer": null
+ },
+ "ratchet_holster": {
+  "size_mm": [
+   44.0,
+   44.0,
+   36.0
+  ],
+  "volume_cm3": 41.88,
+  "copies": 1,
+  "prusaslicer": null
+ },
+ "ratchet_sleeve": {
+  "size_mm": [
+   15.0,
+   11.0,
+   22.0
+  ],
+  "volume_cm3": 1.31,
+  "copies": 1,
+  "prusaslicer": null
+ },
+ "screw_comb": {
+  "size_mm": [
+   60.0,
+   16.0,
+   26.5
+  ],
+  "volume_cm3": 21.51,
+  "copies": 1,
+  "prusaslicer": null
+ }
+}
