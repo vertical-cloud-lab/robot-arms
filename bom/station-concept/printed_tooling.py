@@ -130,11 +130,11 @@ PARTS = {
     "ratchet_sleeve": dict(build=ratchet_sleeve, n=1, rgba=(0.20, 0.70, 0.55),
                            title="Ratchet sleeve", print="Standing, bore vertical.",
                            does="Slides onto the ratchet's handle and gives the fingers two flat "
-                                "15 x 22 mm faces. Its rectangular bore stops it turning on the "
+                                "15 × 22 mm faces. Its rectangular bore stops it turning on the "
                                 "handle. Size the bore to the real ratchet before printing."),
     "screw_comb": dict(build=screw_comb, n=1, rgba=(0.33, 0.35, 0.39), title="Screw comb",
                        print="Flat, as shown.",
-                       does="Holds four M2.5 x 8s level at a 10 mm pitch, heads out toward the "
+                       does="Holds four M2.5 × 8s level at a 10 mm pitch, heads out toward the "
                             "bit, each shank on a floor between two teeth. A person refills it."),
 }
 

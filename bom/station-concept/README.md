@@ -106,6 +106,9 @@ Before printing:
   constants.
 - **These parts have not been printed or tried on the arm.** They are first designs taken from the
   model.
+- **Three more fixtures aren't designed yet.** The print tray, the motor bin and the outbox are
+  flat placeholders in the simulation, with each plate and motor already where the arm reaches for
+  it. On a real bench they need pockets or slots that put each part in a known place.
 
 The wrist camera mount (PR #10's design, in the model) is the cell's other printed part. It is
 already installed on the arm, so it isn't in `printed/`.
