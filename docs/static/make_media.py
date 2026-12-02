@@ -49,6 +49,8 @@ GH = [
     ("tags_printer", "robot-arms", "2600668", "PiPER Sandbox Scripts/AprilTags/printer_apriltags.jpg"),
     ("wf1_layout", "robot-arms", "f80fd0b", "PiPER Sandbox Scripts/Powder-Doser Workflow 1/layout.png"),
     ("wf1_tags_seen", "robot-arms", "f80fd0b", "PiPER Sandbox Scripts/Powder-Doser Workflow 1/test1-20261201/tags_seen.jpg"),
+    # The auger box for Workflow 1 printing on the H2D, frames from the printer's camera (#83)
+    ("box_print", "robot-arms", "f80fd0b", "PiPER Sandbox Scripts/Powder-Doser Workflow 1/box/print-20261130/frames/montage.jpg"),
     # Tape-pick test 1: where the joint angles say the roll is, against where the camera saw it (#20)
     ("test1_figure", "robot-arms", "e258e11", "docs/issue-19/test1-2026-10-16-shelf-to-start/test1_figure.png"),
     # Tape-pick test 2, run 4: the 100 Hz joint log, the camera's detections, and the fitted camera (#20)
@@ -173,6 +175,16 @@ def jpg(inp, out, width=1600, quality=85):
     print("  ->", out.name, im.size)
 
 
+def box_print():
+    """The H2D montage from #83, with the white band above its frames cropped off."""
+    from PIL import Image
+    im = Image.open(src("box_print")).convert("RGB")
+    box = im.convert("L").point(lambda v: 255 if v < 245 else 0).getbbox()
+    tmp = SRC / "box_print_cropped.png"
+    im.crop(box).save(tmp)
+    jpg(tmp, IMG / "box_print.jpg", width=1200, quality=80)
+
+
 def build():
     # Real arm beside its MuJoCo twin replaying the run's 50 Hz joint log, plus the simulated wrist views.
     x264(src("wrist_run3"), VID / "twin_vs_real.mp4", "scale=1280:-2:flags=lanczos", crf=25)
@@ -200,6 +212,7 @@ def build():
     jpg(src("test1_figure"), IMG / "arm_accuracy.jpg", width=1375, quality=88)
     jpg(src("joint_map"), IMG / "joint_map.jpg", width=1600, quality=90)
     jpg(src("twin_prints"), IMG / "twin_prints.jpg", width=1280, quality=85)
+    box_print()
     shutil.copyfile(src("reach_map"), IMG / "reach_map.png")  # a flat-colour chart: smaller as the original PNG
     mount_photos()
     swap_strategies()
