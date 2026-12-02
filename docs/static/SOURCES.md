@@ -7,12 +7,15 @@ Every clip and image under `docs/static/` comes from one of four places:
 - a photo attached to a comment in a public lab issue;
 - data in this repo at a pinned commit, drawn or rendered by the scripts here.
 
-[`make_media.py`](make_media.py) rebuilds them all, and [`make_twin_replay.py`](make_twin_replay.py) renders the twin replay:
+[`make_media.py`](make_media.py) rebuilds them all, and [`make_twin_replay.py`](make_twin_replay.py) renders the twin replay.
+[`check_refs.py`](check_refs.py) looks up every DOI on the page on Crossref and writes
+[`refs_crossref.md`](refs_crossref.md).
 
 ```bash
 python make_media.py fetch --proxy socks5://127.0.0.1:1080   # sources into /tmp/robot-arms-page-src
 python make_media.py build                                    # clips, stills and the twin replay
 python make_media.py teaser                                   # the teaser
+python check_refs.py                                          # the reference check
 ```
 
 YouTube refuses datacenter IPs, so in CI `fetch` runs through an SSH SOCKS tunnel to a lab Pi,
