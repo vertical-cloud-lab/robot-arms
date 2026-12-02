@@ -542,7 +542,7 @@
     <h3>Ideas we haven't started</h3>
     <div class="prose"><ul>
       <li><b>Teleoperation sessions as training data.</b> A recorded SO-101 session already saves every camera frame (<a href="https://github.com/vertical-cloud-lab/robot-arms/commit/d36efc8">d36efc8</a>), so each one could become a demonstration for a learned policy, as ALOHA did with low-cost leader arms (<a class="ref" href="https://doi.org/10.15607/RSS.2023.XIX.016">Zhao et al. 2023</a>). The policy would then be checked in the twin before it runs on the real arm, and its success rate there reported with a confidence bound for the number of trials run (<a class="ref" href="https://doi.org/10.1109/LRA.2024.3445635">Vincent et al. 2024</a>).</li>
-      <li><b>The twin as a live safety check.</b> The cell cameras already see the arm, and the twin knows where the arm should be. Comparing the two on every frame, as the replay above does after the fact, could stop a run the moment they disagree; in test 2, the camera confirmed the jumping J1 reading only after the run. In a chemistry lab, RABIT, a tool that intercepts bugs in robot-arm commands, already enforces safety rules for the arms in simulation, on a low-fidelity testbed and in production (<a class="ref" href="https://doi.org/10.1109/DSN58291.2024.00043">Wattoo et al. 2024</a>).</li>
+      <li><b>The twin as a live safety check.</b> The cell cameras already see the arm, and the twin knows where the arm should be. Comparing the two on every frame, as the replay above does after the fact, could stop a run the moment they disagree; in test 2, the camera confirmed the jumping J1 reading only after the run. In a chemistry lab, RABIT, a bug-intervention tool for robot arms in self-driving labs, already enforces safety rules for the arms in simulation, on a low-fidelity testbed and in production (<a class="ref" href="https://doi.org/10.1109/DSN58291.2024.00043">Wattoo et al. 2024</a>).</li>
       <li><b>A drift check at every job.</b> A tag cube at a fixed spot, read at the start of each job, would catch a joint that has lost its zero before the arm misses a grasp.</li>
     </ul></div>
   </div>
@@ -561,7 +561,7 @@
     </div>
     <h3>Simulations and design</h3>
     <div class="grid">
-      <div class="card"><h4><a href="https://youtu.be/sYAtdW0rxBI">The PiPER in simulation, driven by AMP1</a></h4><p><b>Simulation.</b> Print removal, an auger swap and loading the atomizer's charge cups, one or two tries each (28 Nov 2026).</p></div>
+      <div class="card"><h4><a href="https://youtu.be/sYAtdW0rxBI">The PiPER in simulation, driven by AMP1</a></h4><p><b>Simulation.</b> Print removal, an auger swap and loading the atomizer's charge cups, two or three tries each (28 Nov 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/9xfo0sK6lpc">Human redesign of an AI-made part: tap collar</a></h4><p>A screen recording of the CAD work (2 Jul 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/iHHqM0oNW2M">Auger bracket redimension</a></h4><p>Re-dimensioning the bracket for easier auger removal, a screen recording (2 Dec 2026).</p></div>
       <div class="card"><h4><a href="https://youtu.be/eUNQRj4TdqA">Fall MRS 2026 talk</a></h4><p>Agentic Lifestyles for Materials Research in the Era of AI (44 min); the arm is at 18:05.</p></div>
