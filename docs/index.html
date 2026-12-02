@@ -93,7 +93,7 @@
     /* Video embed: click-to-play, so YouTube's player loads only when someone presses play. */
     .embed { position: relative; width: 100%; padding-top: 56.25%; border-radius: 6px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--rule); }
     .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-    .yt { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #000; }
+    .yt { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer; background: #000; }
     .yt img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .yt .play { position: absolute; left: 50%; top: 50%; width: 68px; height: 48px; margin: -24px 0 0 -34px; background: rgba(33, 33, 33, .85); border-radius: 12px; }
     .yt .play::after { content: ""; position: absolute; left: 26px; top: 14px; border-style: solid; border-width: 10px 0 10px 18px; border-color: transparent transparent transparent #fff; }
@@ -250,9 +250,9 @@
     <h2>Talk</h2>
     <div class="lead">
       <div class="embed">
-        <button class="yt" type="button" data-id="eUNQRj4TdqA" data-start="1085" aria-label="Play the talk from 18:05: robot-arm wrist cameras and a digital twin">
+        <a class="yt" href="https://www.youtube.com/watch?v=eUNQRj4TdqA&amp;t=1085s" data-id="eUNQRj4TdqA" data-start="1085" aria-label="Play the talk from 18:05: robot-arm wrist cameras and a digital twin">
           <img src="static/images/talk_title.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play"></span>
-        </button>
+        </a>
       </div>
       <p style="margin:.9rem 0 0"><b>Agentic Lifestyles for Materials Research in the Era of AI.</b> Sterling Baird's invited talk at the 2026 MRS Fall Meeting in Boston (MT03.02.02, 30 Nov 2026), recorded afterwards, 44&nbsp;min. The player starts at the robot-arm chapter. Everything from the talk is on <a href="https://sgbaird.github.io/mrs-2026/">its own page</a>.</p>
       <ul class="chapters" aria-label="Chapters">
@@ -493,9 +493,9 @@
     </div>
     <figure class="clip">
       <div class="embed">
-        <button class="yt" type="button" data-id="eUNQRj4TdqA" data-start="1753" aria-label="Play the talk from 29:13: in a vertical lab, equipment is brought to the operator">
+        <a class="yt" href="https://www.youtube.com/watch?v=eUNQRj4TdqA&amp;t=1753s" data-id="eUNQRj4TdqA" data-start="1753" aria-label="Play the talk from 29:13: in a vertical lab, equipment is brought to the operator">
           <img src="static/images/talk_vertical_lab.jpg" alt="" loading="lazy" width="1280" height="720"><span class="play"></span>
-        </button>
+        </a>
       </div>
       <figcaption><b>In a vertical lab, equipment is brought to the operator.</b> A mobile arm opens the atomizer and sets a charged cup on the crucible floor, in the design study's 3-D animation (a render). From the MRS talk, starting at 29:13.</figcaption>
     </figure>
@@ -643,9 +643,12 @@
 </footer>
 
 <script>
-  // Swap a talk's thumbnail for YouTube's player on click.
+  // Swap a talk's thumbnail for YouTube's player on click. Each thumbnail is also a plain link to the video,
+  // so it still works without JavaScript.
   document.querySelectorAll('.yt').forEach(function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;  // let a new tab or window open YouTube itself
+      e.preventDefault();
       var f = document.createElement('iframe');
       f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.id + '?autoplay=1&start=' + b.dataset.start;
       f.title = b.getAttribute('aria-label');
