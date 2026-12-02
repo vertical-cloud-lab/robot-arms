@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """Animated concept of a prototyping cell around the PiPER, building powder dosers (#94).
 
-A kinematic MuJoCo scene, not a physics simulation and not a plan of the real bench. The arm
-is MuJoCo Menagerie's AgileX PiPER (MIT). The printed mounting plate is the real one-piece
-plate from powder-doser's 25-doser build branch, and the augers are powder-doser's
-Archimedes auger. Everything else (bins, holsters, fixture, presenter, outbox) is a
-placeholder box. Joint targets come from damped-least-squares IK on a grip-point site, so
-every pose shown is inside the PiPER's joint limits.
+A MuJoCo physics simulation, not a plan of the real bench. Every part the arm handles (the
+printed mounting plate, the NEMA-11, a printed saddle, the bit ratchet) is a free body with
+mass, friction and contacts, so a part that nothing holds up falls or tips. The arm itself
+follows its planned joint trajectory exactly (it is position-controlled and far stronger than
+these parts), and a grasp is a weld that switches on only once both fingers touch the part.
 
-    pip install mujoco pillow numpy
+The arm is MuJoCo Menagerie's AgileX PiPER (MIT) with J6 limited to the -55..+180 deg the real
+arm turns (its camera cable stops it at -55), carrying the wrist camera mount from PR #10: the
+bracket, the pod with the HQ Camera and Camera Module 3 Wide, and the carrier with the Pi 5.
+The mounting plate and augers are powder-doser's meshes. Everything else is a placeholder.
+
+    pip install mujoco pillow numpy cadquery     # cadquery only tessellates the camera mount, once
     sudo apt-get install -y libegl1 libegl-mesa0 gifsicle fonts-dejavu-core   # headless Linux
-    MUJOCO_GL=egl python animate_station.py --out station_concept.gif
+    MUJOCO_GL=egl python animate_station.py --out station_concept.gif --tip-check tipping_check.gif
     MUJOCO_GL=egl python animate_station.py --preview 0,200,400              # a few PNG stills
 """
 
@@ -21,6 +25,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import urllib.request
@@ -37,6 +42,20 @@ DOSER_FILES = {
     "mounting-plate-one-piece.stl": "docs/new-dosers/print-files/mounting-plate-one-piece.stl",
     "archimedes-auger.stl": "cad/auger/archimedes-auger.stl",
 }
+# robot-arms PR #10 (claude/issue-239-20260926-2347): the wrist camera mount, in the frame of
+# AgileX's gripper STEP (mm). Its solids, in file order, as named by that PR's mount_meshes.py.
+MOUNT_SHA = "c0c0a16c101b32324f9949216fbd9ad1ee7fa289"
+MOUNT_STEP = "piper-camera-mount/exports/assembly.step"
+MOUNT_PARTS = ["bracket", "pod", "carrier", "spacer1", "spacer2", "spacer3", "spacer4", "hq_pcb",
+               "hq_mount", "hq_screw1", "hq_screw2", "hq_lens", "small1", "small2", "cm3w_a",
+               "cm3w_b", "pi5"]
+MOUNT_RGBA = {"bracket": "0.10 0.10 0.11 1", "pod": "0.10 0.10 0.11 1", "carrier": "0.10 0.10 0.11 1",
+              "spacer": "0.10 0.10 0.11 1", "hq_pcb": "0.08 0.35 0.18 1", "hq_mount": "0.12 0.12 0.13 1",
+              "hq_screw": "0.75 0.75 0.78 1", "hq_lens": "0.05 0.05 0.05 1", "small": "0.75 0.75 0.78 1",
+              "cm3w_a": "0.08 0.35 0.18 1", "cm3w_b": "0.1 0.1 0.1 1", "pi5": "0.1 0.42 0.22 1"}
+MOUNT_COLLIDE = ("bracket", "pod", "carrier", "pi5", "hq_lens")
+AX_X, AX_Z, FLANGE_Y = -7.91, 1.92, 64.98   # PR #10's piper_mount.Params: J6 axis and flange face
+J6_RANGE = (math.radians(-55), math.radians(180))   # measured by hand, Teleoperation README
 CACHE = pathlib.Path(os.environ.get("STATION_CACHE", "/tmp/station-concept-cache"))
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -53,8 +72,45 @@ def _get(url: str, dest: pathlib.Path) -> None:
         shutil.copyfileobj(r, f)
 
 
+def write_stl(path: pathlib.Path, V: np.ndarray, F: np.ndarray) -> None:
+    tri = V[F].astype(np.float32)
+    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    rec = np.zeros(len(F), dtype=[("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
+    rec["n"], rec["v"] = n, tri
+    with open(path, "wb") as f:
+        f.write(b"\0" * 80)
+        f.write(np.uint32(len(F)).tobytes())
+        f.write(rec.tobytes())
+
+
+def mount_meshes(assets: pathlib.Path) -> list[str]:
+    """Tessellate PR #10's assembly.step into STLs in Menagerie's link6 frame (metres).
+
+    PR #10's mount_meshes.py maps the gripper-STEP frame to the flange frame of the PR #77
+    twin, whose gripper housing is AgileX's link6 mesh in its own frame. Menagerie places that
+    same mesh in link6 turned +90 deg about z, so (x, y, z)_step -> (x - AX_X, z - AX_Z,
+    FLANGE_Y - y) / 1000. The camera tab is on the housing's +y side (sign +1 in PR #10)."""
+    done = assets / "mount_parts.json"
+    if done.exists():
+        return json.loads(done.read_text())
+    step = CACHE / "assembly.step"
+    _get(f"https://raw.githubusercontent.com/vertical-cloud-lab/robot-arms/{MOUNT_SHA}/{MOUNT_STEP}", step)
+    import cadquery as cq   # noqa: PLC0415  (only needed once; the STLs are cached)
+    solids = cq.importers.importStep(str(step)).solids().vals()
+    names = []
+    for name, s in zip(MOUNT_PARTS, solids):
+        verts, tris = s.tessellate(0.15, 0.3)
+        V = np.array([(p.x, p.y, p.z) for p in verts])
+        P = np.c_[V[:, 0] - AX_X, V[:, 2] - AX_Z, FLANGE_Y - V[:, 1]] / 1000.0
+        write_stl(assets / f"mount_{name}.stl", P, np.array(tris))
+        names.append(name)
+    done.write_text(json.dumps(names))
+    return names
+
+
 def fetch_assets() -> pathlib.Path:
-    """Download the pinned PiPER model and doser meshes; return the model directory."""
+    """Download the pinned PiPER model, doser meshes and camera mount; return the model dir."""
     model_dir = CACHE / "agilex_piper"
     api = (f"https://api.github.com/repos/google-deepmind/mujoco_menagerie/git/trees/"
            f"{MENAGERIE_SHA}?recursive=1")
@@ -70,6 +126,7 @@ def fetch_assets() -> pathlib.Path:
     for name, path in DOSER_FILES.items():
         _get(f"https://raw.githubusercontent.com/vertical-cloud-lab/powder-doser/"
              f"{DOSER_SHA}/{path}", model_dir / "assets" / name)
+    mount_meshes(model_dir / "assets")
     return model_dir
 
 
@@ -79,6 +136,12 @@ def fetch_assets() -> pathlib.Path:
 def rotz(a: float) -> np.ndarray:
     c, s = math.cos(a), math.sin(a)
     return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+
+
+def rot(axis: np.ndarray, a: float) -> np.ndarray:
+    k = np.asarray(axis, float) / np.linalg.norm(axis)
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K
 
 
 def topdown(yaw: float) -> np.ndarray:
@@ -94,6 +157,12 @@ def mat2quat(R: np.ndarray) -> np.ndarray:
     return q
 
 
+def quat2mat(q: np.ndarray) -> np.ndarray:
+    R = np.zeros(9)
+    mujoco.mju_quat2Mat(R, np.asarray(q, float))
+    return R.reshape(3, 3)
+
+
 def smooth(s: float) -> float:
     return s * s * s * (10 - 15 * s + 6 * s * s)
 
@@ -104,68 +173,118 @@ def slerp_R(R0: np.ndarray, R1: np.ndarray, s: float) -> np.ndarray:
         q1 = -q1
     d = float(np.clip(np.dot(q0, q1), -1, 1))
     th = math.acos(d)
-    if th < 1e-6:
-        q = q0
-    else:
-        q = (math.sin((1 - s) * th) * q0 + math.sin(s * th) * q1) / math.sin(th)
-    q /= np.linalg.norm(q)
-    R = np.zeros(9)
-    mujoco.mju_quat2Mat(R, q)
-    return R.reshape(3, 3)
+    q = q0 if th < 1e-6 else (math.sin((1 - s) * th) * q0 + math.sin(s * th) * q1) / math.sin(th)
+    return quat2mat(q / np.linalg.norm(q))
 
 
-# ----------------------------------------------------------------------------- scene
+def fmt(v) -> str:
+    return " ".join(f"{x:.5f}" for x in np.ravel(v))
 
-BENCH_TOP = 0.0
-FIXTURE = np.array([0.31, 0.0])
-FIXTURE_H = 0.012
-TRAY = np.array([0.18, -0.30])          # printed-plate tray (print output)
+
+# ----------------------------------------------------------------------------- layout
+# World frame: the arm's base axis at the origin, bench top at z = 0, metres.
+
+NEST = np.array([0.33, 0.0])     # printed nest; the plate lies in it with its own axes = world axes
+NEST_H = 0.004
+TRAY = np.array([0.18, -0.30])   # printed-plate tray (print output)
 TRAY_H = 0.008
+TRAY_YAW = -math.pi / 2          # plates lie in the tray turned so J6 hardly turns to place them
 MOTOR_BIN = np.array([-0.07, -0.33])
-HOLSTER = np.array([-0.27, -0.20])
-PRESENTER = 0.31 * np.array([math.cos(math.radians(33)), math.sin(math.radians(33))])
-PRESENTER_H = 0.02
+BIN_H = 0.012
+BIN_YAW = -math.pi / 2           # likewise the motors, axis across the bin
+JIGS = np.array([0.31, -0.145])  # rack of printed saddles
+JIG_H = 0.004
+RATCHET_HOLSTER = np.array([0.215, 0.135])
+HOL_H = 0.020
+PRESENTER = np.array([0.235, -0.12])
+PRES_Z = 0.022                   # screw axis height in the comb
+HOLSTER = np.array([-0.27, -0.20])   # the other hand tools (scenery)
 HOLSTER_H = 0.035
-DRIVER_GRIP, DRIVER_SHAFT = 0.022, 0.035   # handle centre above, and tip below, the driver's origin
 Z_SAFE = 0.105   # top-down fingertip height for moves; the model can't point down above ~0.11 m
+Z_LOW = 0.075    # for moves near the edge of the top-down ring
 SCAN_R = 0.33
-OUTBOX = np.array([-0.36, 0.04])
-OUT_H = 0.008
 AUGERS = np.array([-0.12, 0.57])
 IRON = np.array([0.40, 0.42])
 BOX_R, BOX_TH = 0.37, np.radians([52, 64, 76, 88, 100, 112])
-BOX_NAMES = ["M3 nylon\nlocknuts", "M3 x 20\nSHCS", "M5 x 40\nSHCS", "M2.5 x 6\nSHCS",
-             "M3 heat-set\ninserts", "JST-XH 3\npin pairs"]
+BOX_NAMES = ["M3 nylon\nlocknuts", "M2.5 x 8\nSHCS", "M3 x 20\nBHCS", "M3 x 14\nSHCS",
+             "M5 x 40\nBHCS", "JST-XH 3\npin pairs"]
 
-# The plate's motor tab, in the STL's own frame (mm): x -50..-14, y 26.2..32.2, z up to 53.3.
-TAB_GRASP = np.array([-0.032, 0.0292, 0.042])
-MOTOR_IN_PLATE = np.array([-0.032, 0.0322 + 0.017, 0.030])   # body centre, axis along plate +y
-SCREW_HOLES = [np.array([0.030, 0.050, 0.005]), np.array([0.030, -0.030, 0.005])]  # illustrative
-# Outbox: 2 x 4 slots fanning out behind the boxes. J1 turns only +-150 deg, so the arm fills the
-# slot nearest it (index 0) and a person empties the tray.
-OUT_A = math.radians(145)                      # tray's long axis, pointing away from the arm
+# The plate, in its STL frame (mm -> m). The 6 mm motor wall spans x -50..-14, y 26.2..32.2 and
+# stands to z 53.3, with a 22 mm bore at (x -31.95, z 35.25) and four 3.4 mm holes on a 23 mm
+# square round it. The slab is 6 mm thick. The NEMA-11 goes on the wall's +y face with 4 x
+# M2.5 x 8 socket heads driven from the -y (pinion) side, as in powder-doser's assembly notes.
+WALL = dict(x0=-0.050, x1=-0.014, y0=0.0262, y1=0.0322, z1=0.0533)
+BORE = np.array([-0.03195, 0.03525])          # (x, z)
+WALL_GRASP = np.array([-0.032, 0.0292, 0.042])
+MOTOR_L = 0.032
+MOTOR_IN_PLATE = np.array([BORE[0], WALL["y1"] + MOTOR_L / 2, BORE[1]])   # body centre, axis +y
+HOLES = [np.array([-0.02051, 0.04675]), np.array([-0.0435, 0.04675]),
+         np.array([-0.02051, 0.02375]), np.array([-0.0435, 0.02375])]     # (x, z), CAD
+SCREW_L, SCREW_HEAD = 0.008, 0.0025
+STROKE = math.radians(40)        # ratchet swing per stroke, inside J6's and J5's range
+PITCH = 0.00045                  # M2.5
+ENGAGE = 0.002                   # an M2.5 x 8 through a 6 mm wall leaves 2 mm in the motor
+STROKES = int(math.ceil(ENGAGE / PITCH * 2 * math.pi / STROKE))
+# Collision boxes for the plate (mm: x0 x1 y0 y1 top), merged from a 3 mm height map of the STL.
+# The wall is separate, so that its bore stays open.
+PLATE_BOXES = [
+    (-54.1, -42.1, -76.6, -61.6, 45), (41.9, 53.9, -76.6, -61.6, 45),
+    (-54.1, -42.1, -61.6, -43.6, 51), (41.9, 53.9, -61.6, -43.6, 51),
+    (-54.1, -42.1, -43.6, -37.6, 30), (41.9, 53.9, -43.6, -37.6, 30),
+    (-54.1, -42.1, -37.6, -34.6, 12), (41.9, 53.9, -37.6, -34.6, 12),
+    (-30.1, -15.1, -64.6, -46.6, 39), (14.9, 29.9, -64.6, -46.6, 39),
+    (-30.1, -15.1, -46.6, -40.6, 27), (14.9, 29.9, -46.6, -40.6, 27),
+    (-30.1, -15.1, -40.6, -34.6, 15), (14.9, 29.9, -40.6, -34.6, 15),
+    (-54.1, -15.1, -34.6, -16.6, 6), (14.9, 53.9, -34.6, -16.6, 6),
+    (-48.1, -21.1, -16.6, -7.6, 6), (20.9, 47.9, -16.6, -7.6, 6),
+    (-39.1, -21.1, -7.6, -1.6, 6), (20.9, 38.9, -7.6, -1.6, 6),
+    (-15.1, 20.9, -19.6, 73.4, 6), (-33.1, -15.1, -1.6, 73.4, 6), (20.9, 32.9, -1.6, 73.4, 6),
+    (-54.1, -33.1, 19.4, 37.4, 6),
+]
+# Printed saddle: holds the NEMA-11 at the bore's height until its screws are in. It stands on
+# the slab beside the wall and, past the slab's edge (x < -33), on the nest itself. Frame:
+# plate coordinates shifted by SADDLE_IN_PLATE.
+SADDLE_IN_PLATE = np.array([-0.0325, 0.0505, 0.0])
+SADDLE_TOP = BORE[1] - 0.014                   # the motor's underside
+SADDLE_BOXES = [  # (x0, x1, y0, y1, z0, z1), saddle frame
+    (-0.0165, -0.0012, -0.0115, 0.0115, 0.0002, SADDLE_TOP),
+    (-0.0012, 0.0165, -0.0115, 0.0115, 0.0062, SADDLE_TOP),
+]
+# Bit ratchet: head centre at its origin, 2 mm hex bit along +y, handle up +z, and a printed
+# keyed sleeve on the handle for the fingers.
+BIT_TIP = 0.025
+GRIP_Z = 0.050
+OUT_A = math.radians(145)
 _a = np.array([math.cos(OUT_A), math.sin(OUT_A)])
 _b = np.array([math.cos(OUT_A + math.pi / 2), math.sin(OUT_A + math.pi / 2)])
 OUT_P0 = 0.31 * np.array([math.cos(math.radians(133)), math.sin(math.radians(133))])
 OUT_SLOTS = [OUT_P0 + i * 0.17 * _a + j * 0.125 * _b for j in range(4) for i in range(2)]
 OUT_TARGET = 0
-OUT_YAW = OUT_A - math.pi / 2                  # plate's 150 mm side along the tray's long axis
+OUT_YAW = OUT_A - math.pi / 2
 OUTBOX = OUT_P0 + 0.5 * 0.17 * _a + 1.5 * 0.125 * _b
-
+OUT_H = 0.008
 
 CAM_POS = (1.02, -0.86, 0.80)
 CAM_LOOK = (0.0, 0.06, 0.07)
 CAM_FOVY = 38
-SPEED = 1.25     # playback speed relative to the planned durations
+DETAIL_POS = (0.43, -0.20, 0.16)
+DETAIL_LOOK = (0.295, 0.015, 0.035)
+DETAIL_FOVY = 32
+SPEED = 1.35     # playback speed relative to the planned durations
 
 
-def cam_xyaxes() -> str:
-    f = np.subtract(CAM_LOOK, CAM_POS)
+def look_xyaxes(pos, look) -> str:
+    f = np.subtract(look, pos)
     f = f / np.linalg.norm(f)
     x = np.cross(f, [0, 0, 1.0])
     x /= np.linalg.norm(x)
     y = np.cross(-f, x)
     return " ".join(f"{v:.4f}" for v in np.r_[x, y])
+
+
+def plate_world(p: np.ndarray, origin=None, yaw: float = 0.0) -> np.ndarray:
+    o = np.r_[NEST, NEST_H] if origin is None else origin
+    return o + rotz(yaw) @ p
 
 
 def tag_bits(seed: int) -> np.ndarray:
@@ -175,109 +294,258 @@ def tag_bits(seed: int) -> np.ndarray:
     return bits
 
 
-def scene_xml(model_dir: pathlib.Path) -> str:
+# ----------------------------------------------------------------------------- scene
+
+VIS = 'contype="0" conaffinity="0"'
+STIFF = 'solref="0.004 1" solimp="0.95 0.99 0.0005"'
+FIX = f'contype="1" conaffinity="1" condim="3" friction="0.6 0.005 0.0001" {STIFF}'
+OBJ = f'contype="1" conaffinity="5" condim="4" friction="0.6 0.005 0.0001" {STIFF}'
+
+
+def box(c, half, rgba, extra=VIS, euler=None) -> str:
+    e = f' euler="0 0 {euler:.4f}"' if euler is not None else ""
+    return f'<geom type="box" pos="{fmt(c)}" size="{fmt(half)}"{e} rgba="{rgba}" {extra}/>'
+
+
+def box_from(x0, x1, y0, y1, z0, z1, rgba, extra) -> str:
+    return box(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2),
+               ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), rgba, extra)
+
+
+def motor_geoms(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool = False) -> str:
+    """NEMA-11, 28 x 28 x 32 mm, axis along local +y; the 22 mm boss and shaft come out of -y."""
+    R = rotz(yaw)
+    out = []
+    col = VIS if visual_only else extra
+    for off, size, rgba, ex in [((0, 0, 0), (0.014, 0.0105, 0.014), "0.12 0.12 0.13 1", col),
+                                ((0, 0.0135, 0), (0.0142, 0.003, 0.0142), "0.62 0.64 0.67 1", col),
+                                ((0, -0.0135, 0), (0.0142, 0.003, 0.0142), "0.62 0.64 0.67 1", col)]:
+        out.append(box(c + R @ np.array(off), size, rgba, ex, euler=yaw))
+    q = mat2quat(R @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.0]]))
+    p = c + R @ np.array([0, -0.017, 0])
+    out.append(f'<geom type="cylinder" pos="{fmt(p)}" quat="{fmt(q)}" size="0.0105 0.001" '
+               f'rgba="0.7 0.72 0.75 1" {col}/>')
+    p = c + R @ np.array([0, -0.028, 0])
+    out.append(f'<geom type="cylinder" pos="{fmt(p)}" quat="{fmt(q)}" size="0.0025 0.010" '
+               f'rgba="0.8 0.8 0.82 1" {VIS}/>')
+    return "".join(out)
+
+
+def plate_geoms(extra: str) -> str:
+    out = []
+    for x0, x1, y0, y1, top in PLATE_BOXES:
+        out.append(box_from(x0 / 1e3, x1 / 1e3, y0 / 1e3, y1 / 1e3, 0.0, top / 1e3, "1 0 0 0", extra))
+    w, (bx, bz), r = WALL, BORE, 0.011
+    for x0, x1, z0, z1 in [(w["x0"], w["x1"], 0.006, bz - r), (w["x0"], w["x1"], bz + r, w["z1"]),
+                           (w["x0"], bx - r, bz - r, bz + r), (bx + r, w["x1"], bz - r, bz + r)]:
+        out.append(box_from(x0, x1, w["y0"], w["y1"], z0, z1, "1 0 0 0", extra))
+    return "".join(out)
+
+
+def saddle_geoms(extra: str, c=np.zeros(3), visual_only: bool = False) -> str:
+    out = []
+    for x0, x1, y0, y1, z0, z1 in SADDLE_BOXES:
+        out.append(box_from(c[0] + x0, c[0] + x1, c[1] + y0, c[1] + y1, c[2] + z0, c[2] + z1,
+                            "0.95 0.80 0.15 1", VIS if visual_only else extra))
+    return "".join(out)
+
+
+def ratchet_geoms(extra: str) -> str:
+    qy = fmt(mat2quat(np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.0]])))
+    return (f'<geom type="cylinder" quat="{qy}" size="0.010 0.005" rgba="0.72 0.74 0.78 1" {extra}/>'
+            f'<geom type="cylinder" pos="0 0.015 0" quat="{qy}" size="0.0012 0.010" rgba="0.55 0.57 0.6 1" {VIS}/>'
+            + box((0, 0, 0.033), (0.006, 0.004, 0.023), "0.75 0.12 0.12 1", VIS)
+            + box((0, 0, GRIP_Z - 0.002), (0.0075, 0.0055, 0.011), "0.20 0.70 0.55 1", extra))
+
+
+def screw_geoms() -> str:
+    qy = fmt(mat2quat(np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.0]])))
+    return (f'<geom type="cylinder" pos="0 {SCREW_HEAD/2} 0" quat="{qy}" size="0.00225 {SCREW_HEAD/2}" '
+            f'rgba="0.12 0.12 0.13 1" {VIS}/>'
+            f'<geom type="cylinder" pos="0 {SCREW_HEAD + SCREW_L/2} 0" quat="{qy}" size="0.00125 {SCREW_L/2}" '
+            f'rgba="0.25 0.25 0.27 1" {VIS}/>')
+
+
+def box_geoms(k: int) -> str:
+    """Lidded compartment box, long axis radial, 60 mm wide, with a tag on its lid."""
+    th = BOX_TH[k]
+    c = np.array([BOX_R * math.cos(th), BOX_R * math.sin(th)])
+    lid = ["0.20 0.45 0.80 0.95", "0.85 0.30 0.25 0.95", "0.25 0.65 0.35 0.95",
+           "0.55 0.35 0.75 0.95", "0.90 0.65 0.15 0.95", "0.30 0.60 0.70 0.95"][k]
+    out = [box((c[0], c[1], 0.02), (0.055, 0.03, 0.02), "0.92 0.92 0.93 1", euler=th),
+           box((c[0], c[1], 0.0415), (0.056, 0.031, 0.0015), lid, euler=th)]
+    R = rotz(th)
+    tc = np.array([c[0], c[1], 0.0432]) + R @ np.array([0.022, 0, 0])
+    out.append(box(tc, (0.021, 0.021, 0.0003), "1 1 1 1", euler=th))
+    cell = 0.0055
+    bits = tag_bits(17 + k)
+    for i in range(6):
+        for j in range(6):
+            if i in (0, 5) or j in (0, 5) or bits[i - 1, j - 1]:
+                p = tc + R @ np.array([(i - 2.5) * cell, (j - 2.5) * cell, 0.0004])
+                out.append(box(p, (cell / 2, cell / 2, 0.0002), "0.05 0.05 0.05 1", euler=th))
+    return "".join(out)
+
+
+def presenter_screws() -> list[np.ndarray]:
+    """Back faces of the four screws' heads in the comb, screws pointing +y."""
+    return [np.array([PRESENTER[0] - 0.015 + 0.010 * k, PRESENTER[1] - 0.012, PRES_Z]) for k in range(4)]
+
+
+def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
     piper = (model_dir / "piper.xml").read_text()
-    if 'name="tcp"' not in piper:
-        piper = piper.replace(
-            '<joint name="joint6" axis="0 0 1" range="-3.14 3.14"/>',
-            '<joint name="joint6" axis="0 0 1" range="-3.14 3.14"/>\n'
-            '                  <site name="tcp" pos="0 0 0.115" size="0.003" rgba="0 0 0 0"/>')
-        (model_dir / "piper_tcp.xml").write_text(piper)
-    g = []   # static geoms
+    piper = piper.replace(
+        '<joint name="joint6" axis="0 0 1" range="-3.14 3.14"/>',
+        f'<joint name="joint6" axis="0 0 1" range="{J6_RANGE[0]:.4f} {J6_RANGE[1]:.4f}"/>\n'
+        '                  <site name="tcp" pos="0 0 0.115" size="0.003" rgba="0 0 0 0"/>\n'
+        + "".join(f'                  <geom name="mount_{n}" type="mesh" mesh="mount_{n}" '
+                  f'rgba="{MOUNT_RGBA[next(k for k in MOUNT_RGBA if n.startswith(k))]}" '
+                  + ('contype="2" conaffinity="1" group="1"' if n in MOUNT_COLLIDE else VIS)
+                  + ' density="0"/>\n' for n in mount))
+    # the arm and its gripper collide with parts and fixtures, but not with each other or the bench
+    piper = piper.replace('<geom group="3" type="capsule"/>',
+                          '<geom group="3" type="capsule" contype="2" conaffinity="1"/>')
+    piper = piper.replace('class="collision"/>\n                  </body>',
+                          'class="collision" contype="2" conaffinity="1"/>\n                  </body>')
+    piper = piper.replace('rgba="1 0 0 .2" class="collision"/>',
+                          'rgba="1 0 0 .2" class="collision" contype="2" conaffinity="1" friction="1.2 0.005 0.0001"/>')
+    piper = piper.replace('rgba="0 0 1 .2" class="collision"/>',
+                          'rgba="0 0 1 .2" class="collision" contype="2" conaffinity="1" friction="1.2 0.005 0.0001"/>')
+    piper = re.sub(r"<actuator>.*?</actuator>", "", piper, flags=re.S)
+    piper = re.sub(r"<keyframe>.*?</keyframe>", "", piper, flags=re.S)
+    (model_dir / "piper_cell.xml").write_text(piper)
+
+    g = []
     add = g.append
-    nc = 'contype="0" conaffinity="0"'
-    # bench and reach ring (flange reach 626 mm)
-    add(f'<geom type="box" pos="0 0 -0.02" size="0.78 0.74 0.02" rgba="0.87 0.81 0.71 1" {nc}/>')
-    for i in range(120):
-        if i % 2:
-            continue
+    # bench (collides with parts only) and reach rings
+    add('<geom type="box" pos="0 0 -0.02" size="0.78 0.74 0.02" rgba="0.87 0.81 0.71 1" '
+        'contype="4" conaffinity="4" condim="3" friction="0.6 0.005 0.0001"/>')
+    for i in range(0, 120, 2):
         a = 2 * math.pi * i / 120
-        add(f'<geom type="box" pos="{0.626*math.cos(a):.4f} {0.626*math.sin(a):.4f} 0.0006" '
-            f'euler="0 0 {a:.4f}" size="0.002 0.0155 0.0006" rgba="0.25 0.5 0.9 1" {nc}/>')
-    for i in range(90):
-        if i % 3:
-            continue
+        add(box((0.626 * math.cos(a), 0.626 * math.sin(a), 0.0006), (0.002, 0.0155, 0.0006),
+                "0.25 0.5 0.9 1", euler=a))
+    for i in range(0, 90, 3):
         a = 2 * math.pi * i / 90
-        add(f'<geom type="box" pos="{0.40*math.cos(a):.4f} {0.40*math.sin(a):.4f} 0.0006" '
-            f'euler="0 0 {a:.4f}" size="0.0015 0.007 0.0006" rgba="0.2 0.65 0.35 1" {nc}/>')
-    # fixture with locating blocks
-    fx, fy = FIXTURE
-    add(f'<geom type="box" pos="{fx} {fy} {FIXTURE_H/2}" size="0.085 0.11 {FIXTURE_H/2}" '
-        f'rgba="0.22 0.24 0.27 1" {nc}/>')
-    for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
-        add(f'<geom type="box" pos="{fx+sx*0.062} {fy+sy*0.085} {FIXTURE_H+0.006}" '
-            f'size="0.006 0.006 0.006" rgba="0.75 0.2 0.15 1" {nc}/>')
-    # print tray (one spare plate already in it)
+        add(box((0.40 * math.cos(a), 0.40 * math.sin(a), 0.0006), (0.0015, 0.007, 0.0006),
+                "0.2 0.65 0.35 1", euler=a))
+    # printed nest: a 4 mm tray under the plate's footprint, with locating posts on its edges
+    nx, ny = NEST
+    add(box((nx, ny, NEST_H / 2), (0.060, 0.080, NEST_H / 2), "0.22 0.24 0.27 1", FIX))
+    for px, py in ((0.025, 0.0764), (0.005, 0.0764), (0.0, -0.0225), (0.057, -0.026), (-0.057, -0.026)):
+        if abs(px) > 0.05:
+            add(box((nx + px, ny + py, NEST_H + 0.006), (0.002, 0.006, 0.006), "0.95 0.80 0.15 1", FIX))
+        else:
+            add(box((nx + px, ny + py, NEST_H + 0.006), (0.006, 0.002, 0.006), "0.95 0.80 0.15 1", FIX))
+    # print tray with one spare plate
     tx, ty = TRAY
-    add(f'<geom type="box" pos="{tx} {ty} {TRAY_H/2}" size="0.165 0.09 {TRAY_H/2}" '
-        f'rgba="0.35 0.37 0.40 1" {nc}/>')
-    add(f'<geom type="mesh" mesh="doser_plate" pos="{tx+0.08} {ty} {TRAY_H}" euler="0 0 1.5708" '
-        f'rgba="0.93 0.45 0.12 1" {nc}/>')
+    add(box((tx, ty, TRAY_H / 2), (0.165, 0.09, TRAY_H / 2), "0.35 0.37 0.40 1", FIX))
+    add(f'<geom type="mesh" mesh="doser_plate" pos="{tx+0.08} {ty} {TRAY_H}" euler="0 0 {TRAY_YAW:.4f}" '
+        f'rgba="0.93 0.45 0.12 1" {VIS}/>')
     # motor bin with spare NEMA-11s
     mx, my = MOTOR_BIN
-    add(f'<geom type="box" pos="{mx} {my} 0.006" size="0.075 0.045 0.006" rgba="0.30 0.32 0.36 1" {nc}/>')
+    add(box((mx, my, BIN_H / 2), (0.075, 0.045, BIN_H / 2), "0.30 0.32 0.36 1", FIX))
     for k in range(1, 4):
-        add(motor_geoms(np.array([mx - 0.045 + 0.045 * k, my, 0.012 + 0.014]), 0.0, nc))
-    # tool holsters: a printed block with three tools besides the driver
+        add(motor_geoms(VIS, np.array([mx - 0.045 + 0.045 * k, my, BIN_H + 0.014]), BIN_YAW, True))
+    # rack of printed saddles (a 6 mm step under each, like the plate's slab)
+    jx, jy = JIGS
+    add(box((jx, jy, JIG_H / 2), (0.032, 0.055, JIG_H / 2), "0.30 0.32 0.36 1", FIX))
+    for k in range(3):
+        c = np.array([jx + 0.008, jy - 0.033 + 0.033 * k, JIG_H])
+        add(box_from(c[0] - 0.0012, c[0] + 0.020, c[1] - 0.014, c[1] + 0.014, JIG_H, JIG_H + 0.006,
+                     "0.30 0.32 0.36 1", FIX))
+        if k:
+            add(saddle_geoms(VIS, c, True))
+    # bit-ratchet holster, printed
+    hx, hy = RATCHET_HOLSTER
+    add(box((hx, hy, HOL_H / 2), (0.022, 0.022, HOL_H / 2), "0.18 0.55 0.45 1", FIX))
+    for sx in (-1, 1):
+        add(box((hx + sx * 0.0125, hy, HOL_H + 0.008), (0.0015, 0.009, 0.008), "0.18 0.55 0.45 1", FIX))
+    add(box((hx, hy - 0.0075, HOL_H + 0.008), (0.011, 0.0015, 0.008), "0.18 0.55 0.45 1", FIX))
+    add(box((hx, hy + 0.0105, HOL_H + 0.004), (0.011, 0.0015, 0.004), "0.18 0.55 0.45 1", FIX))
+    # screw presenter: a printed comb holding M2.5 x 8s level, heads toward -y
+    px, py = PRESENTER
+    add(box((px, py, (PRES_Z - 0.0025) / 2), (0.03, 0.008, (PRES_Z - 0.0025) / 2), "0.25 0.27 0.3 1", FIX))
+    # other hand tools (scenery)
     hx, hy = HOLSTER
-    add(f'<geom type="box" pos="{hx} {hy} {HOLSTER_H/2}" size="0.035 0.09 {HOLSTER_H/2}" euler="0 0 0.6" '
-        f'rgba="0.18 0.55 0.45 1" {nc}/>')
+    add(box((hx, hy, HOLSTER_H / 2), (0.035, 0.09, HOLSTER_H / 2), "0.18 0.55 0.45 1", VIS, euler=0.6))
     R = rotz(0.6)
     for k, (col, h) in enumerate([("0.85 0.15 0.15 1", 0.03), ("0.95 0.75 0.10 1", 0.035),
                                   ("0.15 0.15 0.15 1", 0.05)]):
         off = R @ np.array([0, -0.06 + 0.04 * (k + 1), 0])
-        if k == 2:   # calipers
-            add(f'<geom type="box" pos="{hx+off[0]} {hy+off[1]} {HOLSTER_H+h}" size="0.004 0.012 {h}" '
-                f'euler="0 0 0.6" rgba="0.75 0.77 0.8 1" {nc}/>')
-        else:        # cutters / second driver
+        if k == 2:
+            add(box((hx + off[0], hy + off[1], HOLSTER_H + h), (0.004, 0.012, h), "0.75 0.77 0.8 1", euler=0.6))
+        else:
             add(f'<geom type="cylinder" pos="{hx+off[0]} {hy+off[1]} {HOLSTER_H+h}" size="0.010 {h}" '
-                f'rgba="{col}" {nc}/>')
-    # screw presenter
-    px, py = PRESENTER
-    add(f'<geom type="box" pos="{px} {py} {PRESENTER_H/2}" size="0.05 0.022 {PRESENTER_H/2}" '
-        f'rgba="0.25 0.27 0.3 1" {nc}/>')
-    add(f'<geom type="box" pos="{px} {py} {PRESENTER_H+0.0005}" size="0.045 0.004 0.0006" '
-        f'rgba="0.1 0.1 0.1 1" {nc}/>')
-    for k in range(4):
-        add(f'<geom type="cylinder" pos="{px-0.03+0.012*k} {py} {PRESENTER_H+0.002}" size="0.0028 0.0015" '
-            f'rgba="0.12 0.12 0.13 1" {nc}/>')
+                f'rgba="{col}" {VIS}/>')
     # lidded, tagged part boxes in an arc
-    for k, th in enumerate(BOX_TH):
-        add(box_geoms(k, th, nc))
+    for k in range(len(BOX_TH)):
+        add(box_geoms(k))
     # outbox with seven finished sub-assemblies
     ox, oy = OUTBOX
-    add(f'<geom type="box" pos="{ox} {oy} {OUT_H/2}" size="0.18 0.26 {OUT_H/2}" euler="0 0 {OUT_A:.4f}" '
-        f'rgba="0.30 0.42 0.62 1" {nc}/>')
+    add(box((ox, oy, OUT_H / 2), (0.18, 0.26, OUT_H / 2), "0.30 0.42 0.62 1", FIX, euler=OUT_A))
     for k, s in enumerate(OUT_SLOTS):
         if k == OUT_TARGET:
             continue
-        add(f'<geom type="mesh" mesh="doser_plate" pos="{s[0]:.4f} {s[1]:.4f} {OUT_H}" '
-            f'euler="0 0 {OUT_YAW:.4f}" rgba="0.93 0.45 0.12 1" {nc}/>')
-        mp = np.array([s[0], s[1], OUT_H]) + rotz(OUT_YAW) @ MOTOR_IN_PLATE
-        add(motor_geoms(mp, OUT_YAW, nc))
+        o = np.array([s[0], s[1], OUT_H])
+        add(f'<geom type="mesh" mesh="doser_plate" pos="{fmt(o)}" euler="0 0 {OUT_YAW:.4f}" '
+            f'rgba="0.93 0.45 0.12 1" {VIS}/>')
+        add(motor_geoms(VIS, o + rotz(OUT_YAW) @ MOTOR_IN_PLATE, OUT_YAW, True))
     # rack of printed augers (25 printed on the H2D)
     ax, ay = AUGERS
-    add(f'<geom type="box" pos="{ax} {ay} 0.01" size="0.09 0.09 0.01" rgba="0.3 0.3 0.33 1" {nc}/>')
+    add(box((ax, ay, 0.01), (0.09, 0.09, 0.01), "0.3 0.3 0.33 1"))
     for i in range(5):
         for j in range(5):
             add(f'<geom type="mesh" mesh="auger" pos="{ax-0.064+0.032*i} {ay-0.064+0.032*j} 0.02" '
-                f'rgba="0.16 0.16 0.18 1" {nc}/>')
+                f'rgba="0.16 0.16 0.18 1" {VIS}/>')
     # soldering station and iron, fixed (the arm brings parts to it)
     ix, iy = IRON
-    add(f'<geom type="box" pos="{ix} {iy} 0.045" size="0.055 0.065 0.045" rgba="0.15 0.35 0.65 1" {nc}/>')
-    add(f'<geom type="box" pos="{ix-0.03} {iy-0.066} 0.06" size="0.02 0.002 0.012" rgba="0.1 0.1 0.1 1" {nc}/>')
-    add(f'<geom type="cylinder" pos="{ix+0.11} {iy-0.02} 0.06" size="0.022 0.06" rgba="0.55 0.57 0.6 1" {nc}/>')
-    add(f'<geom type="cylinder" pos="{ix+0.11} {iy-0.02} 0.15" size="0.009 0.05" rgba="0.2 0.2 0.2 1" {nc}/>')
-
+    add(box((ix, iy, 0.045), (0.055, 0.065, 0.045), "0.15 0.35 0.65 1"))
+    add(box((ix - 0.03, iy - 0.066, 0.06), (0.02, 0.002, 0.012), "0.1 0.1 0.1 1"))
+    add(f'<geom type="cylinder" pos="{ix+0.11} {iy-0.02} 0.06" size="0.022 0.06" rgba="0.55 0.57 0.6 1" {VIS}/>')
+    add(f'<geom type="cylinder" pos="{ix+0.11} {iy-0.02} 0.15" size="0.009 0.05" rgba="0.2 0.2 0.2 1" {VIS}/>')
     statics = "\n    ".join(g)
-    driver = (f'<geom type="cylinder" pos="0 0 {DRIVER_GRIP}" size="0.0105 {DRIVER_GRIP}" '
-              f'rgba="0.15 0.35 0.85 1" {nc}/>'
-              f'<geom type="cylinder" pos="0 0 {-DRIVER_SHAFT/2}" size="0.0016 {DRIVER_SHAFT/2}" '
-              f'rgba="0.7 0.72 0.75 1" {nc}/>')
-    screw = (f'<geom type="cylinder" pos="0 0 0.0015" size="0.0028 0.0015" rgba="0.12 0.12 0.13 1" {nc}/>'
-             f'<geom type="cylinder" pos="0 0 -0.010" size="0.0015 0.010" rgba="0.12 0.12 0.13 1" {nc}/>')
+
+    # free bodies, at their start poses
+    plate0 = np.array([TRAY[0] - 0.08, TRAY[1], TRAY_H + 0.0002])
+    motor0 = np.array([MOTOR_BIN[0] - 0.045, MOTOR_BIN[1], BIN_H + 0.0142])
+    saddle0 = np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H]) - np.array([SADDLE_IN_PLATE[0], SADDLE_IN_PLATE[1], 0])
+    saddle0 = np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H])
+    ratchet0 = np.array([RATCHET_HOLSTER[0], RATCHET_HOLSTER[1] + 0.0015, HOL_H + 0.0102])
+    screws = presenter_screws()
+    comb_teeth = []
+    for s in screws:
+        for sx in (-1, 1):
+            comb_teeth.append(box((s[0] + sx * 0.0028, PRESENTER[1], PRES_Z + 0.001),
+                                  (0.0015, 0.008, 0.0035), "0.25 0.27 0.3 1", VIS))
+    statics += "\n    " + "".join(comb_teeth)
+    q_plate = fmt(mat2quat(rotz(TRAY_YAW)))
+    q_motor = fmt(mat2quat(rotz(BIN_YAW)))
+    mass = ('<inertial pos="-0.0037 -0.0094 0.016" mass="0.075" diaginertia="0.00012 0.00009 0.00019"/>')
+    bodies = f"""
+    <body name="plate" pos="{fmt(plate0)}" quat="{q_plate}"><freejoint/>{mass}
+      <geom type="mesh" mesh="doser_plate" rgba="0.93 0.45 0.12 1" {VIS} density="0"/>
+      {plate_geoms(OBJ + ' density="0"')}
+    </body>
+    <body name="motor" pos="{fmt(motor0)}" quat="{q_motor}"><freejoint/>
+      <inertial pos="0 0.001 0" mass="0.11" diaginertia="1.6e-5 1.4e-5 1.6e-5"/>
+      {motor_geoms(OBJ + ' density="0"')}
+    </body>
+    <body name="saddle" pos="{fmt(saddle0)}"><freejoint/>
+      <inertial pos="0 0 0.011" mass="0.012" diaginertia="1.5e-6 1.5e-6 1.5e-6"/>
+      {saddle_geoms(OBJ + ' density="0"')}
+    </body>
+    <body name="ratchet" pos="{fmt(ratchet0)}"><freejoint/>
+      <inertial pos="0 0.001 0.004" mass="0.06" diaginertia="1.4e-5 1.4e-5 4e-6"/>
+      {ratchet_geoms(OBJ + ' density="0"')}
+    </body>
+    """ + "".join(f'<body name="screw{k}" mocap="true" pos="{fmt(s)}">{screw_geoms()}</body>\n'
+                  for k, s in enumerate(screws))
+    welds = "".join(f'<weld name="hold_{n}" body1="link6" body2="{n}" active="false" solref="0.004 1"/>\n'
+                    for n in ("plate", "motor", "saddle", "ratchet"))
+    welds += '<weld name="screwed" body1="plate" body2="motor" active="false" solref="0.004 1"/>\n'
     return f"""<mujoco model="piper_prototyping_cell">
-  <include file="piper_tcp.xml"/>
+  <include file="piper_cell.xml"/>
+  <option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10" noslip_iterations="2"/>
   <statistic center="0 0 0.15" extent="1.2"/>
   <visual>
     <global offwidth="1920" offheight="1080"/>
@@ -289,95 +557,47 @@ def scene_xml(model_dir: pathlib.Path) -> str:
     <texture type="skybox" builtin="gradient" rgb1="0.97 0.97 0.98" rgb2="0.86 0.88 0.91" width="64" height="384"/>
     <mesh name="doser_plate" file="mounting-plate-one-piece.stl" scale="0.001 0.001 0.001"/>
     <mesh name="auger" file="archimedes-auger.stl" scale="0.001 0.001 0.001"/>
+    {"".join(f'<mesh name="mount_{n}" file="mount_{n}.stl"/>' for n in mount)}
   </asset>
+  <contact>
+    <exclude body1="link4" body2="link6"/>
+    <exclude body1="link3" body2="link6"/>
+  </contact>
+  <equality>
+    {welds}
+  </equality>
   <worldbody>
     <light pos="0.6 -0.5 2.2" dir="-0.25 0.2 -1" directional="true" castshadow="true" diffuse="0.55 0.55 0.55"/>
-    <camera name="main" mode="fixed" pos="{CAM_POS[0]} {CAM_POS[1]} {CAM_POS[2]}" xyaxes="{cam_xyaxes()}" fovy="{CAM_FOVY}"/>
+    <camera name="main" mode="fixed" pos="{fmt(CAM_POS)}" xyaxes="{look_xyaxes(CAM_POS, CAM_LOOK)}" fovy="{CAM_FOVY}"/>
+    <camera name="detail" mode="fixed" pos="{fmt(DETAIL_POS)}" xyaxes="{look_xyaxes(DETAIL_POS, DETAIL_LOOK)}" fovy="{DETAIL_FOVY}"/>
     {statics}
-    <body name="plate" mocap="true"><geom type="mesh" mesh="doser_plate" rgba="0.93 0.45 0.12 1" {nc}/></body>
-    <body name="motor" mocap="true">{motor_geoms(np.zeros(3), 0.0, nc)}</body>
-    <body name="driver" mocap="true">{driver}</body>
-    <body name="screw0" mocap="true">{screw}</body>
-    <body name="screw1" mocap="true">{screw}</body>
+    {bodies}
   </worldbody>
 </mujoco>"""
-
-
-def motor_geoms(c: np.ndarray, yaw: float, nc: str) -> str:
-    """NEMA-11 placeholder: 28 x 28 mm, 32 mm long, axis along local +y, shaft out of -y."""
-    R = rotz(yaw)
-    out = []
-    for off, size, rgba in [((0, 0, 0), (0.014, 0.0105, 0.014), "0.12 0.12 0.13 1"),
-                            ((0, 0.0135, 0), (0.0142, 0.003, 0.0142), "0.62 0.64 0.67 1"),
-                            ((0, -0.0135, 0), (0.0142, 0.003, 0.0142), "0.62 0.64 0.67 1")]:
-        p = c + R @ np.array(off)
-        out.append(f'<geom type="box" pos="{p[0]:.4f} {p[1]:.4f} {p[2]:.4f}" euler="0 0 {yaw:.4f}" '
-                   f'size="{size[0]} {size[1]} {size[2]}" rgba="{rgba}" {nc}/>')
-    p = c + R @ np.array([0, -0.024, 0])
-    q = mat2quat(R @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.0]]))
-    out.append(f'<geom type="cylinder" pos="{p[0]:.4f} {p[1]:.4f} {p[2]:.4f}" '
-               f'quat="{q[0]:.4f} {q[1]:.4f} {q[2]:.4f} {q[3]:.4f}" size="0.0025 0.008" '
-               f'rgba="0.8 0.8 0.82 1" {nc}/>')
-    return "".join(out)
-
-
-def box_pose(k: int) -> tuple[np.ndarray, float]:
-    th = BOX_TH[k]
-    return np.array([BOX_R * math.cos(th), BOX_R * math.sin(th)]), th
-
-
-def box_geoms(k: int, th: float, nc: str) -> str:
-    """Lidded compartment box, long axis radial, 60 mm wide, with a tag on its lid."""
-    c, _ = box_pose(k)
-    lid = ["0.20 0.45 0.80 0.95", "0.85 0.30 0.25 0.95", "0.25 0.65 0.35 0.95",
-           "0.55 0.35 0.75 0.95", "0.90 0.65 0.15 0.95", "0.30 0.60 0.70 0.95"][k]
-    out = [f'<geom type="box" pos="{c[0]:.4f} {c[1]:.4f} 0.02" euler="0 0 {th:.4f}" '
-           f'size="0.055 0.03 0.02" rgba="0.92 0.92 0.93 1" {nc}/>',
-           f'<geom type="box" pos="{c[0]:.4f} {c[1]:.4f} 0.0415" euler="0 0 {th:.4f}" '
-           f'size="0.056 0.031 0.0015" rgba="{lid}" {nc}/>']
-    R = rotz(th)
-    tc = np.array([c[0], c[1], 0.0432]) + R @ np.array([0.022, 0, 0])
-    out.append(f'<geom type="box" pos="{tc[0]:.4f} {tc[1]:.4f} {tc[2]:.4f}" euler="0 0 {th:.4f}" '
-               f'size="0.021 0.021 0.0003" rgba="1 1 1 1" {nc}/>')
-    cell = 0.0055
-    bits = tag_bits(17 + k)
-    for i in range(6):
-        for j in range(6):
-            border = i in (0, 5) or j in (0, 5)
-            if border or bits[i - 1, j - 1]:
-                p = tc + R @ np.array([(i - 2.5) * cell, (j - 2.5) * cell, 0.0004])
-                out.append(f'<geom type="box" pos="{p[0]:.4f} {p[1]:.4f} {p[2]:.4f}" '
-                           f'euler="0 0 {th:.4f}" size="{cell/2:.5f} {cell/2:.5f} 0.0002" '
-                           f'rgba="0.05 0.05 0.05 1" {nc}/>')
-    return "".join(out)
 
 
 # ----------------------------------------------------------------------------- arm
 
 
 class Arm:
-    def __init__(self, m: mujoco.MjModel, d: mujoco.MjData):
-        self.m, self.d = m, d
+    """IK on its own MjData, so planning never disturbs the simulation."""
+
+    def __init__(self, m: mujoco.MjModel):
+        self.m, self.d = m, mujoco.MjData(m)
         ids = [m.joint(f"joint{i}").id for i in range(1, 7)]
         self.qadr = np.array([m.jnt_qposadr[i] for i in ids])
         self.dadr = np.array([m.jnt_dofadr[i] for i in ids])
         self.lo, self.hi = m.jnt_range[ids, 0].copy(), m.jnt_range[ids, 1].copy()
         self.lo[1] += 0.02
         self.hi[2] -= 0.02
-        self.f7 = m.jnt_qposadr[m.joint("joint7").id]
-        self.f8 = m.jnt_qposadr[m.joint("joint8").id]
+        self.lo[5] += 0.03
+        self.hi[5] -= 0.03
         self.site = m.site("tcp").id
         self.jp = np.zeros((3, m.nv))
         self.jr = np.zeros((3, m.nv))
 
-    def set(self, q: np.ndarray, width: float | None = None) -> None:
-        self.d.qpos[self.qadr] = q
-        if width is not None:
-            self.d.qpos[self.f7] = width / 2
-            self.d.qpos[self.f8] = -width / 2
-
     def fk(self, q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        self.set(q)
+        self.d.qpos[self.qadr] = q
         mujoco.mj_kinematics(self.m, self.d)
         return self.d.site_xpos[self.site].copy(), self.d.site_xmat[self.site].reshape(3, 3).copy()
 
@@ -385,7 +605,7 @@ class Arm:
         q = q0.copy()
         err = 1e9
         for _ in range(iters):
-            self.set(q)
+            self.d.qpos[self.qadr] = q
             mujoco.mj_kinematics(self.m, self.d)
             mujoco.mj_comPos(self.m, self.d)
             pc = self.d.site_xpos[self.site]
@@ -406,11 +626,14 @@ class Arm:
         return q, err
 
 
-SEEDS = [np.array([0, 1.2, -1.4, 0, 0.9, 0]), np.array([0, 0.8, -1.0, 0, 0.4, 0]),
-         np.array([0, 1.6, -1.8, 0, 1.1, 0]), np.array([0, 0.5, -0.6, 0, 0.2, 0])]
+SEEDS = [np.array([0, 1.2, -1.4, 0, 0.9, 1.0]), np.array([0, 0.8, -1.0, 0, 0.4, 1.0]),
+         np.array([0, 1.6, -1.8, 0, 1.1, 1.0]), np.array([0, 0.5, -0.6, 0, 0.2, 1.0]),
+         np.array([0, 1.2, -1.4, 0, 0.9, 2.5]), np.array([0, 0.9, -1.9, 0, 1.0, 0.0]),
+         np.array([0, 1.3, -1.2, 0, 0.6, 1.0]), np.array([0, 1.2, -1.6, 0, 0.0, 1.4]),
+         np.array([0, 1.0, -1.3, 0, 0.3, 0.0])]
 
 
-def solve(arm: Arm, p: np.ndarray, R: np.ndarray, q_prev: np.ndarray) -> np.ndarray:
+def solve(arm: Arm, p: np.ndarray, R: np.ndarray, q_prev: np.ndarray, flip: bool = True) -> np.ndarray:
     """IK with the gripper's 180-degree symmetry: pick the solution nearest q_prev."""
     best, best_cost = None, 1e9
     seeds = [q_prev.copy()]
@@ -418,7 +641,7 @@ def solve(arm: Arm, p: np.ndarray, R: np.ndarray, q_prev: np.ndarray) -> np.ndar
         sd = sd.copy()
         sd[0] = math.atan2(p[1], p[0])
         seeds.append(sd)
-    for Rk in (R, R @ np.diag([-1, -1, 1.0])):
+    for Rk in ((R, R @ np.diag([-1, -1, 1.0])) if flip else (R,)):
         for s in seeds:
             q, err = arm.ik(p, Rk, s)
             if err > 1e-3:
@@ -431,221 +654,473 @@ def solve(arm: Arm, p: np.ndarray, R: np.ndarray, q_prev: np.ndarray) -> np.ndar
     return best
 
 
-# ----------------------------------------------------------------------------- timeline
+# ----------------------------------------------------------------------------- simulation
 
 
-class Timeline:
-    def __init__(self, arm: Arm, fps: int, objects: dict[str, tuple[np.ndarray, np.ndarray]]):
-        self.arm, self.fps = arm, fps
-        self.q = np.array([0, 1.3, -1.2, 0, 0.6, 0.0])   # upright "ready" pose
+class Sim:
+    """Steps the physics as the plan is written: the arm's joints are driven exactly, and every
+    free body moves under gravity, contact and (while held) its grasp weld."""
+
+    def __init__(self, m: mujoco.MjModel, fps: int):
+        self.m, self.d, self.fps = m, mujoco.MjData(m), fps
+        self.arm = Arm(m)
+        self.sub = int(round(1.0 / fps / m.opt.timestep))
+        self.f7 = m.jnt_qposadr[m.joint("joint7").id]
+        self.f8 = m.jnt_qposadr[m.joint("joint8").id]
+        self.v7 = m.jnt_dofadr[m.joint("joint7").id]
+        self.v8 = m.jnt_dofadr[m.joint("joint8").id]
+        self.q = np.array([0, 1.3, -1.2, 0, 0.6, 1.0])
         self.w = 0.05
-        self.obj = {k: (np.array(p, float), np.array(R, float)) for k, (p, R) in objects.items()}
-        self.att: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        self.held: str | None = None
         self.frames: list[dict] = []
+        self.keep = 1          # store every keep-th frame (time-lapse)
+        self._n = 0
         self.ui = {"caption": "", "step": "", "count": 7, "stock": {}, "reorder": False,
-                   "scan": None, "iron": False}
+                   "scan": None, "ff": 1, "screw": None}
+        self.contacts: dict[str, float] = {}
+        self.first: dict[str, str] = {}
+        self.finger_geoms = {g for g in range(m.ngeom)
+                             if m.geom_bodyid[g] in (m.body("link7").id, m.body("link8").id)}
+        self.arm_bodies = {m.body(f"link{i}").id for i in range(1, 9)}
+        self.screw_mocap = [m.body_mocapid[m.body(f"screw{k}").id] for k in range(4)]
+        self.screw_pose = {k: (self.d.mocap_pos[i].copy(), np.eye(3)) for k, i in enumerate(self.screw_mocap)}
+        self.screw_on_bit: int | None = None
+        self.screw_in_plate: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+        self.flip = np.eye(3)
+        self._set_arm(self.q, self.w, np.zeros(6), 0.0)
+        mujoco.mj_forward(m, self.d)
+        self.settle(0.3)
+
+    # -- low level
+    def _set_arm(self, q, w, dq, dw) -> None:
+        d = self.d
+        d.qpos[self.arm.qadr] = q
+        d.qvel[self.arm.dadr] = dq
+        d.qpos[self.f7], d.qpos[self.f8] = w / 2, -w / 2
+        d.qvel[self.v7], d.qvel[self.v8] = dw / 2, -dw / 2
+
+    def _contacts(self) -> None:
+        m, d = self.m, self.d
+        for i in range(d.ncon):
+            c = d.contact[i]
+            b1, b2 = m.geom_bodyid[c.geom1], m.geom_bodyid[c.geom2]
+            arm1, arm2 = b1 in self.arm_bodies or b1 == m.body("link6").id, b2 in self.arm_bodies
+            if not (arm1 or arm2):
+                continue
+            other = b2 if arm1 else b1
+            g_arm = c.geom1 if arm1 else c.geom2
+            oname = m.body(other).name or "world"
+            if self.held and oname == self.held:
+                continue
+            if g_arm in self.finger_geoms and oname == getattr(self, "grasping", None):
+                continue
+            key = f"{m.geom(g_arm).name or m.body(m.geom_bodyid[g_arm]).name} / {oname}"
+            if key not in self.contacts:
+                self.first[key] = f"step {self.ui['step']}, t={self._n / self.fps:.1f} s"
+            self.contacts[key] = max(self.contacts.get(key, 0.0), -c.dist)
+
+    def _step_to(self, q1: np.ndarray, w1: float) -> None:
+        """One frame of physics while the arm moves linearly from its current pose to q1."""
+        q0, w0 = self.q.copy(), self.w
+        dt = self.m.opt.timestep
+        dq = (q1 - q0) / (self.sub * dt)
+        dw = (w1 - w0) / (self.sub * dt)
+        for k in range(self.sub):
+            s = (k + 1) / self.sub
+            self._set_arm(q0 + s * (q1 - q0), w0 + s * (w1 - w0), dq, dw)
+            mujoco.mj_step(self.m, self.d)
+            if k % 10 == 0:
+                self._contacts()
+        self.q, self.w = q1.copy(), w1
+        self._set_arm(self.q, self.w, np.zeros(6), 0.0)
+        self._move_screw()
+        mujoco.mj_forward(self.m, self.d)
+        self._n += 1
+        if self._n % self.keep == 0:
+            self.frames.append({"qpos": self.d.qpos.copy(), "mpos": self.d.mocap_pos.copy(),
+                                "mquat": self.d.mocap_quat.copy(),
+                                "ui": json.loads(json.dumps(self.ui))})
+
+    def _move_screw(self) -> None:
+        pp, pR = self.body_pose("plate")
+        for k, (rp, rR) in self.screw_in_plate.items():
+            i = self.screw_mocap[k]
+            self.d.mocap_pos[i] = pp + pR @ rp
+            self.d.mocap_quat[i] = mat2quat(pR @ rR)
+        if self.screw_on_bit is None:
+            return
+        p, R = self.body_pose("ratchet")
+        i = self.screw_mocap[self.screw_on_bit]
+        self.d.mocap_pos[i] = p + R @ np.array([0, BIT_TIP - 0.0013, 0])
+        self.d.mocap_quat[i] = mat2quat(R)
+
+    def screw_home(self) -> None:
+        """The screw on the bit is driven: it stays in the plate from now on."""
+        k = self.screw_on_bit
+        i = self.screw_mocap[k]
+        pp, pR = self.body_pose("plate")
+        self.screw_in_plate[k] = (pR.T @ (self.d.mocap_pos[i] - pp), pR.T @ quat2mat(self.d.mocap_quat[i]))
+        self.screw_on_bit = None
 
     def n(self, dur: float) -> int:
         return max(1, int(round(dur * self.fps / SPEED)))
 
-    def _emit(self) -> None:
-        p, R = self.arm.fk(self.q)
-        for k, (rp, rR) in self.att.items():
-            self.obj[k] = (p + R @ rp, R @ rR)
-        self.frames.append({"q": self.q.copy(), "w": self.w,
-                            "obj": {k: (v[0].copy(), v[1].copy()) for k, v in self.obj.items()},
-                            "ui": json.loads(json.dumps(self.ui))})
+    def body_pose(self, name: str) -> tuple[np.ndarray, np.ndarray]:
+        b = self.m.body(name).id
+        return self.d.xpos[b].copy(), self.d.xmat[b].reshape(3, 3).copy()
+
+    def tcp(self) -> tuple[np.ndarray, np.ndarray]:
+        return self.arm.fk(self.q)
+
+    def choose_grasp(self, name: str, gp: np.ndarray, gR: np.ndarray,
+                     targets: list[tuple[np.ndarray, np.ndarray]], z_app: float = Z_SAFE,
+                     approach_targets: bool = True) -> np.ndarray:
+        """Of the two finger orientations that grasp a part at gp, return one from which the arm
+        can also put the part at every target pose (p, R) with J6 inside its real range."""
+        po, Ro = self.body_pose(name)
+        why = []
+        for F in (np.eye(3), np.diag([-1, -1, 1.0])):
+            Rg = gR @ F
+            rel_p, rel_R = Ro.T @ (gp - po), Ro.T @ Rg
+            try:
+                q = solve(self.arm, at(gp, z_app), Rg, self.q, flip=False)
+                q = solve(self.arm, gp, Rg, q, flip=False)
+                for p_t, R_t in targets:
+                    tp, tR = p_t + R_t @ rel_p, R_t @ rel_R
+                    if approach_targets:
+                        q = solve(self.arm, at(tp, z_app), tR, q, flip=False)
+                    q = solve(self.arm, tp, tR, q, flip=False)
+                return Rg
+            except RuntimeError as e:
+                why.append(str(e))
+        raise RuntimeError(f"no grasp of {name} reaches all its targets: {why}")
+
+    def tcp_for(self, name: str, p_obj: np.ndarray, R_obj: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """The tcp pose that puts the held part at (p_obj, R_obj), so the gripper's 180-degree
+        symmetry can't put it down the wrong way round."""
+        pt, Rt = self.tcp()
+        po, Ro = self.body_pose(name)
+        return p_obj + R_obj @ (Ro.T @ (pt - po)), R_obj @ (Ro.T @ Rt)
+
+    # -- motions
+    def settle(self, dur: float) -> None:
+        for _ in range(max(1, int(dur / self.m.opt.timestep))):
+            self._set_arm(self.q, self.w, np.zeros(6), 0.0)
+            mujoco.mj_step(self.m, self.d)
 
     def joint_to(self, q1: np.ndarray, dur: float) -> None:
         q0, n = self.q.copy(), self.n(dur)
         for i in range(1, n + 1):
-            self.q = q0 + smooth(i / n) * (q1 - q0)
-            self._emit()
+            self._step_to(q0 + smooth(i / n) * (q1 - q0), self.w)
 
-    def go(self, p: np.ndarray, R: np.ndarray, dur: float) -> None:
-        self.joint_to(solve(self.arm, p, R, self.q), dur)
+    def go(self, p: np.ndarray, R: np.ndarray, dur: float, flip: bool = True) -> None:
+        self.joint_to(solve(self.arm, p, R, self.q, flip), dur)
 
     def line(self, p1: np.ndarray, R1: np.ndarray | None, dur: float) -> None:
-        p0, R0 = self.arm.fk(self.q)
+        p0, R0 = self.tcp()
         R1 = R0 if R1 is None else R1
         n = self.n(dur)
         for i in range(1, n + 1):
             s = smooth(i / n)
-            self.q, _ = self.arm.ik(p0 + s * (p1 - p0), slerp_R(R0, R1, s), self.q)
-            self._emit()
+            q, err = self.arm.ik(p0 + s * (p1 - p0), slerp_R(R0, R1, s), self.q)
+            if err > 2e-3:
+                raise RuntimeError(f"line IK error {err:.4f} at {p0 + s * (p1 - p0)}")
+            self._step_to(q, self.w)
+
+    def path(self, poses: list[tuple[np.ndarray, np.ndarray]]) -> None:
+        """Follow tcp poses, one per frame (for the ratchet strokes)."""
+        for p, R in poses:
+            q, err = self.arm.ik(p, R, self.q)
+            if err > 2e-3:
+                raise RuntimeError(f"path IK error {err:.4f} at {p}")
+            self._step_to(q, self.w)
 
     def grip(self, w: float, dur: float = 0.4) -> None:
         w0, n = self.w, self.n(dur)
         for i in range(1, n + 1):
-            self.w = w0 + smooth(i / n) * (w - w0)
-            self._emit()
+            self._step_to(self.q, w0 + smooth(i / n) * (w - w0))
 
     def hold(self, dur: float) -> None:
         for _ in range(self.n(dur)):
-            self._emit()
+            self._step_to(self.q, self.w)
 
-    def attach(self, name: str) -> None:
-        p, R = self.arm.fk(self.q)
-        op, oR = self.obj[name]
-        self.att[name] = (R.T @ (op - p), R.T @ oR)
+    def _weld(self, name: str, body1: str, body2: str, on: bool) -> None:
+        m, d = self.m, self.d
+        e = m.equality(name).id
+        if on:
+            p1, R1 = self.body_pose(body1)
+            p2, R2 = self.body_pose(body2)
+            m.eq_data[e, 0:3] = 0.0
+            m.eq_data[e, 3:6] = R1.T @ (p2 - p1)
+            m.eq_data[e, 6:10] = mat2quat(R1.T @ R2)
+            m.eq_data[e, 10] = 1.0
+        d.eq_active[e] = 1 if on else 0
 
-    def detach(self, name: str, pose: tuple[np.ndarray, np.ndarray] | None = None) -> None:
-        self.att.pop(name)
-        if pose is not None:
-            self.obj[name] = (np.array(pose[0], float), np.array(pose[1], float))
+    def grasp(self, name: str, width: float, dur: float = 0.35) -> None:
+        """Close on a part; the weld switches on only once both fingers touch it."""
+        self.grasping = name
+        self.grip(width - 0.0006, dur)
+        touching = set()
+        b = self.m.body(name).id
+        for i in range(self.d.ncon):
+            c = self.d.contact[i]
+            for g, o in ((c.geom1, c.geom2), (c.geom2, c.geom1)):
+                if g in self.finger_geoms and self.m.geom_bodyid[o] == b:
+                    touching.add(self.m.geom_bodyid[g])
+        if len(touching) < 2:
+            raise RuntimeError(f"grasp of {name}: fingers touching {len(touching)}")
+        self._weld(f"hold_{name}", "link6", name, True)
+        self.held = name
+        self.grasping = None
 
-    def wrist_turn(self, angle: float, dz: float, dur: float) -> None:
-        """Turn joint 6 while sinking dz (driving a screw)."""
-        q0, n = self.q.copy(), self.n(dur)
-        p0, _ = self.arm.fk(q0)
-        for i in range(1, n + 1):
-            s = i / n
-            q = q0.copy()
-            q[5] = q0[5] + angle * s
-            p, R = self.arm.fk(q)
-            q, _ = self.arm.ik(p0 + np.array([0, 0, -dz * s]), R, q)
-            self.q = q
-            self._emit()
+    def release(self, width: float, dur: float = 0.3) -> None:
+        self._weld(f"hold_{self.held}", "link6", self.held, False)
+        self.grasping = self.held
+        self.held = None
+        self.grip(width, dur)
+        self.grasping = None
 
 
 def at(p: np.ndarray, z: float) -> np.ndarray:
     return np.array([p[0], p[1], z])
 
 
-def plan(arm: Arm, fps: int) -> Timeline:
-    Rp_tray = rotz(math.pi / 2)
-    plate0 = np.array([TRAY[0] - 0.08, TRAY[1], TRAY_H])
-    motor0 = np.array([MOTOR_BIN[0] - 0.045, MOTOR_BIN[1], 0.012 + 0.014])
-    driver0 = np.array([HOLSTER[0], HOLSTER[1], HOLSTER_H]) + rotz(0.6) @ np.array([0, -0.06, 0])
-    sc = [np.array([PRESENTER[0] - 0.03 + 0.012 * k, PRESENTER[1], PRESENTER_H + 0.0005]) for k in (4, 5)]
-    tl = Timeline(arm, fps, {
-        "plate": (plate0, Rp_tray), "motor": (motor0, np.eye(3)), "driver": (driver0, np.eye(3)),
-        "screw0": (sc[0], np.eye(3)), "screw1": (sc[1], np.eye(3))})
-    tl.ui["stock"] = {"Printed plates (tray)": [2, 0], "NEMA-11 steppers": [4, 2],
-                      "M3 x 20 SHCS": [23, 20], "M3 nylon locknuts": [61, 30]}
-    up = np.array([0, 0, 1.0])
-    R_fix = np.eye(3)                                   # plate yaw on the fixture
-    plate_fix = np.array([FIXTURE[0], FIXTURE[1], FIXTURE_H])
-    q_home = tl.q.copy()
+# ----------------------------------------------------------------------------- plan
 
+
+def ratchet_tcp(c: np.ndarray, th: float, flip: np.ndarray = np.eye(3)) -> tuple[np.ndarray, np.ndarray]:
+    """tcp pose holding the ratchet whose head centre is at c, handle swung th about +y.
+    flip is diag(-1, -1, 1) when the gripper holds the sleeve the other way round."""
+    Rt = rot([0, 1, 0], th)
+    return c + Rt @ np.array([0, 0, GRIP_Z]), Rt @ np.diag([-1, 1, -1.0]) @ flip
+
+
+def plan(sim: Sim, detail_steps: tuple[int, ...] = (2, 3, 4, 5, 6)) -> Sim:
     def step(i, text):
-        tl.ui["step"] = f"{i}/7"
-        tl.ui["caption"] = text
+        sim.ui["step"] = f"{i}/8"
+        sim.ui["caption"] = text
+        sim.ui["detail"] = i in detail_steps
 
-    tl.hold(0.8)
-    # 1. plate: tray -> fixture, gripped by its motor tab
-    step(1, "Print tray \u2192 fixture: a printed mounting plate, gripped by its 6 mm motor tab")
-    g = plate0 + Rp_tray @ TAB_GRASP
-    yaw = math.atan2((Rp_tray @ [0, 1, 0])[1], (Rp_tray @ [0, 1, 0])[0])
-    tl.grip(0.03, 0.3)
-    tl.go(at(g, Z_SAFE), topdown(yaw), 1.8)
-    tl.line(g, None, 0.6)
-    tl.grip(0.0055, 0.4)
-    tl.attach("plate")
-    tl.ui["stock"]["Printed plates (tray)"][0] = 1
-    tl.line(at(g, Z_SAFE), None, 0.6)
-    g2 = plate_fix + R_fix @ TAB_GRASP
-    yaw2 = math.atan2((R_fix @ [0, 1, 0])[1], (R_fix @ [0, 1, 0])[0])
-    tl.go(at(g2, Z_SAFE), topdown(yaw2), 1.8)
-    tl.line(g2 + 0.002 * up, None, 0.6)
-    tl.grip(0.03, 0.35)
-    tl.detach("plate", (plate_fix, R_fix))
-    tl.line(at(g2, Z_SAFE), None, 0.5)
-    # 2. NEMA-11 from its bin onto the tab
-    step(2, "Motor bin \u2192 plate: a NEMA-11 stepper, slid onto its tab")
-    mg = motor0 + np.array([0, 0, 0.008])
-    tl.grip(0.045, 0.2)
-    tl.go(at(mg, Z_SAFE), topdown(0.0), 1.8)
-    tl.line(mg, None, 0.6)
-    tl.grip(0.028, 0.3)
-    tl.attach("motor")
-    tl.ui["stock"]["NEMA-11 steppers"][0] = 3
-    tl.line(at(mg, Z_SAFE), None, 0.5)
-    m_fix = plate_fix + R_fix @ MOTOR_IN_PLATE
-    tl.go(at(m_fix + np.array([0, 0.03, 0]), Z_SAFE), topdown(0.0), 1.8)
-    tl.line(m_fix + np.array([0, 0.03, 0.008]), None, 0.6)
-    tl.line(m_fix + np.array([0, 0.0, 0.008]), None, 0.6)
-    tl.grip(0.045, 0.3)
-    tl.detach("motor", (m_fix, R_fix))
-    tl.line(at(m_fix, Z_SAFE), None, 0.5)
-    # 3. tool change
-    step(3, "Holster \u2192 gripper: a stubby 2.5 mm hex driver (M3 socket heads)")
-    dg = driver0 + np.array([0, 0, DRIVER_GRIP])
-    tl.grip(0.04, 0.2)
-    tl.go(at(dg, Z_SAFE), topdown(0.6), 1.9)
-    tl.line(dg, None, 0.7)
-    tl.grip(0.021, 0.3)
-    tl.attach("driver")
-    tl.line(at(dg, Z_SAFE), None, 0.7)
-    # 4. screws from the presenter
-    step(4, "Screw presenter \u2192 plate: drive M3 x 20 screws (2 of 4 shown)")
-    tip = DRIVER_GRIP + DRIVER_SHAFT     # driver tip below the grip point
-    for k in range(2):
-        s0 = sc[k]
-        tl.go(at(s0, Z_SAFE), topdown(0.0), 1.5 if k == 0 else 1.2)
-        tl.line(s0 + (tip + 0.003) * up, None, 0.5)
-        tl.attach(f"screw{k}")
-        tl.line(at(s0, Z_SAFE), None, 0.4)
-        h = plate_fix + R_fix @ SCREW_HOLES[k] + np.array([0, 0, 0.020])
-        tl.go(at(h, Z_SAFE), topdown(0.0), 1.2)
-        tl.line(h + (tip + 0.003) * up, None, 0.5)
-        tl.wrist_turn(math.pi if tl.q[5] < 0 else -math.pi, 0.018, 1.2)
-        tl.detach(f"screw{k}")
-        tl.ui["stock"]["M3 x 20 SHCS"][0] -= 2
-        tl.line(at(h, Z_SAFE), None, 0.4)
-    # 5. driver back
-    step(5, "Driver back in its holster; the screws come off the stock count")
-    tl.go(at(dg, Z_SAFE), topdown(0.6), 1.7)
-    tl.line(dg, None, 0.7)
-    tl.grip(0.04, 0.3)
-    tl.detach("driver", (driver0, np.eye(3)))
-    tl.line(at(dg, Z_SAFE), None, 0.5)
-    # 6. sub-assembly to the outbox, carried by the motor (the tab is now beside it)
-    step(6, "Fixture \u2192 outbox: sub-assembly done, carried by its motor")
-    mg2 = m_fix + np.array([0, 0, 0.008])
-    tl.grip(0.045, 0.2)
-    tl.go(at(mg2, Z_SAFE), topdown(0.0), 1.6)
-    tl.line(mg2, None, 0.6)
-    tl.grip(0.028, 0.3)
-    for k in ("plate", "motor", "screw0", "screw1"):
-        tl.attach(k)
-    tl.line(at(mg2, Z_SAFE), None, 0.6)
+    def rt(c, th):
+        return ratchet_tcp(c, th, sim.flip)
+
+    sim.ui["stock"] = {"Printed plates (tray)": [2, 0], "NEMA-11 steppers": [4, 2],
+                       "M2.5 x 8 SHCS": [22, 20], "Printed saddles": [3, 1]}
+    q_home = sim.q.copy()
+    sim.hold(0.8)
+
+    # 1. plate: tray -> nest, gripped by its motor wall
+    step(1, "Print tray → printed nest: a mounting plate, gripped by its 6 mm motor wall")
+    p, R = sim.body_pose("plate")
+    g = p + R @ WALL_GRASP
+    yaw = math.atan2(R[1, 1], R[0, 1])
+    Rg = sim.choose_grasp("plate", g, topdown(yaw), [(plate_world(np.zeros(3)) + np.array([0, 0, 0.0015]), np.eye(3))])
+    sim.grip(0.03, 0.3)
+    sim.go(at(g, Z_SAFE), Rg, 1.8, flip=False)
+    sim.line(g, None, 0.6)
+    sim.grasp("plate", 0.006)
+    sim.ui["stock"]["Printed plates (tray)"][0] = 1
+    sim.line(at(g, Z_SAFE), None, 0.6)
+    g2, R2 = sim.tcp_for("plate", plate_world(np.zeros(3)) + np.array([0, 0, 0.0015]), np.eye(3))
+    sim.go(at(g2, Z_SAFE), R2, 1.8, flip=False)
+    sim.line(g2, None, 0.6)
+    sim.release(0.03, 0.35)
+    sim.line(at(g2, Z_SAFE), None, 0.5)
+
+    # 2. printed saddle onto the plate, beside the wall
+    step(2, "Jig rack → plate: a printed saddle, to hold the stepper at the bore's height")
+    SG = 0.029        # tcp above the saddle's base: fingertips 9 mm up, clear of the slab
+    p, R = sim.body_pose("saddle")
+    sg = p + np.array([0, 0, SG])
+    pp, _ = sim.body_pose("plate")
+    Rg = sim.choose_grasp("saddle", sg, topdown(0.0), [(pp + SADDLE_IN_PLATE + np.array([0, 0, 0.0008]), np.eye(3))], Z_LOW)
+    sim.grip(0.045, 0.2)
+    sim.go(at(sg, Z_LOW), Rg, 1.6, flip=False)
+    sim.line(sg, None, 0.5)
+    sim.grasp("saddle", 0.033)
+    sim.ui["stock"]["Printed saddles"][0] = 2
+    sim.line(at(sg, Z_LOW), None, 0.5)
+    pp, _ = sim.body_pose("plate")
+    s_fix, Rs = sim.tcp_for("saddle", pp + SADDLE_IN_PLATE + np.array([0, 0, 0.0008]), np.eye(3))
+    sim.go(at(s_fix, Z_SAFE), Rs, 1.4, flip=False)
+    sim.line(s_fix, None, 0.6)
+    sim.release(0.045, 0.3)
+    sim.line(at(s_fix, Z_SAFE), None, 0.4)
+
+    # 3. NEMA-11 from its bin onto the saddle, slid forward into the bore
+    step(3, "Motor bin → saddle: a NEMA-11 slid against the wall, its boss in the 22 mm bore")
+    MG = 0.009        # tcp above the motor's centre: fingertips 3 mm above its underside
+    p, R = sim.body_pose("motor")
+    mg = p + np.array([0, 0, MG])
+    pp, _ = sim.body_pose("plate")
+    Rg = sim.choose_grasp("motor", mg, topdown(math.atan2(R[1, 0], R[0, 0])), [(pp + MOTOR_IN_PLATE + np.array([0, 0.0045, 0.0003]), np.eye(3))])
+    sim.grip(0.045, 0.2)
+    sim.go(at(mg, Z_SAFE), Rg, 1.8, flip=False)
+    sim.line(mg, None, 0.6)
+    sim.grasp("motor", 0.028)
+    sim.ui["stock"]["NEMA-11 steppers"][0] = 3
+    sim.line(at(mg, Z_SAFE), None, 0.5)
+    pp, _ = sim.body_pose("plate")
+    m_fix, Rm = sim.tcp_for("motor", pp + MOTOR_IN_PLATE + np.array([0, 0, 0.0003]), np.eye(3))
+    sim.go(at(m_fix + np.array([0, 0.0045, 0]), Z_SAFE), Rm, 1.6, flip=False)
+    sim.line(m_fix + np.array([0, 0.0045, 0.0]), None, 0.6)
+    sim.line(m_fix + np.array([0, 0.0002, 0.0]), None, 0.6)
+    sim.release(0.045, 0.3)
+    sim.line(at(m_fix, Z_SAFE), None, 0.5)
+    sim.hold(0.4)
+
+    # 4. ratchet from its holster (either way round in the fingers; keep whichever J6 likes)
+    step(4, "Holster → gripper: a bit ratchet with a 2 mm hex bit, in a printed keyed sleeve")
+    p, R = sim.body_pose("ratchet")
+    tp, tR = ratchet_tcp(p, 0.0)
+    pp, _ = sim.body_pose("plate")
+    need = []
+    for k, (hx, hz) in enumerate(HOLES):
+        c_in = pp + np.array([hx, WALL["y1"] - SCREW_L - SCREW_HEAD - BIT_TIP + 0.0013, hz])
+        need += [(presenter_screws()[k] + np.array([0, -BIT_TIP + 0.0013, 0]), np.eye(3)),
+                 (c_in, np.eye(3)), (c_in, rot([0, 1, 0], -STROKE))]
+    Rg = sim.choose_grasp("ratchet", tp, tR, need, z_app=tp[2] + 0.015, approach_targets=False)
+    sim.flip = tR.T @ Rg
+    sim.grip(0.03, 0.2)
+    sim.go(tp + np.array([0, 0, 0.015]), Rg, 1.8, flip=False)
+    sim.line(rt(p, 0.0)[0], None, 0.5)
+    sim.grasp("ratchet", 0.011)
+
+    # 5. four M2.5 x 8 screws: pick each on the magnetic bit, push it through the wall, swing.
+    # Every move with the ratchet is a straight line, along the plate's open -x side, so its
+    # head never sweeps through the motor or the plate's gears.
+    pp, _ = sim.body_pose("plate")
+    combs = presenter_screws()
+    x_out = pp[0] - 0.0545 - 0.012          # just outside the plate's -x edge
+    h_move = 0.053                          # ratchet-head height between the comb and holster
+
+    def head_to(c, dur):
+        sim.line(rt(c, 0.0)[0], None, dur)
+
+    hc, _ = sim.body_pose("ratchet")
+    head_to(np.array([hc[0], hc[1], h_move]), 0.5)
+    for k, (hx, hz) in enumerate(HOLES):
+        step(5, "M2.5 × 8 through the wall into the motor. J6 never spins: the arm swings the "
+                "ratchet 40° a stroke")
+        sim.ui["screw"] = [k + 1, 0]
+        c_pick = combs[k] + np.array([0, -BIT_TIP + 0.0013, 0])
+        behind = c_pick - np.array([0, 0.008, 0])
+        hc, _ = sim.body_pose("ratchet")
+        head_to(np.array([behind[0], behind[1], max(hc[2], c_pick[2] + 0.012)]), 1.3 if k == 0 else 1.0)
+        head_to(behind, 0.4)
+        head_to(c_pick, 0.4)
+        sim.screw_on_bit = k
+        sim.ui["stock"]["M2.5 x 8 SHCS"][0] -= 1
+        lift = c_pick + np.array([0, 0, 0.012])
+        head_to(lift, 0.4)
+        hole = pp + np.array([hx, WALL["y0"], hz])
+        c_start = hole + np.array([0, -SCREW_L - SCREW_HEAD - 0.003 - BIT_TIP + 0.0013, 0])
+        c_in = hole + np.array([0, WALL["y1"] - WALL["y0"] - SCREW_L - SCREW_HEAD - BIT_TIP + 0.0013, 0])
+        head_to(np.array([x_out, c_start[1], lift[2]]), 1.0)
+        head_to(np.array([x_out, c_start[1], c_start[2]]), 0.5)
+        head_to(c_start, 0.6)
+        head_to(c_in, 0.5)
+        # strokes: back -40 deg (the pawl slips), then forward to 0 (drives the screw 40 deg)
+        c = c_in.copy()
+        for st in range(STROKES):
+            sim.keep = 1 if (k == 0 and st < 3) else (6 if k == 0 else 10)
+            sim.ui["ff"] = sim.keep
+            n_back, n_fwd = sim.n(0.35), sim.n(0.45)
+            sim.path([rt(c, -STROKE * smooth(i / n_back)) for i in range(1, n_back + 1)])
+            adv = min(PITCH * STROKE / (2 * math.pi), ENGAGE - (c[1] - c_in[1]))
+            fw = []
+            for i in range(1, n_fwd + 1):
+                s = smooth(i / n_fwd)
+                fw.append(rt(c + np.array([0, adv * s, 0]), -STROKE * (1 - s)))
+            sim.path(fw)
+            c = c + np.array([0, adv, 0])
+            sim.ui["screw"] = [k + 1, st + 1]
+        sim.keep = 1
+        sim.ui["ff"] = 1
+        sim.screw_home()
+        out = c - np.array([0, 0.006, 0])
+        head_to(out, 0.4)
+        head_to(np.array([x_out, out[1], out[2]]), 0.6)
+        head_to(np.array([x_out, out[1], combs[min(k + 1, 3)][2] + 0.012]), 0.4)
+    sim._weld("screwed", "plate", "motor", True)
+    sim.ui["screw"] = None
+
+    # 6. ratchet back, saddle out
+    step(6, "Ratchet back in its holster; the saddle slides out from under the screwed motor")
+    hp = np.array([RATCHET_HOLSTER[0], RATCHET_HOLSTER[1] + 0.0015, HOL_H + 0.0105])
+    hc, _ = sim.body_pose("ratchet")
+    head_to(np.array([hc[0], hc[1], h_move]), 0.4)
+    head_to(np.array([hp[0], hp[1], h_move]), 1.4)
+    head_to(hp, 0.5)
+    tp, _ = rt(hp, 0.0)
+    sim.release(0.03, 0.3)
+    sim.line(tp + np.array([0, 0, 0.03]), None, 0.4)
+    p, R = sim.body_pose("saddle")
+    sg = p + np.array([0, 0, SG])
+    Rg = sim.choose_grasp("saddle", sg, topdown(0.0), [(p + np.array([0, 0.036, 0]), np.eye(3)),
+                          (np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H + 0.0008]), np.eye(3))], Z_LOW)
+    sim.grip(0.045, 0.2)
+    sim.go(at(sg, Z_SAFE), Rg, 1.5, flip=False)
+    sim.line(sg, None, 0.6)
+    sim.grasp("saddle", 0.033)
+    sim.line(sg + np.array([0, 0.036, 0]), None, 0.8)
+    sim.line(at(sg + np.array([0, 0.036, 0]), Z_SAFE), None, 0.5)
+    # back over the wall and down the plate's open -x side, so the saddle clears the motor
+    sim.line(np.array([NEST[0] - 0.075, NEST[1] - 0.09, Z_SAFE]), None, 1.0)
+    sim.line(np.array([NEST[0] - 0.075, NEST[1] - 0.09, Z_LOW]), None, 0.4)
+    back, Rb = sim.tcp_for("saddle", np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H + 0.0008]), np.eye(3))
+    sim.line(at(back, Z_LOW), Rb, 0.9)
+    sim.line(back, None, 0.5)
+    sim.release(0.045, 0.3)
+    sim.ui["stock"]["Printed saddles"][0] = 3
+    sim.line(at(back, Z_LOW), None, 0.4)
+
+    # 7. sub-assembly to the outbox, carried by its motor (the plate hangs off its four screws)
+    step(7, "Nest → outbox: sub-assembly done, carried by its motor")
+    p, R = sim.body_pose("motor")
+    mg2 = p + np.array([0, 0, MG])
     slot = OUT_SLOTS[OUT_TARGET]
-    R_out = rotz(OUT_YAW)
-    m_out = np.array([slot[0], slot[1], OUT_H]) + R_out @ MOTOR_IN_PLATE + np.array([0, 0, 0.008])
-    tl.go(at(m_out, Z_SAFE), topdown(OUT_YAW), 2.6)
-    tl.line(m_out + 0.002 * up, None, 0.6)
-    tl.grip(0.045, 0.3)
-    for k in ("plate", "motor", "screw0", "screw1"):
-        tl.detach(k)
-    tl.ui["count"] = 8
-    tl.line(at(m_out, Z_SAFE), None, 0.5)
-    # 7. inventory scan of the tagged boxes
-    step(7, "Wrist camera reads each box's tag; a count below its reorder point becomes a draft order")
+    Rg = sim.choose_grasp("motor", mg2, topdown(math.atan2(R[1, 0], R[0, 0])), [(np.array([slot[0], slot[1], OUT_H + 0.0015])
+                          + rotz(OUT_YAW) @ MOTOR_IN_PLATE, rotz(OUT_YAW))])
+    sim.go(at(mg2, Z_SAFE), Rg, 1.6, flip=False)
+    sim.line(mg2, None, 0.6)
+    sim.grasp("motor", 0.028)
+    sim.line(at(mg2, Z_SAFE), None, 0.7)
+    slot = OUT_SLOTS[OUT_TARGET]
+    m_out, Ro = sim.tcp_for("motor", np.array([slot[0], slot[1], OUT_H + 0.0015])
+                            + rotz(OUT_YAW) @ MOTOR_IN_PLATE, rotz(OUT_YAW))
+    sim.go(at(m_out, Z_SAFE), Ro, 2.6, flip=False)
+    sim.line(m_out, None, 0.6)
+    sim.release(0.045, 0.3)
+    sim.ui["count"] = 8
+    sim.line(at(m_out, Z_SAFE), None, 0.5)
+
+    # 8. inventory scan of the tagged boxes
+    step(8, "The wrist HQ camera reads each box's tag; a count under its reorder point becomes a draft order")
     for k in range(len(BOX_TH) - 1, -1, -1):
         th = BOX_TH[k]
         top = np.array([SCAN_R * math.cos(th), SCAN_R * math.sin(th), Z_SAFE - 0.005])
-        tl.go(top, topdown(th + math.pi / 2), 0.9 if k < len(BOX_TH) - 1 else 1.6)
-        tl.ui["scan"] = k
+        sim.go(top, topdown(th + math.pi / 2), 0.9 if k < len(BOX_TH) - 1 else 1.6)
+        sim.ui["scan"] = k
         if k == 1:
-            tl.ui["reorder"] = True
-        tl.hold(0.45)
-        tl.ui["scan"] = None
-    tl.joint_to(q_home, 1.8)
-    tl.hold(2.8)
-    return tl
+            sim.ui["reorder"] = True
+        sim.hold(0.45)
+        sim.ui["scan"] = None
+    sim.joint_to(q_home, 1.8)
+    sim.hold(2.5)
+    return sim
 
 
 # ----------------------------------------------------------------------------- render
 
-# station label -> (3D anchor, pixel offset at 540 p, text anchor)
 LABELS = {
     "Print tray (plates in)": ((TRAY[0] - 0.08, TRAY[1] - 0.07, 0.01), (-40, 44), "rm"),
     "NEMA-11 bin": ((MOTOR_BIN[0] - 0.06, MOTOR_BIN[1], 0.03), (-30, 36), "rm"),
-    "Tool holsters": ((HOLSTER[0], HOLSTER[1] - 0.04, 0.08), (-50, 24), "rm"),
-    "Fixture": ((FIXTURE[0] + 0.07, FIXTURE[1] - 0.09, 0.012), (40, 26), "lm"),
-    "Screw presenter": ((PRESENTER[0] + 0.04, PRESENTER[1] - 0.01, 0.02), (48, 8), "lm"),
-    "Tagged part boxes": ((BOX_R * math.cos(BOX_TH[1]), BOX_R * math.sin(BOX_TH[1]), 0.045), (-20, -70), "md"),
+    "Printed saddles": ((JIGS[0] + 0.03, JIGS[1] - 0.04, 0.01), (36, 30), "lm"),
+    "Printed nest": ((NEST[0] + 0.06, NEST[1] - 0.06, 0.004), (40, 22), "lm"),
+    "Screw comb": ((PRESENTER[0], PRESENTER[1] - 0.01, 0.02), (-40, 46), "rm"),
+    "Bit ratchet": ((RATCHET_HOLSTER[0], RATCHET_HOLSTER[1], 0.05), (-46, -40), "rm"),
+    "Tagged part boxes": ((BOX_R * math.cos(BOX_TH[2]), BOX_R * math.sin(BOX_TH[2]), 0.045), (-20, -70), "md"),
     "Soldering station (fixed)": ((IRON[0], IRON[1], 0.09), (10, -62), "md"),
     "25 printed augers": ((AUGERS[0] + 0.0, AUGERS[1] - 0.09, 0.27), (-40, -30), "rm"),
 }
@@ -661,7 +1136,7 @@ class Painter:
         self.f = (H / 2) / math.tan(math.radians(m.cam_fovy[cam]) / 2)
         s = H / 540
         self.ft = ImageFont.truetype(FONT, int(13 * s))
-        self.fc = ImageFont.truetype(FONT, int(17 * s))
+        self.fc = ImageFont.truetype(FONT, int(16 * s))
         self.fb = ImageFont.truetype(FONT_B, int(17 * s))
         self.fs = ImageFont.truetype(FONT, int(12 * s))
         self.s = s
@@ -676,7 +1151,7 @@ class Painter:
         dr.multiline_text(xy, text, font=font, fill=ink, anchor=anchor, spacing=2)
         return bb
 
-    def paint(self, img: Image.Image, ui: dict) -> Image.Image:
+    def paint(self, img: Image.Image, ui: dict, inset: Image.Image | None) -> Image.Image:
         s = self.s
         im = img.convert("RGBA")
         lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -687,56 +1162,48 @@ class Painter:
             dr.line((x, y, tx, ty), fill=(40, 45, 55, 200), width=max(1, int(s)))
             dr.ellipse((x - 2.5 * s, y - 2.5 * s, x + 2.5 * s, y + 2.5 * s), fill=(40, 45, 55, 230))
             self.chip(dr, (tx, ty), name, self.ft, anchor=anc)
-        # ring legend
         lx, ly = 14 * s, 72 * s
         dr.rounded_rectangle((lx - 4 * s, ly - 4 * s, lx + 236 * s, ly + 40 * s), radius=4,
                              fill=(255, 255, 255, 215))
         for i, (col, txt) in enumerate([((64, 128, 230), "flange reach, 626 mm"),
-                                        ((51, 166, 89), "top-down picks, r \u2264 ~0.4 m, z \u2264 11 cm")]):
+                                        ((51, 166, 89), "top-down picks, r ≤ ~0.4 m, z ≤ 11 cm")]):
             yy = ly + 8 * s + i * 18 * s
             for k in range(3):
                 dr.line((lx + k * 9 * s, yy, lx + k * 9 * s + 5 * s, yy), fill=col, width=max(2, int(2 * s)))
             dr.text((lx + 30 * s, yy), txt, font=self.fs, fill=(25, 28, 33), anchor="lm")
-        # outbox count
         ox_, oy_ = self.px((OUTBOX[0], OUTBOX[1], 0.07))
         self.chip(dr, (ox_ - 10 * s, oy_ - 18 * s), f"Outbox: {ui['count']} / 25 done", self.fb,
                   fill=(30, 90, 160, 225), ink=(255, 255, 255), anchor="rm")
-        # scan highlight
         if ui["scan"] is not None:
-            c, th = box_pose(ui["scan"])
-            t = np.r_[c, 0.043] + rotz(th) @ np.array([0.022, 0, 0])
+            th = BOX_TH[ui["scan"]]
+            t = np.r_[BOX_R * math.cos(th), BOX_R * math.sin(th), 0.043] + rotz(th) @ np.array([0.022, 0, 0])
             x, y = self.px(t)
             r = 13 * s
             dr.rectangle((x - r, y - r * 0.8, x + r, y + r * 0.8), outline=(0, 200, 90, 255), width=max(2, int(2 * s)))
             nm = BOX_NAMES[ui["scan"]].replace("\n", " ")
             self.chip(dr, (x, y - r - 6 * s), f"tag read: {nm}", self.ft, fill=(0, 140, 70, 230),
                       ink=(255, 255, 255), anchor="md")
-        # title
-        self.chip(dr, (14 * s, 12 * s), "PiPER prototyping cell: concept animation (MuJoCo, kinematic)",
+        self.chip(dr, (14 * s, 12 * s), "PiPER prototyping cell: concept (MuJoCo physics)",
                   self.fb, fill=(20, 24, 30, 215), ink=(255, 255, 255))
-        self.chip(dr, (14 * s, 40 * s), f"Job: powder doser 8 of 25   ·   step {ui['step'] or '0/7'}",
+        self.chip(dr, (14 * s, 40 * s), f"Job: powder doser 8 of 25   ·   step {ui['step'] or '0/8'}",
                   self.fc, fill=(255, 255, 255, 220))
-        # stock panel
-        lines = ["Stock (bin counts)"]
         x0, y0 = self.W - 14 * s, 12 * s
-        rows = []
-        for k, (have, at) in ui["stock"].items():
-            rows.append((f"{k}: {have}  (reorder at {at})", have <= at))
-        bbw = max(dr.textlength(r[0], font=self.ft) for r in rows + [(lines[0], 0)])
+        rows = [(f"{k}: {have}  (reorder at {at_})", have <= at_) for k, (have, at_) in ui["stock"].items()]
+        head = "Stock (bin counts)"
+        bbw = max(dr.textlength(r[0], font=self.ft) for r in rows + [(head, 0)])
         h = (len(rows) + 1) * 17 * s + 10 * s
         dr.rounded_rectangle((x0 - bbw - 12 * s, y0, x0, y0 + h), radius=5, fill=(255, 255, 255, 225))
-        dr.text((x0 - bbw - 6 * s, y0 + 5 * s), lines[0], font=self.ft, fill=(90, 95, 105))
+        dr.text((x0 - bbw - 6 * s, y0 + 5 * s), head, font=self.ft, fill=(90, 95, 105))
         for i, (t, low) in enumerate(rows):
             dr.text((x0 - bbw - 6 * s, y0 + 5 * s + 17 * s * (i + 1)), t, font=self.ft,
                     fill=(200, 40, 30) if low else (25, 28, 33))
         if ui["reorder"]:
             card = ("Reorder draft, for a person to submit\n"
-                    "M3 x 20 SHCS: 19 left, reorder point 20\n"
+                    "M2.5 x 8 SHCS: 18 left, reorder point 20\n"
                     "17 dosers to go x 4 each = 68 needed\n"
                     "Line drafted from the BOM's part, link, price")
             self.chip(dr, (x0, y0 + h + 12 * s), card, self.fs, fill=(255, 244, 214, 240),
                       ink=(90, 50, 0), pad=6, anchor="ra")
-        # caption
         cap = ui["caption"]
         if cap:
             bb = dr.textbbox((0, 0), cap, font=self.fc)
@@ -745,69 +1212,175 @@ class Painter:
             dr.rounded_rectangle((self.W / 2 - w / 2 - 12 * s, y - 14 * s, self.W / 2 + w / 2 + 12 * s,
                                   y + 14 * s), radius=6, fill=(20, 24, 30, 220))
             dr.text((self.W / 2, y), cap, font=self.fc, fill=(255, 255, 255), anchor="mm")
-        return Image.alpha_composite(im, lay).convert("RGB")
+        out = Image.alpha_composite(im, lay)
+        if inset is not None:
+            iw, ih = inset.size
+            x1, y1 = int(14 * s), int(124 * s)     # over the outbox, which these steps don't use
+            frame = Image.new("RGBA", (iw + 6, ih + 6), (20, 24, 30, 255))
+            out.alpha_composite(frame, (x1 - 3, y1 - 3))
+            out.paste(inset.convert("RGBA"), (x1, y1))
+            d2 = ImageDraw.Draw(out)
+            txt = "Close-up of the nest"
+            if ui.get("screw"):
+                k, st = ui["screw"]
+                txt = f"Screw {k}/4, stroke {st}/{STROKES}" + (f"   ▶▶ ×{ui['ff']}" if ui["ff"] > 1 else "")
+            self.chip(d2, (x1 + 6 * s, y1 + 6 * s), txt, self.ft, fill=(20, 24, 30, 210), ink=(255, 255, 255))
+        return out.convert("RGB")
+
+
+def save_gif(frames: list[Image.Image], out: str, fps: int, lossy: int) -> None:
+    W, H = frames[0].size
+    sample = Image.new("RGB", (W, H * 6))
+    for k, i in enumerate(np.linspace(0, len(frames) - 1, 6).astype(int)):
+        sample.paste(frames[i], (0, H * k))
+    pal = sample.quantize(colors=255, method=Image.Quantize.MEDIANCUT)
+    q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    raw = pathlib.Path(out).with_suffix(".raw.gif")
+    q[0].save(raw, save_all=True, append_images=q[1:], duration=int(1000 / fps), loop=0)
+    if shutil.which("gifsicle"):
+        cmd = ["gifsicle", "-O3", "--no-comments", str(raw), "-o", out]
+        if lossy:
+            cmd.insert(2, f"--lossy={lossy}")
+        subprocess.run(cmd, check=True)
+        raw.unlink()
+    else:
+        raw.rename(out)
+    print("wrote", out, f"{os.path.getsize(out) / 1e6:.1f} MB")
+
+
+def build(model_dir: pathlib.Path) -> mujoco.MjModel:
+    mount = json.loads((model_dir / "assets" / "mount_parts.json").read_text())
+    (model_dir / "cell.xml").write_text(scene_xml(model_dir, mount))
+    return mujoco.MjModel.from_xml_path(str(model_dir / "cell.xml"))
+
+
+# ----------------------------------------------------------------------------- tipping check
+
+
+def tip_check(m: mujoco.MjModel, out: str, W: int = 480, H: int = 360, fps: int = 20) -> dict:
+    """Put the plate in its nest and the NEMA-11 against the wall, boss in the bore, and let go:
+    once with nothing under it and once on the printed saddle."""
+    results, panels = {}, []
+    cam_pos, look = np.array([0.43, 0.20, 0.13]), np.array([0.30, 0.045, 0.03])
+    for with_saddle in (False, True):
+        d = mujoco.MjData(m)
+        arm = Arm(m)
+        d.qpos[arm.qadr] = np.array([0, 1.3, -1.2, 0, 0.6, 1.0])
+        o = np.r_[NEST, NEST_H + 0.0001]
+
+        def place(name, p, R=np.eye(3)):
+            j = m.body(name).jntadr[0]
+            a = m.jnt_qposadr[j]
+            d.qpos[a:a + 3] = p
+            d.qpos[a + 3:a + 7] = mat2quat(R)
+
+        place("plate", o)
+        place("motor", o + MOTOR_IN_PLATE + np.array([0, 0.0002, 0.0002]))
+        place("saddle", o + SADDLE_IN_PLATE + np.array([0, 0, 0.0001]) if with_saddle else
+              np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H + 0.0001]))
+        mujoco.mj_forward(m, d)
+        r = mujoco.Renderer(m, H, W)
+        cam = mujoco.MjvCamera()
+        cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+        cam.lookat[:] = look
+        v = cam_pos - look
+        cam.distance = float(np.linalg.norm(v))
+        cam.azimuth = math.degrees(math.atan2(v[1], v[0]))
+        cam.elevation = -math.degrees(math.asin(v[2] / cam.distance))
+        b = m.body("motor").id
+        p0, R0 = d.xpos[b].copy(), d.xmat[b].reshape(3, 3).copy()
+        imgs = []
+        for i in range(int(2.0 * fps)):
+            for _ in range(int(1 / fps / m.opt.timestep)):
+                mujoco.mj_step(m, d)
+            r.update_scene(d, camera=cam)
+            imgs.append(Image.fromarray(r.render()))
+        p1, R1 = d.xpos[b].copy(), d.xmat[b].reshape(3, 3)
+        tilt = math.degrees(math.acos(np.clip(np.dot(R0[:, 1], R1[:, 1]), -1, 1)))
+        key = "on the printed saddle" if with_saddle else "nothing under it"
+        results[key] = {"drop_mm": round(1000 * (p0[2] - p1[2]), 1), "tilt_deg": round(tilt, 1),
+                        "moved_mm": round(1000 * float(np.linalg.norm(p1 - p0)), 1)}
+        panels.append((key, imgs))
+        r.close()
+    font = ImageFont.truetype(FONT_B, 17)
+    font2 = ImageFont.truetype(FONT, 14)
+    frames = []
+    for i in range(len(panels[0][1])):
+        canvas = Image.new("RGB", (2 * W + 6, H), (20, 24, 30))
+        for k, (key, imgs) in enumerate(panels):
+            im = imgs[i].copy()
+            dr = ImageDraw.Draw(im)
+            title = "No support: released at the wall" if k == 0 else "On the printed saddle"
+            dr.rounded_rectangle((8, 8, 8 + dr.textlength(title, font=font) + 12, 36), radius=5, fill=(20, 24, 30))
+            dr.text((14, 12), title, font=font, fill=(255, 255, 255))
+            res = results[key]
+            t = f"t = {i / fps:.2f} s"
+            if i == len(panels[0][1]) - 1 or i > fps:
+                t += f"   motor dropped {res['drop_mm']} mm, tilted {res['tilt_deg']}°"
+            dr.rounded_rectangle((8, H - 34, 8 + dr.textlength(t, font=font2) + 12, H - 8), radius=5, fill=(255, 255, 255))
+            dr.text((14, H - 30), t, font=font2, fill=(25, 28, 33))
+            canvas.paste(im, (k * (W + 6), 0))
+        frames.append(canvas)
+    frames += [frames[-1]] * fps
+    save_gif(frames, out, fps, 30)
+    return results
+
+
+# ----------------------------------------------------------------------------- main
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="station_concept.gif")
     ap.add_argument("--fps", type=int, default=10)
-    ap.add_argument("--width", type=int, default=960)
-    ap.add_argument("--height", type=int, default=540)
+    ap.add_argument("--width", type=int, default=768)
+    ap.add_argument("--height", type=int, default=432)
     ap.add_argument("--preview", default="", help="comma-separated frame numbers to save as PNGs")
-    ap.add_argument("--lossy", type=int, default=40, help="gifsicle --lossy level (0 = off)")
+    ap.add_argument("--lossy", type=int, default=60, help="gifsicle --lossy level (0 = off)")
+    ap.add_argument("--tip-check", default="", help="also write the tipping check GIF here")
     a = ap.parse_args()
 
     model_dir = fetch_assets()
-    (model_dir / "cell.xml").write_text(scene_xml(model_dir))
-    m = mujoco.MjModel.from_xml_path(str(model_dir / "cell.xml"))
-    d = mujoco.MjData(m)
-    arm = Arm(m, d)
-    tl = plan(arm, a.fps)
-    print(f"{len(tl.frames)} frames, {len(tl.frames) / a.fps:.1f} s")
+    m = build(model_dir)
+    if a.tip_check:
+        print(json.dumps(tip_check(m, a.tip_check), indent=1))
+        m = build(model_dir)
+    sim = plan(Sim(m, a.fps))
+    print(f"{len(sim.frames)} frames, {len(sim.frames) / a.fps:.1f} s")
+    final = {k: [round(float(v), 4) for v in sim.body_pose(k)[0]] for k in ("plate", "motor", "saddle", "ratchet")}
+    print("final positions:", json.dumps(final))
+    print("arm and camera-mount contacts (max penetration, mm):",
+          json.dumps({k: round(v * 1000, 2) for k, v in sorted(sim.contacts.items())}, indent=1))
 
+    d = mujoco.MjData(m)
     r = mujoco.Renderer(m, a.height, a.width)
+    iw, ih = int(a.width * 0.36), int(a.height * 0.36)
+    ri = mujoco.Renderer(m, ih, iw)
     painter = Painter(a.width, a.height, m, d)
-    mocap = {k: m.body_mocapid[m.body(k).id] for k in ("plate", "motor", "driver", "screw0", "screw1")}
-    want = [int(x) for x in a.preview.split(",") if x] or range(len(tl.frames))
+    want = [int(x) for x in a.preview.split(",") if x] or range(len(sim.frames))
     frames = []
     for i in want:
-        fr = tl.frames[min(i, len(tl.frames) - 1)]
-        arm.set(fr["q"], fr["w"])
-        for k, (p, R) in fr["obj"].items():
-            d.mocap_pos[mocap[k]] = p
-            d.mocap_quat[mocap[k]] = mat2quat(R)
+        fr = sim.frames[min(i, len(sim.frames) - 1)]
+        d.qpos[:] = fr["qpos"]
+        d.mocap_pos[:] = fr["mpos"]
+        d.mocap_quat[:] = fr["mquat"]
         mujoco.mj_forward(m, d)
         r.update_scene(d, camera="main")
-        img = painter.paint(Image.fromarray(r.render()), fr["ui"])
+        inset = None
+        if fr["ui"].get("detail"):
+            ri.update_scene(d, camera="detail")
+            inset = Image.fromarray(ri.render())
+        img = painter.paint(Image.fromarray(r.render()), fr["ui"], inset)
         if a.preview:
             out = pathlib.Path(a.out).with_name(f"preview_{i:04d}.png")
             img.save(out)
             print("wrote", out)
         else:
             frames.append(img)
-            if i % 50 == 0:
+            if i % 100 == 0:
                 print("frame", i, flush=True)
-    if a.preview:
-        return
-    # one palette for every frame keeps flat areas identical between frames, so gifsicle can
-    # store only what moved
-    sample = Image.new("RGB", (a.width, a.height * 6))
-    for k, i in enumerate(np.linspace(0, len(frames) - 1, 6).astype(int)):
-        sample.paste(frames[i], (0, a.height * k))
-    pal = sample.quantize(colors=255, method=Image.Quantize.MEDIANCUT)
-    q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
-    raw = pathlib.Path(a.out).with_suffix(".raw.gif")
-    q[0].save(raw, save_all=True, append_images=q[1:], duration=int(1000 / a.fps), loop=0)
-    if shutil.which("gifsicle"):
-        cmd = ["gifsicle", "-O3", "--no-comments", str(raw), "-o", a.out]
-        if a.lossy:
-            cmd.insert(2, f"--lossy={a.lossy}")
-        subprocess.run(cmd, check=True)
-        raw.unlink()
-    else:
-        raw.rename(a.out)
-    print("wrote", a.out, f"{os.path.getsize(a.out) / 1e6:.1f} MB")
+    if not a.preview:
+        save_gif(frames, a.out, a.fps, a.lossy)
 
 
 if __name__ == "__main__":
