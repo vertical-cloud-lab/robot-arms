@@ -171,7 +171,10 @@ MUJOCO_GL=egl python printed_tooling.py      # printed/: STL + STEP, tooling she
 ```
 
 `printed_tooling.py` runs the station's plan once (about a minute) for the in-use stills; pass
-`--no-sim` to skip them.
+`--no-sim` to skip them. With PrusaSlicer installed (`sudo apt-get install prusa-slicer`), it also
+slices each part (0.4 mm nozzle, 0.2 mm layers, 15 % gyroid, PLA) and adds the filament and time
+to `printed/parts.json` and the sheet. The committed sheet has none, because PrusaSlicer didn't
+finish installing on the runner.
 
 The full run takes about 5 minutes on 4 CPUs, 40 s of it physics and planning. It prints the
 tipping check's numbers, the parts' final positions and the arm's contact log. The script
