@@ -71,6 +71,8 @@ MUS = (0.2, 0.35, 0.5)
 LIFT0 = 0.016                            # where the press starts: barbs 2 mm over the wall's top
 V_PRESS, V_PULL = 0.010, 0.005           # m/s
 PRESS_TO = -0.0001                       # the servo's last target: 0.1 mm into the seated cap
+LETGO_PRESS_TO = -0.0006                 # the let-go's: deeper, as the finger presses the tongue, behind the
+                                         # barbs, and the clip pitches under it (0.05 mm a newton of lag)
 PULL_MAX = 60.0                          # N
 PRESS_MAX = 20.0                         # N: the most the servo pushes, more than the arm's 1.5 kg payload
 LET_GO = st.LET_GO                       # where the arm lets go of the clip: its legs' ends 0.1 mm over the wall
@@ -467,7 +469,8 @@ def let_go(dx: float, dy: float, lead: bool = True, mu_tip: float = MU_TIP, mu: 
     """The arm holds the clip LET_GO over seated (its legs' ends 0.1 mm over the wall's top), the gripper
     dx off sideways (+: toward the inner leg) and dy along the motor's axis (+: toward the motor). The
     fingers ease open, each ease off the tab, and it drops onto the wall's top. After t_fall the fingers
-    come down at 10 mm/s: the one on the motor side lands on the tongue and presses it, at most PRESS_MAX.
+    come down at 10 mm/s: the one on the motor side lands on the tongue and presses it, at most PRESS_MAX,
+    to LETGO_PRESS_TO past seated. Its most press force is the most before the barbs snap in.
     The clip is free, the motor's top under its tongue: does it go on, square? press=False: the fingers
     stay put, and it's watched until t_fall + 0.35 s."""
     m = mujoco.MjModel.from_xml_string(model_xml(MATERIALS["PETG"], mu, lift=LET_GO, lead=lead, finger=True,
@@ -478,9 +481,9 @@ def let_go(dx: float, dy: float, lead: bool = True, mu_tip: float = MU_TIP, mu: 
     d.qpos[ja:ja + 3] = (BX + dx, YC + dy, Z1 + LET_GO)
     mujoco.mj_forward(m, d)
     assert d.ncon == 0, f"let go from inside the wall or the fingers: {d.ncon} contacts"
-    travel = LET_GO + END_GAP - PRESS_TO          # the fingers' ends' gap to the clip, then into the seated clip
+    travel = LET_GO + END_GAP - LETGO_PRESS_TO    # the fingers' ends' gap to the clip, then into the seated clip
     t_end = t_fall + (travel / V_PRESS + 0.1 if press else 0.35)
-    peak, most, i, trace, landed = 0.0, 0.0, 0, [], None
+    peak, most, i, trace, landed, snapped = 0.0, 0.0, 0, [], None, False
     while d.time < t_end:
         d.ctrl[0] = -min(V_PRESS * max(d.time - t_fall, 0.0), travel) if press else 0.0
         mujoco.mj_step(m, d)
@@ -489,7 +492,9 @@ def let_go(dx: float, dy: float, lead: bool = True, mu_tip: float = MU_TIP, mu: 
         most = max(most, tilt)
         if landed is None and d.time >= t_fall:
             landed = (q[2] - Z1, q[0] - BX, q[1] - YC, tilt)
-        peak = max(peak, -d.actuator_force[0])
+        snapped = snapped or q[2] - Z1 < SEATED
+        if not snapped:                           # the press up to the snap; past it, the force is the target's
+            peak = max(peak, -d.actuator_force[0])
         if i % every == 0:
             trace.append((d.time, q[2] - Z1, q[0] - BX, q[1] - YC, -d.actuator_force[0], tilt))
             if on_step:
@@ -1090,7 +1095,7 @@ def make_window_figure(path: pathlib.Path, wmap: list[dict], note: str = "") -> 
          plt.Line2D([], [], ls="", marker="x", ms=9, mew=2.5, color=orange),
          plt.Line2D([], [], ls="", marker="v", ms=9, color=orange)]
     top = 0.80 if note else 0.86
-    fig.legend(h, ["went on (the most press force)", f"stuck (how far up; at the {PRESS_MAX:.0f} N limit unless a force "
+    fig.legend(h, ["went on (the most press force, up to the snap)", f"stuck (how far up; at the {PRESS_MAX:.0f} N limit unless a force "
                    f"is given)", "rolled off the wall"],
                loc="upper left", bbox_to_anchor=(0.01, top + 0.065), ncol=3, frameon=False, fontsize=9, labelcolor=ink)
     fig.suptitle(f"Let go between the fingers, eased {1000 * EASE:.1f} mm a side, then pressed on by their ends "

@@ -252,9 +252,9 @@ def checks(orig, dfa, clip, motor) -> dict:
             round((st.CLIP_TOP - st.M_TOP + st.BARB_PLAY) * MM, 2),
         "clip's play toward the motor, legs to the channels' closed ends (mm)":
             round((st.CHANNEL_END - st.LEG_Y1) * MM, 2),
-        "how far off the clip can be let go and still be led on, toward the pinion and the motor (mm)":
+        "the lead-ins' reach, toward the pinion and the motor (mm; geometry only: clip_press.py maps where the let-go works)":
             [round(-st.TONGUE_LEAD * MM, 2), round((st.CHANNEL_END - st.LEG_Y1 + st.CHANNEL_LEAD) * MM, 2)],
-        "how far off sideways, toward either leg (mm)":
+        "the lead-ins' reach sideways, toward either leg (mm; geometry only)":
             round((st.CHANNEL - st.CLIP_T - 0.0001 + st.WALL_TOP_LEAD) * MM, 2),
         "tongue past the slot's lead-in at the wall's top, each side (mm)":
             round((st.CLIP_PARTS["tongue"][1] - (st.BORE[0] + st.SLOT_W / 2 + st.SLOT_LEAD[0])) * MM, 2),

@@ -23,7 +23,7 @@
   "friction": 0.2,
   "result": "fell off",
   "height left (mm)": null,
-  "most press force (N)": 0.1,
+  "most press force (N)": 0.0,
   "most turned (deg)": 180.0
  },
  {
@@ -41,7 +41,7 @@
   "friction": 0.2,
   "result": "on",
   "height left (mm)": 0.03,
-  "most press force (N)": 2.0,
+  "most press force (N)": 1.7,
   "most turned (deg)": 2.78
  },
  {
@@ -68,7 +68,7 @@
   "friction": 0.2,
   "result": "on",
   "height left (mm)": 0.03,
-  "most press force (N)": 1.9,
+  "most press force (N)": 1.7,
   "most turned (deg)": 3.56
  },
  {
@@ -131,7 +131,7 @@
   "friction": 0.2,
   "result": "on",
   "height left (mm)": 0.03,
-  "most press force (N)": 1.8,
+  "most press force (N)": 1.7,
   "most turned (deg)": 5.35
  },
  {
@@ -354,8 +354,8 @@
   "sideways (mm)": 0.0,
   "toward the motor (mm)": 0.25,
   "friction": 0.5,
-  "result": "stuck",
-  "height left (mm)": 0.3,
+  "result": "on",
+  "height left (mm)": 0.03,
   "most press force (N)": 12.2,
   "most turned (deg)": 4.49
  },
@@ -363,17 +363,17 @@
   "sideways (mm)": 0.5,
   "toward the motor (mm)": 0.25,
   "friction": 0.5,
-  "result": "stuck",
-  "height left (mm)": 0.29,
-  "most press force (N)": 5.6,
+  "result": "on",
+  "height left (mm)": 0.03,
+  "most press force (N)": 5.8,
   "most turned (deg)": 4.46
  },
  {
   "sideways (mm)": 1.0,
   "toward the motor (mm)": 0.25,
   "friction": 0.5,
-  "result": "stuck",
-  "height left (mm)": 0.29,
+  "result": "on",
+  "height left (mm)": 0.03,
   "most press force (N)": 6.1,
   "most turned (deg)": 4.61
  },
@@ -381,8 +381,8 @@
   "sideways (mm)": 0.0,
   "toward the motor (mm)": 0.5,
   "friction": 0.5,
-  "result": "stuck",
-  "height left (mm)": 0.27,
+  "result": "on",
+  "height left (mm)": 0.03,
   "most press force (N)": 6.8,
   "most turned (deg)": 5.35
  },
@@ -390,8 +390,8 @@
   "sideways (mm)": 0.5,
   "toward the motor (mm)": 0.5,
   "friction": 0.5,
-  "result": "stuck",
-  "height left (mm)": 0.29,
+  "result": "on",
+  "height left (mm)": 0.03,
   "most press force (N)": 5.8,
   "most turned (deg)": 5.34
  },
@@ -399,9 +399,9 @@
   "sideways (mm)": 1.0,
   "toward the motor (mm)": 0.5,
   "friction": 0.5,
-  "result": "stuck",
-  "height left (mm)": 0.3,
-  "most press force (N)": 5.7,
+  "result": "on",
+  "height left (mm)": 0.03,
+  "most press force (N)": 5.8,
   "most turned (deg)": 5.26
  }
 ]

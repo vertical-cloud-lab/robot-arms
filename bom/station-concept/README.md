@@ -164,8 +164,8 @@ steady 35 N pull crept the barbs out in 1.5 s. The numbers are in
 | **Pull**: the cap pulled straight up until it lets go, or to 60 N | With friction 0.35 it held at 60 N, only 0.2 mm up (the barbs' play), with the legs not spread at all. With none it let go at 24 N: the barbs' flat tops tilt as the legs bend, and the grooves' top corners push them out. A steady pull, held for 1.5 s, finds where friction stops holding: with 0.1, 60 N didn't move the barbs at all; with 0.08, 35 N crept them out 0.03 mm every 0.5 s |
 | **Gear load**: the free clip on the wall, the motor pitching about its back end on the rails, the gear's worst load on the pinion, the doser tilted 30°, for 2 s | The tongue carries 12.0 N and the barbs 12.8 N. The clip rose 0.2 mm, to the top of its play, and the legs spread 0.002 mm of the 0.6 mm that would let it go (0.25 mm with no friction at all) |
 | **Let go, centred**: held by its tab with its legs 0.1 mm over the wall, then let go, free to fall, slide, tip and roll. Either the fingers open wide, or they ease off its 6 mm tab 0.5 mm a side | In the open it tipped over onto the motor, 130° within 0.2 s. Half the clip is its tongue, so its centre of mass is 2.9 mm behind the barbs it lands on. Between the eased fingers it dropped 1.2 mm onto the chamfers and turned only 1.2°. Then the fingers came down at 10 mm/s. The one on the motor side landed on the tongue (the other is in front of the clip, over nothing) and pressed the clip home at 5.9 N |
-| **Let go off-centre**: the fingers 0.5 mm toward the motor, 0.5 mm toward the pinion or 1.0 mm sideways, then eased and pressed the same way | Without the lead-ins it stuck, the fingers at their 20 N limit: 14.0 mm up with its legs on the closed ends, or 4.0 mm up with its tongue on the wall's top. Sideways, a leg's end landed on the wall's top and the clip rolled off. With the lead-ins it went on every time, at 5.8 to 6.6 N. It also went on from 1.0 mm sideways together with 0.5 mm either way. From 0.6 mm either way along the axis it sticks, because the eased fingers let it move only 0.5 mm. From 1.1 mm sideways it rolls off the wall: the fingers hold the tab only across its thickness, so nothing stops it rolling sideways |
-| **Friction** ([map below](#where-the-arm-can-let-go-of-the-clip)) | The finger that presses is behind the barbs, so it pitches the clip, and the press depends on friction. Toward the pinion, the tongue's lead-in has to slide the clip toward the motor under that finger, which needs (1 − μ)/(1 + μ), for friction μ on the wall, to exceed the friction on the finger. With friction 0.5 on the wall, even 0.2 mm toward the pinion stuck, 3.2 mm up. With 0.35, the 0.5 mm case went on with 0.35 on the fingers but stuck with 0.2 or 0.45: it needs all of the fingers' 0.5 mm of ease. Centred, it went on at 3.2 N with friction 0.2 on the wall and the fingers, and at 10.1 N with 0.5 on the wall and 0.2 on the fingers. With 0.5 on the wall and grippy fingers (0.8), it stalled 0.26 mm up, 0.07 mm short of snapping, because the tongue reached the motor first |
+| **Let go off-centre**: the fingers 0.5 mm toward the motor, 0.5 mm toward the pinion or 1.0 mm sideways, then eased and pressed the same way | Without the lead-ins it stuck, the fingers at their 20 N limit: 14.0 mm up with its legs on the closed ends, or 4.0 mm up with its tongue on the wall's top. Sideways, a leg's end landed on the wall's top and the clip rolled off. With the lead-ins it went on every time, at 5.8 to 6.6 N. It also went on from 1.0 mm sideways together with 0.5 mm either way. From 0.6 mm either way along the axis it sticks at the 20 N limit. Toward the motor, the press pitches it 3.9° and its legs jam on the channels' closed ends, with the tongue on the wall's top; no finger is touching the tab by then. Toward the pinion, the tongue's lead-in lands on the wall's top. From 1.1 mm sideways it rolls off the wall: the fingers hold the tab only across its thickness, so nothing stops it rolling sideways |
+| **Friction** ([map below](#where-the-arm-can-let-go-of-the-clip)) | The finger that presses is behind the barbs, so it pitches the clip, and the press depends on friction. Toward the pinion, the tongue's lead-in has to slide the clip toward the motor under that finger. With friction 0.5 on the wall, even 0.2 mm toward the pinion stuck, 3.2 mm up. With 0.35, the 0.5 mm case went on with 0.35 on the fingers, but stuck at the 20 N limit with 0.2 (4.1 mm up, having slid on to 0.65 mm toward the pinion) and with 0.45 (3.3 mm up). A simple wedge, (1 − μ)/(1 + μ) for friction μ on the wall against the fingers' friction, would have let both go on, so smoother fingers aren't safer. Centred, it went on at 3.2 N with friction 0.2 on the wall and the fingers, at 10.1 N with 0.5 on the wall and 0.2 on the fingers, and at 7.2 N with 0.5 on the wall and grippy fingers (0.8) |
 | **Tilted 30°, motor idle**: the free clip on the wall, nothing pushing on it | With the channels open at the back, as first designed, the clip slid off the wall toward the motor in 0.08 s (0.14 s at friction 0.5). With them closed 1 mm short of the back face, it moved its 0.1 mm of play and stopped |
 
 The tilt row is why the channels now stop short of the wall's back face. The barbs sit loose in
@@ -187,7 +187,7 @@ motor's axis, at three frictions between the clip and the wall, with 0.35 on the
 - **Friction 0.2:** 11 of 15, at 2.2 to 3.2 N. From 1.0 mm sideways it rolled off the wall, unless
   it was also 0.25 or 0.5 mm toward the motor, and from 0.5 mm sideways and 0.25 mm toward the
   motor it stuck 4.2 mm up.
-- **Friction 0.5:** 8 of 15, at 12.3 to 17.0 N. Every place toward the pinion stuck, 3.2 to 3.5 mm
+- **Friction 0.5:** 7 of 15, at 12.3 to 17.0 N. Every place toward the pinion stuck, 3.2 to 3.5 mm
   up with the tongue's lead-in on the wall's top, and so did two of the three 0.25 mm toward the
   motor.
 
@@ -196,10 +196,11 @@ range of friction between printed parts, and its failures don't follow a simple 
 aiming could avoid. Its weak points are the press, which comes from the one finger behind the
 barbs, and the roll, which nothing stops. `clip_press.py --prongs` tries printed fingertips with a
 prong at each finger's end, 5.5 mm wide, that reaches over the cap beside the tab, so that the
-fingers press the clip over its barbs as well. It retried seven failures, at all three frictions
-and with friction 0.45 and 0.8 on the fingers. With prongs, five of them went on, at 2.3 to 19.4 N
+fingers press the clip over its barbs as well. It retried six failures, at all three frictions
+and with friction 0.45 on the fingers. With prongs, four of them went on, at 2.3 to 11.6 N
 ([`clip_prongs.json`](dfa/clip_prongs.json)). The two that still stuck were 0.5 mm toward the
-pinion. Prongs that reach 6.5 mm in from each fingertip would hit the motor and the plate when the
+pinion. A seventh, with friction 0.8 on the fingers, goes on without prongs now that the fingers
+press past seated. Prongs that reach 6.5 mm in from each fingertip would hit the motor and the plate when the
 same fingers pick those up, though, so they would mean a second pair of fingertips and a tool
 change. That is why the plan doesn't use them yet.
 
@@ -212,16 +213,16 @@ back face, with the cap reaching back over the gap, and runs the same map
 ([`clip_gap.json`](dfa/clip_gap.json)):
 
 - **Friction 0.35:** all 15 still went on, at 2.5 to 5.8 N.
-- **Friction 0.2:** 12 of 15, at 1.8 to 3.2 N: only the three roll-offs from 1.0 mm sideways remain.
-- **Friction 0.5:** every place from centred to 0.5 mm toward the pinion went on, at 3.6 to 9.6 N.
-  But every place toward the motor now stalled 0.3 mm up, at 6 to 12 N. With the tongue off the
-  wall, the clip tips further under the finger, and the tongue reaches the motor before the barbs
-  snap.
+- **Friction 0.2:** 12 of 15, at 1.7 to 3.2 N: only the three roll-offs from 1.0 mm sideways remain.
+- **Friction 0.5:** all 15 went on, at 3.6 to 12.2 N. With the tongue off the wall the clip tips
+  further under the finger, so toward the motor it needs the fingers to press past seated: with
+  their target only 0.1 mm past it, as first run, those six stalled 0.3 mm up.
 
-So with the gap, aiming 0.25 mm toward the pinion leaves ±0.25 mm along the axis and ±0.5 mm across
-it, and all 18 runs in that region (six places, three frictions) went on. The gap isn't in the plan
-yet. The seated clip would have 0.5 mm of play toward the pinion, and the CAD, the stability check
-and the rest of the clip check haven't been run with it.
+So with the gap, the let-go works anywhere in the window, 1.0 mm across the wall and 0.5 mm either
+way along it, at friction 0.35 and 0.5, and at 0.2 everywhere but 1.0 mm sideways, where nothing
+stops the roll. That makes it the first change to try. It isn't in the plan yet: the seated clip
+would have 0.5 mm of play toward the pinion, and the CAD, the stability check and the rest of the
+clip check haven't been run with it.
 
 What the clip check leaves out:
 
@@ -234,6 +235,14 @@ What the clip check leaves out:
   other way.
 - **Friction between printed parts** runs from about 0.2 to 0.5, so the press and the let-go are
   run at 0.2, 0.35 and 0.5, and the pull down to none.
+- **How deep the fingers press.** They press on to 0.6 mm past seated, and the force given for a
+  let-go is the most before the barbs snap in. The press is a stiff spring toward its target (0.05 mm
+  of lag a newton). With the target only 0.1 mm past seated, as first run, eight let-go runs stopped
+  0.3 to 0.8 mm up at 5.6 to 12.8 N, under the 20 N limit: pressed behind the barbs, the clip pitches
+  under the finger, and the finger ran out of travel before the barbs snapped in. Pressed 0.5 mm
+  deeper, seven of them went on. The eighth, 0.6 mm toward the motor, then jammed at 20 N. So the
+  real arm should press past the snap, to a depth or until the force drops, not stop at the seated
+  height.
 - **The fingers are two rigid plates**, 10 mm wide and 3 mm thick, that ease open and then press
   straight down, and the arm doesn't give. The PiPER's real fingers, and what their ends are made
   of, set the friction on the clip.
@@ -266,10 +275,12 @@ What the clip check leaves out:
   from up to 1.0 mm sideways and 0.5 mm either way along the motor's axis. But the one finger that
   presses lands on the tongue, behind the barbs, and the fingers don't stop it rolling sideways, so
   at friction 0.2 or 0.5 on the wall some of those places fail ([map](#where-the-arm-can-let-go-of-the-clip)).
-  Press with a hard, smooth part of the fingers (printed PETG, or PTFE tape), not a rubber pad.
-  Measure how closely the arm puts the clip down, with the plate in its nest, and try the let-go
-  on a printed wall and clip before relying on it. If it isn't reliable, the first change to try is
-  the 0.5 mm gap behind the tongue, aiming 0.25 mm toward the pinion
+  The fingers' friction on the clip matters both ways: 0.5 mm toward the pinion, it went on with
+  0.35 and stuck with 0.2 or 0.45, so smoother fingers aren't safer. Measure it on the real fingertips.
+  Press past the snap, not to the seated height, since the finger presses behind the barbs. Measure
+  how closely the arm puts the clip down, with the plate in its nest, and try the let-go on a printed
+  wall and clip before relying on it. If it isn't reliable, the first change to try is the 0.5 mm gap
+  behind the tongue, which went on everywhere in the map at friction 0.35 and 0.5
   ([above](#where-the-arm-can-let-go-of-the-clip)); for the roll, fingertips with a rib that runs in
   a wide groove down each face of the tab.
 - **The clip's overhangs.** Printed on its side, the tongue's two ends start as flat corners, 3.1 mm
@@ -320,7 +331,9 @@ What is and isn't simulated:
 - **The clip's settling and its snap are welds.** The clip collides as its cap, tongue and tab;
   its legs flex in reality, so they pass through the wall here. When the fingers ease off it over
   the wall, a weld holds it where its barbs land on the chamfers, 1.2 mm down. While the fingers'
-  ends press it down, it moves with the hand, and once it is home it is welded to the plate.
+  ends press it down, it moves with the hand, 0.2 mm under them, and once it is home it is welded to
+  the plate. So the animation's fingers stop 0.4 mm over the seated cap, where the real arm would
+  press on past the snap (0.6 mm past seated in `clip_press.py`).
   [`clip_press.py`](clip_press.py) simulates the settling and the snap themselves, with the legs
   flexing ([above](#pressing-the-clip-on-and-keeping-it-on)).
 - **The motor collides as a box for its body, cylinders for its boss and pinion, and a block for its
@@ -380,7 +393,7 @@ The changed cell needs two printed fixtures, in [`dfa/tooling/`](dfa/tooling), f
 | Part | Print | Size (mm) | Files | What it does |
 |---|---|---|---|---|
 | Nest | 1, flat | 120 × 160 × 16 | [STL](dfa/tooling/nest.stl), [STEP](dfa/tooling/nest.step) | The same nest as before. The changed plate's longer outer rail passes over its tray, clear of its posts |
-| Clip rack | 1, flat | 48 × 94 × 20 | [STL](dfa/tooling/clip_rack.stl), [STEP](dfa/tooling/clip_rack.step) | Four clips upright, 24 mm apart, each on a rib narrower than its barbs, with a post under each end of its cap, either side of its plug and 0.5 mm clear of its tongue. The fingers take a clip by its tab, opening only 10 mm round it so they clear the next clip |
+| Clip rack | 1, flat | 48 × 94 × 20 | [STL](dfa/tooling/clip_rack.stl), [STEP](dfa/tooling/clip_rack.step) | Four clips upright, 24 mm apart, each on a rib narrower than its barbs, with a post under each end of its cap (either side of its plug, 0.5 mm clear of its tongue) and a ledge under its tongue. The clip's centre of mass is 4.1 mm behind the wall's middle, past the posts, so without the ledge it tips back off the rack. With it, it stays level at friction 0.2–0.5, and leans 1.2° if the ledge prints 0.2 mm low. The fingers take a clip by its tab, opening only 10 mm round it so they clear the next clip |
 
 ![The changed cell's printed fixtures, on their own and in use](dfa/tooling/tooling_sheet.png)
 

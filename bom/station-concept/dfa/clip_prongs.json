@@ -17,7 +17,7 @@
   "fingers' friction": 0.35,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 5.7,
   "most turned (deg)": 1.17
  },
@@ -28,7 +28,7 @@
   "fingers' friction": 0.35,
   "prongs": false,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 5.8,
   "most turned (deg)": 1.68
  },
@@ -39,7 +39,7 @@
   "fingers' friction": 0.35,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 7.7,
   "most turned (deg)": 1.17
  },
@@ -51,7 +51,7 @@
   "prongs": false,
   "result": "fell off",
   "height left (mm)": null,
-  "most press force (N)": 0.1,
+  "most press force (N)": 0.0,
   "most turned (deg)": 180.0
  },
  {
@@ -61,7 +61,7 @@
   "fingers' friction": 0.35,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 2.4,
   "most turned (deg)": 7.03
  },
@@ -83,7 +83,7 @@
   "fingers' friction": 0.35,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 2.3,
   "most turned (deg)": 2.9
  },
@@ -105,7 +105,7 @@
   "fingers' friction": 0.35,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 8.2,
   "most turned (deg)": 1.09
  },
@@ -127,7 +127,7 @@
   "fingers' friction": 0.35,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 11.6,
   "most turned (deg)": 2.67
  },
@@ -181,9 +181,9 @@
   "friction": 0.5,
   "fingers' friction": 0.8,
   "prongs": false,
-  "result": "stuck",
-  "height left (mm)": 0.26,
-  "most press force (N)": 6.8,
+  "result": "on",
+  "height left (mm)": 0.03,
+  "most press force (N)": 7.2,
   "most turned (deg)": 1.62
  },
  {
@@ -193,7 +193,7 @@
   "fingers' friction": 0.8,
   "prongs": true,
   "result": "on",
-  "height left (mm)": 0.0,
+  "height left (mm)": -0.0,
   "most press force (N)": 19.4,
   "most turned (deg)": 1.09
  }

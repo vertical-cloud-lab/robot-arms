@@ -392,7 +392,8 @@ CLIP_PITCH = 0.024                            # the fingers, open 10 mm on the 6
 # The cell for the changed plate. The slot takes the middle of the wall, so the arm holds the plate by
 # the wall's +x arm; the motor (pinion on) by its sides, high enough to clear the outer rail's lip; the
 # clip by its tab. Its rack stands where the saddles were, each clip on a rib narrower than its barbs
-# with a post under each end of the cap, either side of the plug.
+# with a post under each end of the cap, either side of the plug, and a ledge under its tongue: its
+# centre of mass is 4.1 mm behind the wall's middle, past the posts, so on the posts alone it tips back.
 WALL_GRASP_DFA = np.array([-0.0174, 0.0292, 0.046])
 MG_DFA = 0.0115         # tcp above the motor's axis: fingertips 1.7 mm over the lip
 CLIP_TCP = 0.024        # tcp above the clip's origin: fingertips 1 mm over its cap
@@ -409,7 +410,8 @@ _RIB = 0.0156                                 # 0.4 mm inside the barbs' tips
 CLIP_RACK_BOXES = [(-0.024, 0.024, -0.054, 0.040, 0.0, JIG_H)] + [b for c in CLIP_SLOTS for b in (
     (-_RIB, _RIB, c[1] - 0.003, c[1] + 0.003, JIG_H, CLIP_RACK_H - 0.0043),
     (-_RIB, -0.0133, c[1] - 0.003, c[1] + 0.0025, CLIP_RACK_H - 0.0043, CLIP_RACK_H),   # posts: 0.5 mm clear
-    (0.0133, _RIB, c[1] - 0.003, c[1] + 0.0025, CLIP_RACK_H - 0.0043, CLIP_RACK_H))]   # of the tongue
+    (0.0133, _RIB, c[1] - 0.003, c[1] + 0.0025, CLIP_RACK_H - 0.0043, CLIP_RACK_H),   # of the tongue
+    (-_RIB, _RIB, c[1] + 0.003, c[1] + 0.012, JIG_H, CLIP_RACK_H - 0.0039))]   # a ledge under the tongue
 BIN_SLOTS = [np.array([MOTOR_BIN[0] + 0.010, MOTOR_BIN[1] + 0.0675 - 0.045 * k, BIN_H + MOTOR_W / 2 + 0.0002])
              for k in range(4)]                # body centres; 0 is picked
 OUT_A = math.radians(145)
@@ -761,7 +763,7 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
     if dfa:
         clip0 = np.r_[CLIP_RACK, 0.0] + CLIP_SLOTS[0] + np.array([0, 0, 0.0002])
         bodies += f"""<body name="clip" pos="{fmt(clip0)}"><freejoint/>
-      <inertial pos="0 0.002 0.002" mass="0.005" diaginertia="6e-7 6e-7 6e-7"/>
+      <inertial pos="0 0.0041 0.0007" mass="0.0051" diaginertia="6e-7 6e-7 6e-7"/>
       {clip_geoms(OBJ + ' density="0"')}
     </body>
     """

@@ -25,11 +25,11 @@
  "tongue over the motor, clip pressed home (mm)": 0.1,
  "motor lift before the tongue stops it, clip at the top of its barbs' play (mm)": 0.3,
  "clip's play toward the motor, legs to the channels' closed ends (mm)": 0.1,
- "how far off the clip can be let go and still be led on, toward the pinion and the motor (mm)": [
+ "the lead-ins' reach, toward the pinion and the motor (mm; geometry only: clip_press.py maps where the let-go works)": [
   -0.8,
   1.1
  ],
- "how far off sideways, toward either leg (mm)": 1.1,
+ "the lead-ins' reach sideways, toward either leg (mm; geometry only)": 1.1,
  "tongue past the slot's lead-in at the wall's top, each side (mm)": 1.95,
  "motor's play along its axis, wall to stop (mm)": 0.7,
  "boss engagement left at full play (mm)": 0.8,

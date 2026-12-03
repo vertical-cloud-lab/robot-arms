@@ -155,8 +155,8 @@ PARTS_DFA = {
     "clip_rack": dict(build=clip_rack, n=1, rgba=(0.38, 0.40, 0.44), title="Clip rack", print="Flat, as shown.",
                       does=f"Keeps four motor clips upright, the way up they go on, {st.CLIP_PITCH * 1000:.0f} mm apart: each "
                            "sits on a rib narrower than its barbs, with a post under each end of its "
-                           "cap, either side of its plug. The fingers take a clip by its tab. The ribs "
-                           "are drawn yellow, as in the animation."),
+                           "cap and a ledge under its tongue, which keeps it from tipping back. The "
+                           "fingers take a clip by its tab. The ribs are drawn yellow, as in the animation."),
 }
 NOTE = ("The STLs are the simulated shapes plus rounded corners, lead-in chamfers, the sleeve's bore, "
         "the comb's screw floors and the holster's joined walls.")
