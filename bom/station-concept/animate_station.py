@@ -227,6 +227,17 @@ def fmt(v) -> str:
     return " ".join(f"{x:.5f}" for x in np.ravel(v))
 
 
+def plate_inertial(design: str) -> str:
+    """The plate as it prints, supports off: its mass, centre of mass and inertia, summed over the beads of
+    its Bambu Studio slice by bambu_slice.py (sliced/slicing.json), in the STL's frame, which is the
+    plate body's. Not the solid part: the changed plate is 68 g, not 124 g, and its centre of mass is
+    1.4 mm off the solid one's."""
+    job = "mounting-plate-dfa" if design == "dfa" else "mounting-plate-original"
+    p = json.loads((HERE / "sliced" / "slicing.json").read_text())["parts"][job]["as printed, supports off"]
+    return (f'<inertial pos="{fmt(np.array(p["com_mm"]) / 1000)}" mass="{p["mass_g"] / 1000:.5f}" '
+            f'fullinertia="{" ".join(f"{v:.4g}" for v in p["inertia_kg_m2"])}"/>')
+
+
 # ----------------------------------------------------------------------------- layout
 # World frame: the arm's base axis at the origin, bench top at z = 0, metres.
 
@@ -731,7 +742,7 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
     plate0 = np.array([TRAY[0] - 0.08, TRAY[1], TRAY_H + 0.0002])
     q_plate = fmt(mat2quat(rotz(TRAY_YAW)))
     q_motor = fmt(mat2quat(rotz(BIN_YAW)))
-    mass = ('<inertial pos="-0.0037 -0.0094 0.016" mass="0.075" diaginertia="0.00012 0.00009 0.00019"/>')
+    mass = plate_inertial(design)
     ixx = MOTOR_MASS / 12 * (MOTOR_L ** 2 + MOTOR_W ** 2)
     iyy = MOTOR_MASS / 12 * 2 * MOTOR_W ** 2
     if dfa:
@@ -1516,6 +1527,29 @@ def cycle_time(sim: Sim, last_step: int) -> float:
     return n * SPEED / sim.fps
 
 
+def carry_check(sim: Sim, step: str = "4/5") -> dict:
+    """How far the changed plate moves on its motor while the arm carries the sub-assembly by the motor
+    (plan_dfa's step 4, to the outbox), over the recorded frames: how far the plate turns against the
+    motor, and where the bore's centre (mid-wall) is against its seat on the motor."""
+    m, d = sim.m, mujoco.MjData(sim.m)
+    pb, mb = m.body("plate").id, m.body("motor").id
+    b = np.array([BORE[0], (WALL["y0"] + WALL["y1"]) / 2, BORE[1]])
+    seat = b - MOTOR_IN_PLATE                         # the bore's centre in the motor's frame, seated
+    turn, off = [], []
+    for f in sim.frames:
+        if f["ui"]["step"] != step:
+            continue
+        d.qpos[:], d.mocap_pos[:], d.mocap_quat[:] = f["qpos"], f["mpos"], f["mquat"]
+        mujoco.mj_kinematics(m, d)
+        Rp, Rm = d.xmat[pb].reshape(3, 3), d.xmat[mb].reshape(3, 3)
+        turn.append(math.degrees(math.acos(np.clip((np.trace(Rm.T @ Rp) - 1) / 2, -1.0, 1.0))))
+        off.append(Rm.T @ (d.xpos[pb] + Rp @ b - d.xpos[mb]) - seat)
+    off = np.array(off) * 1000
+    return {"frames": len(turn), "most turned (deg)": round(max(turn), 2),
+            "bore's centre, most off its seat (mm)": round(float(np.linalg.norm(off, axis=1).max()), 2),
+            "bore's centre along the motor's axis, at the end (mm)": round(float(off[-1, 1]), 2)}
+
+
 # ----------------------------------------------------------------------------- render
 
 LABELS = {
@@ -1981,6 +2015,8 @@ def main() -> None:
           f"{cycle_time(sim, last):.1f} s;", {k: round(v * SPEED / a.fps, 1) for k, v in sim.step_frames.items()})
     final = {k: [round(float(v), 4) for v in sim.body_pose(k)[0]] for k in names}
     print("final positions:", json.dumps(final))
+    if a.design == "dfa":
+        print("the plate on its motor, carried to the outbox:", json.dumps(carry_check(sim)))
     print("arm and camera-mount contacts (max penetration, mm):",
           json.dumps({k: round(v * 1000, 2) for k, v in sorted(sim.contacts.items())}, indent=1))
 

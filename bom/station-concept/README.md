@@ -320,12 +320,16 @@ solenoid's leads.
 
 ## Physics
 
-Every part the arm handles is a free body with mass, friction and contacts: the plate (75 g), the
-NEMA-11 (180 g) and the clip. A part that nothing holds up falls or tips, and a part the arm bumps
+Every part the arm handles is a free body with mass, friction and contacts: the plate, the
+NEMA-11 (180 g) and the clip. The plate's mass, centre of mass and inertia are the printed part's,
+summed over the beads of its Bambu Studio slice with the supports off: 68.3 g for the changed plate
+and 63.1 g for powder-doser's, where solid they would be 124 and 116 g
+([Sliced in Bambu Studio](#sliced-in-bambu-studio)). A part that nothing holds up falls or tips, and a part the arm bumps
 moves. The finished sub-assembly is carried to the outbox by its motor, so the plate hangs on the
-clip's tongue and the rails: nothing welds it to the motor. On the way, the plate swings at most 2.2°
-and 1.3 mm (at the bore's centre) from its seat on the motor, and settles 0.55 mm along the motor's
-axis, inside its 0.7 mm of play to the stop.
+clip's tongue and the rails: nothing welds it to the motor. On the way, the plate turns at most 1.7°
+on the motor, the bore's centre moves at most 1.1 mm from its seat, and it ends 0.64 mm along the
+motor's axis, inside its 0.7 mm of play to the stop (`carry_check()`, which each run prints). With
+the old 75 g estimate it was 1.9° and 1.2 mm, and the same 0.65 mm.
 
 What is and isn't simulated:
 
@@ -374,7 +378,7 @@ and its motor bin. With the real 44.5 mm motor, the arm's path changes enough th
 **Why the saddle.** The motor's underside is 15 mm above the slab, and until the screws are in,
 only its boss in the bore holds it up. [`tipping_check.gif`](tipping_check.gif) lets go of the
 motor at the wall twice. With nothing under it, the motor sags off the wall: after 2 s it has
-dropped 9.8 mm and tilted 24.5°. On the saddle it drops 0.4 mm and tilts 0.4°.
+dropped 9.7 mm and tilted 25.2°. On the saddle it drops 0.4 mm and tilts 0.4°.
 
 ![Stepper let go at the wall, with and without the printed saddle](tipping_check.gif)
 
@@ -508,9 +512,12 @@ supports and 2 h 23.6 min in the G-code's header. The lab's own slice of it, in 
 whether a part needs any: only the plate does. The fixtures on grid feet would get about 1 g under
 the magnet pockets in their feet, which bridge without it.
 
-As sliced, the changed plate is 68.3 g once its supports are off, where the simulation gives it
-75 g ([Physics](#physics)); solid, it would be 122 g. The clip is 4.95 g at 100 % infill, and the
-simulation's 5.1 g.
+As sliced, the changed plate is 68.3 g once its supports are off; solid, it would be 124 g. Its
+walls and solid skins put its centre of mass 1.4 mm from the solid part's. The simulation takes the
+plate's mass, centre of mass and inertia from the slice (`bambu_slice.py --mass`, into
+`slicing.json`), for each design's plate ([Physics](#physics)). Until now it used a 75 g estimate
+with the original plate's centre of mass for both, 5.4 mm from the changed plate's. The clip is
+4.95 g at 100 % infill, and the simulation's 5.1 g.
 
 ### Supports, and taking them off
 
@@ -816,7 +823,7 @@ These numbers come from the model, so check them on the real arm before laying o
 | Printed tooling | First designs in [`dfa/tooling/`](dfa/tooling) and [`printed/`](printed), built from the simulated shapes; not yet printed or tried |
 | The tap-collar base and the rear C-clip's foot (in the fit checks) | Estimated from their holes |
 | NEMA-11 of the earlier cell (28 × 28 × 32 mm), bit ratchet, bins, outbox | Placeholder shapes; masses estimated |
-| Slicing: times, grams, supports | Bambu Studio 2.09.02.62 with Bambu's own presets, in [`sliced/`](sliced) |
+| Slicing: times, grams, supports, and the plates' mass, centre of mass and inertia in the simulation | Bambu Studio 2.09.02.62 with Bambu's own presets, in [`sliced/`](sliced) |
 | The filaments' stiffness and strength | Bambu's data sheets for [PETG HF](https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PETG_HF_Technical_Data_Sheet.pdf) (V1.0) and [PLA Basic](https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Basic_Technical_Data_Sheet_bf3411ce-be39-4db7-9669-1b4671d2196b.pdf) (V3.0): printed, annealed test bars |
 | The table grid | Gridfinity's profile; the table itself, and the PiPER's base on it, aren't modelled |
 | Stock counts, reorder points and the reorder draft | Illustrative |
@@ -838,6 +845,7 @@ MUJOCO_GL=egl python printed_tooling.py                # printed/: the earlier c
 MUJOCO_GL=egl python table_grid.py     # dfa/tooling/grid/: the grid tile, fixtures on feet, datum bin, layout
 python bambu_slice.py --install        # Bambu Studio's AppImage (about 190 MB), once
 python bambu_slice.py                  # sliced/: every printed part, slicing.json, plate_supports.png
+python bambu_slice.py --mass           # only the plates' mass properties, from the slices in sliced/
 sudo apt-get install -y calculix-ccx
 python as_printed.py                   # fea/: the clip's leg as sliced, in CalculiX (6 min)
 MUJOCO_GL=egl python as_printed.py --clip-check   # fea/clip_press_as_printed.json, clip_window_as_printed.png (5 min)
@@ -855,8 +863,8 @@ installing on the runner. Bambu Studio's numbers for every part are in [`sliced/
 `bambu_slice.py`, which needs `doser_dfa.py`, `printed_tooling.py --design dfa` and `table_grid.py` to have run first.
 
 The changed design's full run takes about 8 minutes on 4 CPUs, most of it rendering. It prints
-the stability check's numbers, the parts' final positions, the arm time of each step and the
-arm's contact log. The script downloads the PiPER model, the doser meshes, the motor's STEP and
+the stability check's numbers, the parts' final positions, how far the plate moves on its motor
+while it is carried, the arm time of each step and the arm's contact log. The script downloads the PiPER model, the doser meshes, the motor's STEP and
 the camera mount's STEP, at the commits pinned above, into `/tmp/station-concept-cache` (set
 `STATION_CACHE` to move it). The layout is the constants near the top of `animate_station.py`
 (positions in metres from the arm's base axis), and the build sequences are `plan_dfa()` and

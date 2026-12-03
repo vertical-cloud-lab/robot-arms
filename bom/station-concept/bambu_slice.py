@@ -20,6 +20,8 @@ is re-sliced the same way first, as a check against the lab's own G-code.
     python bambu_slice.py                  # writes sliced/
     python bambu_slice.py --only motor-clip nest     # just these, kept with the others in slicing.json
     python bambu_slice.py --figure         # redraws sliced/plate_supports.png
+    python bambu_slice.py --mass           # the plates' mass, centre of mass and inertia as printed, for
+                                           # animate_station.py, from the slices already in sliced/
 """
 
 from __future__ import annotations
@@ -292,6 +294,45 @@ def volumes(g: dict) -> dict:
     return {f: round(float(v[i]), 1) for i, f in enumerate(g["features"])}
 
 
+# the parts the station simulates as free bodies, by the slice that gives their mass: the plate as each
+# design prints it (animate_station.py reads these from slicing.json)
+MASS_JOBS = ("mounting-plate-original", "mounting-plate-dfa")
+
+
+def mass_properties(path: pathlib.Path, stl: pathlib.Path, machine: str) -> dict:
+    """The part as printed, with its supports off: mass (g), centre of mass (mm) and inertia about the
+    centre of mass (kg m2, the tensor's ixx iyy izz ixy ixz iyz, as MuJoCo's fullinertia takes them),
+    summed over the G-code's beads, each a rod as long as its move. The frame is the STL's, which is the
+    simulation's body frame: the part is sliced as it lies, only moved (bed_offset). The density is the
+    one that gives Studio's own weight for everything it extrudes."""
+    import trimesh
+    g = parse_gcode(gcode_of(path))
+    rho = slice_info(path)["weight_g"] / sum(volumes(g).values())          # g/mm3
+    keep = [i for i, f in enumerate(g["features"]) if "upport" not in f]
+    P, m, D = [], [], []
+    for la in g["layers"]:
+        s = la["segs"][np.isin(la["segs"][:, 5].astype(int), keep)]
+        d = s[:, 2:4] - s[:, 0:2]
+        P.append(np.c_[(s[:, 0:2] + s[:, 2:4]) / 2, la["z"] - s[:, 6] / 2])
+        m.append(np.hypot(d[:, 0], d[:, 1]) * s[:, 4] * rho)
+        D.append(np.c_[d, np.zeros(len(s))])
+    P, m, D = np.vstack(P), np.concatenate(m), np.vstack(D)
+    M = m.sum()
+    c = (m[:, None] * P).sum(0) / M
+    r = P - c
+    I = np.eye(3) * (m * (r ** 2).sum(1)).sum() - np.einsum("i,ij,ik->jk", m, r, r)
+    L2 = (D ** 2).sum(1)
+    u = D / np.sqrt(np.maximum(L2, 1e-12))[:, None]
+    rod = m * L2 / 12                                                    # a rod about its own middle
+    I += np.eye(3) * rod.sum() - np.einsum("i,ij,ik->jk", rod, u, u)
+    I *= 1e-9                                                            # g mm2 -> kg m2
+    solid = trimesh.load(stl)
+    return {"mass_g": round(float(M), 2), "com_mm": [round(float(v), 2) for v in c - bed_offset(stl, machine)],
+            "inertia_kg_m2": [float(f"{v:.4g}") for v in (I[0, 0], I[1, 1], I[2, 2], I[0, 1], I[0, 2], I[1, 2])],
+            "solid_com_mm": [round(float(v), 2) for v in solid.center_mass],
+            "solid_mass_g": round(float(solid.volume * rho), 1)}
+
+
 def header(text: str) -> dict:
     h = {}
     for k, pat in (("model_time", r"; model printing time: ([^;]+);"), ("total_time", r"total estimated time: (.+)"),
@@ -435,6 +476,9 @@ def main() -> None:
     ap.add_argument("--install", action="store_true", help="download and unpack Bambu Studio, then exit")
     ap.add_argument("--only", nargs="*", help="slice only these jobs")
     ap.add_argument("--figure", action="store_true", help="only redraw sliced/plate_supports.png")
+    ap.add_argument("--mass", action="store_true",
+                    help="only work out the simulated parts' mass, centre of mass and inertia from their "
+                         "slices, into slicing.json")
     a = ap.parse_args()
     if a.install:
         install()
@@ -448,6 +492,20 @@ def main() -> None:
     orig = cache / "mounting-plate-one-piece.stl"
     if not orig.exists():
         subprocess.run(["curl", "-fsSL", ORIG_STL_URL, "-o", str(orig)], check=True)
+
+    def add_mass(parts: dict) -> None:
+        for j in jobs(orig):
+            if j["name"] in MASS_JOBS and j["name"] in parts:
+                parts[j["name"]]["as printed, supports off"] = mass_properties(
+                    OUT / f"{j['name']}.gcode.3mf", j["stl"], PRINTERS[j["printer"]]["machine"])
+                print(j["name"], json.dumps(parts[j["name"]]["as printed, supports off"]), flush=True)
+
+    if a.mass:
+        results = json.loads((OUT / "slicing.json").read_text())
+        add_mass(results["parts"])
+        (OUT / "slicing.json").write_text(json.dumps(results, indent=1) + "\n")
+        print("wrote", OUT / "slicing.json")
+        return
     results = {"bambu_studio": studio_version(), "presets": PRINTERS, "bed": BED["curr_bed_type"], "parts": {}}
     old = OUT / "slicing.json"
     if a.only and old.exists():
@@ -468,6 +526,7 @@ def main() -> None:
         results["parts"][j["name"]] = {"printer": j["printer"], "material": j["material"], "why": j["why"],
                                        "overrides": j["over"], **s}
         print(json.dumps(results["parts"][j["name"]], indent=1), flush=True)
+    add_mass(results["parts"])
     (OUT / "slicing.json").write_text(json.dumps(results, indent=1) + "\n")
     print("wrote", OUT / "slicing.json")
     sliced_now = {j["name"] for j in jobs(orig) if not a.only or j["name"] in a.only}
