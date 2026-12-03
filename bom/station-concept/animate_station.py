@@ -359,6 +359,9 @@ BARB_RISE = 0.0008                            # the barb's sloped underside rise
 CHANNEL = 0.0014                              # recess for each leg in the wall's outer faces
 CHANNEL_END = WALL["y1"] - 0.001              # the channels and grooves stop 1 mm short of the wall's back
 LEG_Y1 = CHANNEL_END - 0.0001                 # face, so the legs (0.1 mm short of that) can't slide back
+CHANNEL_LEAD = 0.001                          # 45-degree lead-in across the top of each closed end, and
+TONGUE_LEAD = 0.0008                          # on the tongue's lower front edge: the clip can land 1.1 mm
+                                              # toward the motor or 0.8 mm toward the pinion and still go on
 LEG_BOT = WALL["z1"] - 0.014                  # 14 mm legs
 GROOVE = (LEG_BOT - 0.0001, LEG_BOT + 0.0017, 0.0009)   # catch for the barb: z0, z1, depth past the channel
 BARB_PLAY = GROOVE[1] - (LEG_BOT + 0.0015)    # how far the clip can lift before its barbs catch: 0.2 mm
@@ -1821,15 +1824,16 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
         lookat = o + Rp @ np.array([-0.028, 0.035, 0.034])
         cam, cp, cR = free_cam(lookat, lookat + Rp @ np.array([0.115, -0.085, 0.072]))   # tilts with the plate
         r = mujoco.Renderer(m, H, W)
-        imgs, worst = [], [0.0, 0.0]
+        imgs, worst, worst_apart = [], [0.0, 0.0], 0.0
         sub = int(round(1 / fps / m.opt.timestep))
         pin_c = np.array([BORE[0], mesh_pt[1], BORE[1]]) - MOTOR_IN_PLATE       # the pinion's centre, motor frame
-        c_seat = d.xpos[b] + R_seat @ pin_c
+        c_seat = p_seat + R_seat @ pin_c                                         # ... with the motor seated
         for i in range(int(2.5 * fps)):
             for _ in range(sub):
                 pt = d.xpos[b] + d.xmat[b].reshape(3, 3) @ (mesh_pt - MOTOR_IN_PLATE)
                 dc = Rp.T @ (d.xpos[b] + d.xmat[b].reshape(3, 3) @ pin_c - c_seat)
                 apart = math.hypot(abs(BORE[0]) - dc[0], dc[2]) - abs(BORE[0])   # centre distance grown by
+                worst_apart = max(worst_apart, apart)
                 mesh = min(1.0, max(0.0, (2.0e-3 - apart) / 0.75e-3))
                 s_ = min(1.0, max(0.0, (d.time - 0.3) / 0.4)) if load else 0.0
                 F = Rp @ np.array([-GEAR_FR, 0, GEAR_FT]) * s_ * mesh
@@ -1844,21 +1848,24 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
         r.close()
         Rm = d.xmat[b].reshape(3, 3)
         pin = Rp.T @ (d.xpos[b] + Rm @ (mesh_pt - MOTOR_IN_PLATE) - p_seat - R_seat @ (mesh_pt - MOTOR_IN_PLATE))
+        cen = Rp.T @ (d.xpos[b] + Rm @ pin_c - c_seat)
         a32 = abs(BORE[0])                     # the gears' centre distance, 32 mm
         results[title] = {"pinion_teeth_moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in pin],
-                          "centre_distance_change_mm": round(1000 * (math.hypot(a32 - pin[0], pin[2]) - a32), 3),
+                          "pinion_centre_moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in cen],
+                          "centre_distance_change_mm": round(1000 * (math.hypot(a32 - cen[0], cen[2]) - a32), 3),
+                          "worst_centre_distance_change_mm": round(1000 * worst_apart, 3),
                           "moved_mm": round(1000 * float(np.linalg.norm(dp)), 2),
                           "moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in dp],
                           "turned_deg": round(ang, 2), "worst_moved_mm": round(worst[0], 2),
                           "worst_turned_deg": round(worst[1], 2)}
-        up, slide, moved = 1000 * float(pin[2]), 1000 * float(dp[1]), 1000 * float(np.linalg.norm(dp))
+        moved = 1000 * float(np.linalg.norm(dp))
         apart = results[title]["centre_distance_change_mm"]
         if not load:
             verdict, ok = ("stays on its rails", True) if moved < 0.2 else (f"moved {moved:.1f} mm", False)
-        elif apart > 1.25 or up > 2.0:      # the load had begun to fade: little of the teeth's 2 mm left
-            verdict, ok = f"pinion climbs {up:.1f} mm round the gear: teeth skip", False
+        elif worst_apart > 1.25e-3:          # the load began to fade: under 0.75 mm of the teeth's 2 mm left
+            verdict, ok = f"teeth skip: gears {apart:.1f} mm further apart", False
         else:
-            verdict, ok = (f"slid {slide:.1f} mm to its stop, " if slide > 0.3 else "") + f"teeth up {up:.2f} mm: in mesh", True
+            verdict, ok = f"in mesh: gears {apart:.2f} mm further apart", True
         results[title]["verdict"], results[title]["ok"] = verdict, ok
         panels.append((title, imgs, cp, cR, m.vis.global_.fovy, Rp))
     font = ImageFont.truetype(FONT_B, 16)

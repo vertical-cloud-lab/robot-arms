@@ -25,12 +25,16 @@
  "tongue over the motor, clip pressed home (mm)": 0.1,
  "motor lift before the tongue stops it, clip at the top of its barbs' play (mm)": 0.3,
  "clip's play toward the motor, legs to the channels' closed ends (mm)": 0.1,
+ "how far off along the wall the clip can land and still be led on, toward the pinion and the motor (mm)": [
+  -0.8,
+  1.1
+ ],
  "motor's play along its axis, wall to stop (mm)": 0.7,
  "boss engagement left at full play (mm)": 0.8,
  "auger tube to clip's inner leg (mm)": 1.6,
  "volume, original plate (cm3)": 91.69,
  "volume, changed plate (cm3)": 98.5,
- "volume, clip (cm3)": 3.77,
+ "volume, clip (cm3)": 3.76,
  "clip legs": {
   "leg length, thickness, width (mm)": [
    14.0,

@@ -5,7 +5,7 @@
   "peak at height (mm)": 13.29,
   "drag down the channels (N)": 0.6,
   "barbs' spread while dragging (mm)": 0.615,
-  "snaps in at height (mm)": 0.19,
+  "snaps in at height (mm)": 0.196,
   "hand estimate": {
    "spread force per leg (N)": 1.2,
    "peak press (N)": 3.12,
@@ -14,15 +14,15 @@
  },
  "press, PETG, friction 0.35": {
   "first touch, height over seated (mm)": 13.86,
-  "peak press (N)": 4.61,
-  "peak at height (mm)": 13.28,
+  "peak press (N)": 4.6,
+  "peak at height (mm)": 13.29,
   "drag down the channels (N)": 1.01,
   "barbs' spread while dragging (mm)": 0.615,
   "snaps in at height (mm)": 0.191,
   "pull: most force (N)": 60.0,
   "pull: let go": false,
-  "pull: lift while holding (mm)": 0.221,
-  "pull: barbs' spread at the most force (mm)": 0.31,
+  "pull: lift while holding (mm)": 0.2,
+  "pull: barbs' spread at the most force (mm)": 0.0,
   "hand estimate": {
    "spread force per leg (N)": 1.2,
    "peak press (N)": 4.23,
@@ -31,11 +31,11 @@
  },
  "press, PETG, friction 0.5": {
   "first touch, height over seated (mm)": 13.87,
-  "peak press (N)": 6.93,
-  "peak at height (mm)": 13.29,
+  "peak press (N)": 6.9,
+  "peak at height (mm)": 13.28,
   "drag down the channels (N)": 1.42,
   "barbs' spread while dragging (mm)": 0.615,
-  "snaps in at height (mm)": 0.191,
+  "snaps in at height (mm)": 0.187,
   "hand estimate": {
    "spread force per leg (N)": 1.2,
    "peak press (N)": 5.85,
@@ -48,7 +48,7 @@
   "peak at height (mm)": 13.28,
   "drag down the channels (N)": 1.08,
   "barbs' spread while dragging (mm)": 0.614,
-  "snaps in at height (mm)": 0.181,
+  "snaps in at height (mm)": 0.182,
   "hand estimate": {
    "spread force per leg (N)": 2.1,
    "peak press (N)": 5.46,
@@ -57,11 +57,11 @@
  },
  "press, PLA, friction 0.35": {
   "first touch, height over seated (mm)": 13.87,
-  "peak press (N)": 8.02,
+  "peak press (N)": 8.1,
   "peak at height (mm)": 13.28,
-  "drag down the channels (N)": 1.78,
-  "barbs' spread while dragging (mm)": 0.614,
-  "snaps in at height (mm)": 0.185,
+  "drag down the channels (N)": 1.79,
+  "barbs' spread while dragging (mm)": 0.615,
+  "snaps in at height (mm)": 0.189,
   "hand estimate": {
    "spread force per leg (N)": 2.1,
    "peak press (N)": 7.4,
@@ -81,27 +81,61 @@
    "drag (N)": 2.1
   }
  },
- "pull, PETG, no friction": {
+ "pull, PETG, friction 0.0": {
   "pull: most force (N)": 24.3,
   "pull: let go": true,
-  "pull: lift while holding (mm)": 0.978,
+  "pull: barbs' spread at the most force (mm)": 0.615
+ },
+ "pull, PETG, friction 0.05": {
+  "pull: most force (N)": 46.9,
+  "pull: let go": true,
   "pull: barbs' spread at the most force (mm)": 0.615
  },
  "gear load, tilted 30 deg, PETG, friction 0.35": {
-  "motor's front edge rose (mm)": 0.311,
-  "clip rose (mm)": 0.191,
-  "clip pitched (deg)": 0.35,
-  "barbs' most spread (mm)": 0.047,
-  "load on the tongue (N)": 12.21,
-  "load on the barbs (N)": 13.22
+  "motor's front edge rose (mm)": 0.31,
+  "clip rose (mm)": 0.194,
+  "clip pitched (deg)": 0.18,
+  "barbs' most spread (mm)": 0.003,
+  "load on the tongue (N)": 12.0,
+  "load on the barbs (N)": 12.62
  },
  "gear load, tilted 30 deg, PETG, friction 0.0": {
-  "motor's front edge rose (mm)": 0.325,
+  "motor's front edge rose (mm)": 0.334,
   "clip rose (mm)": 0.202,
   "clip pitched (deg)": 0.42,
-  "barbs' most spread (mm)": 0.241,
-  "load on the tongue (N)": 13.23,
-  "load on the barbs (N)": 13.98
+  "barbs' most spread (mm)": 0.245,
+  "load on the tongue (N)": 13.4,
+  "load on the barbs (N)": 14.53
+ },
+ "landed 0.6 mm toward the motor, no lead-ins": {
+  "went on": false,
+  "height left (mm)": 14.0,
+  "off along the wall at the end (mm)": 0.6,
+  "most press force (N)": 20.0
+ },
+ "landed 0.5 mm toward the pinion, no lead-ins": {
+  "went on": false,
+  "height left (mm)": 3.9,
+  "off along the wall at the end (mm)": -0.5,
+  "most press force (N)": 20.0
+ },
+ "landed 0.6 mm toward the motor, with lead-ins": {
+  "went on": true,
+  "height left (mm)": -0.0,
+  "off along the wall at the end (mm)": 0.1,
+  "most press force (N)": 6.1
+ },
+ "landed 0.5 mm toward the pinion, with lead-ins": {
+  "went on": true,
+  "height left (mm)": -0.0,
+  "off along the wall at the end (mm)": 0.0,
+  "most press force (N)": 4.6
+ },
+ "landing window, with lead-ins: goes on from": {
+  "+1.0 mm": true,
+  "+1.3 mm": false,
+  "-0.7 mm": true,
+  "-1.0 mm": false
  },
  "tilted 30 deg, motor idle, channels open, friction 0.2": {
   "slid toward the motor (mm)": null,
@@ -113,18 +147,18 @@
  },
  "tilted 30 deg, motor idle, channels open, friction 0.5": {
   "slid toward the motor (mm)": null,
-  "off the wall after (s)": 0.14
+  "off the wall after (s)": 0.12
  },
  "tilted 30 deg, motor idle, channels closed, friction 0.2": {
-  "slid toward the motor (mm)": 0.1,
+  "slid toward the motor (mm)": 0.11,
   "off the wall after (s)": null
  },
  "tilted 30 deg, motor idle, channels closed, friction 0.35": {
-  "slid toward the motor (mm)": 0.1,
+  "slid toward the motor (mm)": 0.11,
   "off the wall after (s)": null
  },
  "tilted 30 deg, motor idle, channels closed, friction 0.5": {
-  "slid toward the motor (mm)": 0.1,
+  "slid toward the motor (mm)": 0.11,
   "off the wall after (s)": null
  },
  "model": {

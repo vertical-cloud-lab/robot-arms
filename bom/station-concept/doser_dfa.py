@@ -62,6 +62,12 @@ def xz_prism(pts_m, y0, y1) -> cq.Workplane:
     return cq.Workplane("XZ").polyline(pts).close().extrude(-(y1 - y0) * MM).translate((0, y0 * MM, 0))
 
 
+def yz_prism(pts_m, x0: float, x1: float) -> cq.Workplane:
+    """A prism with an outline in the plate's YZ plane (metres), from x0 to x1."""
+    pts = [(y * MM, z * MM) for y, z in pts_m]
+    return cq.Workplane("YZ").polyline(pts).close().extrude((x1 - x0) * MM).translate((x0 * MM, 0, 0))
+
+
 def lead_in(clear: float = 0.0) -> list[tuple[float, float]]:
     """The slot's lead-in outline (x, z), shrunk by clear on each side for the clip's plug."""
     bx, w, (dx, dz), z1 = st.BORE[0], st.SLOT_W / 2 - clear, st.SLOT_LEAD, st.WALL["z1"]
@@ -111,13 +117,21 @@ def plate_dfa(p: cq.Workplane) -> cq.Workplane:
         p = p.cut(box((xc[0], xc[1], y0, st.CHANNEL_END, st.LEG_BOT - 0.0003, w["z1"] + 0.001)))
         xg = sorted((x_face + s * st.CHANNEL - s * 0.0001, x_face + s * (st.CHANNEL + dg)))
         p = p.cut(box((xg[0], xg[1], y0, st.CHANNEL_END, z0g, z1g)))
+        # a 45-degree lead-in across the top of the closed end: a leg that lands on it slides back off it
+        L, ye, zt = st.CHANNEL_LEAD, st.CHANNEL_END, w["z1"]
+        p = p.cut(yz_prism([(ye - 0.0001, zt - L - 0.0001), (ye + L + 0.001, zt + 0.001), (ye - 0.0001, zt + 0.001)],
+                           xc[0], xc[1]))
     return p
 
 
 def clip_solid() -> cq.Workplane:
     """The clip where it sits on the plate (plate frame, mm)."""
     P = st.CLIP_PARTS
-    c = box(P["cap"]).union(box(P["tongue"])).union(box(P["tab"]).edges("|Y and >Z").chamfer(1.0))
+    x0t, x1t, yt, _, zb, _ = P["tongue"]
+    L = st.TONGUE_LEAD                     # 45-degree lead-in on the tongue's lower front edge
+    tongue = box(P["tongue"]).cut(yz_prism([(yt, zb + L), (yt, zb - 0.001), (yt + L + 0.001, zb - 0.001)],
+                                           x0t - 0.001, x1t + 0.001))
+    c = box(P["cap"]).union(tongue).union(box(P["tab"]).edges("|Y and >Z").chamfer(1.0))
     c = c.union(xz_prism(lead_in(0.0002), st.WALL["y0"], st.WALL["y1"]).translate((0, 0, 0)))
     for leg in ("leg_o", "leg_i"):
         c = c.union(box(P[leg]))
@@ -223,6 +237,8 @@ def checks(orig, dfa, clip, motor) -> dict:
             round((st.CLIP_TOP - st.M_TOP + st.BARB_PLAY) * MM, 2),
         "clip's play toward the motor, legs to the channels' closed ends (mm)":
             round((st.CHANNEL_END - st.LEG_Y1) * MM, 2),
+        "how far off along the wall the clip can land and still be led on, toward the pinion and the motor (mm)":
+            [round(-st.TONGUE_LEAD * MM, 2), round((st.CHANNEL_END - st.LEG_Y1 + st.CHANNEL_LEAD) * MM, 2)],
         "motor's play along its axis, wall to stop (mm)": round((st.STOP_Y - st.WALL["y1"] - st.MOTOR_L) * MM, 2),
         "boss engagement left at full play (mm)": round((st.BOSS_L - (st.STOP_Y - st.WALL["y1"] - st.MOTOR_L)) * MM, 2),
         "auger tube to clip's inner leg (mm)": round(-12.5 - (st.CLIP_PARTS["leg_i"][1]) * MM, 2),
