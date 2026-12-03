@@ -41,7 +41,11 @@ DOSER_SHA = "4093ceda392b2cdfbc1027f39af57b07fbee4aa6"  # powder-doser, claude/n
 DOSER_FILES = {
     "mounting-plate-one-piece.stl": "docs/new-dosers/print-files/mounting-plate-one-piece.stl",
     "archimedes-auger.stl": "cad/auger/archimedes-auger.stl",
+    "11HS18-0674S.STEP": "hardware/vendor-files/stepperonline-11hs18-0674s/cad/11HS18-0674S.STEP",
 }
+HERE = pathlib.Path(__file__).resolve().parent
+DFA_PLATE_STL = HERE / "dfa" / "mounting-plate-dfa.stl"    # built by doser_dfa.py
+DFA_CLIP_STL = HERE / "dfa" / "motor-clip.stl"
 # robot-arms PR #10 (claude/issue-239-20260926-2347): the wrist camera mount, in the frame of
 # AgileX's gripper STEP (mm). Its solids, in file order, as named by that PR's mount_meshes.py.
 MOUNT_SHA = "c0c0a16c101b32324f9949216fbd9ad1ee7fa289"
@@ -209,14 +213,20 @@ BOX_R, BOX_TH = 0.37, np.radians([52, 64, 76, 88, 100, 112])
 BOX_NAMES = ["M3 nylon\nlocknuts", "M2.5 x 8\nSHCS", "M3 x 20\nBHCS", "M3 x 14\nSHCS",
              "M5 x 40\nBHCS", "JST-XH 3\npin pairs"]
 
-# The plate, in its STL frame (mm -> m). The 6 mm motor wall spans x -50..-14, y 26.2..32.2 and
-# stands to z 53.3, with a 22 mm bore at (x -31.95, z 35.25) and four 3.4 mm holes on a 23 mm
+# The plate, in its STL frame (mm -> m). The 6 mm motor wall spans x -50..-14, y 26.23..32.23 and
+# stands to z 53.3, with a 22 mm bore at (x -32, z 35.25) and four 3.4 mm holes on a 23 mm
 # square round it. The slab is 6 mm thick. The NEMA-11 goes on the wall's +y face with 4 x
-# M2.5 x 8 socket heads driven from the -y (pinion) side, as in powder-doser's assembly notes.
-WALL = dict(x0=-0.050, x1=-0.014, y0=0.0262, y1=0.0322, z1=0.0533)
-BORE = np.array([-0.03195, 0.03525])          # (x, z)
+# M2.5 x 8 socket heads driven from the -y (pinion) side, as in powder-doser's assembly notes and
+# its #193 assembly, which also puts the auger's axis 32 mm from the motor's, at the same height.
+WALL = dict(x0=-0.050, x1=-0.014, y0=0.026233, y1=0.032233, z1=0.05335)
+BORE = np.array([-0.0320, 0.03525])           # (x, z)
 WALL_GRASP = np.array([-0.032, 0.0292, 0.042])
-MOTOR_L = 0.032
+# The stepper in powder-doser's BOM, from its STEP: StepperOnline 11HS18-0674S, 28.2 mm square and
+# 44.5 mm long, 180 g, with a 22 mm boss 1.5 mm proud, a 5 mm D-shaft 20 mm long and its lead
+# leaving the side of the rear cap. In the #193 assembly the lead points away from the auger (-x).
+MOTOR_W, MOTOR_L, MOTOR_MASS = 0.0282, 0.0445, 0.18
+BOSS_R, BOSS_L, SHAFT_L = 0.011, 0.0015, 0.020
+PINION_R, PINION_W = 0.011, 0.008             # 20T, module 1.0 (PR #170's), at the shaft's end
 MOTOR_IN_PLATE = np.array([BORE[0], WALL["y1"] + MOTOR_L / 2, BORE[1]])   # body centre, axis +y
 HOLES = [np.array([-0.02051, 0.04675]), np.array([-0.0435, 0.04675]),
          np.array([-0.02051, 0.02375]), np.array([-0.0435, 0.02375])]     # (x, z), CAD
@@ -275,6 +285,52 @@ COMB_BOXES = [(-0.030, 0.030, -0.008, 0.008, 0.0, PRES_Z - 0.0025)] + [     # ba
     for x in COMB_X for sx in (-1, 1)]
 HANDLE_BOX = (-0.006, 0.006, -0.004, 0.004, 0.010, 0.056)                   # ratchet handle (placeholder)
 SLEEVE_BOX = (-0.0075, 0.0075, -0.0055, 0.0055, GRIP_Z - 0.013, GRIP_Z + 0.009)
+
+# ---- The redesigned plate (--design dfa), built by doser_dfa.py from these numbers. The bore opens
+# upward into a slot, so the motor goes in from above with its boss in the slot. Two rails hold it at
+# the bore's height and a stop behind it keeps it against the wall. A printed clip, pressed on from
+# above, caps the wall: it bridges the slot again, its tongue holds the motor's front end (where the
+# pinion's tooth load lifts it) and a short leg on each outer face of the wall snaps into a groove.
+# Plate frame, metres; boxes are (x0, x1, y0, y1, z0, z1).
+SLOT_W = 0.0223                               # 22 mm boss, its 22.2 mm root, and clearance
+SLOT_LEAD = (0.002, 0.004)                    # lead-in at the wall's top: 2 mm a side, 4 mm deep
+M_X0, M_X1 = BORE[0] - MOTOR_W / 2, BORE[0] + MOTOR_W / 2      # the motor's sides, -46.1 / -17.9 mm
+M_TOP = BORE[1] + MOTOR_W / 2                 # the motor's top, 49.35 mm
+RAIL_TOP = BORE[1] - MOTOR_W / 2              # its underside, 21.15 mm
+PLATE_BACK = 0.0729                           # the plate's back edge
+STOP_Y = WALL["y1"] + MOTOR_L + 0.0007        # 0.7 mm behind the motor's back face
+RAIL_BOXES = [
+    (-0.0483, -0.0423, WALL["y1"], PLATE_BACK, 0.0, RAIL_TOP),             # outer rail, on the bench
+    (-0.0483, -0.0423, PLATE_BACK, STOP_Y + 0.002, 0.010, RAIL_TOP),       # ... on past the plate's edge
+    (-0.0483, -0.0463, WALL["y1"], PLATE_BACK, RAIL_TOP, RAIL_TOP + 0.0039),   # its lip
+    (-0.0483, -0.0423, STOP_Y, STOP_Y + 0.002, RAIL_TOP, RAIL_TOP + 0.009),    # stop behind the motor
+    (-0.0239, M_X1, WALL["y1"], 0.059, 0.006, RAIL_TOP),                   # inner rail, ends before the
+]                                                                          # rear C-clip's foot (y 60.9)
+CLIP_T, CLIP_BAR, CLIP_BARB = 0.0012, 0.003, 0.0007   # leg thickness, cap thickness, barb depth
+CHANNEL = 0.0014                              # recess for each leg in the wall's outer faces
+LEG_BOT = WALL["z1"] - 0.014                  # 14 mm legs
+GROOVE = (LEG_BOT - 0.0001, LEG_BOT + 0.0017, 0.0009)   # catch for the barb: z0, z1, depth past the channel
+CLIP_TOP = M_TOP + 0.0001                     # the tongue's underside, 0.1 mm over the motor
+TAB_H = 0.012
+CLIP_ORIGIN = np.array([BORE[0], (WALL["y0"] + WALL["y1"]) / 2, WALL["z1"]])   # clip frame, in the plate
+_CAP = WALL["z1"] + CLIP_BAR
+CLIP_PARTS = {   # plate frame, where the clip sits once it has snapped on
+    "cap": (WALL["x0"], WALL["x1"], WALL["y0"], WALL["y1"], WALL["z1"], _CAP),
+    "tongue": (M_X0 + 0.001, M_X1 - 0.001, WALL["y1"], WALL["y1"] + 0.010, CLIP_TOP, _CAP),
+    "tab": (BORE[0] - 0.004, BORE[0] + 0.004, WALL["y0"], WALL["y1"], _CAP, _CAP + TAB_H),
+    "leg_o": (WALL["x0"] + 0.0001, WALL["x0"] + 0.0001 + CLIP_T, WALL["y0"], WALL["y1"], LEG_BOT, WALL["z1"]),
+    "leg_i": (WALL["x1"] - 0.0001 - CLIP_T, WALL["x1"] - 0.0001, WALL["y0"], WALL["y1"], LEG_BOT, WALL["z1"]),
+    "barb_o": (WALL["x0"] + 0.0001 + CLIP_T, WALL["x0"] + 0.0001 + CLIP_T + CLIP_BARB, WALL["y0"], WALL["y1"],
+               LEG_BOT, LEG_BOT + 0.0015),
+    "barb_i": (WALL["x1"] - 0.0001 - CLIP_T - CLIP_BARB, WALL["x1"] - 0.0001 - CLIP_T, WALL["y0"], WALL["y1"],
+               LEG_BOT, LEG_BOT + 0.0015),
+}
+CLIP_COLLIDE = ("cap", "tongue", "tab")      # the legs and barbs flex in reality, so they don't collide here
+CLIP_BOXES = {k: (b[0] - CLIP_ORIGIN[0], b[1] - CLIP_ORIGIN[0], b[2] - CLIP_ORIGIN[1], b[3] - CLIP_ORIGIN[1],
+                  b[4] - CLIP_ORIGIN[2], b[5] - CLIP_ORIGIN[2]) for k, b in CLIP_PARTS.items()}
+CLIP_RIB = (WALL["x0"] + 0.002, WALL["x1"] - 0.002)   # the clip rack's ribs, narrower than the barbs
+CLIP_RACK_H = 0.020
+CLIP_PITCH = 0.014
 OUT_A = math.radians(145)
 _a = np.array([math.cos(OUT_A), math.sin(OUT_A)])
 _b = np.array([math.cos(OUT_A + math.pi / 2), math.sin(OUT_A + math.pi / 2)])

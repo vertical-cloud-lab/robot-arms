@@ -1,0 +1,40 @@
+{
+ "motor vs changed plate (mm3)": 0.0,
+ "motor vs clip (mm3)": 0.0,
+ "clip vs changed plate (mm3)": 0.0,
+ "pinion vs changed plate (mm3)": 0.0,
+ "clip vs auger tube and 44T gear (mm3)": 0.0,
+ "rails vs auger tube (mm3)": 0.0,
+ "rails vs rear C-clip foot, estimated from its holes (mm3)": 0.0,
+ "motor's way in from above, changed plate (mm3)": {
+  "body": 0.0,
+  "lead exit": 0.0,
+  "boss": 0.0,
+  "shaft": 0.0,
+  "pinion": 0.0
+ },
+ "motor's way in from above, original plate (mm3)": {
+  "body": 0.0,
+  "lead exit": 0.0,
+  "boss": 303.61,
+  "shaft": 215.86,
+  "pinion": 0.0
+ },
+ "pinion's way down vs tap-collar base, 60 x 18 x 21 estimate (mm3)": 0.0,
+ "pinion to tap-collar base, along y (mm)": 2.0,
+ "motor lift before the tongue stops it (mm)": 0.1,
+ "motor's play along its axis, wall to stop (mm)": 0.7,
+ "boss engagement left at full play (mm)": 0.8,
+ "auger tube to clip's inner leg (mm)": 1.6,
+ "volume, original plate (cm3)": 91.69,
+ "volume, changed plate (cm3)": 98.46,
+ "volume, clip (cm3)": 3.81,
+ "clip legs": {
+  "leg length (mm)": 14.0,
+  "leg thickness (mm)": 1.2,
+  "spread per leg (mm)": 0.6,
+  "force to spread each leg (N)": 2.0,
+  "peak strain in the leg (%)": 0.55
+ },
+ "plastic added to the plate, solid (cm3)": 6.77
+}
