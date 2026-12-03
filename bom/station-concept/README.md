@@ -32,7 +32,8 @@ The closing card compares this with the earlier version of the cell, which screw
 | Arm time at the plan's speeds | 195 s, 154 s of it on the screws | 29 s |
 
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
-speed up the strokes on screws 2 to 4 further.
+speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
+three.
 
 ## The change to the doser: a stepper the arm fits without tools
 
@@ -54,17 +55,18 @@ from the numbers in `animate_station.py`, so the part and the simulation agree. 
 |---|---|
 | [`mounting-plate-dfa.step`](dfa/mounting-plate-dfa.step), [`.stl`](dfa/mounting-plate-dfa.stl) | The changed plate, in the original STEP's frame |
 | [`motor-clip.step`](dfa/motor-clip.step), [`.stl`](dfa/motor-clip.stl) | The clip, where it sits on the plate |
-| [`motor-clip-print.stl`](dfa/motor-clip-print.stl) | The clip on its side, the way it prints: its pinion-side face on the bed (334 mm²), so its legs flex in the plane of the layers. The only overhangs are the tongue's corners, 2 mm or less |
+| [`motor-clip-print.stl`](dfa/motor-clip-print.stl) | The clip on its side, the way it prints: its pinion-side face on the bed (334 mm²), so its legs flex in the plane of the layers. The only overhangs are the tongue's corners, about 2 mm |
 | [`checks.json`](dfa/checks.json) | The fit checks below |
 
 ### What changes
 
 | Change | What it does |
 |---|---|
-| **The 22 mm bore opens upward into a 22.3 mm slot**, with a lead-in 2 mm a side and 4 mm deep at the top, and a 0.5 mm counterbore on the motor's side for the fillet at the root of its boss | The motor goes in from above, its boss down the slot. The bore's lower half is unchanged |
+| **The 22 mm bore opens upward into a 22.3 mm slot**, with a lead-in 2 mm a side and 4 mm deep at the top, and a 0.5 mm counterbore on the motor's side for the fillet at the root of its boss | The motor goes in from above, its boss down the slot. The bore's lower half keeps its shape, 0.15 mm larger in radius |
 | **Two rails under the motor**, the outer one with a 3.9 mm lip | Hold the motor at the bore's height, so the slot never carries its weight |
 | **The outer rail runs on 6.5 mm past the plate's back edge, to a stop 0.7 mm behind the motor**, over a 45° underside that prints without supports | Stops the motor sliding back out of the slot. It can move 0.7 mm, and its 1.5 mm boss keeps 0.8 mm in the slot |
 | **A printed clip, pressed on from above**: a cap over the wall's top with a plug that fills the lead-in, a tongue 0.1 mm over the motor's front end, a grip tab, and a 14 mm leg on each side whose barb snaps into a groove in a channel on the wall's outer face | Closes the slot again, holds the motor down against the gear's lift, and gives the arm a tab to hold |
+| **The legs' channels and grooves stop 1 mm short of the wall's back face**, and the legs 0.1 mm short of that | Keeps the clip on the wall. With the channels open at both ends, nothing but friction held it there, and [the clip check](#pressing-the-clip-on-and-keeping-it-on) found a 30° tilt slides it off in 0.08 s |
 | **The upper two motor holes are filled**, since the slot runs through them. The lower two stay | Two M2.5s can still go in from the pinion side if the clip proves not to be enough |
 | **The motor comes with its pinion on** | Only the screw heads forced the pinion on last. A person or a press puts it on before the motor goes in the bin |
 
@@ -75,16 +77,20 @@ The plate gains 6.8 cm³ of solid (98.5 cm³ against 91.7 cm³, 7 %), and the cl
 - **The gear mesh keeps its centre distance.** The auger's axis is 32 mm beside the motor's, at
   the same height, so the line of centres is horizontal. The slot's side walls set the centre
   distance, just as the bore did. The gear's separating force always pushes the pinion away from
-  the gear, which puts the boss against the slot's outer wall. Vertical play is across the line of
-  centres, so 0.1 mm of it changes the centre distance by under 0.001 mm.
+  the gear, which puts the boss against the slot's outer wall. The motor's front end can rise
+  0.3 mm before the tongue stops it (0.1 mm under the tongue, and the barbs' 0.2 mm of play in their
+  grooves). That is across the line of centres, so it changes the centre distance by 0.0014 mm.
 - **What the slot can add is clearance.** At 22.3 mm it lets the boss sit up to 0.15 mm further
   from the gear than a 22.0 mm bore would (0.12 mm under full load in the stability check), about
   0.1 mm more backlash at the teeth. That matters only if the auger reverses. Printed slots come
   out undersize, so print a test piece and tune `SLOT_W` before the plate.
-- **The motor can't turn.** Its square body sits between the outer rail's lip and the inner rail.
+- **The motor can't turn on its axis.** Its square body sits flat on the two rails, with the tongue
+  over its front end. Sideways, the boss in the slot holds its front end. The outer rail's lip
+  stops its back end moving one way, and only friction on the rails stops it moving the other. Under
+  the gear's full load in the stability check, the motor turned 0.5° in all.
 - **The tongue takes the gear's lift.** The 11HS18-0674S holds 10 N·cm, so the most the pinion can
   pass is 10 N tangential and 3.6 N separating at its 10 mm pitch radius. Without the clip, that
-  lifts the motor's front end out of mesh ([check below](#stability-check)).
+  rolls the pinion up round the gear until its teeth skip ([check below](#stability-check)).
 - **The gears stay in face contact.** The 0.7 mm of play along the axis leaves at least 6.4 mm of
   the 8 mm-wide pinion on the 44T gear.
 
@@ -102,9 +108,10 @@ in powder-doser's BOM, placed as in the #193 assembly (lead out of the side away
   On the original plate the boss crosses the wall by 304 mm³ and the shaft by 216 mm³.
 - **Clearances:** the pinion is 2.0 mm from the tap-collar base, and the clip's inner leg is 1.6 mm
   from the auger's tube.
-- **The clip's legs** are 14 × 1.2 mm cantilevers that spread 0.6 mm over the wall. In PLA that
-  takes about 2 N a leg and strains them 0.55 %. In PETG (E ≈ 2 GPa) it is about 1.2 N a leg, so the
-  arm presses with about 4 N or less.
+- **The clip's legs** are 14 × 1.2 × 4.9 mm cantilevers that spread 0.6 mm over the wall. In PETG
+  (E ≈ 2 GPa), with the wall pushing where the barb is, 12.85 mm down the leg, that takes 1.2 N a
+  leg and strains the leg's root 0.65 %. [The clip check](#pressing-the-clip-on-and-keeping-it-on)
+  simulates the whole press: 4.6 N at most.
 
 ### Stability check
 
@@ -117,16 +124,62 @@ arm does, with the plate held as the doser holds it, and runs 2.5 s of physics t
 | Case | After 2.5 s | Result |
 |---|---|---|
 | No clip, level | the motor moved 0.01 mm | Stays on its rails. No saddle needed |
-| No clip, the gear's worst load on the pinion (10 N up, 3.6 N away from the gear, applied only while the teeth still mesh) | the pinion's teeth rose 7.2 mm; the motor turned 6.7° | Out of mesh: the teeth would jump. This is what the clip is for |
+| No clip, the gear's worst load on the pinion (10 N up, 3.6 N away from the gear, for as long as the teeth still mesh) | the pinion rolled 8.6 mm up round the gear, the gears' centre distance grew 1.75 mm, and the motor turned 7.8° | The teeth skip: 0.25 mm of their 2 mm working depth is left. This is what the clip is for |
 | Clip on, the same load, the doser tilted 30° with the motor's end down | the motor slid 0.7 mm back to its stop; the teeth rose 0.45 mm and moved 0.12 mm away from the gear | Stays in mesh. The rise is across the line of centres, so the centre distance grows by the 0.12 mm only |
+
+Rising alone doesn't unmesh the gears. With the line of centres level, the pinion rolls up round
+the gear, and its teeth come out only as the centre distance grows, so the load fades out as that
+grows from 1.25 mm to 2 mm.
 
 The clip counts as part of the plate in this check, as it is once it has snapped on. It sits
 0.2 mm up, at the top of its barbs' play in their grooves, so the motor's front end has 0.3 mm to
-rise before the tongue stops it.
+rise before the tongue stops it. [The clip check](#pressing-the-clip-on-and-keeping-it-on) has the
+clip free, with its legs flexing, under the same load and tilt: it holds.
+
+### Pressing the clip on, and keeping it on
+
+![The clip pressed on, pulled straight up, and left on a tilted wall, in MuJoCo with its legs flexing](dfa/clip_press.gif)
+
+In the station's animation the clip's snap is a weld. [`clip_press.py`](clip_press.py) simulates
+the snap itself, on the clip and the wall's top alone. Each leg is a rigid bar on a sprung hinge at
+its root, as stiff as the real 14 × 1.2 × 4.9 mm PETG cantilever where the barb touches the wall
+(3EI/a, with a = 12.85 mm). The barbs, channels and grooves are the CAD's shapes, with a 0.15 mm
+radius on each barb's tip. The numbers are in [`dfa/clip_press.json`](dfa/clip_press.json).
+
+![Press force against height for PETG and PLA; pulling it off with and without friction; the tilt test before and after the channels were closed](dfa/clip_checks.png)
+
+| Test | Result |
+|---|---|
+| **Press**: a stiff servo drives the clip down at 10 mm/s, as the arm presses it | PETG: 4.6 N at the peak, as the barbs' slopes ride over the wall's top edges (3.2 to 6.9 N for friction 0.2 to 0.5), then 1.0 N to drag the barbs down the channels. The legs snap back 0.19 mm above the seat. PLA: 8.0 N at the peak. The wedge formula gives 4.2 N and 0.84 N for PETG. The simulation is higher because the barb's slope tilts as the leg bends |
+| **Pull**: the cap pulled straight up | With friction 0.35 it still held at 60 N, 0.22 mm up (the barbs' play), with the legs spread 0.31 mm. Without friction it let go at 24 N: the barbs' flat tops tilt as the legs bend, and the grooves' top corners push them out |
+| **Gear load**: the free clip on the wall, the motor pitching about its back end on the rails, the gear's worst load on the pinion, the doser tilted 30° | The tongue carries 12.2 N and the barbs 13.2 N. The clip rose 0.19 mm, to the top of its play, and the legs spread 0.05 mm of the 0.6 mm that would let it go (0.24 mm with no friction at all) |
+| **Tilted 30°, motor idle**: the free clip on the wall, nothing pushing on it | With the channels open at the back, as first designed, the clip slid off the wall toward the motor in 0.08 s (0.14 s at friction 0.5). With them closed 1 mm short of the back face, it moved its 0.1 mm of play and stopped |
+
+The last row is why the channels now stop short of the wall's back face. The barbs sit loose in
+their grooves. The tongue's front face, against the wall's back face, stops the clip moving toward
+the pinion but not toward the motor. So only the clip's own 5 g held it on, and a tilt or the
+motor's vibration would have walked it off.
+
+What the clip check leaves out:
+
+- **The leg bends along its length.** The model's bar only pivots at its root. Pushed at the barb,
+  the two move the same. Under the pull, which bends the leg by a moment, the real leg bends 1.5
+  times as far (Ma²/2EI against the bar's Ma²/3EI), which would lower the frictionless pull-off
+  and put 0.36 mm on the gear load's 0.24 mm. The tension in the leg stiffens it, which works the
+  other way.
+- **Friction between printed parts** runs from about 0.2 to 0.5, so the press is run at 0.2, 0.35
+  and 0.5.
+- **The arm holds the clip by friction on its tab**, not rigidly like the servo. If the tab slips up
+  in the fingers, it rises at most 1 mm before the fingertips bear on the clip's top and push it home.
 
 ### Risks to check on the first printed one
 
-- **Creep.** The clip holds a preload next to a motor that runs warm, so print it in PETG, not PLA.
+- **Creep.** Under the gear's worst load the clip's barbs carry about 13 N, next to a motor that runs
+  warm, so print it in PETG, not PLA.
+- **The barbs' catch.** Its flat faces hold by friction as much as by shape: with no friction at
+  all, a 24 N pull would spread the legs off it. Printed parts always have some, but a catch that
+  hooks under (its face tilted down toward the wall) wouldn't need any. In the plate, which prints
+  standing up, that face would start as an unsupported edge, which is why it is flat here.
 - **Buzz.** The motor sits in its cradle with small clearances (0.2 mm at the lip, and 0.3 mm under
   the tongue with the barbs' play), so it may rattle at some step rates. If it does, a strip of foam
   tape under the tongue takes up the gap; so would lowering `CLIP_TOP` into a slight preload, at the
@@ -164,11 +217,16 @@ What is and isn't simulated:
 - **The arm follows its planned joint path exactly.** The real PiPER is position-controlled and
   far stronger than these parts, so contacts push the parts, not the arm. Its links, fingers and
   camera mount collide with parts and fixtures. The run logs every contact between them and
-  anything but the part in hand, and this run has none.
+  anything but the part in hand, and this run has none. The spare clips, motors and finished
+  sub-assemblies in the racks, bins and outbox are only drawn, so they can't log contacts. The
+  closest pass is at the clip pick, where the open fingertips clear the next clip's tongue by
+  1 mm above it and 1 mm beside it.
 - **A grasp is a weld that switches on only once both fingers touch the part.** The run stops
   if they don't. Friction grasping itself isn't simulated.
 - **The clip's snap is a weld.** The clip collides as its cap, tongue and tab; its legs flex in
   reality, so they pass through the wall here. Once it is pressed home it is welded to the plate.
+  [`clip_press.py`](clip_press.py) simulates the snap itself, with the legs flexing
+  ([above](#pressing-the-clip-on-and-keeping-it-on)).
 - **The motor collides as a box for its body, cylinders for its boss and pinion, and a block for its
   lead's exit.** What you see is its STEP.
 - **The plate collides as boxes**: 24 merged from a 3 mm height map of its STL, 3 for the slotted
@@ -226,7 +284,7 @@ The changed cell needs two printed fixtures, in [`dfa/tooling/`](dfa/tooling), f
 | Part | Print | Size (mm) | Files | What it does |
 |---|---|---|---|---|
 | Nest | 1, flat | 120 × 160 × 16 | [STL](dfa/tooling/nest.stl), [STEP](dfa/tooling/nest.step) | The same nest as before. The changed plate's longer outer rail passes over its tray, clear of its posts |
-| Clip rack | 1, flat | 48 × 86 × 20 | [STL](dfa/tooling/clip_rack.stl), [STEP](dfa/tooling/clip_rack.step) | Four clips upright, 20 mm apart, each on a rib narrower than its barbs, with a post under each end of its cap, either side of its plug. The fingers take a clip by its tab |
+| Clip rack | 1, flat | 48 × 94 × 20 | [STL](dfa/tooling/clip_rack.stl), [STEP](dfa/tooling/clip_rack.step) | Four clips upright, 24 mm apart, each on a rib narrower than its barbs, with a post under each end of its cap, either side of its plug. The fingers take a clip by its tab, opening only 10 mm round it so they clear the next clip |
 
 ![The changed cell's printed fixtures, on their own and in use](dfa/tooling/tooling_sheet.png)
 
@@ -343,6 +401,7 @@ These numbers come from the model, so check them on the real arm before laying o
 pip install mujoco pillow numpy cadquery    # CadQuery tessellates the camera mount and the motor, once
 sudo apt-get install -y libegl1 libegl-mesa0 gifsicle fonts-dejavu-core   # headless Linux
 MUJOCO_GL=egl python doser_dfa.py           # dfa/: the changed plate, the clip, checks.json, the figure
+MUJOCO_GL=egl python clip_press.py          # dfa/: the clip check's GIF, chart and clip_press.json (1 min)
 MUJOCO_GL=egl python animate_station.py --out station_concept.gif --stability-check stability_check.gif
 MUJOCO_GL=egl python animate_station.py --design current --out station_concept_screws.gif --tip-check tipping_check.gif
 MUJOCO_GL=egl python animate_station.py --no-compare --preview 0,100,200   # PNG stills only

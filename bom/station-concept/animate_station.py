@@ -355,7 +355,10 @@ RAIL_BOXES = [
     (-0.0239, M_X1, WALL["y1"], 0.059, 0.006, RAIL_TOP),                   # inner rail, ends before the
 ]                                                                          # rear C-clip's foot (y 60.9)
 CLIP_T, CLIP_BAR, CLIP_BARB = 0.0012, 0.003, 0.0007   # leg thickness, cap thickness, barb depth
+BARB_RISE = 0.0008                            # the barb's sloped underside rises this much to its tip
 CHANNEL = 0.0014                              # recess for each leg in the wall's outer faces
+CHANNEL_END = WALL["y1"] - 0.001              # the channels and grooves stop 1 mm short of the wall's back
+LEG_Y1 = CHANNEL_END - 0.0001                 # face, so the legs (0.1 mm short of that) can't slide back
 LEG_BOT = WALL["z1"] - 0.014                  # 14 mm legs
 GROOVE = (LEG_BOT - 0.0001, LEG_BOT + 0.0017, 0.0009)   # catch for the barb: z0, z1, depth past the channel
 BARB_PLAY = GROOVE[1] - (LEG_BOT + 0.0015)    # how far the clip can lift before its barbs catch: 0.2 mm
@@ -367,11 +370,11 @@ CLIP_PARTS = {   # plate frame, where the clip sits once it has snapped on
     "cap": (WALL["x0"], WALL["x1"], WALL["y0"], WALL["y1"], WALL["z1"], _CAP),
     "tongue": (M_X0 + 0.001, M_X1 - 0.001, WALL["y1"], WALL["y1"] + 0.010, CLIP_TOP, _CAP),
     "tab": (BORE[0] - 0.004, BORE[0] + 0.004, WALL["y0"], WALL["y1"], _CAP, _CAP + TAB_H),
-    "leg_o": (WALL["x0"] + 0.0001, WALL["x0"] + 0.0001 + CLIP_T, WALL["y0"], WALL["y1"], LEG_BOT, WALL["z1"]),
-    "leg_i": (WALL["x1"] - 0.0001 - CLIP_T, WALL["x1"] - 0.0001, WALL["y0"], WALL["y1"], LEG_BOT, WALL["z1"]),
-    "barb_o": (WALL["x0"] + 0.0001 + CLIP_T, WALL["x0"] + 0.0001 + CLIP_T + CLIP_BARB, WALL["y0"], WALL["y1"],
+    "leg_o": (WALL["x0"] + 0.0001, WALL["x0"] + 0.0001 + CLIP_T, WALL["y0"], LEG_Y1, LEG_BOT, WALL["z1"]),
+    "leg_i": (WALL["x1"] - 0.0001 - CLIP_T, WALL["x1"] - 0.0001, WALL["y0"], LEG_Y1, LEG_BOT, WALL["z1"]),
+    "barb_o": (WALL["x0"] + 0.0001 + CLIP_T, WALL["x0"] + 0.0001 + CLIP_T + CLIP_BARB, WALL["y0"], LEG_Y1,
                LEG_BOT, LEG_BOT + 0.0015),
-    "barb_i": (WALL["x1"] - 0.0001 - CLIP_T - CLIP_BARB, WALL["x1"] - 0.0001 - CLIP_T, WALL["y0"], WALL["y1"],
+    "barb_i": (WALL["x1"] - 0.0001 - CLIP_T - CLIP_BARB, WALL["x1"] - 0.0001 - CLIP_T, WALL["y0"], LEG_Y1,
                LEG_BOT, LEG_BOT + 0.0015),
 }
 CLIP_RGBA = "0.18 0.42 0.85 1"               # PETG
@@ -379,7 +382,8 @@ CLIP_COLLIDE = ("cap", "tongue", "tab")      # the legs and barbs flex in realit
 CLIP_BOXES = {k: (b[0] - CLIP_ORIGIN[0], b[1] - CLIP_ORIGIN[0], b[2] - CLIP_ORIGIN[1], b[3] - CLIP_ORIGIN[1],
                   b[4] - CLIP_ORIGIN[2], b[5] - CLIP_ORIGIN[2]) for k, b in CLIP_PARTS.items()}
 CLIP_RACK_H = 0.020                           # clip origins above the bench, in the rack: legs 2 mm clear
-CLIP_PITCH = 0.020
+CLIP_PITCH = 0.024                            # the fingers, open 10 mm on the 6 mm tab, clear the next
+                                              # clip's tongue by 1 mm in plan as well as 1 mm above it
 # The cell for the changed plate. The slot takes the middle of the wall, so the arm holds the plate by
 # the wall's +x arm; the motor (pinion on) by its sides, high enough to clear the outer rail's lip; the
 # clip by its tab. Its rack stands where the saddles were, each clip on a rib narrower than its barbs
@@ -388,9 +392,9 @@ WALL_GRASP_DFA = np.array([-0.0174, 0.0292, 0.046])
 MG_DFA = 0.0115         # tcp above the motor's axis: fingertips 1.7 mm over the lip
 CLIP_TCP = 0.024        # tcp above the clip's origin: fingertips 1 mm over its cap
 CLIP_RACK = np.array([0.31, -0.145])
-CLIP_SLOTS = [np.array([0.0, 0.022 - CLIP_PITCH * k, CLIP_RACK_H]) for k in range(4)]   # rack frame; 0 is picked
+CLIP_SLOTS = [np.array([0.0, 0.024 - CLIP_PITCH * k, CLIP_RACK_H]) for k in range(4)]   # rack frame; 0 is picked
 _RIB = 0.0156                                 # 0.4 mm inside the barbs' tips
-CLIP_RACK_BOXES = [(-0.024, 0.024, -0.046, 0.040, 0.0, JIG_H)] + [b for c in CLIP_SLOTS for b in (
+CLIP_RACK_BOXES = [(-0.024, 0.024, -0.054, 0.040, 0.0, JIG_H)] + [b for c in CLIP_SLOTS for b in (
     (-_RIB, _RIB, c[1] - 0.003, c[1] + 0.003, JIG_H, CLIP_RACK_H - 0.0043),
     (-_RIB, -0.0133, c[1] - 0.003, c[1] + 0.003, CLIP_RACK_H - 0.0043, CLIP_RACK_H),
     (0.0133, _RIB, c[1] - 0.003, c[1] + 0.003, CLIP_RACK_H - 0.0043, CLIP_RACK_H))]
@@ -1411,7 +1415,7 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     pp, _ = sim.body_pose("plate")
     seat_c = pp + CLIP_ORIGIN + np.array([0, 0, 0.0002])
     Rg = sim.choose_grasp("clip", cg, topdown(math.pi / 2), [(seat_c, np.eye(3))])
-    sim.grip(0.016, 0.2)
+    sim.grip(0.010, 0.2)
     sim.go(at(cg, Z_SAFE), Rg, 1.4, flip=False)
     sim.line(cg, None, 0.5)
     sim.grasp("clip", 0.006)
@@ -1420,12 +1424,13 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     c_fix, Rc = sim.tcp_for("clip", seat_c, np.eye(3))
     sim.go(at(c_fix, Z_SAFE), Rc, 1.4, flip=False)
     sim.line(c_fix + np.array([0, 0, 0.0145]), None, 0.5)   # barbs at the wall's top corners
-    sim.ui["caption"] = "Pressed down about 4 N: its legs spread 0.6 mm over the wall and snap into its grooves"
+    # clip_press.py: 4.6 N at the peak in PETG (3.2 to 6.9 N for friction 0.2 to 0.5)
+    sim.ui["caption"] = "Pressed down about 5 N: its legs spread 0.6 mm over the wall and snap into its grooves"
     sim.line(c_fix, None, 1.1)
     sim._weld("snap", "plate", "clip", True)
     sim.ui["snap"] = True
     sim.hold(0.4)
-    sim.release(0.016, 0.3)
+    sim.release(0.010, 0.3)
     sim.line(at(c_fix, Z_SAFE), None, 0.5)
     sim.ui["snap"] = False
 
@@ -1795,9 +1800,11 @@ def check_model(model_dir: pathlib.Path, clip: bool, o: np.ndarray, Rp: np.ndarr
 def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 330, fps: int = 20) -> dict:
     """The motor in the changed plate's cradle after the arm lets go, the plate held as the doser holds
     it: with no clip, level; with no clip and the auger gear's worst load on the pinion (the motor's
-    holding torque: 10 N up and 3.6 N away from the gear, at the teeth, only while they still mesh);
-    and with the clip on, the same load, and the doser tilted 30 degrees, motor end down, so the motor
-    leans on its stop."""
+    holding torque: 10 N up and 3.6 N away from the gear, at the teeth); and with the clip on, the same
+    load, and the doser tilted 30 degrees, motor end down, so the motor leans on its stop.
+    The load stays on while the teeth still mesh: it fades out as the gears' centre distance grows from
+    1.25 mm to 2 mm, module 1's working depth. Rising alone doesn't unmesh them: with the line of
+    centres level, the pinion just rolls up round the gear."""
     cases = [("No clip, level", False, False, 0.0),
              ("No clip, gear load on the pinion", False, True, 0.0),
              ("Clip on, gear load, tilted 30°", True, True, TILT)]
@@ -1816,11 +1823,14 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
         r = mujoco.Renderer(m, H, W)
         imgs, worst = [], [0.0, 0.0]
         sub = int(round(1 / fps / m.opt.timestep))
+        pin_c = np.array([BORE[0], mesh_pt[1], BORE[1]]) - MOTOR_IN_PLATE       # the pinion's centre, motor frame
+        c_seat = d.xpos[b] + R_seat @ pin_c
         for i in range(int(2.5 * fps)):
             for _ in range(sub):
                 pt = d.xpos[b] + d.xmat[b].reshape(3, 3) @ (mesh_pt - MOTOR_IN_PLATE)
-                lift = float((Rp.T @ (d.xpos[b] - p_seat))[2])
-                mesh = min(1.0, max(0.0, (2.25e-3 - lift) / 0.75e-3))     # teeth 2.25 mm deep
+                dc = Rp.T @ (d.xpos[b] + d.xmat[b].reshape(3, 3) @ pin_c - c_seat)
+                apart = math.hypot(abs(BORE[0]) - dc[0], dc[2]) - abs(BORE[0])   # centre distance grown by
+                mesh = min(1.0, max(0.0, (2.0e-3 - apart) / 0.75e-3))
                 s_ = min(1.0, max(0.0, (d.time - 0.3) / 0.4)) if load else 0.0
                 F = Rp @ np.array([-GEAR_FR, 0, GEAR_FT]) * s_ * mesh
                 d.xfrc_applied[b, :3] = F
@@ -1841,11 +1851,15 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
                           "moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in dp],
                           "turned_deg": round(ang, 2), "worst_moved_mm": round(worst[0], 2),
                           "worst_turned_deg": round(worst[1], 2)}
-        up, slide = 1000 * float(pin[2]), 1000 * float(dp[1])
-        verdict = ("stays on its rails" if not load else
-                   f"pinion's teeth up {up:.1f} mm: out of mesh" if up > 1.0 else
-                   f"slid {slide:.1f} mm to its stop, teeth up {up:.2f} mm: in mesh")
-        results[title]["verdict"] = verdict
+        up, slide, moved = 1000 * float(pin[2]), 1000 * float(dp[1]), 1000 * float(np.linalg.norm(dp))
+        apart = results[title]["centre_distance_change_mm"]
+        if not load:
+            verdict, ok = ("stays on its rails", True) if moved < 0.2 else (f"moved {moved:.1f} mm", False)
+        elif apart > 1.25 or up > 2.0:      # the load had begun to fade: little of the teeth's 2 mm left
+            verdict, ok = f"pinion climbs {up:.1f} mm round the gear: teeth skip", False
+        else:
+            verdict, ok = (f"slid {slide:.1f} mm to its stop, " if slide > 0.3 else "") + f"teeth up {up:.2f} mm: in mesh", True
+        results[title]["verdict"], results[title]["ok"] = verdict, ok
         panels.append((title, imgs, cp, cR, m.vis.global_.fovy, Rp))
     font = ImageFont.truetype(FONT_B, 16)
     font2 = ImageFont.truetype(FONT, 13)
@@ -1880,8 +1894,7 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
             dr.rounded_rectangle((6, H - 30, 6 + dr.textlength(t, font=font2) + 12, H - 6), radius=5, fill=(255, 255, 255))
             dr.text((12, H - 26), t, font=font2, fill=(25, 28, 33))
             if i >= fps:
-                v = results[title]["verdict"]
-                ok = "out of mesh" not in v
+                v, ok = results[title]["verdict"], results[title]["ok"]
                 dr.rounded_rectangle((6, H - 58, 6 + dr.textlength(v, font=font3) + 12, H - 35), radius=5,
                                      fill=(0, 130, 70) if ok else (190, 40, 30))
                 dr.text((12, H - 55), v, font=font3, fill=(255, 255, 255))

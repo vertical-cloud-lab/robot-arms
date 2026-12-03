@@ -103,13 +103,14 @@ def plate_dfa(p: cq.Workplane) -> cq.Workplane:
                  .extrude((ext[1] - ext[0]) * MM).translate((ext[0] * MM, 0, 0)))
     for r_ in rails:
         p = p.union(r_)
-    # 3: a channel and a groove for each of the clip's legs
+    # 3: a channel and a groove for each of the clip's legs, closed 1 mm short of the wall's back face
+    # so the clip can't slide back off the wall towards the motor
     z0g, z1g, dg = st.GROOVE
     for x_face, s in ((w["x0"], 1), (w["x1"], -1)):
         xc = sorted((x_face - s * 0.001, x_face + s * st.CHANNEL))
-        p = p.cut(box((xc[0], xc[1], y0, y1, st.LEG_BOT - 0.0003, w["z1"] + 0.001)))
+        p = p.cut(box((xc[0], xc[1], y0, st.CHANNEL_END, st.LEG_BOT - 0.0003, w["z1"] + 0.001)))
         xg = sorted((x_face + s * st.CHANNEL - s * 0.0001, x_face + s * (st.CHANNEL + dg)))
-        p = p.cut(box((xg[0], xg[1], y0, y1, z0g, z1g)))
+        p = p.cut(box((xg[0], xg[1], y0, st.CHANNEL_END, z0g, z1g)))
     return p
 
 
@@ -124,7 +125,7 @@ def clip_solid() -> cq.Workplane:
     for barb, s in (("barb_o", 1), ("barb_i", -1)):
         x0, x1, y0, y1, z0, z1 = P[barb]
         xa, xb = (x0, x1) if s > 0 else (x1, x0)          # xa on the leg, xb at the tip
-        c = c.union(xz_prism([(xa, z0), (xb, z0 + 0.0008), (xb, z1), (xa, z1)], y0, y1))
+        c = c.union(xz_prism([(xa, z0), (xb, z0 + st.BARB_RISE), (xb, z1), (xa, z1)], y0, y1))
     return c
 
 
@@ -217,7 +218,11 @@ def checks(orig, dfa, clip, motor) -> dict:
         "motor's way in from above, original plate (mm3)": {k: overlap(v, orig) for k, v in ways.items()},
         "pinion's way down vs tap-collar base, 60 x 18 x 21 estimate (mm3)": overlap(ways["pinion"], collar_base),
         "pinion to tap-collar base, along y (mm)": round(pin.val().BoundingBox().ymin - (1.23 + 9.0), 2),
-        "motor lift before the tongue stops it (mm)": round((st.CLIP_TOP - st.M_TOP) * MM, 2),
+        "tongue over the motor, clip pressed home (mm)": round((st.CLIP_TOP - st.M_TOP) * MM, 2),
+        "motor lift before the tongue stops it, clip at the top of its barbs' play (mm)":
+            round((st.CLIP_TOP - st.M_TOP + st.BARB_PLAY) * MM, 2),
+        "clip's play toward the motor, legs to the channels' closed ends (mm)":
+            round((st.CHANNEL_END - st.LEG_Y1) * MM, 2),
         "motor's play along its axis, wall to stop (mm)": round((st.STOP_Y - st.WALL["y1"] - st.MOTOR_L) * MM, 2),
         "boss engagement left at full play (mm)": round((st.BOSS_L - (st.STOP_Y - st.WALL["y1"] - st.MOTOR_L)) * MM, 2),
         "auger tube to clip's inner leg (mm)": round(-12.5 - (st.CLIP_PARTS["leg_i"][1]) * MM, 2),
@@ -229,15 +234,19 @@ def checks(orig, dfa, clip, motor) -> dict:
 
 
 def leg_numbers() -> dict:
-    """The clip's legs as cantilevers: force to spread them over the barbs, and peak strain."""
-    E = 3500.0                                  # MPa, PLA
+    """The clip's legs as PETG cantilevers: the force to spread each one over the wall, and the peak
+    strain at its root. The wall pushes where the barb is, 12.85 mm down the 14 mm leg, not at its end."""
+    E = 2000.0                                  # MPa, PETG
     L = (st.WALL["z1"] - st.LEG_BOT) * MM
-    t, b = st.CLIP_T * MM, (st.WALL["y1"] - st.WALL["y0"]) * MM
+    barb_h = st.CLIP_PARTS["barb_o"][5] - st.CLIP_PARTS["barb_o"][4]
+    a = L - (st.BARB_RISE + barb_h) / 2 * MM    # root to the middle of the barb's working faces
+    t, b = st.CLIP_T * MM, (st.LEG_Y1 - st.WALL["y0"]) * MM
     d = st.CLIP_BARB * MM - (st.CHANNEL - st.CLIP_T - 0.0001) * MM   # how far each leg spreads
-    k = 3 * E * (b * t ** 3 / 12) / L ** 3
-    return {"leg length (mm)": round(L, 1), "leg thickness (mm)": t, "spread per leg (mm)": round(d, 2),
-            "force to spread each leg (N)": round(k * d, 1),
-            "peak strain in the leg (%)": round(100 * 1.5 * t * d / L ** 2, 2)}
+    k = 3 * E * (b * t ** 3 / 12) / a ** 3
+    return {"leg length, thickness, width (mm)": [round(L, 1), t, round(b, 2)],
+            "spread per leg (mm)": round(d, 2),
+            "force to spread each leg, PETG (N)": round(k * d, 2),
+            "peak strain in the leg (%)": round(100 * 1.5 * t * d / a ** 2, 2)}
 
 
 # ----------------------------------------------------------------------------- figure
@@ -258,7 +267,7 @@ def render_compare(meshes: dict[str, pathlib.Path], out: pathlib.Path, W: int = 
     """Three panels from the same viewpoint: the plate as it is (4 screws through the wall), the changed
     plate with its motor and clip, and how the changed parts go in (two moves, both straight down)."""
     col = {"plate": "0.93 0.45 0.12 1", "clip": st.CLIP_RGBA, "pinion": "0.80 0.62 0.16 1",
-           "gear44": "0.86 0.86 0.84 1", "screw": "0.10 0.10 0.11 1"}
+           "screw": "0.10 0.10 0.11 1"}
     panels = [("now", 0.0, 0.0, 0.0), ("changed", 0.6, 0.0, 0.0), ("exploded", 1.2, 0.032, 0.064)]
     assets = [f'<mesh name="{n}" file="{p_}" scale="0.001 0.001 0.001"/>' for n, p_ in meshes.items() if n != "motor"]
     assets += [f'<mesh name="{n}" file="{meshes["motor"] / (n + ".stl")}"/>' for n in list(st.MOTOR_MESHES) + ["pinion"]]
@@ -401,11 +410,8 @@ def main() -> None:
         tmp = cache / "dfa-figure"
         tmp.mkdir(exist_ok=True)
         stl_of(orig, tmp / "plate_cur.stl")
-        g = gear(44, 1.0, 8, 5.0).rotate((0, 0, 0), (1, 0, 0), -90).translate((0, 11.3, st.BORE[1] * MM))
-        stl_of(g, tmp / "gear44.stl")
         meshes = {"plate_dfa": OUT / "mounting-plate-dfa.stl", "clip": OUT / "motor-clip.stl",
-                  "plate_cur": tmp / "plate_cur.stl", "gear44": tmp / "gear44.stl",
-                  "motor": st.fetch_assets() / "assets"}
+                  "plate_cur": tmp / "plate_cur.stl", "motor": st.fetch_assets() / "assets"}
         render_compare(meshes, OUT / "plate_before_after.png")
 
 

@@ -1,0 +1,149 @@
+{
+ "press, PETG, friction 0.2": {
+  "first touch, height over seated (mm)": 13.86,
+  "peak press (N)": 3.23,
+  "peak at height (mm)": 13.29,
+  "drag down the channels (N)": 0.6,
+  "barbs' spread while dragging (mm)": 0.615,
+  "snaps in at height (mm)": 0.19,
+  "hand estimate": {
+   "spread force per leg (N)": 1.2,
+   "peak press (N)": 3.12,
+   "drag (N)": 0.48
+  }
+ },
+ "press, PETG, friction 0.35": {
+  "first touch, height over seated (mm)": 13.86,
+  "peak press (N)": 4.61,
+  "peak at height (mm)": 13.28,
+  "drag down the channels (N)": 1.01,
+  "barbs' spread while dragging (mm)": 0.615,
+  "snaps in at height (mm)": 0.191,
+  "pull: most force (N)": 60.0,
+  "pull: let go": false,
+  "pull: lift while holding (mm)": 0.221,
+  "pull: barbs' spread at the most force (mm)": 0.31,
+  "hand estimate": {
+   "spread force per leg (N)": 1.2,
+   "peak press (N)": 4.23,
+   "drag (N)": 0.84
+  }
+ },
+ "press, PETG, friction 0.5": {
+  "first touch, height over seated (mm)": 13.87,
+  "peak press (N)": 6.93,
+  "peak at height (mm)": 13.29,
+  "drag down the channels (N)": 1.42,
+  "barbs' spread while dragging (mm)": 0.615,
+  "snaps in at height (mm)": 0.191,
+  "hand estimate": {
+   "spread force per leg (N)": 1.2,
+   "peak press (N)": 5.85,
+   "drag (N)": 1.2
+  }
+ },
+ "press, PLA, friction 0.2": {
+  "first touch, height over seated (mm)": 13.87,
+  "peak press (N)": 5.63,
+  "peak at height (mm)": 13.28,
+  "drag down the channels (N)": 1.08,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.181,
+  "hand estimate": {
+   "spread force per leg (N)": 2.1,
+   "peak press (N)": 5.46,
+   "drag (N)": 0.84
+  }
+ },
+ "press, PLA, friction 0.35": {
+  "first touch, height over seated (mm)": 13.87,
+  "peak press (N)": 8.02,
+  "peak at height (mm)": 13.28,
+  "drag down the channels (N)": 1.78,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.185,
+  "hand estimate": {
+   "spread force per leg (N)": 2.1,
+   "peak press (N)": 7.4,
+   "drag (N)": 1.47
+  }
+ },
+ "press, PLA, friction 0.5": {
+  "first touch, height over seated (mm)": 13.88,
+  "peak press (N)": 11.93,
+  "peak at height (mm)": 13.28,
+  "drag down the channels (N)": 2.51,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.188,
+  "hand estimate": {
+   "spread force per leg (N)": 2.1,
+   "peak press (N)": 10.24,
+   "drag (N)": 2.1
+  }
+ },
+ "pull, PETG, no friction": {
+  "pull: most force (N)": 24.3,
+  "pull: let go": true,
+  "pull: lift while holding (mm)": 0.978,
+  "pull: barbs' spread at the most force (mm)": 0.615
+ },
+ "gear load, tilted 30 deg, PETG, friction 0.35": {
+  "motor's front edge rose (mm)": 0.311,
+  "clip rose (mm)": 0.191,
+  "clip pitched (deg)": 0.35,
+  "barbs' most spread (mm)": 0.047,
+  "load on the tongue (N)": 12.21,
+  "load on the barbs (N)": 13.22
+ },
+ "gear load, tilted 30 deg, PETG, friction 0.0": {
+  "motor's front edge rose (mm)": 0.325,
+  "clip rose (mm)": 0.202,
+  "clip pitched (deg)": 0.42,
+  "barbs' most spread (mm)": 0.241,
+  "load on the tongue (N)": 13.23,
+  "load on the barbs (N)": 13.98
+ },
+ "tilted 30 deg, motor idle, channels open, friction 0.2": {
+  "slid toward the motor (mm)": null,
+  "off the wall after (s)": 0.08
+ },
+ "tilted 30 deg, motor idle, channels open, friction 0.35": {
+  "slid toward the motor (mm)": null,
+  "off the wall after (s)": 0.08
+ },
+ "tilted 30 deg, motor idle, channels open, friction 0.5": {
+  "slid toward the motor (mm)": null,
+  "off the wall after (s)": 0.14
+ },
+ "tilted 30 deg, motor idle, channels closed, friction 0.2": {
+  "slid toward the motor (mm)": 0.1,
+  "off the wall after (s)": null
+ },
+ "tilted 30 deg, motor idle, channels closed, friction 0.35": {
+  "slid toward the motor (mm)": 0.1,
+  "off the wall after (s)": null
+ },
+ "tilted 30 deg, motor idle, channels closed, friction 0.5": {
+  "slid toward the motor (mm)": 0.1,
+  "off the wall after (s)": null
+ },
+ "model": {
+  "leg": "rigid bar on a sprung hinge at its root, k = 3EI/a with a = 12.85 mm to the barb",
+  "leg size (mm)": [
+   14.0,
+   1.2,
+   4.9
+  ],
+  "hinge stiffness, PETG (N m/rad)": 0.3295,
+  "barb spread to clear the wall (mm)": 0.6,
+  "barb slope (deg from horizontal)": 48.8,
+  "barb tip radius (mm)": 0.15,
+  "Young's modulus (GPa)": {
+   "PETG": 2.0,
+   "PLA": 3.5
+  },
+  "timestep (s)": 1e-05,
+  "press speed (mm/s)": 10.0,
+  "servo stiffness (N/mm)": 20.0
+ }
+}

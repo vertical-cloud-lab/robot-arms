@@ -153,7 +153,7 @@ PARTS = {
 PARTS_DFA = {
     "nest": PARTS["nest"],
     "clip_rack": dict(build=clip_rack, n=1, rgba=(0.38, 0.40, 0.44), title="Clip rack", print="Flat, as shown.",
-                      does="Keeps four motor clips upright, the way up they go on, 20 mm apart: each "
+                      does=f"Keeps four motor clips upright, the way up they go on, {st.CLIP_PITCH * 1000:.0f} mm apart: each "
                            "sits on a rib narrower than its barbs, with a post under each end of its "
                            "cap, either side of its plug. The fingers take a clip by its tab. The ribs "
                            "are drawn yellow, as in the animation."),

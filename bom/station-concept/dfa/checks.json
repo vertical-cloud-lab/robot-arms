@@ -22,19 +22,24 @@
  },
  "pinion's way down vs tap-collar base, 60 x 18 x 21 estimate (mm3)": 0.0,
  "pinion to tap-collar base, along y (mm)": 2.0,
- "motor lift before the tongue stops it (mm)": 0.1,
+ "tongue over the motor, clip pressed home (mm)": 0.1,
+ "motor lift before the tongue stops it, clip at the top of its barbs' play (mm)": 0.3,
+ "clip's play toward the motor, legs to the channels' closed ends (mm)": 0.1,
  "motor's play along its axis, wall to stop (mm)": 0.7,
  "boss engagement left at full play (mm)": 0.8,
  "auger tube to clip's inner leg (mm)": 1.6,
  "volume, original plate (cm3)": 91.69,
- "volume, changed plate (cm3)": 98.46,
- "volume, clip (cm3)": 3.81,
+ "volume, changed plate (cm3)": 98.5,
+ "volume, clip (cm3)": 3.77,
  "clip legs": {
-  "leg length (mm)": 14.0,
-  "leg thickness (mm)": 1.2,
+  "leg length, thickness, width (mm)": [
+   14.0,
+   1.2,
+   4.9
+  ],
   "spread per leg (mm)": 0.6,
-  "force to spread each leg (N)": 2.0,
-  "peak strain in the leg (%)": 0.55
+  "force to spread each leg, PETG (N)": 1.2,
+  "peak strain in the leg (%)": 0.65
  },
- "plastic added to the plate, solid (cm3)": 6.77
+ "plastic added to the plate, solid (cm3)": 6.81
 }
