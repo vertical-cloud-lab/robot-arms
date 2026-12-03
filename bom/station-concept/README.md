@@ -230,7 +230,9 @@ What the clip check leaves out:
 
 - **The leg as printed is softer.** The check's leg is solid PETG at 2.0 GPa. Built from the sliced
   G-code, the printed leg is 0.72 as stiff at its barb, so the press peaks at 3.3 N, not 4.6 N, and
-  with no friction at all the gear load spreads the legs 0.40 mm, not 0.25 mm
+  with no friction at all the gear load spreads the legs 0.40 mm, not 0.25 mm. In the let-go map
+  at friction 0.35, the clip as planned rolls off at 2 of the 15 places; with the tongue 0.5 mm
+  behind the wall it still goes on at all 15
   ([the clip as printed](#the-clip-as-printed-in-finite-elements)).
 - **The leg bends along its length.** The model's bar only pivots at its root. Pushed at the barb,
   the two deflect the same, but the real leg's end turns 1.5 times as far (Fa²/2EI against
@@ -604,6 +606,29 @@ the wall test print on a kitchen scale. The data sheet's bending modulus (2.05 G
 is 13 % higher than the tensile one used here, which would put the leg at about 0.81 of the clip
 check's.
 
+**The let-go map with the printed leg.** `as_printed.py --clip-check` also reruns the clip check's
+map of where the fingers can let the clip go (15 places, three frictions on the wall) at 1.43 N/mm,
+both as planned and with the tongue 0.5 mm behind the wall:
+
+![The let-go map with the leg as sliced](fea/clip_window_as_printed.png)
+
+| The clip went on, of 15 places | Friction 0.2 | 0.35 | 0.5 |
+|---|---|---|---|
+| As planned, solid leg (the clip check's map) | 11 | 15 | 7 |
+| As planned, leg as sliced | 12 | 13 | 8 |
+| Tongue 0.5 mm behind the wall, solid leg | 12 | 15 | 15 |
+| Tongue 0.5 mm behind the wall, leg as sliced | 12 | 15 | 15 |
+
+- **As planned, the softer leg loses two places at friction 0.35.** Let go 1.0 mm sideways and
+  0.25 or 0.5 mm toward the pinion, the clip rolls off the wall, as it does from 1.0 mm sideways at
+  friction 0.2. It gains one place at friction 0.2 and one at 0.5 where the solid leg stuck, and
+  where it goes on it takes less force: at most 2.3, 5.0 and 12.3 N, against 3.2, 6.6 and 17.0 N.
+- **With the tongue 0.5 mm behind the wall, the printed leg changes nothing.** The same 42 of 45
+  places go on, the same three roll off at friction 0.2, and the press takes at most 2.3, 4.1 and
+  8.7 N, against 3.2, 5.8 and 12.2 N.
+
+So the printed leg's stiffness is one more reason to try the tongue gap first.
+
 ### Fixing the fixtures to the table
 
 ![The table grid: tiles under the nest, the clip rack, the print tray and the motor bin, with the arm's reach](dfa/tooling/grid/layout.png)
@@ -815,7 +840,7 @@ python bambu_slice.py --install        # Bambu Studio's AppImage (about 190 MB),
 python bambu_slice.py                  # sliced/: every printed part, slicing.json, plate_supports.png
 sudo apt-get install -y calculix-ccx
 python as_printed.py                   # fea/: the clip's leg as sliced, in CalculiX (6 min)
-MUJOCO_GL=egl python as_printed.py --clip-check   # fea/clip_press_as_printed.json (2 min)
+MUJOCO_GL=egl python as_printed.py --clip-check   # fea/clip_press_as_printed.json, clip_window_as_printed.png (5 min)
 ```
 
 `animate_station.py` builds the changed design by default. For the closing card it first runs

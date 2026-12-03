@@ -18,7 +18,7 @@ check assumed) checks the method against the cantilever formula. Writes fea/.
 
     sudo apt-get install calculix-ccx
     python bambu_slice.py && python as_printed.py
-    MUJOCO_GL=egl python as_printed.py --clip-check   # clip_press.py's tests at the FE's stiffness
+    MUJOCO_GL=egl python as_printed.py --clip-check   # clip_press.py's tests and let-go maps at the FE's stiffness
 """
 
 from __future__ import annotations
@@ -370,8 +370,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keep", action="store_true", help="keep the CalculiX files in /tmp")
     ap.add_argument("--clip-check", action="store_true",
-                    help="only rerun clip_press.py's press, pull and gear load at the FE's leg stiffnesses: "
-                         "fea/clip_press_as_printed.json")
+                    help="only rerun clip_press.py's press, pull and gear load at the FE's leg stiffnesses, and "
+                         "its let-go maps at the as-sliced one: fea/clip_press_as_printed.json, "
+                         "fea/clip_window_as_printed.png")
     a = ap.parse_args()
     if a.clip_check:
         res = clip_check()
@@ -574,4 +575,5 @@ if __name__ == "__main__":
         figure(OUT / "as_printed_leg.png")
     else:
         main()
-        figure(OUT / "as_printed_leg.png")
+        if "--clip-check" not in sys.argv:
+            figure(OUT / "as_printed_leg.png")
