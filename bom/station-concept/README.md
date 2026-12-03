@@ -203,6 +203,26 @@ pinion. Prongs that reach 6.5 mm in from each fingertip would hit the motor and 
 same fingers pick those up, though, so they would mean a second pair of fingertips and a tool
 change. That is why the plan doesn't use them yet.
 
+![The same map with the tongue 0.5 mm behind the wall's back face](dfa/clip_gap.png)
+
+A change to the clip alone looks more useful. The press tips the clip a few degrees toward the
+motor, which swings the tongue's lower front edge onto the wall's top, and at friction 0.5 that is
+where it sticks. `clip_press.py --tongue-gap` sets the tongue's front face 0.5 mm behind the wall's
+back face, with the cap reaching back over the gap, and runs the same map
+([`clip_gap.json`](dfa/clip_gap.json)):
+
+- **Friction 0.35:** all 15 still went on, at 2.5 to 5.8 N.
+- **Friction 0.2:** 12 of 15, at 1.8 to 3.2 N: only the three roll-offs from 1.0 mm sideways remain.
+- **Friction 0.5:** every place from centred to 0.5 mm toward the pinion went on, at 3.6 to 9.6 N.
+  But every place toward the motor now stalled 0.3 mm up, at 6 to 12 N. With the tongue off the
+  wall, the clip tips further under the finger, and the tongue reaches the motor before the barbs
+  snap.
+
+So with the gap, aiming 0.25 mm toward the pinion leaves ±0.25 mm along the axis and ±0.5 mm across
+it, and all 18 runs in that region (six places, three frictions) went on. The gap isn't in the plan
+yet. The seated clip would have 0.5 mm of play toward the pinion, and the CAD, the stability check
+and the rest of the clip check haven't been run with it.
+
 What the clip check leaves out:
 
 - **The leg bends along its length.** The model's bar only pivots at its root. Pushed at the barb,
@@ -248,10 +268,10 @@ What the clip check leaves out:
   at friction 0.2 or 0.5 on the wall some of those places fail ([map](#where-the-arm-can-let-go-of-the-clip)).
   Press with a hard, smooth part of the fingers (printed PETG, or PTFE tape), not a rubber pad.
   Measure how closely the arm puts the clip down, with the plate in its nest, and try the let-go
-  on a printed wall and clip before relying on it. If it isn't reliable, two changes to try: a
-  ledge on the clip's pinion side, so that both fingers' ends press it on over its barbs, and
-  printed fingertips with a rib that runs in a groove down each face of the tab, so they stop it
-  rolling.
+  on a printed wall and clip before relying on it. If it isn't reliable, the first change to try is
+  the 0.5 mm gap behind the tongue, aiming 0.25 mm toward the pinion
+  ([above](#where-the-arm-can-let-go-of-the-clip)); for the roll, fingertips with a rib that runs in
+  a wide groove down each face of the tab.
 - **The clip's overhangs.** Printed on its side, the tongue's two ends start as flat corners, 3.1 mm
   long and 3.7 mm wide tapering to 2.2 mm, held along two adjacent sides by the cap and the plug,
   their outer end and lower edge free: cantilevered, not bridged. Their underside is the tongue's
@@ -479,6 +499,7 @@ sudo apt-get install -y libegl1 libegl-mesa0 gifsicle fonts-dejavu-core   # head
 MUJOCO_GL=egl python doser_dfa.py           # dfa/: the changed plate, the clip, the test print, checks.json, the figure
 MUJOCO_GL=egl python clip_press.py          # dfa/: the clip check's GIF, charts and clip_press.json (8 min)
 MUJOCO_GL=egl python clip_press.py --prongs # dfa/clip_prongs.json: plain fingers against pronged fingertips
+MUJOCO_GL=egl python clip_press.py --tongue-gap   # dfa/clip_gap.{json,png}: the map, the tongue 0.5 mm off the wall
 MUJOCO_GL=egl python animate_station.py --out station_concept.gif --stability-check stability_check.gif
 MUJOCO_GL=egl python animate_station.py --design current --out station_concept_screws.gif --tip-check tipping_check.gif
 MUJOCO_GL=egl python animate_station.py --no-compare --preview 0,100,200   # PNG stills only

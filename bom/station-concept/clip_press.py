@@ -80,6 +80,7 @@ CAP_TOP = st.CLIP_PARTS["cap"][5] - Z1   # the clip's top (cap and tongue) over 
 END_GAP = 0.001                          # the fingers' ends over the clip's top as they hold it
 FINGER_T = 0.003                         # the fingers' thickness across the tab
 PRONG_GAP, PRONG_W = 0.0015, 0.0055      # printed fingertips' prongs (not in the plan): clear of the tab, wide
+TONGUE_GAP = 0.0005                      # --tongue-gap (not in the plan): the tongue this far behind the wall
 MU_TIP = 0.35                            # the fingers on the clip: hard and smooth, printed or metal
 OFF = {"toward the motor": (0.0, 0.0005), "toward the pinion": (0.0, -0.0005), "sideways": (0.0010, 0.0)}
 SEATED = 0.0001                          # went on: under this height the barbs have snapped in (at 0.19 mm)
@@ -521,6 +522,15 @@ def let_go_case(args: tuple) -> dict:
             "result": "on" if r["went on"] else ("fell off" if fell else "stuck"),
             "height left (mm)": None if fell else r["height left (mm)"],
             "most press force (N)": r["most press force (N)"], "most turned (deg)": r["most turned (deg)"]}
+
+
+def set_tongue_gap(gap: float) -> None:
+    """Move the tongue's front face `gap` behind the wall's back face, and the cap's back edge with it, so
+    the two stay joined (an option the window map tries; the CAD and the station don't have it)."""
+    for parts, o in ((st.CLIP_PARTS, 0.0), (st.CLIP_BOXES, st.CLIP_ORIGIN[1])):
+        t, c = list(parts["tongue"]), list(parts["cap"])
+        t[2] = c[3] = Y1 - o + gap
+        parts["tongue"], parts["cap"] = tuple(t), tuple(c)
 
 
 def prong_case(args: tuple) -> dict:
@@ -1045,7 +1055,7 @@ def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict, free: dic
     print("wrote", path)
 
 
-def make_window_figure(path: pathlib.Path, wmap: list[dict]) -> None:
+def make_window_figure(path: pathlib.Path, wmap: list[dict], note: str = "") -> None:
     """Where the arm can let go of the clip and it still goes on: one map per friction on the wall."""
     import matplotlib
     matplotlib.use("Agg")
@@ -1063,7 +1073,10 @@ def make_window_figure(path: pathlib.Path, wmap: list[dict]) -> None:
                 a.text(x + 0.07, y, f"{w['most press force (N)']:.1f} N", color=ink, fontsize=9, va="center")
             else:
                 a.plot(x, y, "x" if w["result"] == "stuck" else "v", ms=10, mew=2.5, color=orange)
-                txt = f"{w['height left (mm)']:.1f} mm up" if w["result"] == "stuck" else "rolled off"
+                f = w["most press force (N)"]
+                txt = ((f"{w['height left (mm)']:.1f} mm, {f:.0f} N" if f < PRESS_MAX - 0.5 else
+                        f"{w['height left (mm)']:.1f} mm up")
+                       if w["result"] == "stuck" else "rolled off")
                 a.text(x + 0.07, y, txt, color=ink, fontsize=9, va="center")
         a.set_xlim(-0.15, 1.6)
         a.set_ylim(-0.65, 0.65)
@@ -1076,11 +1089,14 @@ def make_window_figure(path: pathlib.Path, wmap: list[dict]) -> None:
     h = [plt.Line2D([], [], ls="", marker="o", ms=9, color=blue, mec="white", mew=2),
          plt.Line2D([], [], ls="", marker="x", ms=9, mew=2.5, color=orange),
          plt.Line2D([], [], ls="", marker="v", ms=9, color=orange)]
-    fig.legend(h, ["went on (the most press force)", "stuck at the 20 N limit (how far up)", "rolled off the wall"],
-               loc="upper left", bbox_to_anchor=(0.01, 0.925), ncol=3, frameon=False, fontsize=9, labelcolor=ink)
+    top = 0.80 if note else 0.86
+    fig.legend(h, ["went on (the most press force)", f"stuck (how far up; at the {PRESS_MAX:.0f} N limit unless a force "
+                   f"is given)", "rolled off the wall"],
+               loc="upper left", bbox_to_anchor=(0.01, top + 0.065), ncol=3, frameon=False, fontsize=9, labelcolor=ink)
     fig.suptitle(f"Let go between the fingers, eased {1000 * EASE:.1f} mm a side, then pressed on by their ends "
-                 f"(friction {MU_TIP} on the fingers)", x=0.01, y=0.985, ha="left", color=ink, fontweight="bold")
-    fig.tight_layout(rect=(0, 0, 1, 0.86))
+                 f"(friction {MU_TIP} on the fingers){note}", x=0.01, y=0.985, ha="left", color=ink,
+                 fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, top))
     fig.savefig(path, dpi=110, facecolor="white")
     plt.close(fig)
     print("wrote", path)
@@ -1094,6 +1110,8 @@ def main() -> None:
     ap.add_argument("--quick", action="store_true", help="numbers only: no GIF or figure")
     ap.add_argument("--prongs", action="store_true",
                     help="only compare plain fingers with pronged printed fingertips: writes dfa/clip_prongs.json")
+    ap.add_argument("--tongue-gap", action="store_true",
+                    help="only the window map with the tongue 0.5 mm behind the wall: dfa/clip_gap.{json,png}")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     if args.prongs:
@@ -1102,6 +1120,15 @@ def main() -> None:
             print(r)
         (OUT / "clip_prongs.json").write_text(json.dumps(rows, indent=1) + "\n")
         print("wrote", OUT / "clip_prongs.json")
+        return
+    if args.tongue_gap:
+        set_tongue_gap(TONGUE_GAP)
+        wmap = window_map()
+        for w in wmap:
+            print("window", w)
+        (OUT / "clip_gap.json").write_text(json.dumps(wmap, indent=1) + "\n")
+        make_window_figure(OUT / "clip_gap.png", wmap,
+                           f";\nthe tongue {1000 * TONGUE_GAP:.1f} mm behind the wall's back face (not in the plan yet)")
         return
     runs, results = {}, {}
     for mat, E in MATERIALS.items():
