@@ -358,6 +358,7 @@ CLIP_T, CLIP_BAR, CLIP_BARB = 0.0012, 0.003, 0.0007   # leg thickness, cap thick
 CHANNEL = 0.0014                              # recess for each leg in the wall's outer faces
 LEG_BOT = WALL["z1"] - 0.014                  # 14 mm legs
 GROOVE = (LEG_BOT - 0.0001, LEG_BOT + 0.0017, 0.0009)   # catch for the barb: z0, z1, depth past the channel
+BARB_PLAY = GROOVE[1] - (LEG_BOT + 0.0015)    # how far the clip can lift before its barbs catch: 0.2 mm
 CLIP_TOP = M_TOP + 0.0001                     # the tongue's underside, 0.1 mm over the motor
 TAB_H = 0.012
 CLIP_ORIGIN = np.array([BORE[0], (WALL["y0"] + WALL["y1"]) / 2, WALL["z1"]])   # clip frame, in the plate
@@ -1755,7 +1756,8 @@ def free_cam(lookat, pos) -> tuple[mujoco.MjvCamera, np.ndarray, np.ndarray]:
 
 def check_model(model_dir: pathlib.Path, clip: bool, o: np.ndarray, Rp: np.ndarray) -> mujoco.MjModel:
     """A small model for the stability check: the changed plate fixed in space as the doser holds it
-    (through its tilt gears), with the clip as part of it once it has snapped on, and a free motor."""
+    (through its tilt gears), with the clip as part of it once it has snapped on, and a free motor.
+    The clip sits at the top of its barbs' play in their grooves, the worst case for the motor."""
     q = fmt(mat2quat(Rp))
     seat = o + Rp @ (MOTOR_IN_PLATE + np.array([0, 0, 0.0003]))     # released 0.3 mm up, as the arm does
     ixx = MOTOR_MASS / 12 * (MOTOR_L ** 2 + MOTOR_W ** 2)
@@ -1777,7 +1779,7 @@ def check_model(model_dir: pathlib.Path, clip: bool, o: np.ndarray, Rp: np.ndarr
     <body name="plate" pos="{fmt(o)}" quat="{q}">
       <geom type="mesh" mesh="doser_plate" rgba="0.93 0.45 0.12 1" {VIS}/>
       {plate_geoms(FIX, "dfa")}
-      {clip_geoms(FIX, CLIP_ORIGIN) if clip else ""}
+      {clip_geoms(FIX, CLIP_ORIGIN + np.array([0, 0, BARB_PLAY])) if clip else ""}
     </body>
     <body name="motor" pos="{fmt(seat)}" quat="{q}"><freejoint/>
       <inertial pos="0 -0.002 0" mass="{MOTOR_MASS}" diaginertia="{ixx:.3g} {iyy:.3g} {ixx:.3g}"/>
@@ -1830,14 +1832,19 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
             r.update_scene(d, camera=cam)
             imgs.append((Image.fromarray(r.render()), dp, ang, s_ * mesh, pt.copy()))
         r.close()
-        results[title] = {"moved_mm": round(1000 * float(np.linalg.norm(dp)), 2),
+        Rm = d.xmat[b].reshape(3, 3)
+        pin = Rp.T @ (d.xpos[b] + Rm @ (mesh_pt - MOTOR_IN_PLATE) - p_seat - R_seat @ (mesh_pt - MOTOR_IN_PLATE))
+        a32 = abs(BORE[0])                     # the gears' centre distance, 32 mm
+        results[title] = {"pinion_teeth_moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in pin],
+                          "centre_distance_change_mm": round(1000 * (math.hypot(a32 - pin[0], pin[2]) - a32), 3),
+                          "moved_mm": round(1000 * float(np.linalg.norm(dp)), 2),
                           "moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in dp],
                           "turned_deg": round(ang, 2), "worst_moved_mm": round(worst[0], 2),
                           "worst_turned_deg": round(worst[1], 2)}
-        lift, slide = 1000 * float(dp[2]), 1000 * float(dp[1])
+        up, slide = 1000 * float(pin[2]), 1000 * float(dp[1])
         verdict = ("stays on its rails" if not load else
-                   f"front lifts {lift:.1f} mm: out of mesh, teeth jump" if lift > 1.0 else
-                   f"slid {slide:.1f} mm to its stop, lifted {lift:.2f} mm: in mesh")
+                   f"pinion's teeth up {up:.1f} mm: out of mesh" if up > 1.0 else
+                   f"slid {slide:.1f} mm to its stop, teeth up {up:.2f} mm: in mesh")
         results[title]["verdict"] = verdict
         panels.append((title, imgs, cp, cR, m.vis.global_.fovy, Rp))
     font = ImageFont.truetype(FONT_B, 16)
@@ -1874,7 +1881,7 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
             dr.text((12, H - 26), t, font=font2, fill=(25, 28, 33))
             if i >= fps:
                 v = results[title]["verdict"]
-                ok = not v.startswith("front")
+                ok = "out of mesh" not in v
                 dr.rounded_rectangle((6, H - 58, 6 + dr.textlength(v, font=font3) + 12, H - 35), radius=5,
                                      fill=(0, 130, 70) if ok else (190, 40, 30))
                 dr.text((12, H - 55), v, font=font3, fill=(255, 255, 255))
@@ -1882,6 +1889,7 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
         frames.append(canvas)
     frames += [frames[-1]] * fps
     save_gif(frames, out, fps, 30)
+    pathlib.Path(out).with_suffix(".json").write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
     return results
 
 

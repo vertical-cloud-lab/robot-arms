@@ -386,7 +386,7 @@ def main() -> None:
     stl_of(clip, OUT / "motor-clip.stl", 0.02)
     # the clip to print: on its side, the face against the pinion side of the wall on the bed, so
     # the legs flex in the plane of the layers
-    lay = clip.rotate((0, 0, 0), (1, 0, 0), -90)
+    lay = clip.rotate((0, 0, 0), (1, 0, 0), 90)       # +y up: the pinion-side face (y0) on the bed
     bb = lay.val().BoundingBox()
     stl_of(lay.translate((-bb.xmin, -bb.ymin, -bb.zmin)), OUT / "motor-clip-print.stl", 0.02)
 

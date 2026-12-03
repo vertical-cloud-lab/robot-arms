@@ -54,7 +54,7 @@ from the numbers in `animate_station.py`, so the part and the simulation agree. 
 |---|---|
 | [`mounting-plate-dfa.step`](dfa/mounting-plate-dfa.step), [`.stl`](dfa/mounting-plate-dfa.stl) | The changed plate, in the original STEP's frame |
 | [`motor-clip.step`](dfa/motor-clip.step), [`.stl`](dfa/motor-clip.stl) | The clip, where it sits on the plate |
-| [`motor-clip-print.stl`](dfa/motor-clip-print.stl) | The clip on its side, the way it prints: its legs then flex in the plane of the layers |
+| [`motor-clip-print.stl`](dfa/motor-clip-print.stl) | The clip on its side, the way it prints: its pinion-side face on the bed (334 mm²), so its legs flex in the plane of the layers. The only overhangs are the tongue's corners, 2 mm or less |
 | [`checks.json`](dfa/checks.json) | The fit checks below |
 
 ### What changes
@@ -78,9 +78,9 @@ The plate gains 6.8 cm³ of solid (98.5 cm³ against 91.7 cm³, 7 %), and the cl
   the gear, which puts the boss against the slot's outer wall. Vertical play is across the line of
   centres, so 0.1 mm of it changes the centre distance by under 0.001 mm.
 - **What the slot can add is clearance.** At 22.3 mm it lets the boss sit up to 0.15 mm further
-  from the gear than a 22.0 mm bore would, about 0.1 mm more backlash at the teeth. That matters
-  only if the auger reverses. Printed slots come out undersize, so print a test piece and tune
-  `SLOT_W` before the plate.
+  from the gear than a 22.0 mm bore would (0.12 mm under full load in the stability check), about
+  0.1 mm more backlash at the teeth. That matters only if the auger reverses. Printed slots come
+  out undersize, so print a test piece and tune `SLOT_W` before the plate.
 - **The motor can't turn.** Its square body sits between the outer rail's lip and the inner rail.
 - **The tongue takes the gear's lift.** The 11HS18-0674S holds 10 N·cm, so the most the pinion can
   pass is 10 N tangential and 3.6 N separating at its 10 mm pitch radius. Without the clip, that
@@ -111,22 +111,26 @@ in powder-doser's BOM, placed as in the #193 assembly (lead out of the side away
 ![The motor in its cradle: no clip, level; no clip, with the gear's load; clip on, loaded, tilted 30°](stability_check.gif)
 
 [`stability_check.gif`](stability_check.gif) releases the motor in its cradle 0.3 mm up, as the
-arm does, with the plate held as the doser holds it, and runs 2.5 s of physics three times:
+arm does, with the plate held as the doser holds it, and runs 2.5 s of physics three times
+([`stability_check.json`](stability_check.json) has the numbers):
 
-| Case | Motor after 2.5 s | Result |
+| Case | After 2.5 s | Result |
 |---|---|---|
-| No clip, level | moved 0.01 mm | Stays on its rails. No saddle needed |
-| No clip, the gear's worst load on the pinion (10 N up, 3.6 N away from the gear, applied only while the teeth still mesh) | front lifted 2.6 mm, turned 6.7° | Out of mesh: the teeth would jump. This is what the clip is for |
-| Clip on, the same load, the doser tilted 30° with the motor's end down | slid 0.66 mm back to its stop, lifted 0.05 mm, turned 0.3° | Stays in mesh |
+| No clip, level | the motor moved 0.01 mm | Stays on its rails. No saddle needed |
+| No clip, the gear's worst load on the pinion (10 N up, 3.6 N away from the gear, applied only while the teeth still mesh) | the pinion's teeth rose 7.2 mm; the motor turned 6.7° | Out of mesh: the teeth would jump. This is what the clip is for |
+| Clip on, the same load, the doser tilted 30° with the motor's end down | the motor slid 0.7 mm back to its stop; the teeth rose 0.45 mm and moved 0.12 mm away from the gear | Stays in mesh. The rise is across the line of centres, so the centre distance grows by the 0.12 mm only |
 
-The clip counts as part of the plate in this check, as it is once it has snapped on.
+The clip counts as part of the plate in this check, as it is once it has snapped on. It sits
+0.2 mm up, at the top of its barbs' play in their grooves, so the motor's front end has 0.3 mm to
+rise before the tongue stops it.
 
 ### Risks to check on the first printed one
 
 - **Creep.** The clip holds a preload next to a motor that runs warm, so print it in PETG, not PLA.
-- **Buzz.** The motor sits in its cradle with small clearances (0.2 mm at the lip, 0.1 mm under the
-  tongue), so it may rattle at some step rates. If it does, a strip of foam tape under the tongue
-  takes up the gap.
+- **Buzz.** The motor sits in its cradle with small clearances (0.2 mm at the lip, and 0.3 mm under
+  the tongue with the barbs' play), so it may rattle at some step rates. If it does, a strip of foam
+  tape under the tongue takes up the gap; so would lowering `CLIP_TOP` into a slight preload, at the
+  cost of more creep.
 - **The Base.** The outer rail's extension and its stop hang 6.5 mm past the plate's back edge, from
   3.5 mm above the plate's underside. The Base isn't in this model, so check that the plate still
   tilts clear of it.
@@ -152,7 +156,8 @@ The clip counts as part of the plate in this check, as it is once it has snapped
 Every part the arm handles is a free body with mass, friction and contacts: the plate (75 g), the
 NEMA-11 (180 g) and the clip. A part that nothing holds up falls or tips, and a part the arm bumps
 moves. The finished sub-assembly is carried to the outbox by its motor, so the plate hangs on the
-clip's tongue and the rails: nothing welds it to the motor.
+clip's tongue and the rails: nothing welds it to the motor. On the way, the plate swings at most 2°
+and 1.1 mm from its seat on the motor, and settles back to 0.65 mm, the motor's play to its stop.
 
 What is and isn't simulated:
 
