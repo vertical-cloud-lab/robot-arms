@@ -3,7 +3,7 @@
 % references are typed out in IEEE style in sources.tex, so the Works Cited and the
 % Annotated Bibliography print exactly what is written there.
 % Lines starting with "% CHECK:" mark claims to confirm against the original source.
-\documentclass[11pt,letterpaper]{article}
+\documentclass[12pt,letterpaper]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}                 % Times, as in IEEE publications
@@ -25,7 +25,9 @@
 
 % A DOI printed IEEE-style ("doi: 10.xxxx/yyyy") that also links to the article.
 \newcommand{\doi}[1]{doi:~\href{https://doi.org/#1}{\nolinkurl{#1}}}
-\newcommand{\etal}{\emph{et~al.}}
+\newcommand{\etal}{\textit{et~al.}}  % stays italic inside run-in headings
+% Run-in heading, as in the IMRaD guides: bold italic, then an en dash.
+\newcommand{\runin}[1]{\textbf{\textit{#1}}~--}
 
 % Every reference, written once and used both in the Annotated Bibliography and in the
 % Works Cited.
@@ -41,10 +43,19 @@
 \newcommand{\annotated}[3]{\item[{\cite{#1}}] #2\par #3}
 
 \renewcommand{\refname}{Works Cited}
-\titlespacing*{\section}{0pt}{1.6ex plus 0.6ex minus 0.3ex}{0.8ex plus 0.2ex}
-\titlespacing*{\subsection}{0pt}{1.3ex plus 0.5ex minus 0.3ex}{0.5ex plus 0.2ex}
-\setlength{\parskip}{0.3\baselineskip}
-\setlist{itemsep=0.15\baselineskip, topsep=0.25\baselineskip}
+% Headings are followed by one blank line (the \parskip below), like a paragraph.
+\titlespacing*{\section}{0pt}{1.6ex plus 0.6ex minus 0.3ex}{0pt}
+\titlespacing*{\subsection}{0pt}{1.3ex plus 0.5ex minus 0.3ex}{0pt}
+% Paragraphs and lists as in the BYU ME Writing Thread IMRaD guides: left-aligned with no
+% hyphenation, no indent, a blank line between paragraphs, and single-spaced lists with
+% the label at the margin. A list follows its lead-in line with no blank line between
+% (\ifhmode: only when the list continues a paragraph, not right after a heading).
+\AtBeginDocument{\raggedright}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\baselineskip}
+\setlist{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, before={\ifhmode\vspace{-\parskip}\fi}}
+\setlist[itemize,enumerate]{leftmargin=0.25in, labelindent=0pt, labelwidth=0.18in,
+  labelsep=*, align=left}
 
 % Title block, kept compact so the proposal body stays near the assignment's length.
 \newcommand{\proposaltitle}{When Is a Low-Cost Robot Arm Good Enough\\[0.1em]
@@ -61,7 +72,8 @@
   \vspace{0.6em}
   Joshua Spiesman\\
   WRTG 316: Technical Writing, Brigham Young University\\
-  Prepared for Prof.\ Laurence \quad\textbullet\quad \today
+  Prepared for Prof.\ Laurence\\
+  \today
   % CHECK: the instructor's name and title as they should appear.
 \end{center}
 \vspace{0.5em}

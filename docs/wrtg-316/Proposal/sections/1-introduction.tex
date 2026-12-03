@@ -51,19 +51,19 @@ per successful task.
 
 \subsection{Research Questions and Thesis Statement}
 
-\textbf{Main question.} \emph{Which published tests best show whether a robot arm can serve as
+\runin{Main question} \emph{Which published tests best show whether a robot arm can serve as
 an SDL's automated manual manipulator, and how should a low-cost arm's results be compared with
 an industrial arm's?} For my lab, that means: what can we test on our PiPER to show its value
 against an industrial arm doing the same job?
 
-\textbf{Thesis.} \emph{Neither price nor datasheet repeatability can tell a lab whether an arm
+\runin{Thesis} \emph{Neither price nor datasheet repeatability can tell a lab whether an arm
 is good enough for an SDL. A short set of task-level tests can: independently measured
 repeatability, accuracy at each station after recalibrating, each task's tolerance for error,
 success rate over repeated trials with a confidence bound, and cost per successful task. Judged
 by those tests, low-cost arms are good enough for much of the routine transfer work that labs
 now buy industrial arms to do.}
 
-\textbf{Who would disagree.} SDL builders who see industrial precision as the price of
+\runin{Who would disagree} SDL builders who see industrial precision as the price of
 trustworthy data, pointing to failures like those in \cite{wattoo2024}; lab managers who count throughput, since low-cost arms can
 be slower than a person \cite{rupp2022}; researchers who favor special-purpose automation as
 more efficient \cite{tom2024}; and anyone who treats the datasheet value as the accepted basis
@@ -71,21 +71,21 @@ for comparing arms.
 % CHECK: Tom et al. on general-purpose arms being less efficient and harder to parallelize
 % than special-purpose systems.
 
-\textbf{Scope.} The paper is a literature review with no new data. It covers arms that move
+\runin{Scope} The paper is a literature review with no new data. It covers arms that move
 samples and labware between stations in chemistry, materials and biology labs, and it compares
 low-cost arms (about \$2{,}000 and under) with the industrial arms in published SDLs. It leaves
 out mobile bases, single-purpose instruments such as liquid handlers, learning-based control and
 safety certification, and it ends with a list of tests, not test results.
 
-\textbf{Curiosity.} My lab has to decide what to test our PiPER and SO-101 arms against and
+\runin{Curiosity} My lab has to decide what to test our PiPER and SO-101 arms against and
 which arms to buy next, and I could not find a published answer to either question.
 
-\textbf{The larger question.} Can affordable automation democratize self-driving lab research?
+\runin{The larger question} Can affordable automation democratize self-driving lab research?
 Reviews argue that it can \cite{tom2024}, \cite{doloi2025}, but an affordable arm widens access
 only if a lab can show that it does the work. A shared set of tests lets anyone validate an
 affordable arm instead of assuming it is good enough.
 
-\textbf{My questions,} answered where I can:
+\runin{My questions} answered where I can:
 \begin{enumerate}[1.]
   \item \emph{Has anyone written on this exact question?} Not that I found. The closest are
     \cite{harazono2024}, \cite{zhou2025} and \cite{ferraguti2019}.
@@ -105,15 +105,15 @@ affordable arm instead of assuming it is good enough.
 
 \subsection{Research Subject Justification and Purpose}
 
-\textbf{So what?} Without an answer, labs will keep buying expensive arms where cheaper ones
+\runin{So what?} Without an answer, labs will keep buying expensive arms where cheaper ones
 would do, the cost of entering SDL research stays high, useful tests go unused, and labs that do
 buy a low-cost arm have no agreed way to show it can be trusted. The answer is needed now, while
 labs like mine are deciding what to buy.
 
-\textbf{My position.} Low-cost arms can be good enough for much of an SDL's station work, but
+\runin{My position} Low-cost arms can be good enough for much of an SDL's station work, but
 only task-level tests, not a price tag or a datasheet, can show which tasks.
 
-\textbf{Counter-arguments, and my answers.}
+\runin{Counter-arguments, and my answers}
 \begin{enumerate}[1.]
   \item \emph{Low-cost arms are too imprecise or unreliable} \cite{rupp2022},
     \cite{wattoo2024}. These are the failures the tests exist to find. Recalibrating at each
@@ -129,12 +129,12 @@ only task-level tests, not a price tag or a datasheet, can show which tasks.
     \cite{ferraguti2019}.
 \end{enumerate}
 
-\textbf{My perspective.} I am helping build a lab from scratch, where cost per task decides
+\runin{My perspective} I am helping build a lab from scratch, where cost per task decides
 what we buy, a question well-funded labs rarely have to ask. I also know what a small lab owns
 (Raspberry Pi cameras, fiducial markers, a dial indicator and 3D printers), so I can judge which
 published tests such a lab could repeat.
 
-\textbf{The reader's course of action, and my purpose.} The paper is written for robotics
+\runin{The reader's course of action, and my purpose} The paper is written for robotics
 researchers and SDL builders at the undergraduate level. After reading it, they should be able
 to test their own arm for the tasks it will do and know which cheaper arms are worth testing.
 My own purpose is the same: tests to run on our PiPER and SO-101 arms next semester, and
