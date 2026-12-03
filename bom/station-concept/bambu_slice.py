@@ -10,7 +10,7 @@ its own command line, which slices with the same engine and presets as the GUI).
 3. slices each part twice: with the settings it should be printed with, and with tree supports on
    (threshold 30 degrees, anywhere), to ask Studio whether the part needs supports at all,
 4. reads the G-code back: time, grams, grams of support, and the extruded volume of each feature
-   (outer wall, sparse infill, support, ...), and draws the toolpaths with supports in red.
+   (outer wall, sparse infill, support, ...), and draws the toolpaths with supports in orange.
 
 The doser plate is sliced with powder-doser's own settings for it (mounting_plate_one_piece_print.json:
 A1 mini, PLA Basic, 3 walls, 25 % grid infill, tree supports from the bed), and the unchanged plate
