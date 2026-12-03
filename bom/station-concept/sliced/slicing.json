@@ -370,14 +370,14 @@
    "why": "fixture, stock 0.20 mm Standard",
    "overrides": {},
    "file": "clip_rack.gcode.3mf",
-   "model_time": "29m 59s",
-   "total_time": "30m 18s",
-   "prediction_s": 1818.0,
-   "filament_g": 17.56,
+   "model_time": "34m 31s",
+   "total_time": "34m 50s",
+   "prediction_s": 2090.0,
+   "filament_g": 21.11,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 17.56,
+     "used_g": 21.11,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -387,15 +387,15 @@
    "support_z_mm": null,
    "layers": 100,
    "volume_by_feature_mm3": {
-    "Inner wall": 1868.6,
-    "Outer wall": 1851.3,
+    "Inner wall": 2232.7,
+    "Outer wall": 2188.5,
     "Bottom surface": 835.0,
-    "Internal solid infill": 4367.1,
-    "Sparse infill": 2642.2,
-    "Floating vertical shell": 87.3,
-    "Bridge": 1326.4,
-    "Gap infill": 1.7,
-    "Top surface": 882.5
+    "Internal solid infill": 4438.6,
+    "Sparse infill": 4532.6,
+    "Floating vertical shell": 105.9,
+    "Bridge": 1453.3,
+    "Gap infill": 2.4,
+    "Top surface": 896.2
    },
    "studio_warnings": [
     "not_support_traditional_timelapse"
@@ -612,14 +612,14 @@
    "why": "the clip rack on grid feet",
    "overrides": {},
    "file": "clip_rack-on-grid-2x3.gcode.3mf",
-   "model_time": "1h 18m 28s",
-   "total_time": "1h 18m 47s",
-   "prediction_s": 4727.0,
-   "filament_g": 47.34,
+   "model_time": "1h 23m 15s",
+   "total_time": "1h 23m 34s",
+   "prediction_s": 5014.0,
+   "filament_g": 50.98,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 47.34,
+     "used_g": 50.98,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -629,16 +629,16 @@
    "support_z_mm": null,
    "layers": 139,
    "volume_by_feature_mm3": {
-    "Inner wall": 4574.0,
-    "Outer wall": 4350.8,
-    "Gap infill": 17.2,
+    "Inner wall": 4956.5,
+    "Outer wall": 4705.9,
+    "Gap infill": 17.9,
     "Bottom surface": 1121.1,
-    "Internal solid infill": 10041.3,
-    "Sparse infill": 11572.6,
-    "Bridge": 3537.5,
-    "Floating vertical shell": 219.4,
+    "Internal solid infill": 10083.3,
+    "Sparse infill": 13458.3,
+    "Bridge": 3737.0,
+    "Floating vertical shell": 226.9,
     "Overhang wall": 3.2,
-    "Top surface": 2062.1
+    "Top surface": 2075.8
    },
    "studio_warnings": [
     "not_support_traditional_timelapse"

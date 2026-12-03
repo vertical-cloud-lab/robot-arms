@@ -250,7 +250,6 @@ Z_SAFE = 0.105   # top-down fingertip height for moves; the model can't point do
 Z_LOW = 0.075    # for moves near the edge of the top-down ring
 SCAN_R = 0.33
 AUGERS = np.array([-0.12, 0.57])
-IRON = np.array([0.40, 0.42])
 BOX_R, BOX_TH = 0.37, np.radians([52, 64, 76, 88, 100, 112])
 BOX_NAMES = ["M3 nylon\nlocknuts", "M2.5 x 8\nSHCS", "M3 x 20\nBHCS", "M3 x 14\nSHCS",
              "M5 x 40\nBHCS", "JST-XH 3\npin pairs"]
@@ -726,12 +725,6 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
         for j in range(5):
             add(f'<geom type="mesh" mesh="auger" pos="{ax-0.064+0.032*i} {ay-0.064+0.032*j} 0.02" '
                 f'rgba="0.16 0.16 0.18 1" {VIS}/>')
-    # soldering station and iron, fixed (the arm brings parts to it)
-    ix, iy = IRON
-    add(box((ix, iy, 0.045), (0.055, 0.065, 0.045), "0.15 0.35 0.65 1"))
-    add(box((ix - 0.03, iy - 0.066, 0.06), (0.02, 0.002, 0.012), "0.1 0.1 0.1 1"))
-    add(f'<geom type="cylinder" pos="{ix+0.11} {iy-0.02} 0.06" size="0.022 0.06" rgba="0.55 0.57 0.6 1" {VIS}/>')
-    add(f'<geom type="cylinder" pos="{ix+0.11} {iy-0.02} 0.15" size="0.009 0.05" rgba="0.2 0.2 0.2 1" {VIS}/>')
     statics = "\n    ".join(g)
 
     # free bodies, at their start poses
@@ -1533,7 +1526,6 @@ LABELS = {
     "Screw comb": ((PRESENTER[0], PRESENTER[1] - 0.01, 0.02), (-40, 46), "rm"),
     "Bit ratchet": ((RATCHET_HOLSTER[0], RATCHET_HOLSTER[1], 0.05), (-46, -40), "rm"),
     "Tagged part boxes": ((BOX_R * math.cos(BOX_TH[2]), BOX_R * math.sin(BOX_TH[2]), 0.045), (-20, -70), "md"),
-    "Soldering station (fixed)": ((IRON[0], IRON[1], 0.09), (10, -62), "md"),
     "25 printed augers": ((AUGERS[0] + 0.0, AUGERS[1] - 0.09, 0.27), (-40, -30), "rm"),
 }
 LABELS_DFA = {k: v for k, v in LABELS.items() if k not in ("Printed saddles", "Screw comb", "Bit ratchet")}

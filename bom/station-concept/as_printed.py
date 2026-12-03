@@ -324,7 +324,46 @@ def clip_check() -> dict:
             row[f"gear load, tilted 30 deg, friction {mu}"] = cp.gear_load(E, mu, T_end=2.0)
         print(name, json.dumps(row, default=float)[:600], flush=True)
         out["legs"][name] = row
+    out["let-go maps, the leg as sliced"] = let_go_maps(cp, fe)
     return out
+
+
+def let_go_maps(cp, fe: dict) -> dict:
+    """clip_press.py's let-go map (15 places, three frictions on the wall) with the leg as sliced, as the
+    clip is planned and with the tongue 0.5 mm behind the wall, beside that check's own maps (solid leg)."""
+    import animate_station as st
+    k = fe["as sliced: 3 walls, 100 % infill (sliced/motor-clip)"]["stiffness at the barb (N/mm)"] * 1000
+    E0 = cp.MATERIALS["PETG"]
+    keep = {id(parts): (parts["tongue"], parts["cap"]) for parts in (st.CLIP_PARTS, st.CLIP_BOXES)}
+    solid = {"as planned": json.loads((HERE / "dfa" / "clip_press.json").read_text())["window map"],
+             "tongue 0.5 mm behind the wall": json.loads((HERE / "dfa" / "clip_gap.json").read_text())}
+    maps = {}
+    cp.MATERIALS["PETG"] = clip_check_E(cp, k)            # the forked workers inherit it
+    try:
+        maps["as planned"] = cp.window_map()
+        cp.set_tongue_gap(cp.TONGUE_GAP)
+        maps["tongue 0.5 mm behind the wall"] = cp.window_map()
+    finally:
+        cp.MATERIALS["PETG"] = E0
+        for parts in (st.CLIP_PARTS, st.CLIP_BOXES):
+            parts["tongue"], parts["cap"] = keep[id(parts)]
+
+    def count(wmap):
+        return {f"friction {mu}": {r: sum(1 for c in wmap if c["friction"] == mu and c["result"] == r)
+                                   for r in ("on", "stuck", "fell off")} for mu in cp.WINDOW_MU}
+
+    res = {"leg stiffness at the barb (N/mm)": round(k / 1000, 3)}
+    for name, wmap in maps.items():
+        res[name] = {"as sliced": count(wmap), "clip check's solid leg": count(solid[name]),
+                     "most press force where it went on, as sliced (N)": {
+                         f"friction {mu}": max([c["most press force (N)"] for c in wmap
+                                                if c["friction"] == mu and c["result"] == "on"], default=None)
+                         for mu in cp.WINDOW_MU},
+                     "map": wmap}
+        print("let-go map,", name, res[name]["as sliced"], "solid:", res[name]["clip check's solid leg"], flush=True)
+    cp.make_window_figure(OUT / "clip_window_as_printed.png", maps["as planned"],
+                          f";\nthe leg as sliced ({k / 1000:.2f} N/mm at the barb, from fea/as_printed.json)")
+    return res
 
 
 def main() -> None:

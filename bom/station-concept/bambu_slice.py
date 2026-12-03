@@ -470,7 +470,8 @@ def main() -> None:
         print(json.dumps(results["parts"][j["name"]], indent=1), flush=True)
     (OUT / "slicing.json").write_text(json.dumps(results, indent=1) + "\n")
     print("wrote", OUT / "slicing.json")
-    if all((OUT / f"{n}.gcode.3mf").exists() for n, _ in FIGURE_JOBS):
+    sliced_now = {j["name"] for j in jobs(orig) if not a.only or j["name"] in a.only}
+    if sliced_now & {n for n, _ in FIGURE_JOBS} and all((OUT / f"{n}.gcode.3mf").exists() for n, _ in FIGURE_JOBS):
         support_figure(OUT / "plate_supports.png", FIGURE_JOBS)
 
 

@@ -33,6 +33,8 @@ The closing card compares this with the earlier version of the cell, which screw
 | Printed fixtures | nest, 3 saddles and their rack, ratchet holster and sleeve, screw comb (8 parts) | nest, clip rack (2 parts) |
 | Arm time at the plan's speeds | 195 s, 154 s of it on the screws | 29.7 s |
 
+How each part prints, how the fixtures fix to the table, and why there is no soldering iron in the cell: [Printing it, fixing it to the table, and keeping heat out of the cell](#printing-it-fixing-it-to-the-table-and-keeping-heat-out-of-the-cell).
+
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
 three.
@@ -226,6 +228,10 @@ clip check haven't been run with it.
 
 What the clip check leaves out:
 
+- **The leg as printed is softer.** The check's leg is solid PETG at 2.0 GPa. Built from the sliced
+  G-code, the printed leg is 0.72 as stiff at its barb, so the press peaks at 3.3 N, not 4.6 N, and
+  with no friction at all the gear load spreads the legs 0.40 mm, not 0.25 mm
+  ([the clip as printed](#the-clip-as-printed-in-finite-elements)).
 - **The leg bends along its length.** The model's bar only pivots at its root. Pushed at the barb,
   the two deflect the same, but the real leg's end turns 1.5 times as far (Fa²/2EI against
   Fa²/3EI), and under a moment, as in the pull, it deflects 1.5 times as far too. So the real barb
@@ -269,7 +275,9 @@ What the clip check leaves out:
 - **Estimated neighbours.** The rear C-clip's foot and the tap-collar base are estimated from their
   holes. Fit a motor to a printed plate before the base goes on.
 - **Tolerances.** The slot, the rails' lip and the clip's barbs are designed to the nominal sizes
-  above. Print [`wall-test-print.stl`](dfa/wall-test-print.stl) and a clip first.
+  above. Print [`wall-test-print.stl`](dfa/wall-test-print.stl) and a clip first: their sliced files are
+  [`sliced/wall-test-print.gcode.3mf`](sliced/wall-test-print.gcode.3mf) (PLA, 44 min) and
+  [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) (PETG HF, 13 min).
 - **Placing the clip is the least settled step.** Let go in the open, the clip tips over, so the
   fingers only ease off it, with its legs just over the wall. With friction 0.35 it then goes on
   from up to 1.0 mm sideways and 0.5 mm either way along the motor's axis. But the one finger that
@@ -297,7 +305,7 @@ list every fastened joint in a doser. Besides the stepper:
 
 | Joint | Fasteners per doser | For the arm |
 |---|---|---|
-| C-clips to the plate | 4 × M3 × 20, locknuts under the plate | **Change:** a nut under the plate needs a second hand, so put heat-set inserts in the plate, or use thread-forming screws, with the holes and screw lengths changed to suit. Then every screw goes in and tightens from above. The arm would still turn them with the ratchet, which took 38 s for each short M2.5 here, so a person may stay quicker |
+| C-clips to the plate | 4 × M3 × 20, locknuts under the plate | **Change the nest, not the plate:** a nut under the plate needs a second hand, so let the nest be it. A hex pocket in the nest under each hole holds a locknut while the screw goes in from above, with no heat and no change to the doser ([heat-set inserts and the other options](#heat-set-inserts-and-the-soldering-station)). Thread-forming screws in printed pilot holes are the next simplest, if powder-doser changes the holes. The arm would still turn the screws with the ratchet, which took 38 s for each short M2.5 here, so a person may stay quicker |
 | Tap-collar base | M3 × 25 and M3 × 30, locknuts under the plate | **Change:** print it as part of the one-piece plate, unless it has to come off. It is the collar's hard stop, and the CAD sets its place either way |
 | Tap-collar clamp | M3 × 20 and locknut, on an axis tilted 50° | **Leave it.** It holds the solenoid's collar on the tube, and a looser hold could change the taps |
 | Solenoid to the tap collar | 2 × M3 × 5, from behind the collar's 1 mm flange | **Leave it**, or have a person fit the solenoids to their collars in a batch, as a sub-assembly |
@@ -440,8 +448,10 @@ part touches:
 - **Size the sleeve to the real ratchet** (earlier cell). It fits the model's 12 × 8 mm placeholder
   handle. Measure the handle of the ratchet you buy and change `HANDLE_BOX`, which also updates the
   simulation.
-- **Fix the fixtures down.** The simulation holds the nest and racks still. They have no screw holes
-  yet, so clamp or tape them at the positions in `animate_station.py`'s layout constants.
+- **Fix the fixtures down.** The simulation holds the nest and racks still. On the real table they
+  drop into a printed grid that is screwed to it once, on feet in each cell
+  ([Fixing the fixtures to the table](#fixing-the-fixtures-to-the-table)). The layout constants in
+  `animate_station.py` don't include the grid's 10.75 mm yet.
 - **These parts have not been printed or tried on the arm.** They are first designs taken from the
   model.
 - **Three more fixtures aren't designed yet.** The print tray, the motor bin and the outbox are
@@ -450,6 +460,285 @@ part touches:
 
 The wrist camera mount (PR #10's design, in the model) is the cell's other printed part. It is
 already installed on the arm, so it isn't in `printed/`.
+
+## Printing it, fixing it to the table, and keeping heat out of the cell
+
+### Sliced in Bambu Studio
+
+Every printed part here is sliced by Bambu Studio 2.09.02.62, the Linux AppImage of the GUI, run
+from its own command line: [`bambu_slice.py`](bambu_slice.py). It slices with the same engine and
+Bambu's own system presets (A1 mini or H2D, 0.4 mm nozzle, 0.20 mm Standard, Bambu PLA Basic or
+PETG HF, Textured PEI plate), and it reads the G-code back. The results are in [`sliced/`](sliced):
+a `.gcode.3mf` for each part and [`slicing.json`](sliced/slicing.json) with the time, the grams,
+the supports, and the volume of each feature (walls, infill, supports). Each `.gcode.3mf` marks the
+settings it changes from the stock preset, so Studio's GUI opens it with those changes in place and
+a person can check it and send it with `@claude-print`.
+
+![Bambu Studio's GUI with the changed plate's file open in Preview: 73.70 g with 5.38 g of supports, 2 h 32 min, and its 3 wall loops marked as changed from the stock preset](sliced/studio_preview.png)
+
+Opened in the GUI (here on the runner's virtual display), the changed plate's file shows the same
+73.70 g and 2 h 32 min, with its changed settings marked: the process reads
+`* 0.20mm Standard @BBL A1M` and the wall loops are in orange.
+
+The check: powder-doser's plate, re-sliced with the lab's own settings from its
+[print record](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ceda392b2cdfbc1027f39af57b07fbee4aa6/docs/new-dosers/print-files/mounting_plate_one_piece_print.json)
+(3 walls, 25 % grid, tree supports from the plate only, 30°), gives 68.69 g with 5.61 g of
+supports and 2 h 23.6 min in the G-code's header. The lab's own slice of it, in Studio 2.08, gave
+68.71 g with 5.66 g of supports and 2 h 26.3 min (2 h 23 min in Studio's panel).
+
+| Part | Printer, filament | Settings | Time | Filament | Supports |
+|---|---|---|---|---|---|
+| powder-doser's plate, as it is | A1 mini, PLA | the lab's: 3 walls, 25 % grid, tree supports | 2 h 24 min | 68.7 g | 5.6 g |
+| The changed plate ([`dfa/`](dfa)) | A1 mini, PLA | the same | 2 h 32 min | 73.7 g | 5.4 g |
+| The changed plate | H2D, PLA | the same | 2 h 20 min | 73.6 g | 5.3 g |
+| The changed plate, breakaway supports | H2D, PLA + Support for PLA | the same; the supports' top layers in Support for PLA, no gap | 3 h 28 min | 84.0 g + 4.6 g | 5.0 g |
+| Wall test print | A1 mini, PLA | the lab's, no supports | 44 min | 18.0 g | none |
+| Motor clip | A1 mini, PETG HF | 3 walls, 100 % | 13 min | 5.0 g | none |
+| Motor clip, Studio's stock settings | A1 mini, PETG HF | 2 walls, 15 % grid | 12 min | 2.7 g | none |
+| Nest | A1 mini, PLA | stock | 1 h 4 min | 51.9 g | none |
+| Clip rack | A1 mini, PLA | stock | 35 min | 21.1 g | none |
+| Grid tile, 4 × 4 ([below](#fixing-the-fixtures-to-the-table)) | A1 mini, PLA | stock | 2 h 12 min | 82.7 g | none |
+| Nest on grid feet | A1 mini, PLA | stock | 2 h 16 min | 93.4 g | none |
+| Clip rack on grid feet | A1 mini, PLA | stock | 1 h 23 min | 51.0 g | none |
+| Datum bin | A1 mini, PLA | stock | 18 min | 9.9 g | none |
+
+`slicing.json` also has each part sliced again with tree supports allowed anywhere, to ask Studio
+whether a part needs any: only the plate does. The fixtures on grid feet would get about 1 g under
+the magnet pockets in their feet, which bridge without it.
+
+As sliced, the changed plate is 68.3 g once its supports are off, where the simulation gives it
+75 g ([Physics](#physics)); solid, it would be 122 g. The clip is 4.95 g at 100 % infill, and the
+simulation's 5.1 g.
+
+### Supports, and taking them off
+
+![Each plate's toolpaths from above and from the side, supports in orange](sliced/plate_supports.png)
+
+Only the doser plate needs supports. It prints with its slab flat on the bed and its two gears
+standing up past the slab's end on their links, so the gears' lower teeth and the two hinge knuckles
+hang in the air. With the lab's settings, Studio grows trees to them from the build plate:
+
+- **Under each gear's lower teeth**, up to about 35 mm. The teeth are the gears' working faces, so
+  where a tree touched them, scrape or file off what's left before the gear meshes.
+- **Under the two hinge knuckles**, which start in mid-air 28 mm up, to about 38 mm.
+- **On powder-doser's plate, one more, up into the 22 mm motor bore** (to 46 mm). The changed
+  plate's slot takes the bore's top away, so that tree is gone, and the motor's seat comes off the
+  printer as printed.
+
+**Taking them off is a person's job at the printer, and needs no jig.** The trees touch only the
+gears' lower teeth and the knuckles' undersides, all on the outside of the part, so they snap or
+twist off with fingers or flush cutters when the plate comes off the build plate, before it goes
+to the arm. That also keeps the arm from ever handling a plate with supports on, which would change
+how it sits in its nest. The arm isn't suited to it anyway: a tree needs a twist while the plate is
+held firmly, and the PiPER carries 1.5 kg.
+
+**For clean teeth, print the supports' top layers in Bambu Support for PLA on the H2D.** It
+barely sticks to PLA, so it is printed touching the teeth, with no gap, and still lifts off,
+leaving a smoother tooth than PLA supports do. It costs 1 h 7 min, 10 g of PLA and 4.6 g of Support
+for PLA over PLA alone on the H2D, almost all of it in the prime tower that each nozzle change
+primes. The print uses both of the H2D's nozzles, so by this repo's printing rule both must be 0.2
+or 0.4 mm.
+
+**Could the plate print without supports?** Only with changes to powder-doser's design: the
+knuckles would need something under them, such as a rib down to the slab where the hinge leaves
+room for one, and the gears would have to print lying flat, as separate parts. That is for
+powder-doser to weigh; nothing here changes them.
+
+### The clip as printed, in finite elements
+
+![The clip's leg as sliced, bead by bead; how full of plastic each voxel is; the strain along the leg as it spreads 0.6 mm over the wall; and its stiffness modelled four ways](fea/as_printed_leg.png)
+
+The clip check took each leg as a solid 1.2 mm PETG cantilever with E = 2.0 GPa. A printed leg is
+beads, so [`as_printed.py`](as_printed.py) builds the leg from the sliced G-code instead and solves
+it in CalculiX:
+
+1. Each extruding move becomes a bead: a strip as wide as the move's extruded area over the layer
+   height (the spacing Studio uses), one layer high, with round ends.
+2. The beads are rasterized at 25 µm and averaged into 0.1 × 0.2 mm voxels, one layer high, so each
+   voxel knows how full it is. Walls, gap fill, sparse infill and the gaps between beads are where
+   the G-code puts them.
+3. CalculiX's C3D8I bricks solve the voxels, each with PETG HF's own stiffness scaled by its fill,
+   in the layer and across it (transversely isotropic). The values are from Bambu's data sheet for
+   [PETG HF](https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PETG_HF_Technical_Data_Sheet.pdf):
+   1.81 GPa along the layers and 1.54 GPa across them. They are from printed, annealed bars at
+   100 % infill, so they are an upper bound for a real part.
+
+The cap and tongue are clamped 6 mm in from the leg, and the barb is pushed out. The numbers are in
+[`fea/as_printed.json`](fea/as_printed.json).
+
+| The leg | Stiffness at the barb | Relative to the clip check |
+|---|---|---|
+| Cantilever formula, solid, E = 2.0 GPa (the clip check) | 1.995 N/mm | 1 |
+| FE of the solid CAD, E = 2.0 GPa | 1.76 N/mm | 0.88: the leg's root gives a little, where the formula clamps it |
+| **FE as sliced: 3 walls, 100 % (the print file)** | **1.43 N/mm** | **0.72** |
+| FE as sliced: Studio's stock 2 walls, 15 % grid | 1.38 N/mm | 0.69 |
+
+- **Why 0.72.** The leg is all walls: two outer walls and a line of gap fill, the same with
+  Studio's stock settings, so the infill setting doesn't reach it. The round beads leave gaps
+  between them, so the section is 1.15 mm² per mm of width, not 1.2, and its second moment
+  0.129 mm⁴ per mm, not 0.144 (0.89). PETG HF prints at 1.81 GPa, not 2.0 (0.91). And the leg's
+  root gives the same 0.88 as the solid one's: 0.89 × 0.91 × 0.88 = 0.72.
+- **Stress.** Spreading the leg the 0.6 mm it takes to clear the wall strains it 0.51 % at its root,
+  0.59 % at the most. That is 10.0 MPa along the beads, against PETG HF's 34 MPa (a factor of 3.4),
+  and 3.2 MPa across the layers, against 23 MPa (7). Its elongation at break is 8.6 % along the beads.
+- **More infill hardly helps the leg.** The leg is the same walls either way. 100 % fills the cap
+  that the leg's root is anchored in, which only takes it from 1.38 to 1.43 N/mm.
+
+The clip check rerun with these stiffnesses (`as_printed.py --clip-check`, which runs
+`clip_press.py`'s press, pull and gear load with its leg's hinge set to each stiffness;
+[`fea/clip_press_as_printed.json`](fea/clip_press_as_printed.json)):
+
+| Test | Clip check (2.0 N/mm) | As sliced (1.43 N/mm) |
+|---|---|---|
+| Press, peak, friction 0.2 / 0.35 / 0.5 | 3.2 / 4.6 / 6.9 N | 2.3 / 3.3 / 4.6 N |
+| Drag down the channels, friction 0.35 | 1.0 N | 0.7 N |
+| Pull, friction 0.35 | held at 60 N | held at 60 N |
+| Pull, no friction | let go at 24.3 N | let go at 17.5 N |
+| Gear load, tilted 30°, friction 0.35: the legs' spread | 0.002 mm | 0.003 mm |
+| The same with no friction (0.6 mm lets it go) | 0.25 mm | 0.40 mm |
+
+So the printed clip goes on more easily and still holds wherever there is friction between the
+parts. With none at all, its margin under the gear's worst load is smaller: 0.40 of the 0.6 mm.
+Measure it on a printed clip: push a leg out at its barb with a force gauge, or press a clip onto
+the wall test print on a kitchen scale. The data sheet's bending modulus (2.05 GPa along the layers)
+is 13 % higher than the tensile one used here, which would put the leg at about 0.81 of the clip
+check's.
+
+### Fixing the fixtures to the table
+
+![The table grid: tiles under the nest, the clip rack, the print tray and the motor bin, with the arm's reach](dfa/tooling/grid/layout.png)
+
+The one-time change to the table is a printed grid that every fixture drops into, built by
+[`table_grid.py`](table_grid.py) into [`dfa/tooling/grid/`](dfa/tooling/grid):
+
+- **Tiles screwed to the wooden table.** Each 4 × 4 tile is 168 mm square and 7.65 mm thick. It has
+  a countersunk hole for a 4 mm (#8) wood screw in each corner cell and in a middle cell, five in
+  all. Neighbouring tiles line up on 2 × 12 mm dowel pins, two per shared edge. Nothing has to be
+  drilled to a tolerance and nothing hot is involved: the tiles carry the precision. Put the pins in
+  before the screws, so the screws pull already-aligned tiles down.
+- **The grid is Gridfinity's** (42 mm cells, its socket profile and its magnet positions, from
+  [gridfinity-rebuilt-openscad](https://github.com/kennetek/gridfinity-rebuilt-openscad/blob/910e22d/src/core/standard.scad),
+  MIT), so stock Gridfinity bins fit it too, for screws, nuts and tools.
+- **Fixtures stand on feet**, one per cell. They are Gridfinity's foot but 41.8 mm across, not
+  41.5 mm, so a fixture sits within 0.1 mm a side instead of 0.25 mm. That matters for where the arm
+  lets go of the clip. The 45° flanks centre a fixture as it is set down, so it lifts out and drops
+  back in from above. Four 6 × 2 mm magnets per cell, in the tile and in the foot, can hold it down:
+  Gridfinity's 6.5 mm pockets take them with a drop of glue.
+- **The arm finds the grid from two datum bins**, one cell each with a 30 mm square post centred
+  on the cell. It closes its fingers on each post, once each way, to find the post's centre. Put
+  them in cells far apart. After that, every fixture's place is known from its cell, and a fixture
+  that is moved goes back to the same place.
+
+| Part | Print | Size (mm) | Files |
+|---|---|---|---|
+| Grid tile, 4 × 4 | 10 for the layout above, flat | 168 × 168 × 7.65 | [STL](dfa/tooling/grid/grid-tile-4x4.stl), [STEP](dfa/tooling/grid/grid-tile-4x4.step) |
+| Nest on feet, 3 × 4 cells | 1, flat | 125.8 × 167.8 × 23.75 | [STL](dfa/tooling/grid/nest-on-grid-3x4.stl), [STEP](dfa/tooling/grid/nest-on-grid-3x4.step) |
+| Clip rack on feet, 2 × 3 cells | 1, flat | 83.8 × 125.8 × 27.75 | [STL](dfa/tooling/grid/clip_rack-on-grid-2x3.stl), [STEP](dfa/tooling/grid/clip_rack-on-grid-2x3.step) |
+| Datum bin | 2, flat | 41.8 × 41.8 × 19.75 | [STL](dfa/tooling/grid/datum-bin-1x1.stl), [STEP](dfa/tooling/grid/datum-bin-1x1.step) |
+
+Hardware for the layout above: 50 countersunk wood screws (4 × 20 mm), 24 dowel pins (2 × 12 mm)
+for its 12 shared edges, and optionally 6 × 2 mm magnets, 8 per cell a fixture stands on (160 for
+the nest, the clip rack and two datum bins). The ten tiles take about 22 h and 0.83 kg of PLA, one
+at a time on the A1 mini or two at a time on the H2D.
+
+What it changes in the cell:
+
+- **The fixtures snap to the grid.** The nest stays where the model has it, and the grid is laid
+  out from it. The clip rack moves 2 mm. The print tray and the motor bin, still flat placeholders,
+  move 15 and 25 mm and become grid fixtures of 8 × 5 and 3 × 5 cells. The tiles stay 100 mm clear
+  of the arm's axis. Weston Robot's docs give the PiPER's base as 4 × M5 on a 70 mm square; AgileX's
+  own manual didn't download, so measure the base before laying out the tiles.
+- **Everything on the grid sits 10.75 mm higher** (the tile's 3 mm floor, the 4.75 mm feet and a
+  3 mm base plate). The layout constants in `animate_station.py` don't include that yet, so the
+  simulation and the plans need rerunning with it before the grid is printed.
+- **Why not drill the table instead?** A pattern of threaded inserts in the wood, like an optical
+  breadboard, holds harder, but it needs drilling to a jig, and every fixture needs bolting down
+  by a person. The grid needs neither, it can be laid out again, and the arm can move a fixture.
+
+### Heat-set inserts, and the soldering station
+
+**The soldering station in the model wasn't used by anything.** It was scenery: it stood 0.58 m
+from the arm's axis, out of its reach, and neither plan touched it. It is now out of the model, so
+the cell has no heater in it. Keep it that way: no soldering iron or heat-set tool on the arm's
+table.
+
+**There is no low-temperature heat-set insert.** An insert holds because the plastic round it
+melts, flows into its knurls and sets, so the insert has to be hot enough for the plastic to flow,
+around its printing temperature. Published guidance:
+
+| Source | Insert temperature |
+|---|---|
+| [CNC Kitchen](https://www.cnckitchen.com/blog/tipps-amp-tricks-fr-gewindeeinstze-im-3d-druck-3awey) | 10 to 20 °C over the print temperature: about 225 °C for PLA, 245 °C for PETG |
+| [Prusa](https://www.prusa3d.com/product/heat-set-inserts-m3-standard-100-pcs/) | the print temperature + 10 °C |
+| [PEM](https://www.pemnet.com/products-overview/products-threaded-inserts/threaded-inserts-ultrasonic-heat-staking-inserts/), heat staking | about 20 °C over the melt, for plastics that crystallize; for PLA, which melts near 160 °C, that would be about 180 °C |
+| [CNC Kitchen's 2019 test](https://www.cnckitchen.com/blog/threaded-inserts-for-3d-prints-cheap-vs-expensive) | went in at 210 °C in PLA "with minimal force", and held 181 kg |
+| A soldering iron, as usually set ([Spirol](https://www.spirol.com/resources/white-papers/how-to-select-a-threaded-insert-for-your-3d-printed-assembly/)) | 343 to 399 °C |
+
+So an insert tool can run about 120 to 220 °C cooler than a soldering iron, but not cool: 180 to
+225 °C for PLA. For the wooden table, that is below wood's ignition from a short contact (about 300
+to 365 °C at the surface with a flame present,
+[Babrauskas 2002](https://doi.org/10.1177/10423910260620482); 300 to 400 °C in the USDA's
+[Wood Handbook](https://research.fs.usda.gov/treesearch/37415)), but not far below paper's and
+cotton's in slow heating (218 to 246 °C for papers, 241 °C for cotton flannel,
+[Graf 1949](https://ir.library.oregonstate.edu/downloads/fj236300t)). Over months, wood held at
+77 °C or more can char and ignite ([Babrauskas, Gray and Janssens 2007](https://doi.org/10.1002/fam.929)),
+so nothing warm should rest on the table long-term either.
+
+**Safer by design, if inserts are used at all:**
+
+- **Install them off the arm**, at a bench, by a person, as a batch: the plates are printed in
+  batches anyway. That keeps the hazard where someone is watching it.
+- **A heater that can't run away.** A PTC ceramic heater limits itself: its resistance rises
+  steeply at its Curie point, so its power falls until it balances its losses
+  ([Murata](https://www.murata.com/en-global/products/thermistor/ptc/overview/basic/about)). The
+  hottest stock elements reach 230 to 280 °C at the surface
+  ([TDK](https://www.tdk-electronics.tdk.com/download/2852468/752b2fd3eacc42ead490598c9350ca6c/ptc-heating-presentation.pdf)),
+  so one picked to settle near the insert's 220 to 230 °C can't reach soldering temperatures, and
+  it has no controller to fail. It still burns skin and can scorch paper, so the measures below
+  still apply. We found no insert tool built this way, so it would be a build: a PTC element clamped
+  to an insert tip.
+- **Whatever heats it:** a thermal fuse in series, a timer that cuts the power after a few minutes
+  idle, a metal or ceramic stand and base (not the wooden table), and a guard round the tip, as on
+  a press.
+- **Heat only the insert.** Induction heats the insert itself, in 1 to 12 s, but its heat stations
+  are 1 to 7.5 kW industrial units
+  ([Ambrell](https://www.ambrell.com/hubfs/Ambrell_PDFs/411-0172-10.pdf)). Ultrasonic insertion
+  melts the plastic by friction with no hot tool, but its machines cost about twice as much as
+  heat-staking ones and a horn often over $1,000
+  ([Spirol](https://www.spirol.com/resources/white-papers/heat-vs-ultrasonic-installation-of-inserts/)).
+  Both are more than this needs.
+- **The printer's own hot end.** A printer is already built to hold 200 to 300 °C unattended, with
+  its firmware watching the heater, and the H2D is enclosed. G-code could heat the nozzle, lower it
+  onto an insert sitting in its hole and press it in, with the part held in a jig on the bed. It is
+  only a proposal so far, with no working system
+  ([Fabbaloo, 2025](https://www.fabbaloo.com/news/automating-heat-set-inserts-using-a-3d-printers-hot-end)),
+  and pressing on the nozzle could damage the hot end.
+
+**Or no heat at all.** For the joints where a nut goes under the plate (the C-clips and the
+tap-collar base in [the joint table](#the-rest-of-the-doser-joint-by-joint-not-modelled)), these
+need no heat:
+
+| Option | Changes to the plate | What it holds | Who does it |
+|---|---|---|---|
+| **Hold the locknut in the nest.** The nest gets a hex pocket under each hole. A locknut goes in each pocket, the plate goes on the nest, and the screw goes in from above while the pocket keeps the nut from turning. The nuts leave with the plate | none | as now | a person or the arm drops the nuts in; the arm or a person drives the screws |
+| **Screws straight into the printed hole** (thread-forming, or plain M3 into a 2.7 mm hole) | the holes shrink to a pilot: 2.3 to 2.6 mm for M3, from 0.75 to 0.85 of the screw's diameter in PET, ABS and PC ([TR Fastenings](https://www.trfastenings.com/Knowledge-Base/Fasteners-for-Plastic/Plas-Tech-30-installation-guide); PLA isn't listed) | pulled out at 142 kg in PLA, against 157 to 181 kg with inserts; but strips at about 1 N·m of torque, against 3 to 4 N·m ([CNC Kitchen](https://www.cnckitchen.com/blog/threaded-inserts-for-3d-prints-cheap-vs-expensive)) | the arm or a person, from above |
+| A nut pressed into a hex pocket in the plate | a pocket under each hole | 166 kg in PETG, stripping at about 2 N·m ([CNC Kitchen](https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment)) | a person presses the nuts in, then from above |
+| Self-tapping or press-in inserts | a larger hole | press-in M3s need 1.3 to 2.7 kN to install ([PEM](https://www.pemnet.com/products/product-finder/ipb-m3/)); self-tapping ones can back out of parts taken apart (Spirol) | a person, with a press or a driver |
+
+An M3 nylon-insert locknut is 5.5 mm across its flats and 3.4 to 4.0 mm tall
+([ISO 10511](https://fasten.it/en/norms/norm/din_en_iso_10511), DIN 985). Turning it along the screw
+against its nylon ring takes at most 0.43 N·m the first time (ISO 2320's prevailing torque for M3,
+[table](http://www.fasteners.eu/tech-info/ISO/2320)). Snugging it against the printed parts adds to
+that, but a printed hex pocket only strips at about 2 N·m, so a pocket in the nest can hold the nut
+while the screw turns.
+
+**The recommendation: hold the locknuts in the nest.** It needs no heat and no change to the doser,
+it keeps the locknut that powder-doser chose, and the nest is printed tooling that can be changed
+freely. The nest's floor has to be deeper under those holes, for the nut and the screw's end. If
+powder-doser would rather change the plate, screws straight into printed pilot holes are the next
+simplest, as long as they aren't over-tightened or taken out many times. Heat-set inserts aren't
+worth it here: they would need a hot tool in or near the cell for a joint that a nut in a pocket
+holds as well.
 
 ## The wrist camera mount
 
@@ -501,7 +790,10 @@ These numbers come from the model, so check them on the real arm before laying o
 | Augers in the rack | powder-doser's [`archimedes-auger.stl`](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ceda392b2cdfbc1027f39af57b07fbee4aa6/cad/auger/archimedes-auger.stl) |
 | Printed tooling | First designs in [`dfa/tooling/`](dfa/tooling) and [`printed/`](printed), built from the simulated shapes; not yet printed or tried |
 | The tap-collar base and the rear C-clip's foot (in the fit checks) | Estimated from their holes |
-| NEMA-11 of the earlier cell (28 × 28 × 32 mm), bit ratchet, bins, outbox, soldering station | Placeholder shapes; masses estimated |
+| NEMA-11 of the earlier cell (28 × 28 × 32 mm), bit ratchet, bins, outbox | Placeholder shapes; masses estimated |
+| Slicing: times, grams, supports | Bambu Studio 2.09.02.62 with Bambu's own presets, in [`sliced/`](sliced) |
+| The filaments' stiffness and strength | Bambu's data sheets for [PETG HF](https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PETG_HF_Technical_Data_Sheet.pdf) (V1.0) and [PLA Basic](https://cdn.shopify.com/s/files/1/0584/7236/6216/files/Bambu_PLA_Basic_Technical_Data_Sheet_bf3411ce-be39-4db7-9669-1b4671d2196b.pdf) (V3.0): printed, annealed test bars |
+| The table grid | Gridfinity's profile; the table itself, and the PiPER's base on it, aren't modelled |
 | Stock counts, reorder points and the reorder draft | Illustrative |
 
 ## Running it
@@ -518,6 +810,12 @@ MUJOCO_GL=egl python animate_station.py --design current --out station_concept_s
 MUJOCO_GL=egl python animate_station.py --no-compare --preview 0,100,200   # PNG stills only
 MUJOCO_GL=egl python printed_tooling.py --design dfa   # dfa/tooling/: STL + STEP, tooling sheet, build plate
 MUJOCO_GL=egl python printed_tooling.py                # printed/: the earlier cell's tooling
+MUJOCO_GL=egl python table_grid.py     # dfa/tooling/grid/: the grid tile, fixtures on feet, datum bin, layout
+python bambu_slice.py --install        # Bambu Studio's AppImage (about 190 MB), once
+python bambu_slice.py                  # sliced/: every printed part, slicing.json, plate_supports.png
+sudo apt-get install -y calculix-ccx
+python as_printed.py                   # fea/: the clip's leg as sliced, in CalculiX (6 min)
+MUJOCO_GL=egl python as_printed.py --clip-check   # fea/clip_press_as_printed.json (2 min)
 ```
 
 `animate_station.py` builds the changed design by default. For the closing card it first runs
@@ -528,7 +826,8 @@ the earlier design's plan, without rendering it, to time it; `--no-compare` skip
 `--no-sim` to skip them. With PrusaSlicer installed (`sudo apt-get install prusa-slicer`), it also
 slices each part (0.4 mm nozzle, 0.2 mm layers, 15 % gyroid, PLA) and adds the filament and time
 to `parts.json` and the sheet. The committed sheets have none, because PrusaSlicer didn't finish
-installing on the runner.
+installing on the runner. Bambu Studio's numbers for every part are in [`sliced/`](sliced) instead, from
+`bambu_slice.py`, which needs `doser_dfa.py`, `printed_tooling.py --design dfa` and `table_grid.py` to have run first.
 
 The changed design's full run takes about 8 minutes on 4 CPUs, most of it rendering. It prints
 the stability check's numbers, the parts' final positions, the arm time of each step and the
