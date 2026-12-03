@@ -47,5 +47,6 @@
   "force to spread each leg, PETG (N)": 1.2,
   "peak strain in the leg (%)": 0.65
  },
- "plastic added to the plate, solid (cm3)": 6.81
+ "plastic added to the plate, solid (cm3)": 6.81,
+ "volume, wall test print (cm3)": 23.08
 }

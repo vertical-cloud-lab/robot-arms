@@ -57,6 +57,7 @@ from the numbers in `animate_station.py`, so the part and the simulation agree. 
 | [`mounting-plate-dfa.step`](dfa/mounting-plate-dfa.step), [`.stl`](dfa/mounting-plate-dfa.stl) | The changed plate, in the original STEP's frame |
 | [`motor-clip.step`](dfa/motor-clip.step), [`.stl`](dfa/motor-clip.stl) | The clip, where it sits on the plate |
 | [`motor-clip-print.stl`](dfa/motor-clip-print.stl) | The clip on its side, the way it prints: its pinion-side face on the bed (334 mm²), so its legs flex in the plane of the layers. The only overhangs are two flat patches where the tongue's ends start, up to 3.7 × 3.1 mm, each held on two sides by the cap and the plug, so they bridge |
+| [`wall-test-print.step`](dfa/wall-test-print.step), [`.stl`](dfa/wall-test-print.stl) | A test print: the changed plate's motor wall, slot, rails, lip and stop, on the slab under them (23 cm³, against the plate's 98.5 cm³). Print it and a clip, flat as the plate prints, and fit a motor, to check the slot, the cradle and the snap before printing a whole plate. The STEP is in the plate's frame |
 | [`checks.json`](dfa/checks.json) | The fit checks below |
 
 ### What changes
@@ -86,7 +87,8 @@ The plate gains 6.8 cm³ of solid (98.5 cm³ against 91.7 cm³, 7 %), and the cl
 - **What the slot can add is clearance.** At 22.3 mm it lets the boss sit up to 0.15 mm further
   from the gear than a 22.0 mm bore would (0.12 mm under full load in the stability check), about
   0.1 mm more backlash at the teeth. That matters only if the auger reverses. Printed slots come
-  out undersize, so print a test piece and tune `SLOT_W` before the plate.
+  out undersize, so print the [test piece](dfa/wall-test-print.stl) and tune `SLOT_W` before the
+  plate.
 - **The motor can't turn on its axis.** Its square body sits flat on the two rails, with the tongue
   over its front end. Sideways, the boss in the slot holds its front end. The outer rail's lip
   stops its back end moving one way, and only friction on the rails stops it moving the other. Under
@@ -207,7 +209,7 @@ What the clip check leaves out:
 - **Estimated neighbours.** The rear C-clip's foot and the tap-collar base are estimated from their
   holes. Fit a motor to a printed plate before the base goes on.
 - **Tolerances.** The slot, the rails' lip and the clip's barbs are designed to the nominal sizes
-  above. Print the wall section on its own first.
+  above. Print [`wall-test-print.stl`](dfa/wall-test-print.stl) and a clip first.
 - **Placing the clip.** Let go 1 mm over the wall, it goes on from up to 1.0 mm off toward the motor
   or sideways, or both at once, sliding most or all of the way into place by its own weight before
   the fingertips press. From up to 0.7 mm toward the pinion, the press leads it on, but only if the
@@ -438,7 +440,7 @@ These numbers come from the model, so check them on the real arm before laying o
 ```bash
 pip install mujoco pillow numpy cadquery    # CadQuery tessellates the camera mount and the motor, once
 sudo apt-get install -y libegl1 libegl-mesa0 gifsicle fonts-dejavu-core   # headless Linux
-MUJOCO_GL=egl python doser_dfa.py           # dfa/: the changed plate, the clip, checks.json, the figure
+MUJOCO_GL=egl python doser_dfa.py           # dfa/: the changed plate, the clip, the test print, checks.json, the figure
 MUJOCO_GL=egl python clip_press.py          # dfa/: the clip check's GIF, chart and clip_press.json (3 min)
 MUJOCO_GL=egl python animate_station.py --out station_concept.gif --stability-check stability_check.gif
 MUJOCO_GL=egl python animate_station.py --design current --out station_concept_screws.gif --tip-check tipping_check.gif

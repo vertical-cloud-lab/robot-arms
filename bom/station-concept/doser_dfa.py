@@ -18,7 +18,9 @@ agree:
 It also builds the clip: a cap over the slotted wall's top, with a plug that fills the slot's
 lead-in, a tongue that holds the motor's front end down, a grip tab, and a 14 mm leg on each side
 whose barb snaps into the groove. Then it checks the parts against the real motor's STEP, the
-auger's 25 mm tube and the rear C-clip's foot, and renders the before/after figure.
+auger's 25 mm tube and the rear C-clip's foot, and renders the before/after figure. Last, it cuts the
+wall, slot, rails and stop out of the changed plate on a piece of its slab: a test print that checks
+the slot, the motor's fit and the clip's snap before a whole plate is printed.
 
     pip install cadquery mujoco numpy pillow
     MUJOCO_GL=egl python doser_dfa.py           # writes dfa/
@@ -128,6 +130,13 @@ def plate_dfa(p: cq.Workplane) -> cq.Workplane:
         xf, c = x_face + s * st.CHANNEL, st.WALL_TOP_LEAD
         p = p.cut(xz_prism([(xf, zt - c), (xf + s * (c + 0.001), zt + 0.001), (xf, zt + 0.001)], y0, y1))
     return p
+
+
+def wall_test_print(dfa: cq.Workplane) -> cq.Workplane:
+    """The changed plate's motor wall, slot, rails, lip and stop, on the slab under them (plate frame, mm)."""
+    w, stop = st.WALL, st.RAIL_BOXES[3]
+    return dfa.intersect(box((w["x0"] - 0.003, w["x1"] + 0.003, w["y0"] - 0.003, stop[3] + 0.001, 0.0,
+                              w["z1"] + 0.002)))
 
 
 def clip_solid() -> cq.Workplane:
@@ -424,11 +433,18 @@ def main() -> None:
     lay = clip.rotate((0, 0, 0), (1, 0, 0), 90)       # +y up: the pinion-side face (y0) on the bed
     bb = lay.val().BoundingBox()
     stl_of(lay.translate((-bb.xmin, -bb.ymin, -bb.zmin)), OUT / "motor-clip-print.stl", 0.02)
+    # the test print: the plate's frame in the STEP; in the STL, on the bed the way the plate prints
+    test = wall_test_print(dfa)
+    assert len(test.solids().vals()) == 1, "the wall test print should be one solid"
+    step_of(test, OUT / "wall-test-print.step")
+    bb = test.val().BoundingBox()
+    stl_of(test.translate((-bb.xmin, -bb.ymin, -bb.zmin)), OUT / "wall-test-print.stl")
 
     res = checks(orig, dfa, clip, motor)
     res["clip legs"] = leg_numbers()
     added = res["volume, changed plate (cm3)"] - res["volume, original plate (cm3)"]
     res["plastic added to the plate, solid (cm3)"] = round(added, 2)
+    res["volume, wall test print (cm3)"] = round(test.val().Volume() / 1000, 2)
     (OUT / "checks.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))
 
