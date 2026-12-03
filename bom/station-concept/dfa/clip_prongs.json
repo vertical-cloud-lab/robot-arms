@@ -1,0 +1,200 @@
+[
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": 0.0,
+  "friction": 0.35,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "on",
+  "height left (mm)": 0.01,
+  "most press force (N)": 5.9,
+  "most turned (deg)": 2.31
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": 0.0,
+  "friction": 0.35,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 5.7,
+  "most turned (deg)": 1.17
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": -0.5,
+  "friction": 0.35,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 5.8,
+  "most turned (deg)": 1.68
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": -0.5,
+  "friction": 0.35,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 7.7,
+  "most turned (deg)": 1.17
+ },
+ {
+  "sideways (mm)": 1.0,
+  "toward the motor (mm)": 0.0,
+  "friction": 0.2,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "fell off",
+  "height left (mm)": null,
+  "most press force (N)": 0.1,
+  "most turned (deg)": 180.0
+ },
+ {
+  "sideways (mm)": 1.0,
+  "toward the motor (mm)": 0.0,
+  "friction": 0.2,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 2.4,
+  "most turned (deg)": 7.03
+ },
+ {
+  "sideways (mm)": 0.6,
+  "toward the motor (mm)": 0.25,
+  "friction": 0.2,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "stuck",
+  "height left (mm)": 4.23,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 5.41
+ },
+ {
+  "sideways (mm)": 0.6,
+  "toward the motor (mm)": 0.25,
+  "friction": 0.2,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 2.3,
+  "most turned (deg)": 2.9
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": -0.2,
+  "friction": 0.5,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "stuck",
+  "height left (mm)": 3.19,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 2.23
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": -0.2,
+  "friction": 0.5,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 8.2,
+  "most turned (deg)": 1.09
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": 0.25,
+  "friction": 0.5,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "stuck",
+  "height left (mm)": 3.11,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 4.29
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": 0.25,
+  "friction": 0.5,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 11.6,
+  "most turned (deg)": 2.67
+ },
+ {
+  "sideways (mm)": 1.0,
+  "toward the motor (mm)": -0.5,
+  "friction": 0.5,
+  "fingers' friction": 0.35,
+  "prongs": false,
+  "result": "stuck",
+  "height left (mm)": 3.49,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 4.41
+ },
+ {
+  "sideways (mm)": 1.0,
+  "toward the motor (mm)": -0.5,
+  "friction": 0.5,
+  "fingers' friction": 0.35,
+  "prongs": true,
+  "result": "stuck",
+  "height left (mm)": 3.18,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 3.52
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": -0.5,
+  "friction": 0.35,
+  "fingers' friction": 0.45,
+  "prongs": false,
+  "result": "stuck",
+  "height left (mm)": 3.34,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 1.36
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": -0.5,
+  "friction": 0.35,
+  "fingers' friction": 0.45,
+  "prongs": true,
+  "result": "stuck",
+  "height left (mm)": 3.19,
+  "most press force (N)": 20.0,
+  "most turned (deg)": 1.17
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": 0.0,
+  "friction": 0.5,
+  "fingers' friction": 0.8,
+  "prongs": false,
+  "result": "stuck",
+  "height left (mm)": 0.26,
+  "most press force (N)": 6.8,
+  "most turned (deg)": 1.62
+ },
+ {
+  "sideways (mm)": 0.0,
+  "toward the motor (mm)": 0.0,
+  "friction": 0.5,
+  "fingers' friction": 0.8,
+  "prongs": true,
+  "result": "on",
+  "height left (mm)": 0.0,
+  "most press force (N)": 19.4,
+  "most turned (deg)": 1.09
+ }
+]

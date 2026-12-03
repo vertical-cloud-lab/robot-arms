@@ -361,9 +361,7 @@ CHANNEL_END = WALL["y1"] - 0.001              # the channels and grooves stop 1 
 LEG_Y1 = CHANNEL_END - 0.0001                 # face, so the legs (0.1 mm short of that) can't slide back
 CHANNEL_LEAD = 0.001                          # 45-degree lead-ins: across the top of each closed end,
 TONGUE_LEAD = 0.0008                          # on the tongue's lower front edge, and along the wall's top
-WALL_TOP_LEAD = 0.001                         # edge over each channel, through the wall: let go 1 mm up, the
-                                              # clip can land 1.1 mm toward the motor or sideways and still
-                                              # settle into place, or 0.8 mm toward the pinion and be led on
+WALL_TOP_LEAD = 0.001                         # edge over each channel, through the wall
 LEG_BOT = WALL["z1"] - 0.014                  # 14 mm legs
 GROOVE = (LEG_BOT - 0.0001, LEG_BOT + 0.0017, 0.0009)   # catch for the barb: z0, z1, depth past the channel
 BARB_PLAY = GROOVE[1] - (LEG_BOT + 0.0015)    # how far the clip can lift before its barbs catch: 0.2 mm
@@ -398,17 +396,20 @@ CLIP_PITCH = 0.024                            # the fingers, open 10 mm on the 6
 WALL_GRASP_DFA = np.array([-0.0174, 0.0292, 0.046])
 MG_DFA = 0.0115         # tcp above the motor's axis: fingertips 1.7 mm over the lip
 CLIP_TCP = 0.024        # tcp above the clip's origin: fingertips 1 mm over its cap
-# The clip is let go 1 mm over where its barbs rest on the wall's top chamfers, then pressed on by the
-# closed fingertips on its tab's top (clip_press.py: the lead-ins centre it only if it's free to move)
+# The clip's centre of mass is 2.9 mm behind its barbs, toward the motor (the tongue is half of it), so
+# let go in the open it tips over onto the motor (clip_press.py). So the fingers only ease open, EASE a
+# side of its tab, with its legs' ends just over the wall's top: it drops onto the chamfers between them,
+# and the lead-ins centre it while the fingers keep it upright. Then the fingers' ends press it on.
+LET_GO = (WALL["z1"] - LEG_BOT) + 0.0001      # its height over seated when let go: legs 0.1 mm over the top
+EASE = 0.0005
 CLIP_REST = (WALL["z1"] - LEG_BOT) - WALL_TOP_LEAD - (CHANNEL - CLIP_T - 0.0001) * BARB_RISE / CLIP_BARB   # 12.9 mm
-PRESS_TCP = CLIP_TCP + TAB_H - 0.001 + 0.0003   # tcp above the clip's origin: fingertips 0.3 mm over the tab's top
 CLIP_RACK = np.array([0.31, -0.145])
 CLIP_SLOTS = [np.array([0.0, 0.024 - CLIP_PITCH * k, CLIP_RACK_H]) for k in range(4)]   # rack frame; 0 is picked
 _RIB = 0.0156                                 # 0.4 mm inside the barbs' tips
 CLIP_RACK_BOXES = [(-0.024, 0.024, -0.054, 0.040, 0.0, JIG_H)] + [b for c in CLIP_SLOTS for b in (
     (-_RIB, _RIB, c[1] - 0.003, c[1] + 0.003, JIG_H, CLIP_RACK_H - 0.0043),
-    (-_RIB, -0.0133, c[1] - 0.003, c[1] + 0.003, CLIP_RACK_H - 0.0043, CLIP_RACK_H),
-    (0.0133, _RIB, c[1] - 0.003, c[1] + 0.003, CLIP_RACK_H - 0.0043, CLIP_RACK_H))]
+    (-_RIB, -0.0133, c[1] - 0.003, c[1] + 0.0025, CLIP_RACK_H - 0.0043, CLIP_RACK_H),   # posts: 0.5 mm clear
+    (0.0133, _RIB, c[1] - 0.003, c[1] + 0.0025, CLIP_RACK_H - 0.0043, CLIP_RACK_H))]   # of the tongue
 BIN_SLOTS = [np.array([MOTOR_BIN[0] + 0.010, MOTOR_BIN[1] + 0.0675 - 0.045 * k, BIN_H + MOTOR_W / 2 + 0.0002])
              for k in range(4)]                # body centres; 0 is picked
 OUT_A = math.radians(145)
@@ -1127,7 +1128,7 @@ class Sim:
         self.grasping = None
 
     def push(self, name: str) -> None:
-        """The closed fingertips pressing down on a part: it moves with the hand until release()."""
+        """The fingers' ends pressing down on a part: it moves with the hand until release()."""
         self._weld(f"hold_{name}", "link6", name, True)
         self.held = name
 
@@ -1424,9 +1425,9 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     sim.line(at(m_fix, Z_SAFE), None, 0.5)
     sim.hold(0.3)
 
-    # 3. clip: rack -> let go just over the wall's top, where the lead-ins centre it -> pressed on by the
-    # closed fingertips on its tab; its legs snap into the grooves
-    step(3, "Clip rack → wall: a printed clip let go on the wall's top, then pressed on by its tab")
+    # 3. clip: rack -> let go between the eased fingers just over the wall's top, where the lead-ins centre
+    # it -> pressed on by the fingers' ends; its legs snap into the grooves
+    step(3, "Clip rack → wall: a printed clip let go between the eased fingers, then pressed on")
     p, R = sim.body_pose("clip")
     cg = p + np.array([0, 0, CLIP_TCP])
     pp, _ = sim.body_pose("plate")
@@ -1441,30 +1442,29 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     c_fix, Rc = sim.tcp_for("clip", seat_c, np.eye(3))
     up = lambda h: c_fix + np.array([0, 0, h])                     # noqa: E731
     sim.go(at(c_fix, Z_SAFE), Rc, 1.4, flip=False)
-    sim.line(up(CLIP_REST + 0.001), None, 0.5)                     # barbs 1 mm over the wall's top chamfers
-    # let go: it drops onto the chamfers, which centre it (clip_press.py); here a weld holds it where it lands
-    sim.ui["caption"] = "Let go 1 mm over the wall: its barbs land on the chamfers, which centre it"
+    # up(h) holds the clip h over seat_c, which is 0.2 mm over its seat (the top of its barbs' play)
+    sim.line(up(LET_GO - 0.0002), None, 0.5)                       # its legs' ends 0.1 mm over the wall's top
+    # the fingers ease open: it drops onto the chamfers, which centre it, and the fingers keep it upright
+    # (clip_press.py); here a weld holds it where its barbs land
+    sim.ui["caption"] = "Fingers eased open 0.5 mm a side: it drops onto the chamfers, which centre it, kept upright"
     sim._weld("snap", "plate", "clip", True)
-    sim.release(0.010, 0.25)
+    sim.release(0.006 + 2 * EASE, 0.25)
     e = sim.m.equality("snap").id
     rel0 = sim.m.eq_data[e, 3:6].copy()
     for k in range(1, 4):
-        sim.m.eq_data[e, 3:6] = rel0 - np.array([0, 0, 0.001 * (k / 3) ** 2])
+        sim.m.eq_data[e, 3:6] = rel0 - np.array([0, 0, (LET_GO - CLIP_REST) * (k / 3) ** 2])
         sim.hold(1 / sim.fps)
     sim.hold(0.2)
-    # the closed fingertips onto the tab's top, then press it home
-    sim.line(up(CLIP_REST + 0.013), None, 0.45)                    # fingertips over the tab's top
-    sim.grip(0.002, 0.3)
-    sim.line(up(CLIP_REST + PRESS_TCP - CLIP_TCP), None, 0.45)
+    # the fingers' ends down to 0.2 mm over its top, then press it home
+    sim.line(up(CLIP_REST - 0.001), None, 0.3)
     sim._weld("snap", "plate", "clip", False)
     sim.push("clip")
-    # clip_press.py: 4.6 N at the peak in PETG with friction 0.35 (3.2 to 6.9 N for 0.2 to 0.5)
-    sim.ui["caption"] = "Pressed down on its tab, about 5 N: its legs spread 0.6 mm over the wall and snap into its grooves"
-    sim.line(up(PRESS_TCP - CLIP_TCP), None, 1.1)
+    sim.ui["caption"] = "Pressed on by the fingers' ends, about 6 N: its legs spread 0.6 mm and snap into its grooves"
+    sim.line(up(-0.0008), None, 1.1)
     sim._weld("snap", "plate", "clip", True)
     sim.ui["snap"] = True
     sim.hold(0.4)
-    sim.release(0.002, 0.1)
+    sim.release(0.010, 0.1)
     sim.line(at(c_fix, Z_SAFE), None, 0.5)
     sim.ui["snap"] = False
 
