@@ -9,7 +9,9 @@ agree:
    (its pinion already on) goes in from above with its boss in the slot.
 2. Two rails hold the motor at the bore's height. The outer one has a low lip, and runs on past
    the plate's back edge to a stop 0.7 mm behind the motor, so it can't slide out of the slot.
-3. A channel and a groove on each outer face of the wall, for the clip's legs.
+3. A channel and a groove on each outer face of the wall, for the clip's legs, closed 1 mm short of
+   the wall's back face, with 45-degree lead-ins across the closed ends' tops and along the wall's
+   top edge over each channel.
 4. The upper two motor holes are filled, since the slot runs through them. The lower two stay, so
    two M2.5 screws can still go in from the pinion side if the clip proves not to be enough.
 
@@ -121,6 +123,10 @@ def plate_dfa(p: cq.Workplane) -> cq.Workplane:
         L, ye, zt = st.CHANNEL_LEAD, st.CHANNEL_END, w["z1"]
         p = p.cut(yz_prism([(ye - 0.0001, zt - L - 0.0001), (ye + L + 0.001, zt + 0.001), (ye - 0.0001, zt + 0.001)],
                            xc[0], xc[1]))
+        # a 45-degree chamfer along the wall's top edge over the channel, through the wall: a leg that
+        # lands on it, the clip let go off to that side, slides down it into the channel
+        xf, c = x_face + s * st.CHANNEL, st.WALL_TOP_LEAD
+        p = p.cut(xz_prism([(xf, zt - c), (xf + s * (c + 0.001), zt + 0.001), (xf, zt + 0.001)], y0, y1))
     return p
 
 
@@ -237,8 +243,12 @@ def checks(orig, dfa, clip, motor) -> dict:
             round((st.CLIP_TOP - st.M_TOP + st.BARB_PLAY) * MM, 2),
         "clip's play toward the motor, legs to the channels' closed ends (mm)":
             round((st.CHANNEL_END - st.LEG_Y1) * MM, 2),
-        "how far off along the wall the clip can land and still be led on, toward the pinion and the motor (mm)":
+        "how far off the clip can be let go and still be led on, toward the pinion and the motor (mm)":
             [round(-st.TONGUE_LEAD * MM, 2), round((st.CHANNEL_END - st.LEG_Y1 + st.CHANNEL_LEAD) * MM, 2)],
+        "how far off sideways, toward either leg (mm)":
+            round((st.CHANNEL - st.CLIP_T - 0.0001 + st.WALL_TOP_LEAD) * MM, 2),
+        "tongue past the slot's lead-in at the wall's top, each side (mm)":
+            round((st.CLIP_PARTS["tongue"][1] - (st.BORE[0] + st.SLOT_W / 2 + st.SLOT_LEAD[0])) * MM, 2),
         "motor's play along its axis, wall to stop (mm)": round((st.STOP_Y - st.WALL["y1"] - st.MOTOR_L) * MM, 2),
         "boss engagement left at full play (mm)": round((st.BOSS_L - (st.STOP_Y - st.WALL["y1"] - st.MOTOR_L)) * MM, 2),
         "auger tube to clip's inner leg (mm)": round(-12.5 - (st.CLIP_PARTS["leg_i"][1]) * MM, 2),

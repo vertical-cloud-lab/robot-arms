@@ -51,16 +51,16 @@
  },
  "Clip on, gear load, tilted 30°": {
   "pinion_teeth_moved_mm_xyz_plate_frame": [
-   -0.12,
+   -0.11,
    0.68,
    0.45
   ],
   "pinion_centre_moved_mm_xyz_plate_frame": [
-   -0.12,
+   -0.11,
    0.7,
    0.45
   ],
-  "centre_distance_change_mm": 0.119,
+  "centre_distance_change_mm": 0.115,
   "worst_centre_distance_change_mm": 0.235,
   "moved_mm": 0.71,
   "moved_mm_xyz_plate_frame": [

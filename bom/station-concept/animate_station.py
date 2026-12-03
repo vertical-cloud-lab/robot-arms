@@ -359,9 +359,11 @@ BARB_RISE = 0.0008                            # the barb's sloped underside rise
 CHANNEL = 0.0014                              # recess for each leg in the wall's outer faces
 CHANNEL_END = WALL["y1"] - 0.001              # the channels and grooves stop 1 mm short of the wall's back
 LEG_Y1 = CHANNEL_END - 0.0001                 # face, so the legs (0.1 mm short of that) can't slide back
-CHANNEL_LEAD = 0.001                          # 45-degree lead-in across the top of each closed end, and
-TONGUE_LEAD = 0.0008                          # on the tongue's lower front edge: the clip can land 1.1 mm
-                                              # toward the motor or 0.8 mm toward the pinion and still go on
+CHANNEL_LEAD = 0.001                          # 45-degree lead-ins: across the top of each closed end,
+TONGUE_LEAD = 0.0008                          # on the tongue's lower front edge, and along the wall's top
+WALL_TOP_LEAD = 0.001                         # edge over each channel, through the wall: let go 1 mm up, the
+                                              # clip can land 1.1 mm toward the motor or sideways and still
+                                              # settle into place, or 0.8 mm toward the pinion and be led on
 LEG_BOT = WALL["z1"] - 0.014                  # 14 mm legs
 GROOVE = (LEG_BOT - 0.0001, LEG_BOT + 0.0017, 0.0009)   # catch for the barb: z0, z1, depth past the channel
 BARB_PLAY = GROOVE[1] - (LEG_BOT + 0.0015)    # how far the clip can lift before its barbs catch: 0.2 mm
@@ -371,7 +373,9 @@ CLIP_ORIGIN = np.array([BORE[0], (WALL["y0"] + WALL["y1"]) / 2, WALL["z1"]])   #
 _CAP = WALL["z1"] + CLIP_BAR
 CLIP_PARTS = {   # plate frame, where the clip sits once it has snapped on
     "cap": (WALL["x0"], WALL["x1"], WALL["y0"], WALL["y1"], WALL["z1"], _CAP),
-    "tongue": (M_X0 + 0.001, M_X1 - 0.001, WALL["y1"], WALL["y1"] + 0.010, CLIP_TOP, _CAP),
+    # the tongue reaches 1 mm past the motor's sides, past the slot's lead-in (13.15 mm a side at the top),
+    # so its ends bear on the wall's back face and, landed off toward the pinion, on the wall's flat top
+    "tongue": (M_X0 - 0.001, M_X1 + 0.001, WALL["y1"], WALL["y1"] + 0.010, CLIP_TOP, _CAP),
     "tab": (BORE[0] - 0.004, BORE[0] + 0.004, WALL["y0"], WALL["y1"], _CAP, _CAP + TAB_H),
     "leg_o": (WALL["x0"] + 0.0001, WALL["x0"] + 0.0001 + CLIP_T, WALL["y0"], LEG_Y1, LEG_BOT, WALL["z1"]),
     "leg_i": (WALL["x1"] - 0.0001 - CLIP_T, WALL["x1"] - 0.0001, WALL["y0"], LEG_Y1, LEG_BOT, WALL["z1"]),
@@ -394,6 +398,10 @@ CLIP_PITCH = 0.024                            # the fingers, open 10 mm on the 6
 WALL_GRASP_DFA = np.array([-0.0174, 0.0292, 0.046])
 MG_DFA = 0.0115         # tcp above the motor's axis: fingertips 1.7 mm over the lip
 CLIP_TCP = 0.024        # tcp above the clip's origin: fingertips 1 mm over its cap
+# The clip is let go 1 mm over where its barbs rest on the wall's top chamfers, then pressed on by the
+# closed fingertips on its tab's top (clip_press.py: the lead-ins centre it only if it's free to move)
+CLIP_REST = (WALL["z1"] - LEG_BOT) - WALL_TOP_LEAD - (CHANNEL - CLIP_T - 0.0001) * BARB_RISE / CLIP_BARB   # 12.9 mm
+PRESS_TCP = CLIP_TCP + TAB_H - 0.001 + 0.0003   # tcp above the clip's origin: fingertips 0.3 mm over the tab's top
 CLIP_RACK = np.array([0.31, -0.145])
 CLIP_SLOTS = [np.array([0.0, 0.024 - CLIP_PITCH * k, CLIP_RACK_H]) for k in range(4)]   # rack frame; 0 is picked
 _RIB = 0.0156                                 # 0.4 mm inside the barbs' tips
@@ -1118,6 +1126,11 @@ class Sim:
         self.held = name
         self.grasping = None
 
+    def push(self, name: str) -> None:
+        """The closed fingertips pressing down on a part: it moves with the hand until release()."""
+        self._weld(f"hold_{name}", "link6", name, True)
+        self.held = name
+
     def release(self, width: float, dur: float = 0.3) -> None:
         self._weld(f"hold_{self.held}", "link6", self.held, False)
         self.grasping = self.held
@@ -1411,8 +1424,9 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     sim.line(at(m_fix, Z_SAFE), None, 0.5)
     sim.hold(0.3)
 
-    # 3. clip: rack -> pressed onto the wall's top; its legs snap into the grooves
-    step(3, "Clip rack → wall: a printed clip pressed on from above, over the slot and the motor's front end")
+    # 3. clip: rack -> let go just over the wall's top, where the lead-ins centre it -> pressed on by the
+    # closed fingertips on its tab; its legs snap into the grooves
+    step(3, "Clip rack → wall: a printed clip let go on the wall's top, then pressed on by its tab")
     p, R = sim.body_pose("clip")
     cg = p + np.array([0, 0, CLIP_TCP])
     pp, _ = sim.body_pose("plate")
@@ -1425,15 +1439,32 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     sim.ui["stock"]["Printed motor clips"][0] = 3
     sim.line(at(cg, Z_SAFE), None, 0.5)
     c_fix, Rc = sim.tcp_for("clip", seat_c, np.eye(3))
+    up = lambda h: c_fix + np.array([0, 0, h])                     # noqa: E731
     sim.go(at(c_fix, Z_SAFE), Rc, 1.4, flip=False)
-    sim.line(c_fix + np.array([0, 0, 0.0145]), None, 0.5)   # barbs at the wall's top corners
-    # clip_press.py: 4.6 N at the peak in PETG (3.2 to 6.9 N for friction 0.2 to 0.5)
-    sim.ui["caption"] = "Pressed down about 5 N: its legs spread 0.6 mm over the wall and snap into its grooves"
-    sim.line(c_fix, None, 1.1)
+    sim.line(up(CLIP_REST + 0.001), None, 0.5)                     # barbs 1 mm over the wall's top chamfers
+    # let go: it drops onto the chamfers, which centre it (clip_press.py); here a weld holds it where it lands
+    sim.ui["caption"] = "Let go 1 mm over the wall: its barbs land on the chamfers, which centre it"
+    sim._weld("snap", "plate", "clip", True)
+    sim.release(0.010, 0.25)
+    e = sim.m.equality("snap").id
+    rel0 = sim.m.eq_data[e, 3:6].copy()
+    for k in range(1, 4):
+        sim.m.eq_data[e, 3:6] = rel0 - np.array([0, 0, 0.001 * (k / 3) ** 2])
+        sim.hold(1 / sim.fps)
+    sim.hold(0.2)
+    # the closed fingertips onto the tab's top, then press it home
+    sim.line(up(CLIP_REST + 0.013), None, 0.45)                    # fingertips over the tab's top
+    sim.grip(0.002, 0.3)
+    sim.line(up(CLIP_REST + PRESS_TCP - CLIP_TCP), None, 0.45)
+    sim._weld("snap", "plate", "clip", False)
+    sim.push("clip")
+    # clip_press.py: 4.6 N at the peak in PETG with friction 0.35 (3.2 to 6.9 N for 0.2 to 0.5)
+    sim.ui["caption"] = "Pressed down on its tab, about 5 N: its legs spread 0.6 mm over the wall and snap into its grooves"
+    sim.line(up(PRESS_TCP - CLIP_TCP), None, 1.1)
     sim._weld("snap", "plate", "clip", True)
     sim.ui["snap"] = True
     sim.hold(0.4)
-    sim.release(0.010, 0.3)
+    sim.release(0.002, 0.1)
     sim.line(at(c_fix, Z_SAFE), None, 0.5)
     sim.ui["snap"] = False
 
@@ -1807,7 +1838,7 @@ def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 33
     load, and the doser tilted 30 degrees, motor end down, so the motor leans on its stop.
     The load stays on while the teeth still mesh: it fades out as the gears' centre distance grows from
     1.25 mm to 2 mm, module 1's working depth. Rising alone doesn't unmesh them: with the line of
-    centres level, the pinion just rolls up round the gear."""
+    centres level, a pinion that rises beside the gear barely changes the centre distance at first."""
     cases = [("No clip, level", False, False, 0.0),
              ("No clip, gear load on the pinion", False, True, 0.0),
              ("Clip on, gear load, tilted 30°", True, True, TILT)]

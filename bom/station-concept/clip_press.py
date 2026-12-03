@@ -3,18 +3,23 @@
 
 In the station's animation the clip's snap is a weld. Here each leg is a rigid bar on a sprung hinge
 at its root, as stiff as the real 14 x 1.2 mm cantilever where its barb touches the wall. The barbs
-(sloped underneath, flat on top, a 0.15 mm radius at the tip) and the wall's channels and grooves are
-the CAD's numbers from animate_station.py. Four tests, each on the clip alone:
+(sloped underneath, flat on top, a 0.15 mm radius at the tip), the tongue, and the wall's top with its
+slot lead-in, channels, grooves and 45-degree lead-ins are the CAD's numbers from animate_station.py.
+Five tests, each on the clip alone:
 
-1. Press: a stiff position servo drives the clip down onto the wall at 10 mm/s, as the arm presses
-   it, and logs the force against height. It's run for PETG and PLA and for friction 0.2 to 0.5, and
-   checked against the wedge formula.
+1. Press: a stiff position servo drives the clip down onto the wall at 10 mm/s, and logs the force
+   against height. It's run for PETG and PLA and for friction 0.2 to 0.5, and checked against the
+   wedge formula.
 2. Pull: the servo pulls the seated clip straight up until it lets go or pulls 60 N, with friction
-   and without.
+   and without; and a steady pull, held, where friction is low enough for the barbs to creep out.
 3. Gear load: the clip is a free body on the wall, the motor pitches about its back end on its rails,
    and the pinion carries the gear's worst load (10 N up, 3.6 N away from the gear) with the doser
    tilted 30 degrees, motor end down, as in the stability check.
-4. Tilt, motor idle: the free clip on the tilted wall with nothing pushing on it, with the legs'
+4. Let go off-centre: the arm lets go of the clip 1 mm over the wall's top, off toward the motor, the
+   pinion or a leg, or toward a leg and one end at once, and it is free to slide (but not to turn).
+   Then the closed fingertips come down on its tab and press it home. With and without the lead-ins,
+   and for different friction between the fingertips and the tab.
+5. Tilt, motor idle: the free clip on the tilted wall with nothing pushing on it, with the legs'
    channels open at the back (the first design) and closed 1 mm short of it (now).
 
     MUJOCO_GL=egl python clip_press.py              # writes dfa/clip_press.{gif,json} and dfa/clip_checks.png
@@ -65,12 +70,16 @@ V_PRESS, V_PULL = 0.010, 0.005           # m/s
 PRESS_TO = -0.0001                       # the servo's last target: 0.1 mm into the seated cap
 PULL_MAX = 60.0                          # N
 PRESS_MAX = 20.0                         # N: the most the servo pushes, more than the arm's 1.5 kg payload
-OFF_ALONG = (0.0006, -0.0005)            # landing off along the wall: toward the motor, toward the pinion
+LET_GO = st.CLIP_REST + 0.001            # where the arm lets go of the clip: its barbs 1 mm over the chamfers
+MU_TIP = 0.35                            # the fingertips' ends on the tab: hard and smooth, printed or metal
+OFF = {"toward the motor": (0.0, 0.0006), "toward the pinion": (0.0, -0.0005), "sideways": (0.0006, 0.0)}
+SEATED = 0.0001                          # went on: under this height the barbs have snapped in (at 0.19 mm)
 KP, KV = 2.0e4, 25.0                     # the press servo: 0.25 mm of lag at 5 N
 DT = 1.0e-5
 TILT = math.radians(30)
 
 WALL_RGBA, CLIP_RGBA, MOTOR_RGBA = "0.93 0.45 0.12 1", st.CLIP_RGBA, "0.16 0.16 0.17 1"
+FINGER_RGBA = "0.42 0.44 0.48 1"
 BEHIND_RGBA = "0.98 0.78 0.62 1"         # the channels' closed ends (drawn in the side views only)
 BG = (246, 247, 249)
 INK, MUTED, GRID = (25, 25, 25), (102, 102, 102), (226, 228, 232)
@@ -86,15 +95,19 @@ def mirror(b, about=BX):
 
 
 def wall_boxes() -> list[tuple]:
-    """The slotted wall's top 22 mm with its channels and grooves, as contact boxes (plate frame).
-    The first box is the wall's top beside the slot; its lead-in is only drawn (wall_top_outline),
-    since the clip's plug that fills it has 0.2 mm all round and neither touches the other."""
+    """The slotted wall's top 22 mm below the grooves' tops, with its channels and grooves, as contact
+    boxes (plate frame). Above the grooves, the wall beside the slot is a mesh (wall_top_outline)."""
     zb = Z1 - 0.022
-    left = [(X0 + CH, BX - R, Y0, Y1, G1, Z1),                  # above the groove, at the channel floor
-            (X0 + CH + GD, BX - R, Y0, Y1, G0, G1),             # behind the groove
+    left = [(X0 + CH + GD, BX - R, Y0, Y1, G0, G1),             # behind the groove
             (X0 + CH, BX - R, Y0, Y1, LB - 0.0003, G0),         # below the groove
             (X0, BX - R, Y0, Y1, zb, LB - 0.0003)]              # below the channel
     return left + [mirror(b) for b in left]
+
+
+def groove_end(s: int = 1) -> tuple:
+    """Where each groove stops, 1 mm short of the wall's back face, as a box (plate frame)."""
+    b = (X0 + CH, X0 + CH + GD, st.CHANNEL_END, Y1, G0, G1)
+    return b if s > 0 else mirror(b)
 
 
 def closed_end_outline(lead: bool) -> list[tuple[float, float]]:
@@ -114,10 +127,14 @@ def tongue_outline(lead: bool) -> list[tuple[float, float]]:
     return [(y0 + L, z0), (y1, z0), (y1, z1), (y0, z1)] + ([(y0, z0 + L)] if lead else [(y0, z0)])
 
 
-def wall_top_outline(s: int = 1) -> list[tuple[float, float]]:
-    """The wall's top beside the slot (x, z), with the slot's lead-in: 2 mm a side, 4 mm deep."""
+def wall_top_outline(s: int = 1, lead: bool = True) -> list[tuple[float, float]]:
+    """The wall beside the slot above the groove (x, z), at the channel floor: the slot's lead-in, 2 mm
+    a side and 4 mm deep, and with the lead-ins, the 45-degree chamfer along its top edge over the
+    channel. It runs through the wall, and is a contact shape as well as drawn."""
     dx, dz = st.SLOT_LEAD
-    pts = [(X0 + CH, G1), (BX - R, G1), (BX - R, Z1 - dz), (BX - R - dx, Z1), (X0 + CH, Z1)]
+    c = st.WALL_TOP_LEAD if lead else 0.0
+    pts = [(X0 + CH, G1), (BX - R, G1), (BX - R, Z1 - dz), (BX - R - dx, Z1)]
+    pts += [(X0 + CH + c, Z1), (X0 + CH, Z1 - c)] if c else [(X0 + CH, Z1)]
     return [(x if s > 0 else 2 * BX - x, z) for x, z in pts]
 
 
@@ -185,34 +202,48 @@ def leg_xml(side: str, E: float, damping_ratio: float = 0.3) -> str:
 
 
 def model_xml(E: float, mu: float, free: bool = False, lift: float = LIFT0, motor: str = "",
-              tilt: float = 0.0, closed: bool = True, lead: bool = True, slide_y: bool = False) -> str:
+              tilt: float = 0.0, closed: bool = True, lead: bool = True, finger: bool = False,
+              mu_tip: float = MU_TIP) -> str:
     """The wall's top (fixed) and the clip: on a slide joint driven by a position servo for the press
     and the pull, or free. motor: "" none, "fixed" its top front under the tongue, "hinged" the whole
     motor, free to pitch about its back end on its rails. The tilt turns gravity, motor end down.
     Collision-only boxes are in geom group 3 and drawn-only shapes in group 0 with no contacts.
-    closed: the channels' closed ends (drawn in group 4, for the side views); lead: their lead-ins and the
-    tongue's; slide_y: the clip is also free to slide along the wall, as when the fingertips press on it."""
-    boxes = wall_boxes()
-    walls = []
-    for i, b in enumerate(boxes):
-        top = i in (0, len(boxes) // 2)                     # the two boxes beside the slot: drawn with the lead-in
-        walls.append(box_geom(b, f"wall{i}", "wall", WALL_RGBA, extra='group="3"' if top else ""))
-    walls += [f'<geom class="vis" type="mesh" mesh="walltop_{k}" rgba="{WALL_RGBA}"/>' for k in "lr"]
+    closed: the channels' closed ends (drawn in group 4, for the side views); lead: the 45-degree
+    lead-ins on the closed ends, along the wall's top edges and on the tongue. finger: the clip is free
+    to slide in x, y and z but not to turn, and the servo drives a fingertip (the closed fingers' ends)
+    down onto its tab, with friction mu_tip between them."""
+    walls = [box_geom(b, f"wall{i}", "wall", WALL_RGBA) for i, b in enumerate(wall_boxes())]
+    walls += [f'<geom name="top_{k}" class="wall" type="mesh" mesh="walltop_{k}" rgba="{WALL_RGBA}"/>' for k in "lr"]
     if closed:
         walls += [f'<geom name="end_{k}" class="wall" type="mesh" mesh="end_{k}" rgba="{BEHIND_RGBA}" group="4"/>'
                   for k in "lr"]
-    joint = ('<freejoint name="clip"/>' if free else '<joint name="z" type="slide" axis="0 0 1"/>'
-             + ('<joint name="y" type="slide" axis="0 1 0" damping="2"/>' if slide_y else ""))
+        walls += [box_geom(groove_end(s), f"gend_{k}", "wall", BEHIND_RGBA, extra='group="4"')
+                  for s, k in ((1, "l"), (-1, "r"))]
+    if free:
+        joint = '<freejoint name="clip"/>'
+    else:
+        joint = '<joint name="z" type="slide" axis="0 0 1"/>' + (
+            '<joint name="x" type="slide" axis="1 0 0" damping="2"/><joint name="y" type="slide" axis="0 1 0" '
+            'damping="2"/>' if finger else "")
     o = st.CLIP_ORIGIN
     body = (box_geom(st.CLIP_PARTS["cap"], "cap", "clip", CLIP_RGBA, origin=o)
             + f'<geom name="tongue" class="clip" type="mesh" mesh="tongue" rgba="{CLIP_RGBA}"/>'
             + box_geom(st.CLIP_PARTS["tab"], "tab", "clip", CLIP_RGBA, origin=o, extra='group="3"')
             + f'<geom class="vis" type="mesh" mesh="tab" rgba="{CLIP_RGBA}"/>'
             + f'<geom class="vis" type="mesh" mesh="plug" rgba="{CLIP_RGBA}"/>')
-    act = "" if free else (f'<actuator><position name="press" joint="z" kp="{KP}" kv="{KV}" ctrlrange="-0.01 0.03" '
-                           f'forcelimited="true" forcerange="{-PRESS_MAX} {PULL_MAX + 1}"/></actuator>')
+    tip = pair = ""
+    if finger:   # the closed fingers' ends, 8 x 10 mm, their underside 0.5 mm over the tab's top
+        zf = Z1 + lift + BAR + st.TAB_H + 0.0005 + 0.002
+        tip = (f'<body name="finger" pos="{BX:.6f} {YC:.6f} {zf:.6f}" gravcomp="1">'
+               f'<joint name="pz" type="slide" axis="0 0 1"/><geom name="finger" type="box" size="0.004 0.005 0.002" '
+               f'mass="0.02" contype="0" conaffinity="0" rgba="{FINGER_RGBA}"/></body>')
+        pair = (f'<contact><pair geom1="finger" geom2="tab" condim="3" friction="{mu_tip} {mu_tip} 0.005 0.0001 '
+                f'0.0001" solref="0.00002 1" solimp="0.95 0.99 0.0001"/></contact>')
+    act = "" if free else (f'<actuator><position name="press" joint="{"pz" if finger else "z"}" kp="{KP}" kv="{KV}" '
+                           f'ctrlrange="-0.03 0.03" forcelimited="true" forcerange="{-PRESS_MAX} {PULL_MAX + 1}"/>'
+                           f'</actuator>')
     x0t, x1t = st.CLIP_BOXES["tongue"][:2]
-    ends = (X0, X0 + CH + GD)
+    ends = (X0, X0 + CH)
     grav = f"0 {9.81 * math.sin(tilt):.5f} {-9.81 * math.cos(tilt):.5f}"
     y0m = Y1 + 0.00005                     # the motor's front face, just behind the wall's back face
     mw, ml = st.MOTOR_W, st.MOTOR_L
@@ -251,8 +282,8 @@ def model_xml(E: float, mu: float, free: bool = False, lift: float = LIFT0, moto
              rgb2="{BG[0] / 255:.3f} {BG[1] / 255:.3f} {BG[2] / 255:.3f}" width="16" height="16"/>
     <mesh name="barb_o" vertex="{prism(barb_outline(1), LY0, LY1)}"/>
     <mesh name="barb_i" vertex="{prism(barb_outline(-1), LY0, LY1)}"/>
-    <mesh name="walltop_l" vertex="{prism(wall_top_outline(1), Y0, Y1)}"/>
-    <mesh name="walltop_r" vertex="{prism(wall_top_outline(-1), Y0, Y1)}"/>
+    <mesh name="walltop_l" vertex="{prism(wall_top_outline(1, lead), Y0, Y1)}"/>
+    <mesh name="walltop_r" vertex="{prism(wall_top_outline(-1, lead), Y0, Y1)}"/>
     <mesh name="plug" vertex="{prism(plug_outline(), -HY, HY)}"/>
     <mesh name="tab" vertex="{prism(tab_outline(), -HY, HY)}"/>
     <mesh name="tongue" vertex="{prism_x(tongue_outline(lead), x0t, x1t)}"/>
@@ -274,7 +305,9 @@ def model_xml(E: float, mu: float, free: bool = False, lift: float = LIFT0, moto
       {leg_xml("i", E)}
     </body>
     {mot}
+    {tip}
   </worldbody>
+  {pair}
   {act}
 </mujoco>"""
 
@@ -400,29 +433,57 @@ def gear_load(E: float, mu: float, tilt: float = TILT, T_end: float = 0.6) -> di
             "load on the barbs (N)": round(f_b, 2)}
 
 
-def placed_off(dy: float, lead: bool, mu: float = MU, on_step=None, every: int = 200) -> dict:
-    """The clip let down dy off along the wall (+: toward the motor) and free to slide along it, as when
-    the fingertips press on its cap: does it go on, or stop on an edge? The servo pushes at most PRESS_MAX."""
-    m = mujoco.MjModel.from_xml_string(model_xml(MATERIALS["PETG"], mu, lead=lead, slide_y=True))
+def let_go(dx: float, dy: float, lead: bool = True, mu_tip: float = MU_TIP, mu: float = MU, t_fall: float = 0.15,
+           on_step=None, every: int = 200) -> dict:
+    """The arm lets go of the clip LET_GO over seated, dx off sideways (+: toward the inner leg) and dy
+    along the motor's axis (+: toward the motor). It is free to slide but not to turn. After t_fall the
+    closed fingertips come down onto its tab at 10 mm/s and press, at most PRESS_MAX: does it go on?"""
+    m = mujoco.MjModel.from_xml_string(model_xml(MATERIALS["PETG"], mu, lift=LET_GO, lead=lead, finger=True,
+                                                 mu_tip=mu_tip))
     d = mujoco.MjData(m)
-    jz, jy = m.joint("z").qposadr[0], m.joint("y").qposadr[0]
-    d.qpos[jz] = d.ctrl[0] = LIFT0
-    d.qpos[jy] = dy
+    jz, jx, jy = (m.joint(n).qposadr[0] for n in "zxy")
+    d.qpos[jz], d.qpos[jx], d.qpos[jy] = LET_GO, dx, dy
     mujoco.mj_forward(m, d)
-    t_end, peak, i, trace = (LIFT0 - PRESS_TO) / V_PRESS + 0.1, 0.0, 0, []
+    travel = LET_GO + 0.0005 - PRESS_TO           # the fingertip's gap to the tab, then into the seated clip
+    t_end, peak, i, trace, landed = t_fall + travel / V_PRESS + 0.1, 0.0, 0, [], None
     while d.time < t_end:
-        d.ctrl[0] = max(LIFT0 - V_PRESS * d.time, PRESS_TO)
+        d.ctrl[0] = -min(V_PRESS * max(d.time - t_fall, 0.0), travel)
         mujoco.mj_step(m, d)
+        if landed is None and d.time >= t_fall:
+            landed = (d.qpos[jz], d.qpos[jx], d.qpos[jy])
         peak = max(peak, -d.actuator_force[0])
         if i % every == 0:
-            trace.append((d.qpos[jz], d.qpos[jy]))
+            trace.append((d.time, d.qpos[jz], d.qpos[jx], d.qpos[jy], -d.actuator_force[0]))
             if on_step:
                 on_step(m, d)
         i += 1
-    z, y = d.qpos[jz], d.qpos[jy]
-    return {"went on": bool(z < 0.0003), "height left (mm)": round(1000 * float(z), 2),
-            "off along the wall at the end (mm)": round(1000 * float(y), 2), "most press force (N)": round(float(peak), 1),
-            "trace": np.array(trace)}
+    z, x, y = d.qpos[jz], d.qpos[jx], d.qpos[jy]
+    mm = lambda v: round(1000 * float(v), 2)      # noqa: E731
+    return {"went on": bool(z < SEATED), "height left (mm)": mm(z),
+            "settled before the press: height, sideways, toward the motor (mm)": [mm(v) for v in landed],
+            "at the end: sideways, toward the motor (mm)": [mm(x), mm(y)],
+            "most press force (N)": round(float(peak), 1), "trace": np.array(trace)}
+
+
+def steady_pull(mu: float, F: float, T: float = 1.5) -> dict:
+    """The seated clip pulled straight up by a steady F (ramped up over 0.1 s, then held for T s): does
+    friction hold the barbs' flat tops where they are, or do they creep out?"""
+    m = mujoco.MjModel.from_xml_string(model_xml(MATERIALS["PETG"], mu))
+    m.actuator_gainprm[0, 0] = 0.0                # no servo: a steady force instead
+    m.actuator_biasprm[0, :3] = 0.0
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    cb, t0, spread = m.body("clip").id, 0.05, {}
+    while d.time < t0 + 0.1 + T:
+        d.xfrc_applied[cb, 2] = F * min(max(d.time - t0, 0.0) / 0.1, 1.0)
+        mujoco.mj_step(m, d)
+        for t_mark in (0.5, 1.0, 1.5):
+            if t_mark <= T and f"{t_mark:.1f} s" not in spread and d.time >= t0 + 0.1 + t_mark:
+                spread[f"{t_mark:.1f} s"] = round(1000 * max(spread_of(m, d)), 3)
+        if d.qpos[0] > 0.0015:
+            break
+    return {"barbs' spread after (mm)": spread, "let go": bool(d.qpos[0] > 0.0015),
+            "lifted (mm)": round(1000 * float(d.qpos[0]), 3)}
 
 
 def tilt_idle(mu: float, closed: bool, T_end: float = 0.5, on_step=None, every: int = 1000) -> dict:
@@ -514,7 +575,8 @@ def chart_axes(dr: ImageDraw.ImageDraw, box, xlim, ylim, xticks, yticks, xlabel,
 
 def make_gif(path: pathlib.Path, results: dict, fps: int = 14) -> None:
     """The press and the pull from the front with a close-up of the outer barb and the force so far,
-    then the tilt test from the side, before and after the channels were closed."""
+    the tilt test from the side, before and after the channels were closed, and the clip let go
+    off-centre, without and with the lead-ins."""
     Wd, Hd = 760, 560
     E = MATERIALS["PETG"]
     full_px, zoom_px = (300, 330), (440, 330)
@@ -526,16 +588,16 @@ def make_gif(path: pathlib.Path, results: dict, fps: int = 14) -> None:
     zoom_h = 0.0042
     num = results["press, PETG, friction 0.35"]
     # sample the run unevenly: the barbs riding over the wall's top edge and the snap are short
-    keep_z = np.concatenate([np.linspace(0.0160, 0.0142, 4), np.linspace(0.0141, 0.0128, 26),
-                             np.linspace(0.0125, 0.0012, 10), np.linspace(0.0010, -0.0003, 22)])
+    keep_z = np.concatenate([np.linspace(0.0160, 0.0131, 4), np.linspace(0.0130, 0.0117, 26),
+                             np.linspace(0.0114, 0.0012, 10), np.linspace(0.0010, -0.0003, 22)])
     state = {"next": 0, "last": 0.0}
 
     def caption(phase, z, sp, f=0.0):
         if phase == "press":
             if z > num["first touch, height over seated (mm)"] / 1000:
                 return "Pressed down at 10 mm/s by a stiff servo, as the arm presses it"
-            if sp < 0.96 * SPREAD and z > 0.012:
-                return "1  The barbs' slopes ride over the wall's top edges and spread the legs"
+            if sp < 0.96 * SPREAD and z > 0.011:
+                return "1  The barbs' slopes ride over the wall's chamfered top edges and spread the legs"
             if z > 0.0003 and sp > 0.5 * SPREAD:
                 return "2  The barbs' tips drag down the channels' floors"
             return "3  Snap: the barbs clear the grooves' tops and the legs spring back"
@@ -656,55 +718,70 @@ def make_gif(path: pathlib.Path, results: dict, fps: int = 14) -> None:
     for _ in range(int(1.5 * fps)):
         frames.append(frames[-1])
 
-    # landing off along the wall, toward the motor: a side close-up of the inner leg's back end
-    dy, scenes = OFF_ALONG[0], {}
-    for lead, label in ((False, "No lead-ins (the closed ends as first drawn)"), (True, "With the 45° lead-ins (now)")):
-        mm = mujoco.MjModel.from_xml_string(model_xml(E, MU, lead=lead, slide_y=True))
-        v = Views(mm, side_px, ends=True)
-        cam = Views.cam((X1 + 0.05, st.CHANNEL_END, Z1 - 0.0005), np.array([-1.0, 0, 0]), 0.010)
-        shots, last = [], [-1.0]
+    # let go off-centre, then pressed on its tab by the closed fingertips: toward the motor, from the side
+    # (a leg's back end and its channel's closed end), and sideways, from the front (the outer leg)
+    def let_go_scene(name, cam, ends, title, sub, notes):
+        dx, dy = OFF[name]
+        axis, scenes = (2 if dx else 3), {}
+        for lead, label in ((False, "No lead-ins"), (True, "With the 45° lead-ins (now)")):
+            mm = mujoco.MjModel.from_xml_string(model_xml(E, MU, lift=LET_GO, lead=lead, finger=True))
+            v = Views(mm, side_px, ends=ends)
+            shots, last = [], [-1.0]
 
-        def land(m_, d_, v=v, cam=cam, shots=shots, last=last):
-            t = d_.time
-            if t - last[0] < (0.02 if t < 0.5 else 0.15):
-                return
-            last[0] = t
-            jz, jy = m_.joint("z").qposadr[0], m_.joint("y").qposadr[0]
-            shots.append((v.render(m_, d_, cam), t, d_.qpos[jz], d_.qpos[jy]))
+            def grab(m_, d_, v=v, shots=shots, last=last):
+                t = d_.time
+                if t - last[0] < (0.01 if t < 0.3 else 0.12):
+                    return
+                last[0] = t
+                q = [d_.qpos[m_.joint(n).qposadr[0]] for n in "zxy"]
+                shots.append((v.render(m_, d_, cam), t, q[0], q[axis - 1], -d_.actuator_force[0]))
 
-        r = placed_off(dy, lead, on_step=land, every=100)
-        scenes[lead] = (label, shots, cam, r)
-    n = min(len(scenes[False][1]), len(scenes[True][1]))
-    for k in range(n):
-        img = Image.new("RGB", (Wd, Hd), BG)
-        dr = ImageDraw.Draw(img)
-        dr.text((16, 12), f"Let down {1000 * dy:.1f} mm toward the motor: does it still go on?", font=FONT_T, fill=INK)
-        dr.text((16, 36), f"From the side: a leg's back end and its channel's closed end (pale), motor to the right. "
-                f"t = {scenes[True][1][k][1]:.2f} s", font=FONT, fill=INK)
-        for j, lead in enumerate((False, True)):
-            label, shots, cam, r = scenes[lead]
-            x = 16 + j * (side_px[0] + 18)
-            img.paste(shots[k][0], (x, 60))
-            dr.rounded_rectangle((x + 2, 62, x + 10 + dr.textlength(label, font=FONT_S), 82), radius=4, fill=BG)
-            dr.text((x + 6, 66), label, font=FONT_S, fill=INK)
-            z, y = 1000 * shots[k][2], 1000 * shots[k][3]
-            if k < n - 1 or r["went on"]:
-                verdict = f"{z:.1f} mm up, {y:.2f} mm toward the motor"
-            else:
-                verdict = f"stuck {z:.1f} mm up, at {r['most press force (N)']:.0f} N"
-            if k == n - 1 and r["went on"]:
-                verdict = f"led back {1000 * dy - y:.1f} mm and went on"
-            dr.text((x + 6, 60 + side_px[1] + 10), verdict, font=FONT_B, fill=INK)
-        dr.text((16, Hd - 92), "Closing the channels left the clip 0.1 mm along the wall to land in: any further toward",
-                font=FONT, fill=INK)
-        dr.text((16, Hd - 72), "the motor and its legs stop on the closed ends. A 45° lead-in across each closed end",
-                font=FONT, fill=INK)
-        dr.text((16, Hd - 52), "takes it from up to 1.1 mm off, and one on the tongue's front edge from 0.8 mm the",
-                font=FONT, fill=INK)
-        dr.text((16, Hd - 32), "other way. The press is capped at 20 N, more than the arm's 1.5 kg payload.", font=FONT, fill=INK)
-        frames.append(img)
-    for _ in range(int(1.5 * fps)):
-        frames.append(frames[-1])
+            r = let_go(dx, dy, lead, on_step=grab, every=100)
+            scenes[lead] = (label, shots, r)
+        n = min(len(scenes[False][1]), len(scenes[True][1]))
+        for k in range(n):
+            img = Image.new("RGB", (Wd, Hd), BG)
+            dr = ImageDraw.Draw(img)
+            dr.text((16, 12), title, font=FONT_T, fill=INK)
+            dr.text((16, 36), f"{sub} t = {scenes[True][1][k][1]:.2f} s", font=FONT, fill=INK)
+            for j, lead in enumerate((False, True)):
+                label, shots, r = scenes[lead]
+                _, t, z, off, f = shots[k]
+                x = 16 + j * (side_px[0] + 18)
+                img.paste(shots[k][0], (x, 60))
+                dr.rounded_rectangle((x + 2, 62, x + 10 + dr.textlength(label, font=FONT_S), 82), radius=4, fill=BG)
+                dr.text((x + 6, 66), label, font=FONT_S, fill=INK)
+                if k == n - 1:
+                    off0 = 1000 * (dx or dy)
+                    verdict = (f"settled {abs(off0) - abs(1000 * off):.1f} mm by itself, on at {r['most press force (N)']:.1f} N"
+                               if r["went on"] else f"stuck {1000 * z:.1f} mm up, at {PRESS_MAX:.0f} N")
+                elif t < 0.15:
+                    verdict = f"let go: {1000 * z:.1f} mm up, {abs(1000 * off):.2f} mm off"
+                elif f < 0.05:
+                    verdict = f"settled: {1000 * z:.1f} mm up, {abs(1000 * off):.2f} mm off"
+                else:
+                    verdict = f"pressed, {max(f, 0.0):.1f} N: {1000 * z:.1f} mm up, {abs(1000 * off):.2f} mm off"
+                dr.text((x + 6, 60 + side_px[1] + 10), verdict, font=FONT_B, fill=INK)
+            for i, line in enumerate(notes):
+                dr.text((16, Hd - 92 + 20 * i), line, font=FONT, fill=INK)
+            frames.append(img)
+        for _ in range(int(1.5 * fps)):
+            frames.append(frames[-1])
+
+    let_go_scene("toward the motor", Views.cam((X1 + 0.05, st.CHANNEL_END, Z1 - 0.0005), np.array([-1.0, 0, 0]), 0.010),
+                 True, f"Let go {1000 * OFF['toward the motor'][1]:.1f} mm toward the motor: does it still go on?",
+                 "From the side: a leg's back end and its channel's closed end (pale), motor to the right.",
+                 ["The arm lets go of the clip 1 mm over the wall, then presses its tab down with its closed fingertips.",
+                  "Off toward the motor, the legs land on the channels' closed ends. With a 45° lead-in across each",
+                  "one, the clip slides back off them by its own weight before the fingertips arrive. The press is",
+                  "capped at 20 N, more than the arm's 1.5 kg payload."])
+    let_go_scene("sideways", front_cam(0.008, (X0 + CH + 0.0005, Y0 - 0.05, Z1 - 0.001)), False,
+                 f"Let go {1000 * OFF['sideways'][0]:.1f} mm sideways: does it still go on?",
+                 "From the front: the outer leg and the wall's top beside its channel.",
+                 ["Off sideways, a leg's end lands on the wall's top: the legs have only 0.1 mm of room either side.",
+                  "A 1 mm, 45° chamfer along the wall's top edge over each channel lets the leg slide down into its",
+                  "channel, and the clip into place, by its own weight. Off toward the pinion, the tongue's lead-in",
+                  "leads it on as the fingertips press, if they can slide on the tab: friction up to about 0.4."])
     st.save_gif(frames, str(path), fps, 40)
 
 
@@ -718,19 +795,20 @@ def side_px_of(cam_h, y: float, z: float, size: tuple[int, int], render: int = 5
     return (size[0] / 2 + u * math.cos(a) - v * math.sin(a), size[1] / 2 + u * math.sin(a) + v * math.cos(a))
 
 
-def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict) -> None:
-    """Static summary: press force against height (PETG with friction 0.2-0.5, and PLA), the pull,
-    landing off along the wall with and without the lead-ins, and the tilt test's slide."""
+def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict, tips: dict, results: dict) -> None:
+    """Static summary: press force against height (PETG with friction 0.2-0.5, and PLA), the pull, the
+    clip let go off-centre with and without the lead-ins, the tilt test's slide, and the fingertips'
+    friction on the tab."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": "#666666",
                          "axes.labelcolor": "#666666", "xtick.color": "#666666", "ytick.color": "#666666",
                          "axes.spines.top": False, "axes.spines.right": False})
-    blue, orange, ink = "#257de0", "#f47230", "#191919"
-    fig, axs = plt.subplots(2, 2, figsize=(12.5, 7.8))
-    ax = [axs[0, 0], axs[0, 1], axs[1, 1], axs[1, 0]]
-    a = ax[0]
+    blue, orange, aqua, ink, muted = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
+    thin = dict(arrowstyle="-", color="#999999", lw=0.8)
+    fig, axs = plt.subplots(3, 2, figsize=(12.5, 11.6))
+    a = axs[0, 0]
     lo, mid, hi = (runs[f"PETG, friction {mu}"] for mu in MUS)
 
     def pressed(lg):
@@ -747,30 +825,25 @@ def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict) -> None:
     a.plot(zm, fm, color=blue, lw=2, label="PETG, friction 0.35")
     zp, fp = pressed(runs["PLA, friction 0.35"])
     a.plot(zp, fp, color=orange, lw=2, label="PLA, friction 0.35")
-    a.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=ink)
+    a.legend(loc="upper right", bbox_to_anchor=(1.0, 0.76), frameon=False, fontsize=9, labelcolor=ink)
     a.set_xlim(16.2, -0.2)
     a.set_ylim(0, 9)
     a.grid(axis="y", color="#e2e4e8", lw=0.8)
     a.set_xlabel("Clip height over seated (mm)")
     a.set_ylabel("Press force (N)")
     pk = np.argmax(np.where(zm > 1, fm, 0))
-    a.annotate(f"PETG, friction 0.35: peak {fm[pk]:.1f} N", (zm[pk], fm[pk]), (11.6, 5.2), color=ink,
-               arrowprops=dict(arrowstyle="-", color="#999999", lw=0.8))
+    a.annotate(f"PETG, friction 0.35: peak {fm[pk]:.1f} N", (zm[pk], fm[pk]), (10.6, 5.2), color=ink, arrowprops=thin)
     pp = np.argmax(np.where(zp > 1, fp, 0))
-    a.annotate(f"PLA, friction 0.35: peak {fp[pp]:.1f} N", (zp[pp], fp[pp]), (12.6, 8.3), color=ink,
-               arrowprops=dict(arrowstyle="-", color="#999999", lw=0.8))
+    a.annotate(f"PLA, friction 0.35: peak {fp[pp]:.1f} N", (zp[pp], fp[pp]), (11.6, 8.3), color=ink, arrowprops=thin)
     a.text(6.2, 1.45, "barbs drag down the channels", color=ink, ha="center")
-    a.text(6.2, 0.35, "band: PETG, friction 0.2 to 0.5", color="#666666", ha="center")
+    a.text(6.2, 0.35, "band: PETG, friction 0.2 to 0.5", color=muted, ha="center")
     sn = np.argmax((zm < 3) & (mid["spread"][np.array(mid["phase"]) == "press"] < 0.1 * SPREAD))
-    a.annotate(f"snap at\n{zm[sn]:.1f} mm", (zm[sn], 1.0), (1.6, 3.0), color=ink, ha="center",
-               arrowprops=dict(arrowstyle="-", color="#999999", lw=0.8))
+    a.annotate(f"snap at\n{zm[sn]:.1f} mm", (zm[sn], 1.0), (1.6, 3.0), color=ink, ha="center", arrowprops=thin)
     a.set_title("Pressing it on", loc="left", color=ink, fontweight="bold")
 
-    b = ax[1]
-    aqua = "#00b894"
-    spots = {"friction 0.35": (-0.04, 54), "friction 0.05": (0.255, 41), "no friction": (0.27, 17)}
-    for key, col, lab in (("PETG, friction 0.35", blue, "friction 0.35"), ("PETG, friction 0.0", orange, "no friction"),
-                          ("PETG, friction 0.05", aqua, "friction 0.05")):
+    b = axs[0, 1]
+    spots = {"friction 0.35": (-0.04, 54), "no friction": (0.27, 17)}
+    for key, col, lab in (("PETG, friction 0.35", blue, "friction 0.35"), ("PETG, friction 0.0", orange, "no friction")):
         lg = runs[key]
         k = np.array(lg["phase"]) == "pull"
         b.plot(1000 * lg["z"][k], -lg["force"][k], color=col, lw=2, label=lab)
@@ -778,6 +851,11 @@ def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict) -> None:
         txt = (f"{lab}:\nlet go at {-lg['force'][k][top]:.0f} N" if lg["released at (N)"] is not None
                else f"{lab}:\nheld at {-lg['force'][k][top]:.0f} N")
         b.annotate(txt, (1000 * lg["z"][k][top], -lg["force"][k][top]), spots[lab], color=ink, fontsize=9)
+    h1 = results["steady pull held 1.5 s, PETG, friction 0.1, 60 N"]["barbs' spread after (mm)"]
+    h2 = results["steady pull held 1.5 s, PETG, friction 0.08, 35 N"]["barbs' spread after (mm)"]
+    b.text(0.4, 54, f"A steady pull, held 1.5 s.\nFriction 0.1, 60 N: the barbs\nmove {h1['1.5 s']:.2f} mm. "
+           f"Friction 0.08,\n35 N: they creep out {h2['0.5 s']:.2f},\n{h2['1.0 s']:.2f} and {h2['1.5 s']:.2f} mm "
+           f"after 0.5,\n1 and 1.5 s.", color=ink, fontsize=9, ha="right", va="top")
     b.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=ink)
     b.set_xlim(-0.05, 0.4)
     b.set_ylim(0, 74)
@@ -787,7 +865,47 @@ def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict) -> None:
     b.set_ylabel("Pull on the cap (N)")
     b.set_title("Pulling it straight off (PETG)", loc="left", color=ink, fontweight="bold")
 
-    c = ax[2]
+    def let_go_panel(e, names, col_idx, ylabel, title, why, why_at, ok_text):
+        for (lead, name), r in sorted(off.items(), key=lambda kv: not kv[0][0]):   # with the lead-ins first, under
+            if name not in names:
+                continue
+            tr = r["trace"]
+            col = blue if lead else orange
+            first = name == names[0]
+            e.plot(1000 * tr[:, 1], 1000 * tr[:, col_idx], color=col, lw=2,
+                   label=("with the lead-ins (now)" if lead else "no lead-ins") if first else None)
+            if not r["went on"]:
+                z_e, v_e = 1000 * tr[-1, 1], 1000 * tr[-1, col_idx]
+                e.plot(z_e, v_e, marker="x", ms=9, mew=2, color=col)
+                e.annotate(f"stuck {z_e:.1f} mm up: {why[name]}", (z_e, v_e), why_at[name], color=ink, fontsize=9,
+                           va="center", arrowprops=thin)
+            else:
+                e.text(*ok_text[name][1], ok_text[name][0], color=ink, fontsize=9, ha="left", va="center")
+        for name in names:
+            dx, dy = OFF[name]
+            v = 1000 * (dx if col_idx == 2 else dy)
+            e.text(14.6, v + 0.07, f"let go {abs(v):.1f} mm {name}", color=muted, fontsize=9)
+        e.axhline(0, color="#999999", lw=0.8)
+        e.legend(loc="lower right", frameon=False, fontsize=9, labelcolor=ink)
+        e.set_xlim(14.8, -0.4)
+        e.set_ylim(-1.0, 1.0)
+        e.grid(axis="y", color="#e2e4e8", lw=0.8)
+        e.set_xlabel("Clip height over seated (mm)")
+        e.set_ylabel(ylabel)
+        e.set_title(title, loc="left", color=ink, fontweight="bold")
+
+    let_go_panel(axs[1, 0], ("toward the motor", "toward the pinion"), 3, "Off centre (mm, + toward the motor)",
+                 "Let go toward the motor or the pinion, then pressed on its tab",
+                 {"toward the motor": "legs on the closed ends", "toward the pinion": "tongue on the wall's top"},
+                 {"toward the motor": (9.0, 0.88), "toward the pinion": (11.8, -0.28)},
+                 {"toward the motor": ("slid back by itself", (12.4, 0.3)),
+                  "toward the pinion": ("led on by the tongue", (2.7, -0.25))})
+    let_go_panel(axs[1, 1], ("sideways",), 2, "Off centre, sideways (mm)",
+                 "Let go off sideways, then pressed on its tab",
+                 {"sideways": "a leg's end on the wall's top"}, {"sideways": (9.0, 0.88)},
+                 {"sideways": ("slid into place by itself", (12.4, 0.3))})
+
+    c = axs[2, 0]
     for closed, col, lab in ((False, orange, "channels open at the back"), (True, blue, "closed 1 mm short (now)")):
         tr = tilt[closed]["trace"]
         c.plot(tr[:, 0], np.minimum(1000 * tr[:, 1], 8), color=col, lw=2, label=lab)
@@ -795,37 +913,41 @@ def make_figure(path: pathlib.Path, runs: dict, tilt: dict, off: dict) -> None:
                fontsize=9)
     c.legend(loc="center right", frameon=False, fontsize=9, labelcolor=ink)
     c.axhline(2 * HY * 1000, color="#999999", lw=0.8, ls="--")
-    c.text(0.005, 2 * HY * 1000 + 0.15, "off the wall", color="#666666", fontsize=9)
+    c.text(0.005, 2 * HY * 1000 + 0.15, "off the wall", color=muted, fontsize=9)
     c.set_xlim(0, 0.4)
     c.set_ylim(-0.3, 8.3)
     c.grid(axis="y", color="#e2e4e8", lw=0.8)
     c.set_xlabel("Time (s)")
     c.set_ylabel("Clip's slide toward the motor (mm)")
     c.set_title("Tilted 30°, motor idle", loc="left", color=ink, fontweight="bold")
-    e = ax[3]
-    for (lead, dy), r in sorted(off.items(), key=lambda kv: not kv[0][0]):     # with the lead-ins first, under
-        tr = 1000 * r["trace"]
-        col = blue if lead else orange
-        e.plot(tr[:, 0], tr[:, 1], color=col, lw=2,
-               label=None if dy < 0 else ("with the lead-ins (now)" if lead else "no lead-ins"))
+
+    f = axs[2, 1]
+    for mu_tip, col in ((MU_TIP, blue), (0.45, orange), (0.2, aqua)):
+        r = tips[mu_tip]
+        tr = r["trace"]
+        k = tr[:, 0] > 0.15
+        f.plot(1000 * tr[k, 1], tr[k, 4], color=col, lw=2, label=f"friction {mu_tip}")
+        z_e = 1000 * tr[-1, 1]
         if not r["went on"]:
-            e.plot(tr[-1, 0], tr[-1, 1], marker="x", ms=9, mew=2, color=col)
-            why = "legs on the closed ends" if dy > 0 else "tongue on the wall's top"
-            e.annotate(f"stuck {tr[-1, 0]:.1f} mm up: {why}", (tr[-1, 0], tr[-1, 1]),
-                       (11.8, 0.86) if dy > 0 else (9.0, -0.86), color=ink, fontsize=9, va="center",
-                       arrowprops=dict(arrowstyle="-", color="#999999", lw=0.8))
-    for dy in OFF_ALONG:
-        e.text(16.2, 1000 * dy + 0.06, f"lands {1000 * abs(dy):.1f} mm toward the {'motor' if dy > 0 else 'pinion'}",
-               color="#666666", fontsize=9)
-    e.text(0.3, 0.2, "led back on", color=ink, fontsize=9, ha="right")
-    e.axhline(0, color="#999999", lw=0.8)
-    e.legend(loc="upper right", bbox_to_anchor=(1.0, 0.86), frameon=False, fontsize=9, labelcolor=ink)
-    e.set_xlim(16.6, -0.4)
-    e.set_ylim(-1.0, 1.0)
-    e.grid(axis="y", color="#e2e4e8", lw=0.8)
-    e.set_xlabel("Clip height over seated (mm)")
-    e.set_ylabel("Off along the wall (mm, + toward the motor)")
-    e.set_title("Landing off along the wall, free to slide (PETG)", loc="left", color=ink, fontweight="bold")
+            f.plot(z_e, tr[-1, 4], marker="x", ms=9, mew=2, color=col)
+            f.annotate(f"friction {mu_tip}: stuck {z_e:.1f} mm up, at {PRESS_MAX:.0f} N", (z_e, tr[-1, 4]), (12.5, 17.0),
+                       color=ink, fontsize=9, va="center", arrowprops=thin)
+    pk = {mu: max(tips[mu]["trace"][(tips[mu]["trace"][:, 1] < 0.0039) & (tips[mu]["trace"][:, 0] > 0.15), 4])
+          for mu in (0.2, MU_TIP)}
+    f.text(13.6, 11.0, f"The tongue's lead-in meets the wall's top 3.6 mm up.\nPushing the clip on from there "
+           f"takes up to\n{pk[MU_TIP]:.1f} N with friction {MU_TIP}, and {pk[0.2]:.1f} N with 0.2.", color=ink,
+           fontsize=9, va="top")
+    hs, ls = f.get_legend_handles_labels()                       # listed by friction, low to high
+    order = sorted(range(len(ls)), key=lambda i: float(ls[i].split()[-1]))
+    f.legend([hs[i] for i in order], [ls[i] for i in order], loc="upper left", bbox_to_anchor=(0.0, 0.72),
+             frameon=False, fontsize=9, labelcolor=ink)
+    f.set_xlim(14.8, -0.4)
+    f.set_ylim(0, 22)
+    f.grid(axis="y", color="#e2e4e8", lw=0.8)
+    f.set_xlabel("Clip height over seated (mm)")
+    f.set_ylabel("Fingertips' push on the tab (N)")
+    f.set_title("Let go 0.5 mm toward the pinion: the fingertips' friction", loc="left", color=ink,
+                fontweight="bold")
     fig.tight_layout()
     fig.savefig(path, dpi=110, facecolor="white")
     plt.close(fig)
@@ -848,22 +970,45 @@ def main() -> None:
             results[f"press, {key}"] = press_numbers(runs[key])
             results[f"press, {key}"]["hand estimate"] = hand_estimate(E, mu)
             print(key, results[f"press, {key}"])
-    for mu in (0.0, 0.05):     # where friction gets too low to hold the barbs' flat tops
+    for mu in (0.0,):          # with no friction at all, the barbs' flat tops tilt and slide out
         runs[f"PETG, friction {mu}"] = press_and_pull(MATERIALS["PETG"], mu, every=10)
         results[f"pull, PETG, friction {mu}"] = {k: v for k, v in press_numbers(runs[f"PETG, friction {mu}"]).items()
                                                  if k.startswith("pull")}
         print("pull, friction", mu, results[f"pull, PETG, friction {mu}"])
+    for mu, F in ((0.1, 60.0), (0.08, 35.0)):     # a steady pull, held: where friction stops holding the catch
+        results[f"steady pull held 1.5 s, PETG, friction {mu}, {F:.0f} N"] = r = steady_pull(mu, F)
+        print("steady pull", mu, F, r)
     for mu in (MU, 0.0):
         results[f"gear load, tilted 30 deg, PETG, friction {mu}"] = gear_load(MATERIALS["PETG"], mu, T_end=2.0)
         print("gear load", mu, results[f"gear load, tilted 30 deg, PETG, friction {mu}"])
     off = {}
     for lead in (False, True):
-        for dy in OFF_ALONG:
-            off[(lead, dy)] = placed_off(dy, lead)
-            results[f"landed {1000 * abs(dy):.1f} mm toward the {'motor' if dy > 0 else 'pinion'}, "
-                    f"{'with' if lead else 'no'} lead-ins"] = {k: v for k, v in off[(lead, dy)].items() if k != "trace"}
-    results["landing window, with lead-ins: goes on from"] = {
-        f"{1000 * dy:+.1f} mm": placed_off(dy, True)["went on"] for dy in (0.0010, 0.0013, -0.0007, -0.0010)}
+        for name, (dx, dy) in OFF.items():
+            off[(lead, name)] = r = let_go(dx, dy, lead)
+            results[f"let go {1000 * max(abs(dx), abs(dy)):.1f} mm {name}, {'with' if lead else 'no'} lead-ins"] = {
+                k: v for k, v in r.items() if k != "trace"}
+    results["let go, with lead-ins: goes on from"] = {
+        f"{1000 * max(abs(dx), abs(dy)):.1f} mm {name}": let_go(dx, dy)["went on"]
+        for name, dx, dy in (("toward the motor", 0, 0.0010), ("toward the motor", 0, 0.0013),
+                             ("toward the pinion", 0, -0.0007), ("toward the pinion", 0, -0.0010),
+                             ("sideways", 0.0010, 0), ("sideways", 0.0013, 0))}
+    results["let go, with lead-ins, off two ways at once: goes on from"] = {   # the window's corners
+        f"{1000 * dx:.1f} mm sideways and {1000 * abs(dy):.1f} mm {name}": let_go(dx, dy)["went on"]
+        for name, dx, dy in (("toward the motor", 0.0010, 0.0010), ("toward the pinion", 0.0010, -0.0007))}
+    tips = {}
+    for mu_tip in (0.2, MU_TIP, 0.45):    # toward the pinion, the fingertips have to slide on the tab
+        tips[mu_tip] = r = off[(True, "toward the pinion")] if mu_tip == MU_TIP else let_go(*OFF["toward the pinion"],
+                                                                                          mu_tip=mu_tip)
+        results[f"let go 0.5 mm toward the pinion, fingertips' friction on the tab {mu_tip}"] = {
+            k: v for k, v in r.items() if k != "trace"}
+    for name in ("toward the motor", "sideways"):   # these settle before the fingertips arrive
+        r = let_go(*OFF[name], mu_tip=0.8)
+        results[f"let go 0.6 mm {name}, fingertips' friction on the tab 0.8"] = {
+            k: v for k, v in r.items() if k != "trace"}
+    for name, dx, dy in (("1.0 mm sideways and 1.0 mm toward the motor", 0.0010, 0.0010),   # aimed 0.5 mm toward
+                         ("0.1 mm toward the pinion", 0.0, -0.0001)):                       # the motor, if they grip
+        r = let_go(dx, dy, mu_tip=0.8)
+        results[f"let go {name}, fingertips' friction on the tab 0.8"] = {k: v for k, v in r.items() if k != "trace"}
     tilt = {}
     for closed in (False, True):
         tilt[closed] = tilt_idle(MU, closed, T_end=0.4, every=200)
@@ -872,7 +1017,7 @@ def main() -> None:
             results[f"tilted 30 deg, motor idle, channels {'closed' if closed else 'open'}, friction {mu}"] = {
                 k: v for k, v in r.items() if k != "trace"}
     for k, v in results.items():
-        if k.startswith(("tilted", "landed")):
+        if k.startswith(("tilted", "let go")):
             print(k, v)
     results["model"] = {
         "leg": f"rigid bar on a sprung hinge at its root, k = 3EI/a with a = {1000 * A_CONTACT:.2f} mm to the barb",
@@ -886,7 +1031,7 @@ def main() -> None:
     (OUT / "clip_press.json").write_text(json.dumps(results, indent=1) + "\n")
     print("wrote", OUT / "clip_press.json")
     if not args.quick:
-        make_figure(OUT / "clip_checks.png", runs, tilt, off)
+        make_figure(OUT / "clip_checks.png", runs, tilt, off, tips, results)
         make_gif(OUT / "clip_press.gif", results)
 
 
