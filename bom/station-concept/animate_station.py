@@ -131,7 +131,49 @@ def fetch_assets() -> pathlib.Path:
         _get(f"https://raw.githubusercontent.com/vertical-cloud-lab/powder-doser/"
              f"{DOSER_SHA}/{path}", model_dir / "assets" / name)
     mount_meshes(model_dir / "assets")
+    motor_meshes(model_dir / "assets")
+    for f in (DFA_PLATE_STL, DFA_CLIP_STL):
+        if f.exists():
+            shutil.copyfile(f, model_dir / "assets" / f.name)
     return model_dir
+
+
+MOTOR_MESHES = {"motor_front": ("0.70 0.71 0.74 1", (-25.0, 5.0)), "motor_mid": ("0.13 0.13 0.14 1", (5.0, 38.5)),
+                "motor_back": ("0.70 0.71 0.74 1", (38.5, 50.0))}
+
+
+def motor_meshes(assets: pathlib.Path) -> None:
+    """Tessellate the 11HS18-0674S's STEP into the motor's body frame (metres): body centre at the
+    origin, axis along +y, boss and shaft out of -y, lead out of -x. The STEP's (x, y, z) -> (y, z -
+    L/2, x). Cut at the end caps for colour. Also PR #170's 20T pinion, module 1, 8 mm wide, flush
+    with the shaft's end."""
+    done = assets / "motor_parts.json"
+    if done.exists():
+        return
+    import cadquery as cq   # noqa: PLC0415  (only needed once; the STLs are cached)
+    sols = cq.importers.importStep(str(assets / "11HS18-0674S.STEP")).solids().vals()
+    s = max(sols, key=lambda v: v.Volume())          # without the four 20 mm wire stubs
+    L = MOTOR_L * 1000
+
+    def save(shape, name):
+        verts, tris = shape.tessellate(0.03, 0.25)
+        V = np.array([(p.x, p.y, p.z) for p in verts])
+        write_stl(assets / f"{name}.stl", V / 1000.0, np.array(tris))
+
+    for name, (_, (z0, z1)) in MOTOR_MESHES.items():
+        part = s.intersect(cq.Solid.makeBox(40, 40, z1 - z0, cq.Vector(-20, -20, z0)))
+        save(part.transformGeometry(cq.Matrix([[0, 1, 0, 0], [0, 0, 1, -L / 2], [1, 0, 0, 0]])), name)
+    rt, rr = 1.0 * (20 / 2 + 1), 1.0 * (20 / 2 - 1.25)
+    pts = []
+    for k in range(20):
+        for da, r in ((-0.30, rr), (-0.16, rt), (0.16, rt), (0.30, rr)):
+            th = 2 * math.pi * (k + da) / 20
+            pts.append((r * math.cos(th), r * math.sin(th)))
+    y0 = -L / 2 - SHAFT_L * 1000
+    g = cq.Workplane("XZ").polyline(pts).close().extrude(-PINION_W * 1000).translate((0, y0, 0))
+    g = g.cut(cq.Workplane("XZ").circle(2.5).extrude(-PINION_W * 1000).translate((0, y0, 0)))
+    save(g.val(), "pinion")
+    done.write_text(json.dumps(list(MOTOR_MESHES) + ["pinion"]))
 
 
 # ----------------------------------------------------------------------------- math
@@ -195,7 +237,7 @@ TRAY_H = 0.008
 TRAY_YAW = -math.pi / 2          # plates lie in the tray turned so J6 hardly turns to place them
 MOTOR_BIN = np.array([-0.07, -0.33])
 BIN_H = 0.012
-BIN_YAW = -math.pi / 2           # likewise the motors, axis across the bin
+BIN_YAW = -math.pi / 2           # likewise the motors, shafts toward -x
 JIGS = np.array([0.31, -0.145])  # rack of printed saddles
 JIG_H = 0.004
 RATCHET_HOLSTER = np.array([0.215, 0.135])
@@ -255,7 +297,13 @@ PLATE_BOXES = [
 # the slab beside the wall and, past the slab's edge (x < -33), on the nest itself. Frame:
 # plate coordinates shifted by SADDLE_IN_PLATE.
 SADDLE_IN_PLATE = np.array([-0.0325, 0.0505, 0.0])
-SADDLE_TOP = BORE[1] - 0.014                   # the motor's underside
+# --design current re-creates the earlier run (7ff5521) with its 28 x 28 x 32 mm placeholder motor and
+# motor bin: with the real 44.5 mm motor, the arm's path changes enough that J6 meets its -55 degree stop
+# on the fourth screw. The arm times don't depend on the motor.
+PH_L = 0.032
+MOTOR_IN_PLATE_PH = np.array([BORE[0], WALL["y1"] + PH_L / 2, BORE[1]])
+SADDLE_TOP = BORE[1] - 0.014                   # the placeholder motor's underside
+SADDLE_OUT = 0.036                             # how far it slides out, to clear the motor's back end
 SADDLE_BOXES = [  # (x0, x1, y0, y1, z0, z1), saddle frame
     (-0.0165, -0.0012, -0.0115, 0.0115, 0.0002, SADDLE_TOP),
     (-0.0012, 0.0165, -0.0115, 0.0115, 0.0062, SADDLE_TOP),
@@ -325,12 +373,28 @@ CLIP_PARTS = {   # plate frame, where the clip sits once it has snapped on
     "barb_i": (WALL["x1"] - 0.0001 - CLIP_T - CLIP_BARB, WALL["x1"] - 0.0001 - CLIP_T, WALL["y0"], WALL["y1"],
                LEG_BOT, LEG_BOT + 0.0015),
 }
+CLIP_RGBA = "0.18 0.42 0.85 1"               # PETG
 CLIP_COLLIDE = ("cap", "tongue", "tab")      # the legs and barbs flex in reality, so they don't collide here
 CLIP_BOXES = {k: (b[0] - CLIP_ORIGIN[0], b[1] - CLIP_ORIGIN[0], b[2] - CLIP_ORIGIN[1], b[3] - CLIP_ORIGIN[1],
                   b[4] - CLIP_ORIGIN[2], b[5] - CLIP_ORIGIN[2]) for k, b in CLIP_PARTS.items()}
-CLIP_RIB = (WALL["x0"] + 0.002, WALL["x1"] - 0.002)   # the clip rack's ribs, narrower than the barbs
-CLIP_RACK_H = 0.020
-CLIP_PITCH = 0.014
+CLIP_RACK_H = 0.020                           # clip origins above the bench, in the rack: legs 2 mm clear
+CLIP_PITCH = 0.020
+# The cell for the changed plate. The slot takes the middle of the wall, so the arm holds the plate by
+# the wall's +x arm; the motor (pinion on) by its sides, high enough to clear the outer rail's lip; the
+# clip by its tab. Its rack stands where the saddles were, each clip on a rib narrower than its barbs
+# with a post under each end of the cap, either side of the plug.
+WALL_GRASP_DFA = np.array([-0.0174, 0.0292, 0.046])
+MG_DFA = 0.0115         # tcp above the motor's axis: fingertips 1.7 mm over the lip
+CLIP_TCP = 0.024        # tcp above the clip's origin: fingertips 1 mm over its cap
+CLIP_RACK = np.array([0.31, -0.145])
+CLIP_SLOTS = [np.array([0.0, 0.022 - CLIP_PITCH * k, CLIP_RACK_H]) for k in range(4)]   # rack frame; 0 is picked
+_RIB = 0.0156                                 # 0.4 mm inside the barbs' tips
+CLIP_RACK_BOXES = [(-0.024, 0.024, -0.046, 0.040, 0.0, JIG_H)] + [b for c in CLIP_SLOTS for b in (
+    (-_RIB, _RIB, c[1] - 0.003, c[1] + 0.003, JIG_H, CLIP_RACK_H - 0.0043),
+    (-_RIB, -0.0133, c[1] - 0.003, c[1] + 0.003, CLIP_RACK_H - 0.0043, CLIP_RACK_H),
+    (0.0133, _RIB, c[1] - 0.003, c[1] + 0.003, CLIP_RACK_H - 0.0043, CLIP_RACK_H))]
+BIN_SLOTS = [np.array([MOTOR_BIN[0] + 0.010, MOTOR_BIN[1] + 0.0675 - 0.045 * k, BIN_H + MOTOR_W / 2 + 0.0002])
+             for k in range(4)]                # body centres; 0 is picked
 OUT_A = math.radians(145)
 _a = np.array([math.cos(OUT_A), math.sin(OUT_A)])
 _b = np.array([math.cos(OUT_A + math.pi / 2), math.sin(OUT_A + math.pi / 2)])
@@ -347,6 +411,11 @@ CAM_FOVY = 38
 DETAIL_POS = (0.43, -0.20, 0.16)
 DETAIL_LOOK = (0.295, 0.015, 0.035)
 DETAIL_FOVY = 32
+DETAIL_DFA_POS = (0.42, -0.075, 0.125)        # the changed plate: from the auger's side, a little in front
+DETAIL_DFA_LOOK = (0.300, 0.032, 0.036)
+CHECK_POS = (0.40, -0.085, 0.115)               # the stability check's close-up
+CHECK_LOOK = (0.300, 0.030, 0.036)
+CHECK_FOVY = 36
 SPEED = 1.35     # playback speed relative to the planned durations
 
 
@@ -396,8 +465,34 @@ def boxes_at(boxes, origin, rgba: str, extra: str) -> list[str]:
             for x0, x1, y0, y1, z0, z1 in boxes]
 
 
-def motor_geoms(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool = False) -> str:
-    """NEMA-11, 28 x 28 x 32 mm, axis along local +y; the 22 mm boss and shaft come out of -y."""
+def motor_geoms(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool = False,
+                pinion: bool = False) -> str:
+    """The 11HS18-0674S, body centre at c, axis along local +y turned yaw about z: its STEP's meshes,
+    and for contact a box for the body, a cylinder for the boss, a block for the lead's exit and,
+    if the pinion is on, a cylinder for it."""
+    R = rotz(yaw)
+    q = fmt(mat2quat(R))
+    col = VIS if visual_only else extra
+    out = [f'<geom type="mesh" mesh="{n}" pos="{fmt(c)}" quat="{q}" rgba="{rgba}" {VIS}/>'
+           for n, (rgba, _) in MOTOR_MESHES.items()]
+    if pinion:
+        out.append(f'<geom type="mesh" mesh="pinion" pos="{fmt(c)}" quat="{q}" rgba="0.80 0.62 0.16 1" {VIS}/>')
+    out.append(box(c, (MOTOR_W / 2, MOTOR_L / 2, MOTOR_W / 2), "1 0 0 0", col, euler=yaw))
+    out.append(box(c + R @ np.array([-MOTOR_W / 2 - 0.0015, 0.01785, 0]), (0.0015, 0.0025, 0.006), "1 0 0 0", col,
+                   euler=yaw))
+    qc = fmt(mat2quat(R @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0.0]])))
+    cyl = [(-MOTOR_L / 2 - BOSS_L / 2, BOSS_R, BOSS_L / 2)]
+    if pinion:
+        cyl.append((-MOTOR_L / 2 - SHAFT_L + PINION_W / 2, PINION_R, PINION_W / 2))
+    for y, r, h in cyl:
+        out.append(f'<geom type="cylinder" pos="{fmt(c + R @ np.array([0, y, 0]))}" quat="{qc}" '
+                   f'size="{r} {h}" rgba="1 0 0 0" {col}/>')
+    return "".join(out)
+
+
+def motor_geoms_placeholder(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool = False) -> str:
+    """The earlier run's placeholder NEMA-11, 28 x 28 x 32 mm, axis along local +y; the 22 mm boss and
+    shaft come out of -y. Only --design current uses it."""
     R = rotz(yaw)
     out = []
     col = VIS if visual_only else extra
@@ -415,14 +510,37 @@ def motor_geoms(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool =
     return "".join(out)
 
 
-def plate_geoms(extra: str) -> str:
+def plate_geoms(extra: str, design: str = "current") -> str:
+    """Contact boxes for the plate: its slab and towers, then the motor wall, with the 22 mm bore
+    (current) or the slot, the rails, the lip and the stop (dfa)."""
     out = []
     for x0, x1, y0, y1, top in PLATE_BOXES:
         out.append(box_from(x0 / 1e3, x1 / 1e3, y0 / 1e3, y1 / 1e3, 0.0, top / 1e3, "1 0 0 0", extra))
-    w, (bx, bz), r = WALL, BORE, 0.011
-    for x0, x1, z0, z1 in [(w["x0"], w["x1"], 0.006, bz - r), (w["x0"], w["x1"], bz + r, w["z1"]),
-                           (w["x0"], bx - r, bz - r, bz + r), (bx + r, w["x1"], bz - r, bz + r)]:
+    w, (bx, bz) = WALL, BORE
+    if design == "dfa":
+        r = SLOT_W / 2
+        walls = [(w["x0"], bx - r, 0.006, w["z1"]), (bx + r, w["x1"], 0.006, w["z1"]), (bx - r, bx + r, 0.006, bz - r)]
+        out += boxes_at(RAIL_BOXES, (0, 0, 0), "1 0 0 0", extra)
+    else:
+        r = 0.011
+        walls = [(w["x0"], w["x1"], 0.006, bz - r), (w["x0"], w["x1"], bz + r, w["z1"]),
+                 (w["x0"], bx - r, bz - r, bz + r), (bx + r, w["x1"], bz - r, bz + r)]
+    for x0, x1, z0, z1 in walls:
         out.append(box_from(x0, x1, w["y0"], w["y1"], z0, z1, "1 0 0 0", extra))
+    return "".join(out)
+
+
+def clip_geoms(extra: str, c=np.zeros(3), yaw: float = 0.0, visual_only: bool = False) -> str:
+    """The motor clip, its origin at c (the middle of the wall's top once it's on): its mesh, and its
+    cap, tongue and tab as contact boxes. The legs and barbs flex in reality, so they don't collide."""
+    R = rotz(yaw)
+    out = [f'<geom type="mesh" mesh="clip" pos="{fmt(c - R @ CLIP_ORIGIN)}" euler="0 0 {yaw:.4f}" '
+           f'rgba="{CLIP_RGBA}" {VIS}/>']
+    if not visual_only:
+        for k in CLIP_COLLIDE:
+            x0, x1, y0, y1, z0, z1 = CLIP_BOXES[k]
+            out.append(box(c + R @ np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]),
+                           ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), "1 0 0 0", extra, euler=yaw))
     return "".join(out)
 
 
@@ -476,7 +594,8 @@ def presenter_screws() -> list[np.ndarray]:
     return [np.array([PRESENTER[0] - 0.015 + 0.010 * k, PRESENTER[1] - 0.012, PRES_Z]) for k in range(4)]
 
 
-def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
+def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") -> str:
+    dfa = design == "dfa"
     piper = (model_dir / "piper.xml").read_text()
     piper = piper.replace(
         '<joint name="joint6" axis="0 0 1" range="-3.14 3.14"/>',
@@ -521,23 +640,37 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
     add(box((tx, ty, TRAY_H / 2), (0.165, 0.09, TRAY_H / 2), "0.35 0.37 0.40 1", FIX))
     add(f'<geom type="mesh" mesh="doser_plate" pos="{tx+0.08} {ty} {TRAY_H}" euler="0 0 {TRAY_YAW:.4f}" '
         f'rgba="0.93 0.45 0.12 1" {VIS}/>')
-    # motor bin with spare NEMA-11s
+    # motor bin with spare NEMA-11s (with their pinions already on, for the changed plate)
     mx, my = MOTOR_BIN
-    add(box((mx, my, BIN_H / 2), (0.075, 0.045, BIN_H / 2), "0.30 0.32 0.36 1", FIX))
-    for k in range(1, 4):
-        add(motor_geoms(VIS, np.array([mx - 0.045 + 0.045 * k, my, BIN_H + 0.014]), BIN_YAW, True))
-    # rack of printed saddles (a 6 mm step under each, like the plate's slab)
-    rack = boxes_at(RACK_BOXES, JIGS, "0.30 0.32 0.36 1", FIX)
-    add(rack[0])
-    for k, c in enumerate(RACK_SLOTS):
-        add(rack[k + 1])
-        if k:
-            add(saddle_geoms(VIS, np.r_[JIGS, 0.0] + c, True))
-    # bit-ratchet holster, printed
-    for geom in boxes_at(HOLSTER_BOXES, RATCHET_HOLSTER, "0.18 0.55 0.45 1", FIX):
-        add(geom)
-    # screw presenter: a printed comb holding M2.5 x 8s level, heads toward -y
-    add(boxes_at(COMB_BOXES[:1], PRESENTER, "0.25 0.27 0.3 1", FIX)[0])
+    if dfa:
+        add(box((mx, my, BIN_H / 2), (0.045, 0.09, BIN_H / 2), "0.30 0.32 0.36 1", FIX))
+        for c in BIN_SLOTS[1:]:
+            add(motor_geoms(VIS, c, BIN_YAW, True, pinion=True))
+    else:
+        add(box((mx, my, BIN_H / 2), (0.075, 0.045, BIN_H / 2), "0.30 0.32 0.36 1", FIX))
+        for k in range(1, 4):
+            add(motor_geoms_placeholder(VIS, np.array([mx - 0.045 + 0.045 * k, my, BIN_H + 0.014]), BIN_YAW, True))
+    if dfa:
+        # rack of printed motor clips, each on a rib between its legs
+        for geom in boxes_at(CLIP_RACK_BOXES, CLIP_RACK, "0.30 0.32 0.36 1", FIX)[:1]:
+            add(geom)
+        for geom in boxes_at(CLIP_RACK_BOXES[1:], CLIP_RACK, "0.95 0.80 0.15 1", FIX):
+            add(geom)
+        for c in CLIP_SLOTS[1:]:
+            add(clip_geoms(VIS, np.r_[CLIP_RACK, 0.0] + c, 0.0, True))
+    else:
+        # rack of printed saddles (a 6 mm step under each, like the plate's slab)
+        rack = boxes_at(RACK_BOXES, JIGS, "0.30 0.32 0.36 1", FIX)
+        add(rack[0])
+        for k, c in enumerate(RACK_SLOTS):
+            add(rack[k + 1])
+            if k:
+                add(saddle_geoms(VIS, np.r_[JIGS, 0.0] + c, True))
+        # bit-ratchet holster, printed
+        for geom in boxes_at(HOLSTER_BOXES, RATCHET_HOLSTER, "0.18 0.55 0.45 1", FIX):
+            add(geom)
+        # screw presenter: a printed comb holding M2.5 x 8s level, heads toward -y
+        add(boxes_at(COMB_BOXES[:1], PRESENTER, "0.25 0.27 0.3 1", FIX)[0])
     # other hand tools (scenery)
     hx, hy = HOLSTER
     add(box((hx, hy, HOLSTER_H / 2), (0.035, 0.09, HOLSTER_H / 2), "0.18 0.55 0.45 1", VIS, euler=0.6))
@@ -562,7 +695,11 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
         o = np.array([s[0], s[1], OUT_H])
         add(f'<geom type="mesh" mesh="doser_plate" pos="{fmt(o)}" euler="0 0 {OUT_YAW:.4f}" '
             f'rgba="0.93 0.45 0.12 1" {VIS}/>')
-        add(motor_geoms(VIS, o + rotz(OUT_YAW) @ MOTOR_IN_PLATE, OUT_YAW, True))
+        if dfa:
+            add(motor_geoms(VIS, o + rotz(OUT_YAW) @ MOTOR_IN_PLATE, OUT_YAW, True, pinion=True))
+            add(clip_geoms(VIS, o + rotz(OUT_YAW) @ CLIP_ORIGIN, OUT_YAW, True))
+        else:
+            add(motor_geoms_placeholder(VIS, o + rotz(OUT_YAW) @ MOTOR_IN_PLATE_PH, OUT_YAW, True))
     # rack of printed augers (25 printed on the H2D)
     ax, ay = AUGERS
     add(box((ax, ay, 0.01), (0.09, 0.09, 0.01), "0.3 0.3 0.33 1"))
@@ -580,25 +717,44 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
 
     # free bodies, at their start poses
     plate0 = np.array([TRAY[0] - 0.08, TRAY[1], TRAY_H + 0.0002])
-    motor0 = np.array([MOTOR_BIN[0] - 0.045, MOTOR_BIN[1], BIN_H + 0.0142])
-    saddle0 = np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H]) - np.array([SADDLE_IN_PLATE[0], SADDLE_IN_PLATE[1], 0])
-    saddle0 = np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H])
-    ratchet0 = np.array([RATCHET_HOLSTER[0], RATCHET_HOLSTER[1] + 0.0015, HOL_H + 0.0102])
-    screws = presenter_screws()
-    statics += "\n    " + "".join(boxes_at(COMB_BOXES[1:], PRESENTER, "0.25 0.27 0.3 1", VIS))
     q_plate = fmt(mat2quat(rotz(TRAY_YAW)))
     q_motor = fmt(mat2quat(rotz(BIN_YAW)))
     mass = ('<inertial pos="-0.0037 -0.0094 0.016" mass="0.075" diaginertia="0.00012 0.00009 0.00019"/>')
+    ixx = MOTOR_MASS / 12 * (MOTOR_L ** 2 + MOTOR_W ** 2)
+    iyy = MOTOR_MASS / 12 * 2 * MOTOR_W ** 2
+    if dfa:
+        motor_body = f"""<body name="motor" pos="{fmt(BIN_SLOTS[0])}" quat="{q_motor}"><freejoint/>
+      <inertial pos="0 -0.002 0" mass="{MOTOR_MASS}" diaginertia="{ixx:.3g} {iyy:.3g} {ixx:.3g}"/>
+      {motor_geoms(OBJ + ' density="0"', pinion=True)}
+    </body>"""
+    else:
+        motor0 = np.array([MOTOR_BIN[0] - 0.045, MOTOR_BIN[1], BIN_H + 0.0142])
+        motor_body = f"""<body name="motor" pos="{fmt(motor0)}" quat="{q_motor}"><freejoint/>
+      <inertial pos="0 0.001 0" mass="0.11" diaginertia="1.6e-5 1.4e-5 1.6e-5"/>
+      {motor_geoms_placeholder(OBJ + ' density="0"')}
+    </body>"""
     bodies = f"""
     <body name="plate" pos="{fmt(plate0)}" quat="{q_plate}"><freejoint/>{mass}
       <geom type="mesh" mesh="doser_plate" rgba="0.93 0.45 0.12 1" {VIS} density="0"/>
-      {plate_geoms(OBJ + ' density="0"')}
+      {plate_geoms(OBJ + ' density="0"', design)}
     </body>
-    <body name="motor" pos="{fmt(motor0)}" quat="{q_motor}"><freejoint/>
-      <inertial pos="0 0.001 0" mass="0.11" diaginertia="1.6e-5 1.4e-5 1.6e-5"/>
-      {motor_geoms(OBJ + ' density="0"')}
+    {motor_body}
+    """
+    holds = ["plate", "motor"]
+    if dfa:
+        clip0 = np.r_[CLIP_RACK, 0.0] + CLIP_SLOTS[0] + np.array([0, 0, 0.0002])
+        bodies += f"""<body name="clip" pos="{fmt(clip0)}"><freejoint/>
+      <inertial pos="0 0.002 0.002" mass="0.005" diaginertia="6e-7 6e-7 6e-7"/>
+      {clip_geoms(OBJ + ' density="0"')}
     </body>
-    <body name="saddle" pos="{fmt(saddle0)}"><freejoint/>
+    """
+        holds.append("clip")
+        welds = '<weld name="snap" body1="plate" body2="clip" active="false" solref="0.004 1"/>\n'
+    else:
+        saddle0 = np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H])
+        ratchet0 = np.array([RATCHET_HOLSTER[0], RATCHET_HOLSTER[1] + 0.0015, HOL_H + 0.0102])
+        statics += "\n    " + "".join(boxes_at(COMB_BOXES[1:], PRESENTER, "0.25 0.27 0.3 1", VIS))
+        bodies += f"""<body name="saddle" pos="{fmt(saddle0)}"><freejoint/>
       <inertial pos="0 0 0.011" mass="0.012" diaginertia="1.5e-6 1.5e-6 1.5e-6"/>
       {saddle_geoms(OBJ + ' density="0"')}
     </body>
@@ -607,10 +763,16 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
       {ratchet_geoms(OBJ + ' density="0"')}
     </body>
     """ + "".join(f'<body name="screw{k}" mocap="true" pos="{fmt(s)}">{screw_geoms()}</body>\n'
-                  for k, s in enumerate(screws))
-    welds = "".join(f'<weld name="hold_{n}" body1="link6" body2="{n}" active="false" solref="0.004 1"/>\n'
-                    for n in ("plate", "motor", "saddle", "ratchet"))
-    welds += '<weld name="screwed" body1="plate" body2="motor" active="false" solref="0.004 1"/>\n'
+                  for k, s in enumerate(presenter_screws()))
+        holds += ["saddle", "ratchet"]
+        welds = '<weld name="screwed" body1="plate" body2="motor" active="false" solref="0.004 1"/>\n'
+    welds += "".join(f'<weld name="hold_{n}" body1="link6" body2="{n}" active="false" solref="0.004 1"/>\n'
+                     for n in holds)
+    plate_file = "mounting-plate-dfa.stl" if dfa else "mounting-plate-one-piece.stl"
+    dpos, dlook = (DETAIL_DFA_POS, DETAIL_DFA_LOOK) if dfa else (DETAIL_POS, DETAIL_LOOK)
+    extra_assets = "".join(f'<mesh name="{n}" file="{n}.stl"/>' for n in list(MOTOR_MESHES) + ["pinion"])
+    if dfa:
+        extra_assets += '<mesh name="clip" file="motor-clip.stl" scale="0.001 0.001 0.001"/>'
     return f"""<mujoco model="piper_prototyping_cell">
   <include file="piper_cell.xml"/>
   <option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10" noslip_iterations="2"/>
@@ -623,7 +785,8 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
   </visual>
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.97 0.97 0.98" rgb2="0.86 0.88 0.91" width="64" height="384"/>
-    <mesh name="doser_plate" file="mounting-plate-one-piece.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="doser_plate" file="{plate_file}" scale="0.001 0.001 0.001"/>
+    {extra_assets}
     <mesh name="auger" file="archimedes-auger.stl" scale="0.001 0.001 0.001"/>
     {"".join(f'<mesh name="mount_{n}" file="mount_{n}.stl"/>' for n in mount)}
   </asset>
@@ -637,7 +800,8 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str]) -> str:
   <worldbody>
     <light pos="0.6 -0.5 2.2" dir="-0.25 0.2 -1" directional="true" castshadow="true" diffuse="0.55 0.55 0.55"/>
     <camera name="main" mode="fixed" pos="{fmt(CAM_POS)}" xyaxes="{look_xyaxes(CAM_POS, CAM_LOOK)}" fovy="{CAM_FOVY}"/>
-    <camera name="detail" mode="fixed" pos="{fmt(DETAIL_POS)}" xyaxes="{look_xyaxes(DETAIL_POS, DETAIL_LOOK)}" fovy="{DETAIL_FOVY}"/>
+    <camera name="detail" mode="fixed" pos="{fmt(dpos)}" xyaxes="{look_xyaxes(dpos, dlook)}" fovy="{DETAIL_FOVY}"/>
+    <camera name="check" mode="fixed" pos="{fmt(CHECK_POS)}" xyaxes="{look_xyaxes(CHECK_POS, CHECK_LOOK)}" fovy="{CHECK_FOVY}"/>
     {statics}
     {bodies}
   </worldbody>
@@ -750,7 +914,9 @@ class Sim:
         self.finger_geoms = {g for g in range(m.ngeom)
                              if m.geom_bodyid[g] in (m.body("link7").id, m.body("link8").id)}
         self.arm_bodies = {m.body(f"link{i}").id for i in range(1, 9)}
-        self.screw_mocap = [m.body_mocapid[m.body(f"screw{k}").id] for k in range(4)]
+        bodies = {m.body(i).name for i in range(m.nbody)}
+        self.screw_mocap = [m.body_mocapid[m.body(f"screw{k}").id] for k in range(4) if f"screw{k}" in bodies]
+        self.step_frames: dict[str, int] = {}    # frames of arm time per step, time-lapsed ones included
         self.screw_pose = {k: (self.d.mocap_pos[i].copy(), np.eye(3)) for k, i in enumerate(self.screw_mocap)}
         self.screw_on_bit: int | None = None
         self.screw_in_plate: dict[int, tuple[np.ndarray, np.ndarray]] = {}
@@ -801,6 +967,7 @@ class Sim:
                 self._contacts()
         self.q, self.w = q1.copy(), w1
         self._set_arm(self.q, self.w, np.zeros(6), 0.0)
+        self.step_frames[self.ui["step"]] = self.step_frames.get(self.ui["step"], 0) + 1
         self._move_screw()
         mujoco.mj_forward(self.m, self.d)
         self._n += 1
@@ -810,6 +977,8 @@ class Sim:
                                 "ui": json.loads(json.dumps(self.ui))})
 
     def _move_screw(self) -> None:
+        if not self.screw_mocap:
+            return
         pp, pR = self.body_pose("plate")
         for k, (rp, rR) in self.screw_in_plate.items():
             i = self.screw_mocap[k]
@@ -1021,7 +1190,7 @@ def plan(sim: Sim, detail_steps: tuple[int, ...] = (2, 3, 4, 5, 6)) -> Sim:
     p, R = sim.body_pose("motor")
     mg = p + np.array([0, 0, MG])
     pp, _ = sim.body_pose("plate")
-    Rg = sim.choose_grasp("motor", mg, topdown(math.atan2(R[1, 0], R[0, 0])), [(pp + MOTOR_IN_PLATE + np.array([0, 0.0045, 0.0003]), np.eye(3))])
+    Rg = sim.choose_grasp("motor", mg, topdown(math.atan2(R[1, 0], R[0, 0])), [(pp + MOTOR_IN_PLATE_PH + np.array([0, 0.0045, 0.0003]), np.eye(3))])
     sim.grip(0.045, 0.2)
     sim.go(at(mg, Z_SAFE), Rg, 1.8, flip=False)
     sim.line(mg, None, 0.6)
@@ -1029,7 +1198,7 @@ def plan(sim: Sim, detail_steps: tuple[int, ...] = (2, 3, 4, 5, 6)) -> Sim:
     sim.ui["stock"]["NEMA-11 steppers"][0] = 3
     sim.line(at(mg, Z_SAFE), None, 0.5)
     pp, _ = sim.body_pose("plate")
-    m_fix, Rm = sim.tcp_for("motor", pp + MOTOR_IN_PLATE + np.array([0, 0, 0.0003]), np.eye(3))
+    m_fix, Rm = sim.tcp_for("motor", pp + MOTOR_IN_PLATE_PH + np.array([0, 0, 0.0003]), np.eye(3))
     sim.go(at(m_fix + np.array([0, 0.0045, 0]), Z_SAFE), Rm, 1.6, flip=False)
     sim.line(m_fix + np.array([0, 0.0045, 0.0]), None, 0.6)
     sim.line(m_fix + np.array([0, 0.0002, 0.0]), None, 0.6)
@@ -1125,14 +1294,14 @@ def plan(sim: Sim, detail_steps: tuple[int, ...] = (2, 3, 4, 5, 6)) -> Sim:
     sim.line(tp + np.array([0, 0, 0.03]), None, 0.4)
     p, R = sim.body_pose("saddle")
     sg = p + np.array([0, 0, SG])
-    Rg = sim.choose_grasp("saddle", sg, topdown(0.0), [(p + np.array([0, 0.036, 0]), np.eye(3)),
+    Rg = sim.choose_grasp("saddle", sg, topdown(0.0), [(p + np.array([0, SADDLE_OUT, 0]), np.eye(3)),
                           (np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H + 0.0008]), np.eye(3))], Z_LOW)
     sim.grip(0.045, 0.2)
     sim.go(at(sg, Z_SAFE), Rg, 1.5, flip=False)
     sim.line(sg, None, 0.6)
     sim.grasp("saddle", 0.033)
-    sim.line(sg + np.array([0, 0.036, 0]), None, 0.8)
-    sim.line(at(sg + np.array([0, 0.036, 0]), Z_SAFE), None, 0.5)
+    sim.line(sg + np.array([0, SADDLE_OUT, 0]), None, 0.8)
+    sim.line(at(sg + np.array([0, SADDLE_OUT, 0]), Z_SAFE), None, 0.5)
     # back over the wall and down the plate's open -x side, so the saddle clears the motor
     sim.line(np.array([NEST[0] - 0.075, NEST[1] - 0.09, Z_SAFE]), None, 1.0)
     sim.line(np.array([NEST[0] - 0.075, NEST[1] - 0.09, Z_LOW]), None, 0.4)
@@ -1149,14 +1318,14 @@ def plan(sim: Sim, detail_steps: tuple[int, ...] = (2, 3, 4, 5, 6)) -> Sim:
     mg2 = p + np.array([0, 0, MG])
     slot = OUT_SLOTS[OUT_TARGET]
     Rg = sim.choose_grasp("motor", mg2, topdown(math.atan2(R[1, 0], R[0, 0])), [(np.array([slot[0], slot[1], OUT_H + 0.0015])
-                          + rotz(OUT_YAW) @ MOTOR_IN_PLATE, rotz(OUT_YAW))])
+                          + rotz(OUT_YAW) @ MOTOR_IN_PLATE_PH, rotz(OUT_YAW))])
     sim.go(at(mg2, Z_SAFE), Rg, 1.6, flip=False)
     sim.line(mg2, None, 0.6)
     sim.grasp("motor", 0.028)
     sim.line(at(mg2, Z_SAFE), None, 0.7)
     slot = OUT_SLOTS[OUT_TARGET]
     m_out, Ro = sim.tcp_for("motor", np.array([slot[0], slot[1], OUT_H + 0.0015])
-                            + rotz(OUT_YAW) @ MOTOR_IN_PLATE, rotz(OUT_YAW))
+                            + rotz(OUT_YAW) @ MOTOR_IN_PLATE_PH, rotz(OUT_YAW))
     sim.go(at(m_out, Z_SAFE), Ro, 2.6, flip=False)
     sim.line(m_out, None, 0.6)
     sim.release(0.045, 0.3)
@@ -1179,11 +1348,144 @@ def plan(sim: Sim, detail_steps: tuple[int, ...] = (2, 3, 4, 5, 6)) -> Sim:
     return sim
 
 
+def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | None = None) -> Sim:
+    """The same sub-assembly with the changed plate: plate into the nest, motor straight down into
+    its cradle, clip pressed onto the wall, done. No saddle, no ratchet, no screws."""
+    n_steps = 5
+
+    def step(i, text):
+        sim.ui["step"] = f"{i}/{n_steps}"
+        sim.ui["caption"] = text
+        sim.ui["detail"] = i in detail_steps
+
+    sim.ui["stock"] = {"Printed plates (tray)": [2, 0], "NEMA-11s, pinions on": [4, 2],
+                       "Printed motor clips": [4, 2]}
+    q_home = sim.q.copy()
+    sim.hold(0.8)
+
+    # 1. plate: tray -> nest, gripped by the wall's +x arm (the slot has taken the middle)
+    step(1, "Print tray → printed nest: a changed plate, gripped by its wall beside the new slot")
+    p, R = sim.body_pose("plate")
+    g = p + R @ WALL_GRASP_DFA
+    yaw = math.atan2(R[1, 1], R[0, 1])
+    seat = plate_world(np.zeros(3)) + np.array([0, 0, 0.0015])
+    Rg = sim.choose_grasp("plate", g, topdown(yaw), [(seat, np.eye(3))])
+    sim.grip(0.03, 0.3)
+    sim.go(at(g, Z_SAFE), Rg, 1.8, flip=False)
+    sim.line(g, None, 0.6)
+    sim.grasp("plate", 0.006)
+    sim.ui["stock"]["Printed plates (tray)"][0] = 1
+    sim.line(at(g, Z_SAFE), None, 0.6)
+    g2, R2 = sim.tcp_for("plate", seat, np.eye(3))
+    sim.go(at(g2, Z_SAFE), R2, 1.8, flip=False)
+    sim.line(g2, None, 0.6)
+    sim.release(0.03, 0.35)
+    sim.line(at(g2, Z_SAFE), None, 0.5)
+
+    # 2. motor: bin -> straight down into the cradle, its boss down the slot
+    step(2, "Motor bin → cradle: the NEMA-11, pinion on, goes straight down; its boss drops into the slot")
+    p, R = sim.body_pose("motor")
+    mg = p + np.array([0, 0, MG_DFA])
+    pp, _ = sim.body_pose("plate")
+    seat_m = pp + MOTOR_IN_PLATE + np.array([0, 0, 0.0003])
+    Rg = sim.choose_grasp("motor", mg, topdown(math.atan2(R[1, 0], R[0, 0])), [(seat_m, np.eye(3))])
+    sim.grip(0.040, 0.2)
+    sim.go(at(mg, Z_SAFE), Rg, 1.8, flip=False)
+    sim.line(mg, None, 0.6)
+    sim.grasp("motor", MOTOR_W)
+    sim.ui["stock"]["NEMA-11s, pinions on"][0] = 3
+    sim.line(at(mg, Z_SAFE), None, 0.5)
+    m_fix, Rm = sim.tcp_for("motor", seat_m, np.eye(3))
+    sim.go(at(m_fix, Z_SAFE), Rm, 1.6, flip=False)
+    sim.line(m_fix + np.array([0, 0, 0.026]), None, 0.5)     # boss just above the lead-in
+    sim.line(m_fix, None, 0.9)
+    sim.release(0.040, 0.3)
+    sim.line(at(m_fix, Z_SAFE), None, 0.5)
+    sim.hold(0.3)
+
+    # 3. clip: rack -> pressed onto the wall's top; its legs snap into the grooves
+    step(3, "Clip rack → wall: a printed clip pressed on from above, over the slot and the motor's front end")
+    p, R = sim.body_pose("clip")
+    cg = p + np.array([0, 0, CLIP_TCP])
+    pp, _ = sim.body_pose("plate")
+    seat_c = pp + CLIP_ORIGIN + np.array([0, 0, 0.0002])
+    Rg = sim.choose_grasp("clip", cg, topdown(math.pi / 2), [(seat_c, np.eye(3))])
+    sim.grip(0.016, 0.2)
+    sim.go(at(cg, Z_SAFE), Rg, 1.4, flip=False)
+    sim.line(cg, None, 0.5)
+    sim.grasp("clip", 0.006)
+    sim.ui["stock"]["Printed motor clips"][0] = 3
+    sim.line(at(cg, Z_SAFE), None, 0.5)
+    c_fix, Rc = sim.tcp_for("clip", seat_c, np.eye(3))
+    sim.go(at(c_fix, Z_SAFE), Rc, 1.4, flip=False)
+    sim.line(c_fix + np.array([0, 0, 0.0145]), None, 0.5)   # barbs at the wall's top corners
+    sim.ui["caption"] = "Pressed down about 4 N: its legs spread 0.6 mm over the wall and snap into its grooves"
+    sim.line(c_fix, None, 1.1)
+    sim._weld("snap", "plate", "clip", True)
+    sim.ui["snap"] = True
+    sim.hold(0.4)
+    sim.release(0.016, 0.3)
+    sim.line(at(c_fix, Z_SAFE), None, 0.5)
+    sim.ui["snap"] = False
+
+    # 4. sub-assembly to the outbox, carried by its motor: the clip and the rails hold the plate on
+    step(4, "Nest → outbox: sub-assembly done, carried by its motor; the clip's tongue and the rails hold the plate")
+    p, R = sim.body_pose("motor")
+    mg2 = p + np.array([0, 0, MG_DFA])
+    slot = OUT_SLOTS[OUT_TARGET]
+    out_m = np.array([slot[0], slot[1], OUT_H + 0.0015]) + rotz(OUT_YAW) @ MOTOR_IN_PLATE
+    Rg = sim.choose_grasp("motor", mg2, topdown(math.atan2(R[1, 0], R[0, 0])), [(out_m, rotz(OUT_YAW))])
+    sim.grip(0.040, 0.2)
+    sim.go(at(mg2, Z_SAFE), Rg, 1.6, flip=False)
+    sim.line(mg2, None, 0.6)
+    sim.grasp("motor", MOTOR_W)
+    sim.line(at(mg2, Z_SAFE), None, 0.7)
+    m_out, Ro = sim.tcp_for("motor", out_m, rotz(OUT_YAW))
+    sim.go(at(m_out, Z_SAFE), Ro, 2.6, flip=False)
+    sim.line(m_out, None, 0.6)
+    sim.release(0.040, 0.3)
+    sim.ui["count"] = 8
+    sim.line(at(m_out, Z_SAFE), None, 0.5)
+
+    # 5. inventory scan of the tagged boxes
+    step(5, "The wrist HQ camera reads each box's tag; a count under its reorder point becomes a draft order")
+    for k in range(len(BOX_TH) - 1, -1, -1):
+        th = BOX_TH[k]
+        top = np.array([SCAN_R * math.cos(th), SCAN_R * math.sin(th), Z_SAFE - 0.005])
+        sim.go(top, topdown(th + math.pi / 2), 0.9 if k < len(BOX_TH) - 1 else 1.6)
+        sim.ui["scan"] = k
+        if k == 2:
+            sim.ui["reorder"] = True
+        sim.hold(0.45)
+        sim.ui["scan"] = None
+    sim.joint_to(q_home, 1.8)
+    sim.hold(0.6)
+    if compare is not None:
+        sim.ui["caption"] = ""
+        sim.ui["reorder"] = False
+        sim.ui["card"] = [["The same sub-assembly, before and after the change"],
+                          ["", "Now", "Changed"],
+                          ["Parts", "plate, motor, 4 screws", "plate, motor, printed clip"],
+                          ["Arm steps", "7", "4"],
+                          ["Screws driven", f"4 x M2.5 x 8: {4 * STROKES} ratchet strokes", "none"],
+                          ["Hand tools", "bit ratchet", "none"],
+                          ["Printed fixtures", "nest, 3 saddles + rack, holster, sleeve, comb", "nest, clip rack"],
+                          ["Arm time, at the plan's speeds", f"{compare:.0f} s", f"{cycle_time(sim, 4):.0f} s"]]
+        sim.hold(5.5)
+    return sim
+
+
+def cycle_time(sim: Sim, last_step: int) -> float:
+    """Arm time for the sub-assembly (steps 1..last_step) at the plan's speeds, time-lapse included."""
+    n = sum(v for k, v in sim.step_frames.items() if k and int(k.split("/")[0]) <= last_step)
+    return n * SPEED / sim.fps
+
+
 # ----------------------------------------------------------------------------- render
 
 LABELS = {
     "Print tray (plates in)": ((TRAY[0] - 0.08, TRAY[1] - 0.07, 0.01), (-40, 44), "rm"),
-    "NEMA-11 bin": ((MOTOR_BIN[0] - 0.06, MOTOR_BIN[1], 0.03), (-30, 36), "rm"),
+    "NEMA-11 bin": ((MOTOR_BIN[0] - 0.045, MOTOR_BIN[1], 0.03), (-30, 36), "rm"),
     "Printed saddles": ((JIGS[0] + 0.03, JIGS[1] - 0.04, 0.01), (36, 30), "lm"),
     "Printed nest": ((NEST[0] + 0.06, NEST[1] - 0.06, 0.004), (40, 22), "lm"),
     "Screw comb": ((PRESENTER[0], PRESENTER[1] - 0.01, 0.02), (-40, 46), "rm"),
@@ -1192,11 +1494,17 @@ LABELS = {
     "Soldering station (fixed)": ((IRON[0], IRON[1], 0.09), (10, -62), "md"),
     "25 printed augers": ((AUGERS[0] + 0.0, AUGERS[1] - 0.09, 0.27), (-40, -30), "rm"),
 }
+LABELS_DFA = {k: v for k, v in LABELS.items() if k not in ("Printed saddles", "Screw comb", "Bit ratchet")}
+LABELS_DFA["NEMA-11 bin (pinions on)"] = LABELS_DFA.pop("NEMA-11 bin")
+LABELS_DFA["Printed clip rack"] = ((CLIP_RACK[0] + 0.02, CLIP_RACK[1] - 0.03, 0.02), (36, 30), "lm")
+REORDER = {"current": ("M2.5 x 8 SHCS", 1), "dfa": ("M3 x 20 BHCS", 2)}   # the box that runs low, and its index
 
 
 class Painter:
-    def __init__(self, W: int, H: int, m: mujoco.MjModel, d: mujoco.MjData):
+    def __init__(self, W: int, H: int, m: mujoco.MjModel, d: mujoco.MjData, design: str = "dfa"):
         self.W, self.H = W, H
+        self.design = design
+        self.labels = LABELS_DFA if design == "dfa" else LABELS
         cam = m.camera("main").id
         mujoco.mj_forward(m, d)
         self.cp = d.cam_xpos[cam].copy()
@@ -1224,7 +1532,7 @@ class Painter:
         im = img.convert("RGBA")
         lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
         dr = ImageDraw.Draw(lay)
-        for name, (p, (ox, oy), anc) in LABELS.items():
+        for name, (p, (ox, oy), anc) in self.labels.items():
             x, y = self.px(p)
             tx, ty = x + ox * s, y + oy * s
             dr.line((x, y, tx, ty), fill=(40, 45, 55, 200), width=max(1, int(s)))
@@ -1251,10 +1559,15 @@ class Painter:
             nm = BOX_NAMES[ui["scan"]].replace("\n", " ")
             self.chip(dr, (x, y - r - 6 * s), f"tag read: {nm}", self.ft, fill=(0, 140, 70, 230),
                       ink=(255, 255, 255), anchor="md")
-        self.chip(dr, (14 * s, 12 * s), "PiPER prototyping cell: concept (MuJoCo physics)",
-                  self.fb, fill=(20, 24, 30, 215), ink=(255, 255, 255))
-        self.chip(dr, (14 * s, 40 * s), f"Job: powder doser 8 of 25   ·   step {ui['step'] or '0/8'}",
+        title = ("PiPER prototyping cell: changed plate, no screws (MuJoCo physics)" if self.design == "dfa"
+                 else "PiPER prototyping cell: concept (MuJoCo physics)")
+        self.chip(dr, (14 * s, 12 * s), title, self.fb, fill=(20, 24, 30, 215), ink=(255, 255, 255))
+        n_steps = 5 if self.design == "dfa" else 8
+        self.chip(dr, (14 * s, 40 * s), f"Job: powder doser 8 of 25   ·   step {ui['step'] or f'0/{n_steps}'}",
                   self.fc, fill=(255, 255, 255, 220))
+        if ui.get("snap"):
+            x, y = self.px(plate_world(CLIP_ORIGIN))
+            self.chip(dr, (x + 48 * s, y + 10 * s), "snap", self.fb, fill=(0, 140, 70, 235), ink=(255, 255, 255), anchor="lm")
         x0, y0 = self.W - 14 * s, 12 * s
         rows = [(f"{k}: {have}  (reorder at {at_})", have <= at_) for k, (have, at_) in ui["stock"].items()]
         head = "Stock (bin counts)"
@@ -1267,7 +1580,7 @@ class Painter:
                     fill=(200, 40, 30) if low else (25, 28, 33))
         if ui["reorder"]:
             card = ("Reorder draft, for a person to submit\n"
-                    "M2.5 x 8 SHCS: 18 left, reorder point 20\n"
+                    f"{REORDER[self.design][0]}: 18 left, reorder point 20\n"
                     "17 dosers to go x 4 each = 68 needed\n"
                     "Line drafted from the BOM's part, link, price")
             self.chip(dr, (x0, y0 + h + 12 * s), card, self.fs, fill=(255, 244, 214, 240),
@@ -1280,6 +1593,8 @@ class Painter:
             dr.rounded_rectangle((self.W / 2 - w / 2 - 12 * s, y - 14 * s, self.W / 2 + w / 2 + 12 * s,
                                   y + 14 * s), radius=6, fill=(20, 24, 30, 220))
             dr.text((self.W / 2, y), cap, font=self.fc, fill=(255, 255, 255), anchor="mm")
+        if ui.get("card"):
+            self.card(dr, ui["card"])
         out = Image.alpha_composite(im, lay)
         if inset is not None:
             iw, ih = inset.size
@@ -1294,6 +1609,30 @@ class Painter:
                 txt = f"Screw {k}/4, stroke {st}/{STROKES}" + (f"   ▶▶ ×{ui['ff']}" if ui["ff"] > 1 else "")
             self.chip(d2, (x1 + 6 * s, y1 + 6 * s), txt, self.ft, fill=(20, 24, 30, 210), ink=(255, 255, 255))
         return out.convert("RGB")
+
+
+    def card(self, dr, rows: list[list[str]]) -> None:
+        """The closing comparison: a title, then rows of (what, now, changed)."""
+        s = self.s
+        head, rows = rows[0], rows[1:]
+        cw = [max(dr.textlength(r[i], font=self.ft) for r in rows) + 18 * s for i in range(3)]
+        w = sum(cw) + 24 * s
+        rh = 21 * s
+        h = 44 * s + rh * len(rows) + 10 * s
+        x0, y0 = self.W / 2 - w / 2, self.H / 2 - h / 2 - 20 * s
+        dr.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=8, fill=(255, 255, 255, 240),
+                             outline=(20, 24, 30, 255), width=max(1, int(s)))
+        dr.text((x0 + 12 * s, y0 + 10 * s), head[0], font=self.fb, fill=(25, 28, 33))
+        for i, r in enumerate(rows):
+            y = y0 + 44 * s + rh * i
+            if i == 0:
+                dr.line((x0 + 12 * s, y + rh - 3 * s, x0 + w - 12 * s, y + rh - 3 * s), fill=(150, 155, 165, 255),
+                        width=max(1, int(s)))
+            x = x0 + 12 * s
+            for j, t in enumerate(r):
+                ink = (25, 28, 33) if j == 0 or i == 0 else ((160, 60, 30) if j == 1 else (0, 120, 60))
+                dr.text((x, y), t, font=self.fb if i == 0 else self.ft, fill=ink)
+                x += cw[j]
 
 
 def save_gif(frames: list[Image.Image], out: str, fps: int, lossy: int) -> None:
@@ -1316,10 +1655,10 @@ def save_gif(frames: list[Image.Image], out: str, fps: int, lossy: int) -> None:
     print("wrote", out, f"{os.path.getsize(out) / 1e6:.1f} MB")
 
 
-def build(model_dir: pathlib.Path) -> mujoco.MjModel:
+def build(model_dir: pathlib.Path, design: str = "dfa") -> mujoco.MjModel:
     mount = json.loads((model_dir / "assets" / "mount_parts.json").read_text())
-    (model_dir / "cell.xml").write_text(scene_xml(model_dir, mount))
-    return mujoco.MjModel.from_xml_path(str(model_dir / "cell.xml"))
+    (model_dir / f"cell_{design}.xml").write_text(scene_xml(model_dir, mount, design))
+    return mujoco.MjModel.from_xml_path(str(model_dir / f"cell_{design}.xml"))
 
 
 # ----------------------------------------------------------------------------- tipping check
@@ -1343,7 +1682,7 @@ def tip_check(m: mujoco.MjModel, out: str, W: int = 480, H: int = 360, fps: int 
             d.qpos[a + 3:a + 7] = mat2quat(R)
 
         place("plate", o)
-        place("motor", o + MOTOR_IN_PLATE + np.array([0, 0.0002, 0.0002]))
+        place("motor", o + MOTOR_IN_PLATE_PH + np.array([0, 0.0002, 0.0002]))
         place("saddle", o + SADDLE_IN_PLATE + np.array([0, 0, 0.0001]) if with_saddle else
               np.array([JIGS[0] + 0.008, JIGS[1] - 0.033, JIG_H + 0.0001]))
         mujoco.mj_forward(m, d)
@@ -1394,28 +1733,200 @@ def tip_check(m: mujoco.MjModel, out: str, W: int = 480, H: int = 360, fps: int 
     return results
 
 
+GEAR_T = 0.10                      # N m: the 11HS18-0674S's holding torque, the most the pinion can pass
+GEAR_FT = GEAR_T / 0.010           # tangential tooth load at the 20T pinion's 10 mm pitch radius
+GEAR_FR = GEAR_FT * math.tan(math.radians(20))   # and the separating load, 20-degree teeth
+TILT = math.radians(30)
+
+
+def free_cam(lookat, pos) -> tuple[mujoco.MjvCamera, np.ndarray, np.ndarray]:
+    cam = mujoco.MjvCamera()
+    cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+    cam.lookat[:] = lookat
+    v = np.asarray(pos, float) - np.asarray(lookat, float)
+    cam.distance = float(np.linalg.norm(v))
+    cam.azimuth = math.degrees(math.atan2(v[1], v[0])) + 180
+    cam.elevation = -math.degrees(math.asin(v[2] / cam.distance))
+    f = -v / np.linalg.norm(v)
+    right = np.cross(f, [0, 0, 1.0])
+    right /= np.linalg.norm(right)
+    return cam, np.asarray(pos, float), np.column_stack([right, np.cross(right, f), -f])
+
+
+def check_model(model_dir: pathlib.Path, clip: bool, o: np.ndarray, Rp: np.ndarray) -> mujoco.MjModel:
+    """A small model for the stability check: the changed plate fixed in space as the doser holds it
+    (through its tilt gears), with the clip as part of it once it has snapped on, and a free motor."""
+    q = fmt(mat2quat(Rp))
+    seat = o + Rp @ (MOTOR_IN_PLATE + np.array([0, 0, 0.0003]))     # released 0.3 mm up, as the arm does
+    ixx = MOTOR_MASS / 12 * (MOTOR_L ** 2 + MOTOR_W ** 2)
+    iyy = MOTOR_MASS / 12 * 2 * MOTOR_W ** 2
+    xml = f"""<mujoco model="stability_check">
+  <compiler angle="radian" meshdir="assets"/>
+  <option timestep="0.0005" integrator="implicitfast" cone="elliptic" impratio="10" noslip_iterations="2"/>
+  <visual><global offwidth="1280" offheight="720"/><quality shadowsize="4096" offsamples="8"/>
+    <headlight ambient="0.42 0.42 0.42" diffuse="0.45 0.45 0.45" specular="0.05 0.05 0.05"/></visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.97 0.97 0.98" rgb2="0.86 0.88 0.91" width="64" height="384"/>
+    <mesh name="doser_plate" file="mounting-plate-dfa.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="clip" file="motor-clip.stl" scale="0.001 0.001 0.001"/>
+    {"".join(f'<mesh name="{n}" file="{n}.stl"/>' for n in list(MOTOR_MESHES) + ["pinion"])}
+  </asset>
+  <worldbody>
+    <light pos="0.6 -0.5 2.2" dir="-0.25 0.2 -1" directional="true" castshadow="true" diffuse="0.55 0.55 0.55"/>
+    <geom type="box" pos="0.3 0 -0.02" size="0.3 0.3 0.02" rgba="0.87 0.81 0.71 1" {VIS}/>
+    <body name="plate" pos="{fmt(o)}" quat="{q}">
+      <geom type="mesh" mesh="doser_plate" rgba="0.93 0.45 0.12 1" {VIS}/>
+      {plate_geoms(FIX, "dfa")}
+      {clip_geoms(FIX, CLIP_ORIGIN) if clip else ""}
+    </body>
+    <body name="motor" pos="{fmt(seat)}" quat="{q}"><freejoint/>
+      <inertial pos="0 -0.002 0" mass="{MOTOR_MASS}" diaginertia="{ixx:.3g} {iyy:.3g} {ixx:.3g}"/>
+      {motor_geoms(OBJ, pinion=True)}
+    </body>
+  </worldbody>
+</mujoco>"""
+    path = model_dir / "stability_check.xml"
+    path.write_text(xml)
+    return mujoco.MjModel.from_xml_path(str(path))
+
+
+def stability_check(model_dir: pathlib.Path, out: str, W: int = 420, H: int = 330, fps: int = 20) -> dict:
+    """The motor in the changed plate's cradle after the arm lets go, the plate held as the doser holds
+    it: with no clip, level; with no clip and the auger gear's worst load on the pinion (the motor's
+    holding torque: 10 N up and 3.6 N away from the gear, at the teeth, only while they still mesh);
+    and with the clip on, the same load, and the doser tilted 30 degrees, motor end down, so the motor
+    leans on its stop."""
+    cases = [("No clip, level", False, False, 0.0),
+             ("No clip, gear load on the pinion", False, True, 0.0),
+             ("Clip on, gear load, tilted 30°", True, True, TILT)]
+    results, panels = {}, []
+    mesh_pt = np.array([BORE[0] + 0.010, WALL["y1"] - SHAFT_L + PINION_W / 2, BORE[1]])   # plate frame
+    for title, clip, load, tilt in cases:
+        Rp = rot([1, 0, 0], -tilt)                     # the motor's end (+y) goes down
+        o = np.array([0.33, 0.0, 0.004 + (0.045 if tilt else 0.0)])
+        m = check_model(model_dir, clip, o, Rp)
+        d = mujoco.MjData(m)
+        mujoco.mj_forward(m, d)
+        b = m.body("motor").id
+        p_seat, R_seat = d.xpos[b].copy() - Rp @ np.array([0, 0, 0.0003]), d.xmat[b].reshape(3, 3).copy()
+        lookat = o + Rp @ np.array([-0.028, 0.035, 0.034])
+        cam, cp, cR = free_cam(lookat, lookat + Rp @ np.array([0.115, -0.085, 0.072]))   # tilts with the plate
+        r = mujoco.Renderer(m, H, W)
+        imgs, worst = [], [0.0, 0.0]
+        sub = int(round(1 / fps / m.opt.timestep))
+        for i in range(int(2.5 * fps)):
+            for _ in range(sub):
+                pt = d.xpos[b] + d.xmat[b].reshape(3, 3) @ (mesh_pt - MOTOR_IN_PLATE)
+                lift = float((Rp.T @ (d.xpos[b] - p_seat))[2])
+                mesh = min(1.0, max(0.0, (2.25e-3 - lift) / 0.75e-3))     # teeth 2.25 mm deep
+                s_ = min(1.0, max(0.0, (d.time - 0.3) / 0.4)) if load else 0.0
+                F = Rp @ np.array([-GEAR_FR, 0, GEAR_FT]) * s_ * mesh
+                d.xfrc_applied[b, :3] = F
+                d.xfrc_applied[b, 3:] = np.cross(pt - d.xipos[b], F)
+                mujoco.mj_step(m, d)
+            dp = Rp.T @ (d.xpos[b] - p_seat)
+            ang = math.degrees(math.acos(np.clip((np.trace(R_seat.T @ d.xmat[b].reshape(3, 3)) - 1) / 2, -1, 1)))
+            worst = [max(worst[0], 1000 * float(np.linalg.norm(dp))), max(worst[1], ang)]
+            r.update_scene(d, camera=cam)
+            imgs.append((Image.fromarray(r.render()), dp, ang, s_ * mesh, pt.copy()))
+        r.close()
+        results[title] = {"moved_mm": round(1000 * float(np.linalg.norm(dp)), 2),
+                          "moved_mm_xyz_plate_frame": [round(1000 * float(v), 2) for v in dp],
+                          "turned_deg": round(ang, 2), "worst_moved_mm": round(worst[0], 2),
+                          "worst_turned_deg": round(worst[1], 2)}
+        lift, slide = 1000 * float(dp[2]), 1000 * float(dp[1])
+        verdict = ("stays on its rails" if not load else
+                   f"front lifts {lift:.1f} mm: out of mesh, teeth jump" if lift > 1.0 else
+                   f"slid {slide:.1f} mm to its stop, lifted {lift:.2f} mm: in mesh")
+        results[title]["verdict"] = verdict
+        panels.append((title, imgs, cp, cR, m.vis.global_.fovy, Rp))
+    font = ImageFont.truetype(FONT_B, 16)
+    font2 = ImageFont.truetype(FONT, 13)
+    font3 = ImageFont.truetype(FONT_B, 14)
+    frames = []
+    for i in range(len(panels[0][1])):
+        canvas = Image.new("RGB", (3 * W + 12, H), (20, 24, 30))
+        for k, (title, imgs, cp, cR, fovy, Rp) in enumerate(panels):
+            im, dp, ang, s_, pt = imgs[i]
+            im = im.copy()
+            dr = ImageDraw.Draw(im)
+            f = (H / 2) / math.tan(math.radians(fovy) / 2)
+
+            def px(p):
+                c = cR.T @ (np.asarray(p) - cp)
+                return W / 2 + f * c[0] / -c[2], H / 2 - f * c[1] / -c[2]
+
+            if s_ > 0.02:
+                for vec, lab in ((Rp @ np.array([0, 0, 1.0]), f"{GEAR_FT * s_:.0f} N"),
+                                 (Rp @ np.array([-1.0, 0, 0]), f"{GEAR_FR * s_:.1f} N")):
+                    a_, b_ = px(pt), px(pt + 0.024 * vec * (0.4 + 0.6 * s_))
+                    dr.line((a_, b_), fill=(220, 40, 30), width=3)
+                    ux, uy = b_[0] - a_[0], b_[1] - a_[1]
+                    n = math.hypot(ux, uy) or 1
+                    ux, uy = ux / n, uy / n
+                    dr.polygon([b_, (b_[0] - 9 * ux + 5 * uy, b_[1] - 9 * uy - 5 * ux),
+                                (b_[0] - 9 * ux - 5 * uy, b_[1] - 9 * uy + 5 * ux)], fill=(220, 40, 30))
+                    dr.text((b_[0] + 4, b_[1] - 16), lab, font=font2, fill=(200, 30, 20))
+            dr.rounded_rectangle((6, 6, 6 + dr.textlength(title, font=font) + 12, 32), radius=5, fill=(20, 24, 30))
+            dr.text((12, 10), title, font=font, fill=(255, 255, 255))
+            t = f"t = {i / fps:.2f} s   motor moved {1000 * np.linalg.norm(dp):.1f} mm, turned {ang:.1f}°"
+            dr.rounded_rectangle((6, H - 30, 6 + dr.textlength(t, font=font2) + 12, H - 6), radius=5, fill=(255, 255, 255))
+            dr.text((12, H - 26), t, font=font2, fill=(25, 28, 33))
+            if i >= fps:
+                v = results[title]["verdict"]
+                ok = not v.startswith("front")
+                dr.rounded_rectangle((6, H - 58, 6 + dr.textlength(v, font=font3) + 12, H - 35), radius=5,
+                                     fill=(0, 130, 70) if ok else (190, 40, 30))
+                dr.text((12, H - 55), v, font=font3, fill=(255, 255, 255))
+            canvas.paste(im, (k * (W + 6), 0))
+        frames.append(canvas)
+    frames += [frames[-1]] * fps
+    save_gif(frames, out, fps, 30)
+    return results
+
+
 # ----------------------------------------------------------------------------- main
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--design", choices=("dfa", "current"), default="dfa",
+                    help="dfa: the changed plate (slot, rails, clip; default); current: powder-doser's plate, 4 screws")
     ap.add_argument("--out", default="station_concept.gif")
     ap.add_argument("--fps", type=int, default=10)
     ap.add_argument("--width", type=int, default=768)
     ap.add_argument("--height", type=int, default=432)
     ap.add_argument("--preview", default="", help="comma-separated frame numbers to save as PNGs")
     ap.add_argument("--lossy", type=int, default=60, help="gifsicle --lossy level (0 = off)")
-    ap.add_argument("--tip-check", default="", help="also write the tipping check GIF here")
+    ap.add_argument("--tip-check", default="", help="current: also write the tipping check GIF here")
+    ap.add_argument("--stability-check", default="", help="dfa: also write the motor stability check GIF here")
+    ap.add_argument("--no-compare", action="store_true",
+                    help="dfa: don't simulate the current design for the closing comparison")
     a = ap.parse_args()
 
     model_dir = fetch_assets()
-    m = build(model_dir)
-    if a.tip_check:
-        print(json.dumps(tip_check(m, a.tip_check), indent=1))
-        m = build(model_dir)
-    sim = plan(Sim(m, a.fps))
-    print(f"{len(sim.frames)} frames, {len(sim.frames) / a.fps:.1f} s")
-    final = {k: [round(float(v), 4) for v in sim.body_pose(k)[0]] for k in ("plate", "motor", "saddle", "ratchet")}
+    if a.design == "current":
+        m = build(model_dir, "current")
+        if a.tip_check:
+            print(json.dumps(tip_check(m, a.tip_check), indent=1))
+            m = build(model_dir, "current")
+        sim = plan(Sim(m, a.fps))
+        names, last = ("plate", "motor", "saddle", "ratchet"), 7
+    else:
+        compare = None
+        if not a.no_compare:
+            ref = plan(Sim(build(model_dir, "current"), a.fps))
+            compare = cycle_time(ref, 7)
+            print(f"current design: sub-assembly arm time {compare:.1f} s;",
+                  {k: round(v * SPEED / a.fps, 1) for k, v in ref.step_frames.items()})
+        if a.stability_check:
+            print(json.dumps(stability_check(model_dir, a.stability_check), indent=1))
+        m = build(model_dir, "dfa")
+        sim = plan_dfa(Sim(m, a.fps), compare=compare)
+        names, last = ("plate", "motor", "clip"), 4
+    print(f"{len(sim.frames)} frames, {len(sim.frames) / a.fps:.1f} s; sub-assembly arm time "
+          f"{cycle_time(sim, last):.1f} s;", {k: round(v * SPEED / a.fps, 1) for k, v in sim.step_frames.items()})
+    final = {k: [round(float(v), 4) for v in sim.body_pose(k)[0]] for k in names}
     print("final positions:", json.dumps(final))
     print("arm and camera-mount contacts (max penetration, mm):",
           json.dumps({k: round(v * 1000, 2) for k, v in sorted(sim.contacts.items())}, indent=1))
@@ -1424,7 +1935,7 @@ def main() -> None:
     r = mujoco.Renderer(m, a.height, a.width)
     iw, ih = int(a.width * 0.36), int(a.height * 0.36)
     ri = mujoco.Renderer(m, ih, iw)
-    painter = Painter(a.width, a.height, m, d)
+    painter = Painter(a.width, a.height, m, d, a.design)
     want = [int(x) for x in a.preview.split(",") if x] or range(len(sim.frames))
     frames = []
     for i in want:

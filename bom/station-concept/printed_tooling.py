@@ -14,6 +14,11 @@ front wall joined to its side walls.
 
 printed/ gets an STL and a STEP of each part, in the orientation to print it, plus
 tooling_sheet.png (each part on its own and in use in the simulation) and build_plate.png.
+
+The cell for the changed plate (animate_station.py --design dfa, doser_dfa.py) needs only two
+printed fixtures, the same nest and a rack for the motor clips:
+
+    MUJOCO_GL=egl python printed_tooling.py --design dfa     # writes dfa/tooling/
 """
 
 from __future__ import annotations
@@ -106,6 +111,12 @@ def screw_comb() -> cq.Workplane:
     return union(base, *teeth, *floors)
 
 
+def clip_rack() -> cq.Workplane:
+    base = solid(st.CLIP_RACK_BOXES[0]).edges("|Z").fillet(4)
+    return union(base, *[solid(b) for b in st.CLIP_RACK_BOXES[1:]])
+
+
+YELLOW = (0.95, 0.80, 0.15)
 # name: (builder, copies, colour, title, print note, what it does). flip = print it upside down.
 PARTS = {
     "nest": dict(build=nest, n=1, rgba=(0.30, 0.32, 0.36), title="Nest",
@@ -137,6 +148,21 @@ PARTS = {
                        does="Holds four M2.5 × 8s level at a 10 mm pitch, heads out toward the "
                             "bit, each shank on a floor between two teeth. A person refills it."),
 }
+
+
+PARTS_DFA = {
+    "nest": PARTS["nest"],
+    "clip_rack": dict(build=clip_rack, n=1, rgba=(0.38, 0.40, 0.44), title="Clip rack", print="Flat, as shown.",
+                      does="Keeps four motor clips upright, the way up they go on, 20 mm apart: each "
+                           "sits on a rib narrower than its barbs, with a post under each end of its "
+                           "cap, either side of its plug. The fingers take a clip by its tab. The ribs "
+                           "are drawn yellow, as in the animation."),
+}
+NOTE = ("The STLs are the simulated shapes plus rounded corners, lead-in chamfers, the sleeve's bore, "
+        "the comb's screw floors and the holster's joined walls.")
+NOTE_DFA = ("The STLs are the simulated shapes plus rounded corners and the nest posts' chamfers. The "
+            "clip itself is part of the doser, not tooling: dfa/motor-clip-print.stl.")
+TITLE = "Printed tooling for the PiPER cell"
 
 
 def for_print(s: cq.Shape, flip: bool) -> cq.Shape:
@@ -253,7 +279,7 @@ def bare_render(name: str, scratch: pathlib.Path, W: int, H: int, az: float, el:
     V = mesh_bounds(mesh)
     lo, hi = V[0] / MM, V[1] / MM
     pos, look = fit_camera(lo, hi, az, el, 30, W / H)
-    parts = ([("nest_tray", PARTS["nest"]["rgba"]), ("nest_posts", PARTS["saddle"]["rgba"])]
+    parts = ([("nest_tray", PARTS["nest"]["rgba"]), ("nest_posts", YELLOW)]
              if name == "nest" else [(name, PARTS[name]["rgba"])])
     meshes = "".join(f'<mesh name="{n}" file="{scratch / (n + "_use.stl")}" scale="0.001 0.001 0.001"/>'
                      for n, _ in parts)
@@ -348,12 +374,20 @@ SHOTS = {
 }
 
 
-def run_station(scratch: pathlib.Path, fps: int = 10):
+SHOTS_DFA = {
+    "nest": ("after_release:plate:5", (0.40, -0.175, 0.27), (0.335, -0.005, 0.0), 37,
+             "Step 1: the changed plate in the nest, between its posts"),
+    "clip_rack": ("grasp:clip:0", (0.40, -0.29, 0.085), (0.31, -0.135, 0.03), 36,
+                  "Step 3: the fingers close on a clip's tab in the rack"),
+}
+
+
+def run_station(scratch: pathlib.Path, fps: int = 10, design: str = "current"):
     """Run animate_station's plan once, noting the frame of every grasp and release."""
     model_dir = st.fetch_assets()
-    m = st.build(model_dir)
+    m = st.build(model_dir, design)
     key = hashlib.sha1(pathlib.Path(st.__file__).read_bytes()).hexdigest()[:12]
-    cache = scratch / f"station_frames_{key}.pkl"     # redone whenever animate_station.py changes
+    cache = scratch / f"station_frames_{design}_{key}.pkl"     # redone whenever animate_station.py changes
     if cache.exists():
         frames, events = pickle.loads(cache.read_bytes())
         return m, frames, events
@@ -371,7 +405,7 @@ def run_station(scratch: pathlib.Path, fps: int = 10):
         events.append(("release", name, len(sim.frames) - 1))
 
     sim.grasp, sim.release = grasp, release
-    st.plan(sim)
+    (st.plan_dfa if design == "dfa" else st.plan)(sim)
     frames = [{k: f[k] for k in ("qpos", "mpos", "mquat", "ui")} for f in sim.frames]
     cache.write_bytes(pickle.dumps((frames, events)))
     return m, frames, events
@@ -392,8 +426,8 @@ def pick_frame(how: str, m: mujoco.MjModel, frames: list[dict], events: list) ->
     return hits[int(extra)]
 
 
-def in_use_renders(scratch: pathlib.Path, W: int, H: int) -> dict[str, Image.Image]:
-    m, frames, events = run_station(scratch)
+def in_use_renders(scratch: pathlib.Path, W: int, H: int, design: str = "current") -> dict[str, Image.Image]:
+    m, frames, events = run_station(scratch, design=design)
     d = mujoco.MjData(m)
     r = mujoco.Renderer(m, H, W)
     out = {}
@@ -448,7 +482,8 @@ def wrap(dr, text: str, f, width: int) -> list[str]:
 
 # bare-render view (azimuth, elevation) for each part, chosen to show its working faces
 VIEWS = {"nest": (-60, 46), "saddle": (-120, 22), "saddle_rack": (-35, 40),
-         "ratchet_holster": (62, 34), "ratchet_sleeve": (-55, 38), "screw_comb": (-110, 30)}
+         "ratchet_holster": (62, 34), "ratchet_sleeve": (-55, 38), "screw_comb": (-110, 30),
+         "clip_rack": (-50, 32)}
 
 
 BARE_WH, USE_WH = (390, 300), (600, 300)   # the sheet's two images a row, in pixels
@@ -462,7 +497,7 @@ def sheet(info: dict, est: dict, bare: dict, use: dict, path: pathlib.Path) -> N
     img = Image.new("RGB", (W, head + rowh * len(PARTS) + 62), (255, 255, 255))
     dr = ImageDraw.Draw(img, "RGBA")
     n_parts = sum(p["n"] for p in PARTS.values())
-    dr.text((16, 14), "Printed tooling for the PiPER cell", font=font(30, True), fill=INK)
+    dr.text((16, 14), TITLE, font=font(30, True), fill=INK)
     tot = [e for e in est.values() if e]
     sub = f"{len(PARTS)} designs, {n_parts} parts. Left: the part, the way up it is used. Right: in use in the MuJoCo simulation."
     dr.text((16, 56), sub, font=font(17), fill=MUTED)
@@ -492,9 +527,7 @@ def sheet(info: dict, est: dict, bare: dict, use: dict, path: pathlib.Path) -> N
             dr.text((16, ty + 34 + 21 * k), line, font=font(16), fill=INK)
         dr.line((0, y + rowh - 1, W, y + rowh - 1), fill=(225, 227, 231), width=2)
         y += rowh
-    note = ("The STLs are the simulated shapes plus rounded corners, lead-in chamfers, the sleeve's bore, "
-            "the comb's screw floors and the holster's joined walls.")
-    for k, line in enumerate(wrap(dr, note, font(14), W - 32)):
+    for k, line in enumerate(wrap(dr, NOTE, font(14), W - 32)):
         dr.text((16, y + 12 + 19 * k), line, font=font(14), fill=MUTED)
     img.save(path, optimize=True)
     print("wrote", path, f"{path.stat().st_size / 1e6:.2f} MB")
@@ -508,6 +541,7 @@ LAYOUT = {  # mm on the plate, centre (0, 0): the parts (x, y, yaw deg), and whe
     "ratchet_sleeve": ([(104, -30, 0)], (104, -48)),
     "screw_comb": ([(50, -98, 0)], (50, -117)),
 }
+LAYOUT_DFA = {"nest": ([(-55, 0, 0)], (-55, -92)), "clip_rack": ([(65, 10, 0)], (65, -45))}
 
 
 def plate_image(scratch: pathlib.Path, out: pathlib.Path, info: dict, est: dict) -> None:
@@ -533,11 +567,17 @@ def plate_image(scratch: pathlib.Path, out: pathlib.Path, info: dict, est: dict)
 
 
 def main() -> None:
+    global PARTS, SHOTS, LAYOUT, NOTE, TITLE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=str(HERE / "printed"))
+    ap.add_argument("--design", choices=("current", "dfa"), default="current",
+                    help="current: the cell that screws the motor on; dfa: the cell for the changed plate")
+    ap.add_argument("--out", default="", help="default: printed/, or dfa/tooling/ for --design dfa")
     ap.add_argument("--no-sim", action="store_true", help="skip the in-use renders (no station run)")
     a = ap.parse_args()
-    out = pathlib.Path(a.out)
+    if a.design == "dfa":
+        PARTS, SHOTS, LAYOUT, NOTE = PARTS_DFA, SHOTS_DFA, LAYOUT_DFA, NOTE_DFA
+        TITLE = "Printed tooling for the PiPER cell, changed plate"
+    out = pathlib.Path(a.out or (HERE / ("dfa/tooling" if a.design == "dfa" else "printed")))
     scratch = st.CACHE / "tooling"
     scratch.mkdir(parents=True, exist_ok=True)
     info = build_parts(out, scratch)
@@ -549,7 +589,7 @@ def main() -> None:
     if a.no_sim:
         use = {n: Image.new("RGB", USE_WH, (240, 240, 240)) for n in PARTS}
     else:
-        use = in_use_renders(scratch, *USE_WH)
+        use = in_use_renders(scratch, *USE_WH, design=a.design)
     sheet(info, est, bare, use, out / "tooling_sheet.png")
     plate_image(scratch, out, info, est)
 

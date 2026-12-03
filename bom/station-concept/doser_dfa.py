@@ -29,6 +29,7 @@ import json
 import math
 import os
 import pathlib
+import re
 
 import numpy as np
 
@@ -242,54 +243,124 @@ def leg_numbers() -> dict:
 # ----------------------------------------------------------------------------- figure
 
 
+def step_of(w, path: pathlib.Path) -> None:
+    """A STEP with a fixed header (OCC writes the export time), so an unchanged part makes no diff."""
+    cq.exporters.export(w, str(path))
+    path.write_text(re.sub(r"FILE_NAME\('Open CASCADE Shape Model','[^']*'",
+                           f"FILE_NAME('{path.name}','2026-12-03T00:00:00'", path.read_text(), count=1))
+
+
 def stl_of(w, path: pathlib.Path, tol: float = 0.05) -> None:
     cq.exporters.export(w, str(path), tolerance=tol, angularTolerance=0.2)
 
 
-def render_compare(paths: dict[str, pathlib.Path], out: pathlib.Path, W: int = 1500, H: int = 720) -> None:
-    """Current plate (screws through the wall) beside the changed one (slot, rails, clip)."""
-    col = {"plate": "0.93 0.45 0.12 1", "motor": "0.16 0.16 0.18 1", "clip": "0.95 0.80 0.15 1",
-           "pinion": "0.80 0.62 0.16 1", "auger": "0.86 0.86 0.84 0.55", "screw": "0.10 0.10 0.11 1"}
-    off = {"cur": np.array([-0.075, 0, 0]), "dfa": np.array([0.075, 0, 0])}
-    assets, geoms = [], []
-    for name, p in paths.items():
-        assets.append(f'<mesh name="{name}" file="{p}" scale="0.001 0.001 0.001"/>')
-    for side, parts in (("cur", ["plate_cur", "motor", "auger"]),
-                        ("dfa", ["plate_dfa", "motor", "pinion", "clip", "auger"])):
-        o = off[side]
-        for n in parts:
-            c = col["plate" if n.startswith("plate") else n]
-            geoms.append(f'<geom type="mesh" mesh="{n}" pos="{st.fmt(o)}" rgba="{c}"/>')
-        if side == "cur":    # the four screw heads on the pinion side
+def render_compare(meshes: dict[str, pathlib.Path], out: pathlib.Path, W: int = 640, H: int = 600) -> None:
+    """Three panels from the same viewpoint: the plate as it is (4 screws through the wall), the changed
+    plate with its motor and clip, and how the changed parts go in (two moves, both straight down)."""
+    col = {"plate": "0.93 0.45 0.12 1", "clip": st.CLIP_RGBA, "pinion": "0.80 0.62 0.16 1",
+           "gear44": "0.86 0.86 0.84 1", "screw": "0.10 0.10 0.11 1"}
+    panels = [("now", 0.0, 0.0, 0.0), ("changed", 0.6, 0.0, 0.0), ("exploded", 1.2, 0.032, 0.064)]
+    assets = [f'<mesh name="{n}" file="{p_}" scale="0.001 0.001 0.001"/>' for n, p_ in meshes.items() if n != "motor"]
+    assets += [f'<mesh name="{n}" file="{meshes["motor"] / (n + ".stl")}"/>' for n in list(st.MOTOR_MESHES) + ["pinion"]]
+    geoms, cams = [], []
+    look_off = np.array([-0.024, 0.024, 0.034])
+    view = np.array([0.085, -0.175, 0.115])
+    for name, ox, dz_m, dz_c in panels:
+        o = np.array([ox, 0.0, 0.0])
+        plate = "plate_cur" if name == "now" else "plate_dfa"
+        geoms.append(f'<geom type="mesh" mesh="{plate}" pos="{st.fmt(o)}" rgba="{col["plate"]}"/>')
+        mp = o + st.MOTOR_IN_PLATE + np.array([0, 0, dz_m])
+        for n, (rgba, _) in st.MOTOR_MESHES.items():
+            geoms.append(f'<geom type="mesh" mesh="{n}" pos="{st.fmt(mp)}" rgba="{rgba}"/>')
+        geoms.append(f'<geom type="mesh" mesh="pinion" pos="{st.fmt(mp)}" rgba="{col["pinion"]}"/>')
+        if name == "now":
             for hx, hz in st.HOLES:
-                p = o + np.array([hx, st.WALL["y0"] - 0.00125, hz])
-                geoms.append(f'<geom type="cylinder" pos="{st.fmt(p)}" euler="1.5708 0 0" size="0.00225 0.00125" '
+                c = o + np.array([hx, st.WALL["y0"] - 0.00125, hz])
+                geoms.append(f'<geom type="cylinder" pos="{st.fmt(c)}" euler="1.5708 0 0" size="0.00225 0.00125" '
                              f'rgba="{col["screw"]}"/>')
-    xml = f"""<mujoco><visual><global offwidth="{W}" offheight="{H}"/><quality offsamples="8"/>
+        else:
+            geoms.append(f'<geom type="mesh" mesh="clip" pos="{st.fmt(o + np.array([0, 0, dz_c]))}" rgba="{col["clip"]}"/>')
+        look = o + look_off + np.array([0, 0, 0.030 if name == "exploded" else 0.010])
+        pos = look + view * (1.22 if name == "exploded" else 0.86)
+        cams.append((name, pos, look))
+    cam_xml = "".join(f'<camera name="{n}" pos="{st.fmt(p_)}" xyaxes="{st.look_xyaxes(p_, l_)}" fovy="34"/>'
+                      for n, p_, l_ in cams)
+    xml = f"""<mujoco><compiler angle="radian"/>
+      <visual><global offwidth="{W}" offheight="{H}"/><quality offsamples="8" shadowsize="4096"/>
       <headlight ambient="0.45 0.45 0.45" diffuse="0.5 0.5 0.5" specular="0.05 0.05 0.05"/></visual>
       <asset><texture type="skybox" builtin="flat" rgb1="1 1 1" rgb2="1 1 1" width="8" height="8"/>{''.join(assets)}</asset>
       <worldbody><light pos="0.3 -0.6 1.0" dir="-0.2 0.5 -1" directional="true" diffuse="0.5 0.5 0.5"/>
-      {''.join(geoms)}</worldbody></mujoco>"""
+      {cam_xml}{''.join(geoms)}</worldbody></mujoco>"""
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     r = mujoco.Renderer(m, H, W)
-    cam = mujoco.MjvCamera()
-    cam.lookat[:] = (0.0, 0.03, 0.03)
-    cam.distance, cam.azimuth, cam.elevation = 0.42, -128, -28
-    r.update_scene(d, camera=cam)
-    img = Image.fromarray(r.render())
+    fb = ImageFont.truetype(st.FONT_B, 24)
+    ft = ImageFont.truetype(st.FONT, 17)
+    fl = ImageFont.truetype(st.FONT, 15)
+    titles = {"now": ("Now: 4 screws through the wall", "a printed saddle holds the motor up until the arm\n"
+                      "has driven all four with a bit ratchet"),
+              "changed": ("Changed: drop in, clip on", "a slot, rails and a stop locate the motor; a\n"
+                          "printed clip caps the wall and holds it down"),
+              "exploded": ("How it goes in", "two moves, both straight down, the one\n"
+                           "direction the arm is good at")}
+    w = st.WALL
+    labels = {   # (point in the plate frame, label centre in the panel's pixels, text)
+        "now": [((st.HOLES[1][0], w["y0"] - 0.0025, st.HOLES[1][1]), (150, 140), "4 × M2.5 × 8, driven from\nthis side into the motor"),
+                ((st.BORE[0] - 0.006, 0.0122, st.BORE[1] - 0.006), (150, 575), "pinion goes on last,\nafter the screws")],
+        "changed": [((st.BORE[0] + 0.002, w["y0"], w["z1"] + st.CLIP_BAR + st.TAB_H - 0.002), (175, 130),
+                     "printed clip (PETG), 3.8 cm³"),
+                    ((st.HOLES[2][0], w["y0"], st.HOLES[2][1]), (470, 575), "lower 2 screw holes kept,\nas a fallback"),
+                    ((st.M_X1, w["y1"] + st.MOTOR_L, st.RAIL_TOP + 0.004), (500, 165), "under and behind the motor:\n"
+                     "two rails, a lip, a stop")],
+        "exploded": [((st.M_X1, w["y1"] + 0.030, st.M_TOP + 0.032), (500, 215), "1. motor, pinion on:\nboss down the slot"),
+                     ((st.BORE[0] - 0.012, w["y0"], w["z1"] + 0.064), (120, 125), "2. clip: legs snap\ninto grooves"),
+                     ((st.BORE[0] + st.SLOT_W / 2, w["y0"], w["z1"] - 0.006), (500, 470), "slot: the 22 mm bore,\nopened to the top")],
+    }
+    tiles = []
+    for name, pos, look in cams:
+        r.update_scene(d, camera=name)
+        img = Image.fromarray(r.render()).convert("RGBA")
+        lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        dr = ImageDraw.Draw(lay)
+        f = (H / 2) / math.tan(math.radians(34) / 2)
+        cR = np.zeros(9)
+        cid = m.camera(name).id
+        cR = d.cam_xmat[cid].reshape(3, 3)
+        cp = d.cam_xpos[cid]
+        o = np.array([dict((n, ox) for n, ox, _, _ in panels)[name], 0, 0])
+
+        def px(p_):
+            c = cR.T @ (np.asarray(p_) + o - cp)
+            return W / 2 + f * c[0] / -c[2], H / 2 - f * c[1] / -c[2]
+
+        for p_, (tx, ty), text in (labels[name] if os.environ.get("DFA_LABELS", "1") == "1" else []):
+            x, y = px(p_)
+            dr.line((x, y, tx, ty), fill=(40, 45, 55, 220), width=2)
+            dr.ellipse((x - 3.5, y - 3.5, x + 3.5, y + 3.5), fill=(40, 45, 55, 255))
+            bb = dr.multiline_textbbox((tx, ty), text, font=fl, anchor="mm", spacing=2)
+            dr.rounded_rectangle((bb[0] - 6, bb[1] - 4, bb[2] + 6, bb[3] + 4), radius=5, fill=(255, 255, 255, 235),
+                                 outline=(40, 45, 55, 255), width=1)
+            dr.multiline_text((tx, ty), text, font=fl, fill=INK, anchor="mm", spacing=2)
+        if name == "exploded":    # the two moves, beside the parts
+            for x_, y0_, y1_ in ((205, 300, 425), (205, 150, 262)):
+                dr.line((x_, y0_, x_, y1_ - 8), fill=(0, 130, 70, 255), width=5)
+                dr.polygon([(x_, y1_ + 6), (x_ - 10, y1_ - 12), (x_ + 10, y1_ - 12)], fill=(0, 130, 70, 255))
+        img = Image.alpha_composite(img, lay).convert("RGB")
+        head = Image.new("RGB", (W, 96), (255, 255, 255))
+        hd = ImageDraw.Draw(head)
+        t, sub = titles[name]
+        hd.text((18, 12), t, font=fb, fill=INK)
+        hd.multiline_text((18, 46), sub, font=ft, fill=MUTED, spacing=3)
+        tile = Image.new("RGB", (W, H + 96), (255, 255, 255))
+        tile.paste(head, (0, 0))
+        tile.paste(img, (0, 96))
+        tiles.append(tile)
     r.close()
-    dr = ImageDraw.Draw(img)
-    fb = ImageFont.truetype(st.FONT_B, 26)
-    ft = ImageFont.truetype(st.FONT, 19)
-    dr.text((40, 28), "Now: 4 × M2.5 screws through the wall", font=fb, fill=INK)
-    dr.text((40, 64), "a saddle holds the motor up until they're in;\nthe arm drives them with a bit ratchet, 160 strokes",
-            font=ft, fill=MUTED)
-    dr.text((W // 2 + 40, 28), "Changed: drop in from above, clip on", font=fb, fill=INK)
-    dr.text((W // 2 + 40, 64), "slot, rails and a stop locate the motor; a printed\nclip caps the wall and holds the motor's front end down",
-            font=ft, fill=MUTED)
-    img.save(out)
+    sheet = Image.new("RGB", (3 * W + 2 * 12, H + 96), (225, 228, 233))
+    for k, t in enumerate(tiles):
+        sheet.paste(t, (k * (W + 12), 0))
+    sheet.save(out)
     print("wrote", out)
 
 
@@ -309,9 +380,9 @@ def main() -> None:
     assert len(clip.solids().vals()) == 1, "the clip should be one solid"
     motor = motor_solids(cache)
 
-    cq.exporters.export(dfa, str(OUT / "mounting-plate-dfa.step"))
+    step_of(dfa, OUT / "mounting-plate-dfa.step")
     stl_of(dfa, OUT / "mounting-plate-dfa.stl")
-    cq.exporters.export(clip, str(OUT / "motor-clip.step"))
+    step_of(clip, OUT / "motor-clip.step")
     stl_of(clip, OUT / "motor-clip.stl", 0.02)
     # the clip to print: on its side, the face against the pinion side of the wall on the bed, so
     # the legs flex in the plane of the layers
@@ -329,13 +400,13 @@ def main() -> None:
     if not a.no_figure:
         tmp = cache / "dfa-figure"
         tmp.mkdir(exist_ok=True)
-        paths = {"plate_dfa": OUT / "mounting-plate-dfa.stl", "clip": OUT / "motor-clip.stl"}
         stl_of(orig, tmp / "plate_cur.stl")
-        stl_of(cq.Workplane().add(cq.Compound.makeCompound(motor)), tmp / "motor.stl")
-        stl_of(pinion(), tmp / "pinion.stl")
-        stl_of(auger_tube(), tmp / "auger.stl", 0.1)
-        paths.update({k: tmp / f"{k}.stl" for k in ("plate_cur", "motor", "pinion", "auger")})
-        render_compare(paths, OUT / "plate_before_after.png")
+        g = gear(44, 1.0, 8, 5.0).rotate((0, 0, 0), (1, 0, 0), -90).translate((0, 11.3, st.BORE[1] * MM))
+        stl_of(g, tmp / "gear44.stl")
+        meshes = {"plate_dfa": OUT / "mounting-plate-dfa.stl", "clip": OUT / "motor-clip.stl",
+                  "plate_cur": tmp / "plate_cur.stl", "gear44": tmp / "gear44.stl",
+                  "motor": st.fetch_assets() / "assets"}
+        render_compare(meshes, OUT / "plate_before_after.png")
 
 
 if __name__ == "__main__":

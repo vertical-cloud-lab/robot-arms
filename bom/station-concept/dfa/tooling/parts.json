@@ -1,0 +1,22 @@
+{
+ "nest": {
+  "size_mm": [
+   120.0,
+   160.0,
+   16.0
+  ],
+  "volume_cm3": 79.52,
+  "copies": 1,
+  "prusaslicer": null
+ },
+ "clip_rack": {
+  "size_mm": [
+   48.0,
+   86.0,
+   20.0
+  ],
+  "volume_cm3": 25.69,
+  "copies": 1,
+  "prusaslicer": null
+ }
+}
