@@ -67,12 +67,14 @@ class Arm:
             out.append("the motors are on: something else is driving the arm")
         if abs(q[0]) > 10:
             out.append(f"J1 is {q[0]:.1f} deg (must start within 10 of 0)")
-        if not (q[1] <= 0 and q[2] >= 0):
+        # arm_home.json's rest: J2 up to +0.5, J3 down to -0.5 (a rest set by hand on
+        # 2026-12-03 read J3 = -0.17)
+        if not (q[1] <= 0.5 and q[2] >= -0.5):
             out.append(f"J2/J3 at {q[1]:.1f}/{q[2]:.1f} deg: not resting on the rest")
         elif q[1] < -UD.MAX_WIDEN_DEG + 0.5 or q[2] > UD.MAX_WIDEN_DEG - 0.5:
             out.append(f"J2/J3 rest at {q[1]:.2f}/{q[2]:.2f}, further past the limits than "
                        f"the {UD.MAX_WIDEN_DEG:g} deg Up_and_Down.py will widen them")
-        if not 10 <= q[4] <= 30:
+        if not 10 <= q[4] <= 35:  # 30.8 on 2026-12-03, with J6 left at -18 by hand
             out.append(f"J5 at {q[4]:.1f}: not the gripper's usual 23-25 deg droop on its rest")
         return out
 
