@@ -1,0 +1,143 @@
+{
+ "what": "the clip's outer leg, pushed outward at its barb (a = 12.85 mm from its root), the cap and tongue clamped 6 mm in from the leg's outer face",
+ "voxel_mm": [
+  0.1,
+  0.2,
+  "one layer"
+ ],
+ "raster_um": 25.0,
+ "materials_MPa": {
+  "PETG HF": {
+   "E_xy": 1810.0,
+   "E_z": 1540.0,
+   "nu": 0.35,
+   "ten_xy": 34.0,
+   "ten_z": 23.0,
+   "elong_xy": null
+  },
+  "PLA Basic": {
+   "E_xy": 2750.0,
+   "E_z": 2460.0,
+   "nu": 0.35,
+   "ten_xy": 35.0,
+   "ten_z": 26.0,
+   "elong_xy": null
+  }
+ },
+ "solid_assumption": {
+  "E_xy": 2000.0,
+  "E_z": 2000.0,
+  "nu": 0.35
+ },
+ "cases": {
+  "solid CAD, E = 2.0 GPa (the clip check's assumption)": {
+   "elements": 111495,
+   "nodes": 122305,
+   "ccx_seconds": 101.4,
+   "stiffness at the barb (N/mm)": 1.76,
+   "cantilever formula with this section and E, root clamped (N/mm)": 1.995,
+   "force to spread the leg 0.60 mm (N)": 1.056,
+   "bending strain in the leg 0.4-1.2 mm below its root, at that spread (%)": 0.523,
+   "peak strain anywhere near the root, at that spread (%)": 0.836,
+   "peak stress along the leg (layer direction) at that spread (MPa)": 13.92,
+   "peak stress across the layers at that spread (MPa)": 5.27,
+   "leg section 3-9 mm below the root, per mm of width": {
+    "area_per_mm": 1.2,
+    "I_per_mm": 0.144
+   },
+   "fill across the leg (0.1 mm steps from its outer face)": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.0
+   ],
+   "plastic in the box (mm3)": 434.7,
+   "stiffness relative to the solid CAD": 1.0
+  },
+  "as sliced: 3 walls, 100 % infill (sliced/motor-clip)": {
+   "elements": 111111,
+   "nodes": 121916,
+   "ccx_seconds": 118.6,
+   "stiffness at the barb (N/mm)": 1.433,
+   "cantilever formula with this section and E, root clamped (N/mm)": 1.615,
+   "force to spread the leg 0.60 mm (N)": 0.86,
+   "bending strain in the leg 0.4-1.2 mm below its root, at that spread (%)": 0.514,
+   "peak strain anywhere near the root, at that spread (%)": 0.588,
+   "peak stress along the leg (layer direction) at that spread (MPa)": 10.03,
+   "peak stress across the layers at that spread (MPa)": 3.17,
+   "leg section 3-9 mm below the root, per mm of width": {
+    "area_per_mm": 1.15,
+    "I_per_mm": 0.12883
+   },
+   "fill across the leg (0.1 mm steps from its outer face)": [
+    0.0,
+    0.0,
+    0.0,
+    0.75,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.75,
+    0.0
+   ],
+   "plastic in the box (mm3)": 418.5,
+   "stiffness relative to the solid CAD": 0.814
+  },
+  "as sliced: Studio's stock 2 walls, 15 % grid": {
+   "elements": 86462,
+   "nodes": 101531,
+   "ccx_seconds": 39.1,
+   "stiffness at the barb (N/mm)": 1.378,
+   "cantilever formula with this section and E, root clamped (N/mm)": 1.615,
+   "force to spread the leg 0.60 mm (N)": 0.827,
+   "bending strain in the leg 0.4-1.2 mm below its root, at that spread (%)": 0.502,
+   "peak strain anywhere near the root, at that spread (%)": 0.621,
+   "peak stress along the leg (layer direction) at that spread (MPa)": 10.32,
+   "peak stress across the layers at that spread (MPa)": 3.03,
+   "leg section 3-9 mm below the root, per mm of width": {
+    "area_per_mm": 1.15,
+    "I_per_mm": 0.12883
+   },
+   "fill across the leg (0.1 mm steps from its outer face)": [
+    0.0,
+    0.0,
+    0.0,
+    0.75,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.75,
+    0.0
+   ],
+   "plastic in the box (mm3)": 309.6,
+   "stiffness relative to the solid CAD": 0.783
+  }
+ },
+ "cantilever formula, solid 1.2 mm, E = 2.0 GPa (N/mm)": 1.995
+}
