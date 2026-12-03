@@ -73,6 +73,8 @@ class Eyes:
                       "moving", flush=True)
                 self.camera = V.Camera.nominal()
         self.known_z = {}  # each object's height from its last look with 2+ tags
+        if len(S.HOLDER_TAGS) == 1:  # one tag can't give the holder's height: settings.py does
+            self.known_z["holder"] = S.HOLDER_AXIS_HEIGHT_MM
 
     def look(self, name):
         """(holder, box, detections, image): where the holder and the box are (None if not

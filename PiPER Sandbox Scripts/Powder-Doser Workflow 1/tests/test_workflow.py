@@ -78,13 +78,15 @@ def scene(holder, box, turns=None):
 
 def test_tags_locate_the_holder_and_box():
     cam = V.Camera.nominal()  # full resolution, as on mpzy
-    holder = V.Found(313, -66.5, 60, 78, [], 0)
+    holder = V.Found(313, -66.5, S.HOLDER_AXIS_HEIGHT_MM, 78, [], 0)
     box = V.Found(*S.SPOTS["2"][:2], S.BOX_FLOOR_MM, S.SPOTS["2"][2], [], 0)
-    det = V.detect(V.render(cam, scene(holder, box, {202: 90, 203: 180})))  # two stuck on turned
+    turned = {max(S.BOX_TAGS): 180}  # one of the box's tags stuck in its pocket the other way
+    det = V.detect(V.render(cam, scene(holder, box, turned)))
     for truth, tags, size in ((holder, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM),
                               (box, S.BOX_TAGS, S.BOX_TAG_SIZE_MM)):
-        f = V.locate(det, tags, size, cam)
-        assert f is not None and len(f.tags) == 2
+        z = S.HOLDER_AXIS_HEIGHT_MM if len(tags) == 1 else None  # as auger_test.Eyes does
+        f = V.locate(det, tags, size, cam, z)
+        assert f is not None and len(f.tags) == len(tags)
         assert math.hypot(f.x - truth.x, f.y - truth.y) < 2.0, f
         assert abs(f.z - truth.z) < 2.0 and abs(K.wrap180(f.yaw - truth.yaw)) < 0.5, f
 
@@ -92,7 +94,8 @@ def test_tags_locate_the_holder_and_box():
 def test_one_tag_needs_a_known_height():
     cam = V.Camera.nominal()
     holder = V.Found(313, -66.5, 60, 78, [], 0)
-    only = [t for t in scene(holder, holder) if t[0] == 201]
+    first = min(S.HOLDER_TAGS)
+    only = [t for t in scene(holder, holder) if t[0] == first]
     det = V.detect(V.render(cam, only))
     assert V.locate(det, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM, cam) is None
     f = V.locate(det, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM, cam, z=60.0)

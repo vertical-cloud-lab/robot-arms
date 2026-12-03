@@ -30,7 +30,8 @@ class SimCell:
     stuck: the auger won't come out of the clips (the grip slips). scale: rendered image size
     relative to the real camera's (smaller is faster)."""
 
-    def __init__(self, spot="1", holder=None, holder_z=60.0, box=None, box_z=S.BOX_FLOOR_MM,
+    def __init__(self, spot="1", holder=None, holder_z=S.HOLDER_AXIS_HEIGHT_MM, box=None,
+                 box_z=S.BOX_FLOOR_MM,
                  auger="holder", stuck=False, scale=0.5, cal_tag=False):
         h = holder or S.HOLDER_EXPECTED
         self.holder = V.Found(h[0], h[1], holder_z, h[2], [], 0.0)
@@ -43,7 +44,7 @@ class SimCell:
         self.camera = V.Camera.nominal(scale)
         self.cal_tag = cal_tag      # show calibrate.py's card on the gripper
         # calibrate.py's card: held between the fingers, so it lies across their closing
-        # line, its two tags centred 80 mm below the fingertips, one on each face
+        # line, its two tags centred 60 mm below the fingertips, one on each face
         f = np.array(K.FINGER_AXIS)
         down = np.array([0.0, 0.0, 1.0])       # the tool's axis, flange frame
         self.cal_tags_in_flange = {}
@@ -51,7 +52,7 @@ class SimCell:
             top = -down                        # the tag's top edge toward the gripper
             T = np.eye(4)
             T[:3, :3] = np.column_stack([np.cross(top, normal), top, normal])
-            T[:3, 3] = down * (S.FINGERTIP_MM + 80.0) + normal * 1.5
+            T[:3, 3] = down * (S.FINGERTIP_MM + 60.0) + normal * 1.5
             self.cal_tags_in_flange[i] = T
         self.piper = None
 
@@ -187,6 +188,8 @@ class SimPiper(FakePiper):
             cell.try_grab()
         if cell.auger == "held":
             cmd = max(cmd, TUBE_READING)  # the fingers stop on the tube
+        if cell.cal_tag:
+            cmd = max(cmd, S.GRIPPER_CLOSED_READING_MM + 2.5)  # ... or on calibrate.py's card
         super().GripperCtrl(round(cmd * 1000), gripper_effort, gripper_code, set_zero)
 
     def JointCtrl(self, *mdeg):

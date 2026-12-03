@@ -23,18 +23,22 @@ GRASP_OFFSET_MM = 0.0            # MEASURE (check it is between the clips)
 # The holder ("test clamp"): the wood block with the two clips, on wood blocks on the table.
 #
 # HOLDER FRAME: origin on the auger's axis at the auger's middle, x along the auger toward the
-# gear (outlet) end, y to the left of x, z up. Each tag is stuck flat, face up, on the holder.
-# Give each tag's centre in this frame: (x, y, z), z negative because the block's top is below
-# the auger's axis (the clips hold the axis about 29 mm above the block).
-# Two tags, one near each end of the block, give the holder's direction far better than one.
-# Put them on the side of the auger that faces the camera (here -y: the outer side, away from
-# the arm), far enough out that the tube and gear (up to 52 mm above them) don't hide them.
+# gear (outlet) end, y to the left of x, z up. Each tag lies flat, face up: give its centre in
+# this frame as (x, y, z), z negative because the tag is below the auger's axis.
+#
+# The tags on the table (2026-12-01): the clamp's own two tags are hidden under the auger from
+# mpzy's camera, so tag 39 lies on the table right beside the clamp, on the arm's side. With
+# one tag, the holder's height can't come from the tags (one tag alone misjudges its distance
+# from the camera by 5-20 mm), so it comes from HOLDER_AXIS_HEIGHT_MM, and the tag must lie
+# square to the clamp with its x axis (its right edge as printed) along the auger toward the
+# gear. Tape it down so it moves with the clamp, then measure its centre from the auger's middle.
+# Seeing two tags fixed to the clamp is better: list both here and the fit uses them together.
 # --------------------------------------------------------------------------------------------
-HOLDER_TAGS = {                  # tag36h11 id: (x, y, z) of the tag's centre, mm   MEASURE
-    201: (-90.0, -55.0, -29.0),
-    202: (90.0, -55.0, -29.0),
+HOLDER_AXIS_HEIGHT_MM = 60.0     # the auger's axis above the table, in the clamp         MEASURE
+HOLDER_TAGS = {                  # tag36h11 id: (x, y, z) of the tag's centre, mm         MEASURE
+    39: (0.0, 70.0, -HOLDER_AXIS_HEIGHT_MM),   # on the table, 70 mm toward the arm from the axis
 }
-HOLDER_TAG_SIZE_MM = 30.0        # edge of the tag's black square (not the white border)
+HOLDER_TAG_SIZE_MM = 30.0        # edge of the tag's black square (not the white border)   MEASURE
 # How high the clips' arms reach above the auger's axis: the gripper stays clear of them.
 HOLDER_CLIP_TOP_ABOVE_AXIS_MM = 21.0
 
@@ -55,10 +59,10 @@ BOX_LEDGE_MM = 14.0              # inside floor to the top of the ledges the tub
 BOX_WALL_HEIGHT_MM = 28.0        # inside floor to the top of the walls (14 mm above the ledges)
 BOX_FLOOR_MM = 2.0               # the inside floor's height above the table
 BOX_TAGS = {                     # tag36h11 id: (x, y, z) of the tag's centre, mm
-    203: (-151.0, 0.0, 27.5),    # in the end blocks' pockets (either tag in either pocket)
-    204: (151.0, 0.0, 27.5),
+    37: (-151.0, 0.0, 27.5),     # in the end blocks' pockets (either tag in either pocket):
+    49: (151.0, 0.0, 27.5),      # the printed box's tags, 2026-12-01
 }
-BOX_TAG_SIZE_MM = 30.0
+BOX_TAG_SIZE_MM = 30.0           # they fit the 38.5 mm pockets with their white borders
 
 # Optional: a tag on the auger itself (a small flat flag on top of the tube, away from where
 # the gripper holds it). With it, every run also measures where the auger landed in the box,

@@ -28,7 +28,7 @@ def rectangle(obj, length, width, dx=0.0):
     return [obj.to_arm((x, y, 0))[:2] for x, y in pts]
 
 
-def plan_all(holder_z=60.0, box_z=S.BOX_FLOOR_MM):
+def plan_all(holder_z=S.HOLDER_AXIS_HEIGHT_MM, box_z=S.BOX_FLOOR_MM):
     """{spot: Plan or the reason there's none}, from the expected layout."""
     holder = V.Found(*S.HOLDER_EXPECTED[:2], holder_z, S.HOLDER_EXPECTED[2], [], 0.0)
     ready = K.UD.level([0.0, S.READY_LIFT_DEG, -S.READY_LIFT_DEG, S.J4_DEG, 24.0, S.PARK_J6_DEG])

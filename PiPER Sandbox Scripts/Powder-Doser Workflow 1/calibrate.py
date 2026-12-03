@@ -16,7 +16,14 @@ the card's corners in the image, and the arm's joint angles give where the gripp
   - the lens: focal length and two distortion terms (the principal point is left at the
     image centre).
 It prints the fit's error in pixels and in mm. Take the holder and the box off the table first:
-the card hangs about 80 mm below the fingertips.
+the card hangs about 100 mm below the fingertips.
+
+With nobody at the keyboard (an @claude run over SSH), add --remote MINUTES: the arm holds its
+gripper open in front of it, pointing down, and closes on the card once the camera has seen it
+there in two stills in a row (it waits up to MINUTES, then parks). At the end it lowers the
+card to just above the table there and lets go, so nobody has to take it out.
+
+    ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python calibrate.py --go --yes --remote 10
 """
 import argparse
 import datetime as dt
@@ -35,29 +42,65 @@ import settings as S
 import vision as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+HEIGHTS_MM = (160.0, 230.0)  # the TCP's two heights: the card's bottom stays 45 mm or more up
+CARD_SPOT_MM = (280.0, 230.0, 160.0)  # --remote: reach, height to load it, height to drop it
 
 
 # ---------------------------------------------------------------- the poses
-def poses(ready):
-    """Joint angles for the calibration poses: three J1 angles across J1's range, two
-    reaches, two heights, and two turns of the card about the camera-facing one."""
-    lo, hi = S.J1_RANGE_DEG
+def facing(p):
+    """The yaw (deg) that turns the fingers' line, and so the card's face, toward the camera."""
     cam = S.CAMERA_GUESS_POSITION
+    return math.degrees(math.atan2(cam[1] - p[1], cam[0] - p[0]))
+
+
+def poses(start):
+    """Joint angles for the calibration poses: three J1 angles across J1's range, two
+    reaches, two heights, and two turns of the card about the camera-facing one. start: the
+    pose the arm comes from (READY, or the card pose), for checking the first path."""
+    lo, hi = S.J1_RANGE_DEG
     out = []
     for j1 in (lo + 8, (lo + hi) / 2, hi - 8):
         for r in (240.0, 330.0):
-            for z in (140.0, 220.0):
+            for z in HEIGHTS_MM:
                 p = [r * math.cos(math.radians(j1)), r * math.sin(math.radians(j1)), z]
-                facing = math.degrees(math.atan2(cam[1] - p[1], cam[0] - p[0]))
                 for turn in (-15.0, 15.0):  # the card's face is across the fingers' line
                     try:
-                        q = K.ik(p, facing + turn, out[-1] if out else None)
-                        K.check_path(K.joint_line(out[-1] if out else ready, q), "to the pose")
+                        q = K.ik(p, facing(p) + turn, out[-1] if out else None)
+                        K.check_path(K.joint_line(out[-1] if out else start, q), "to the pose")
                     except K.IKError:
                         continue
-                    if all(K.tcp(x)[2] > 130 for x in K.joint_line(out[-1] if out else ready, q)):
+                    if all(K.tcp(x)[2] > 130 for x in K.joint_line(out[-1] if out else start, q)):
                         out.append(q)
     return out
+
+
+def card_poses(ready):
+    """--remote: (load, drop). load: the gripper pointing down in front of the arm, at J1's
+    mid-range, its fingers' line toward the camera, where someone puts the card in. drop: the
+    same, lower, where it lets go of the card at the end."""
+    j1 = math.radians(sum(S.J1_RANGE_DEG) / 2)
+    r, z_load, z_drop = CARD_SPOT_MM
+    up = [r * math.cos(j1), r * math.sin(j1), z_load]
+    load = K.ik(up, facing(up))
+    drop = K.ik([up[0], up[1], z_drop], facing(up), load)
+    K.check_path(K.joint_line(ready, load), "to the card pose")
+    K.check_path(K.joint_line(load, drop), "down to drop the card")
+    return load, drop
+
+
+def wait_for_card(minutes, folder, capture=V.capture):
+    """--remote: take stills until a card tag is seen in two in a row at nearly the same place
+    (someone holding the card still in the open gripper). True if it was, within minutes."""
+    t_end, last = time.time() + 60 * minutes, None
+    while time.time() < t_end:
+        det = V.detect(capture(os.path.join(folder, "card_wait.jpg")))
+        seen = [det[i].mean(0) for i in S.CAL_TAG_IDS if i in det]
+        if seen and last is not None and np.linalg.norm(seen[0] - last) < 20:
+            return True
+        last = seen[0] if seen else None
+        print("  card seen: hold it still" if seen else "  waiting for the card", flush=True)
+        time.sleep(3)
+    return False
 
 
 # ---------------------------------------------------------------- the fit
@@ -178,6 +221,9 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, S.CALIBRATION_FILE))
     ap.add_argument("--images", default=os.path.join(HERE, S.RESULTS_DIR, "calibration"))
     ap.add_argument("--can", default="can0")
+    ap.add_argument("--remote", type=float, default=0, metavar="MINUTES",
+                    help="nobody at the keyboard: take the card once the camera sees it in the "
+                         "open gripper (wait up to MINUTES), and drop it on the table at the end")
     args = ap.parse_args()
 
     sim = None
@@ -189,9 +235,13 @@ def main():
     arm = A.connect(args.dry_run, sim, args.can)
     q0 = arm.joints()
     ready = A.UD.level([q0[0], S.READY_LIFT_DEG, -S.READY_LIFT_DEG, S.J4_DEG, q0[4], S.PARK_J6_DEG])
-    plan = poses(ready)
+    remote = args.remote > 0
+    load, drop = card_poses(ready) if remote else (None, None)
+    plan = poses(load if remote else ready)
+    if remote:
+        K.check_path(K.joint_line(plan[-1], load), "back to the card pose")
     print(f"{len(plan)} calibration poses, the card's lowest point "
-          f"{min(K.tcp(q)[2] for q in plan) - (S.FINGERTIP_MM - S.TCP_MM) - 80:.0f} mm up at the lowest")
+          f"{min(K.tcp(q)[2] for q in plan) - (S.FINGERTIP_MM - S.TCP_MM) - 100:.0f} mm up at the lowest")
     if not args.go:
         print("read-only (no --go): nothing was sent to the arm")
         return 0
@@ -201,10 +251,15 @@ def main():
     os.makedirs(args.images, exist_ok=True)
 
     def ask(text):
-        if args.yes:
+        if args.yes or remote:
             print(text + "(--yes)")
             return ""
         return input(text).strip()
+
+    def move(goal, label):
+        why = arm.go(goal, label)
+        if why:
+            raise A.ArmError(why[1])
 
     if ask("Holder and box off the table, workspace clear, someone at the E-stop? Enter = go, "
            "q = quit: ").lower().startswith("q"):
@@ -212,14 +267,33 @@ def main():
     obs, rc = [], 1
     try:
         arm.start()
-        if not sim:
+        grip_at_rest = arm.gripper_mm()  # put back before parking
+        if remote or not sim:
+            if remote:
+                move(load, "to the card pose")
             arm.gripper_to(S.GRIPPER_MAX_READING_MM)
-            ask("Put the card in the gripper (tags below the fingers), hold it, Enter: ")
-            arm.gripper_to(S.GRIPPER_CLOSED_READING_MM)
+            if remote:
+                print(f"CARD: put the card in the open gripper, tags below the fingers, and hold "
+                      f"it still by its bottom edge (waiting up to {args.remote:g} min)", flush=True)
+                card = wait_for_card(args.remote, args.images, sim.capture if sim else V.capture)
+            else:
+                ask("Put the card in the gripper (tags below the fingers), hold it, Enter: ")
+                card = True
+            held = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM) if card else None
+            if held is not None and held < S.GRIPPER_CLOSED_READING_MM + 0.8:
+                print(f"the gripper closed on nothing (reads {held:.1f} mm)", flush=True)
+                card = False
+            if not card:
+                print("CALIBRATION NOT RUN, nothing saved: no card. Parking", flush=True)
+                move(arm.ready, "back to READY")
+                arm.gripper_to(grip_at_rest)
+                arm.park()
+                return 0
+            print(f"holding the card (gripper reads {held:.1f} mm)", flush=True)
+            if remote:
+                time.sleep(5)  # let go of it
         for n, q in enumerate(plan, 1):
-            why = arm.go(q, f"pose {n}/{len(plan)}")
-            if why:
-                raise A.ArmError(why[1])
+            move(q, f"pose {n}/{len(plan)}")
             time.sleep(0.5)  # let it settle
             path = os.path.join(args.images, f"pose{n:02d}.jpg")
             image = sim.capture(path) if sim else V.capture(path)
@@ -229,13 +303,19 @@ def main():
                 if i in det:
                     obs.append((q_now, i, det[i]))
             print(f"  saw {[i for i in S.CAL_TAG_IDS if i in det] or 'no card tag'}", flush=True)
-        why = arm.go(arm.ready, "back to READY")
-        if why:
-            raise A.ArmError(why[1])
-        if not sim:
+        if remote:
+            move(load, "back to the card pose")
+            move(drop, "down to drop the card")
+            arm.gripper_to(S.GRIPPER_MAX_READING_MM)
+            time.sleep(1.0)
+            move(load, "up from the card")
+        move(arm.ready, "back to READY")
+        if not sim and not remote:
             ask("Hold the card, Enter to open the gripper: ")
             arm.gripper_to(S.GRIPPER_MAX_READING_MM)
             ask("Card out? Enter: ")
+        if remote or not sim:
+            arm.gripper_to(grip_at_rest)
         arm.park()
         rc = 0
     except A.ArmError as e:
