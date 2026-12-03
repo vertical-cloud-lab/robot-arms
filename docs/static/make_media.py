@@ -11,6 +11,7 @@ same thing as code, so the page can be rebuilt from the list below.
     python make_media.py fetch [--proxy socks5://127.0.0.1:1080]   # sources into /tmp/robot-arms-page-src
     python make_media.py build                                    # videos/ and images/ next to this file
     python make_media.py teaser
+    python make_media.py thumbs                                   # only the YouTube thumbnails (no proxy needed)
     python make_media.py all   [--proxy ...]
 
 YouTube refuses datacenter IPs, so from CI pass --proxy with an SSH SOCKS tunnel through a lab Pi
@@ -104,8 +105,24 @@ YT = {
 # The print-removal clip is a vertical composite, so it is fetched at full height.
 YT_FMT = {"print_removal": "bv*[height<=1920][vcodec^=avc1]"}
 
-# Poster stills for the talk embeds: output name -> seconds into the talk
-TALK_POSTERS = {"talk_title": 2, "talk_vertical_lab": 1815}
+# Poster stills for the talk embeds: output name -> seconds into the talk. The talk section's own
+# poster, talk_title.jpg, is the video's YouTube thumbnail (see THUMBS).
+TALK_POSTERS = {"talk_vertical_lab": 1815}
+
+# YouTube's own thumbnails, for the video gallery at the foot of the page (images/yt/<id>.jpg, 640x360)
+# and the talk section's poster (images/talk_title.jpg, 1280x720). i.ytimg.com serves datacenter IPs,
+# so these need no proxy. In the gallery's order.
+THUMBS = [
+    "M5MEyZLKfgI",  # camera-guided tape pick (lab channel)
+    "iP7FLfve1CI",  # teleoperated print removal, first attempt (lab channel)
+    "QHEysggd8S4",  # teleoperation and print removal, the longer session (lab channel)
+    "E3Q9NqakqIE",  # teleoperation, first test (lab channel)
+    "A3GhipWPi3Q",  # PiPER, can I have a Coke? (lab channel)
+    "sYAtdW0rxBI",  # the PiPER in simulation, driven by AMP1 (lab channel)
+    "9xfo0sK6lpc",  # human redesign of an AI-made tap collar (lab channel)
+    "iHHqM0oNW2M",  # auger bracket redimension (lab channel)
+    "eUNQRj4TdqA",  # the Fall MRS 2026 talk (Sterling Baird's channel)
+]
 
 
 def sh(*args, **kw):
@@ -152,6 +169,43 @@ def fetch(proxy):
         if proxy:
             args[1:1] = ["--proxy", proxy, "--limit-rate", "1.5M"]
         sh(*args)
+    fetch_thumbs()
+
+
+def fetch_thumbs():
+    """The largest thumbnail YouTube made for each video: maxresdefault (1280x720) if the video has one,
+    else sddefault (640x480, the 16:9 picture letterboxed)."""
+    SRC.mkdir(parents=True, exist_ok=True)
+    for vid in THUMBS:
+        out = SRC / f"thumb_{vid}.jpg"
+        if out.exists() and out.stat().st_size:
+            continue
+        for name in ("maxresdefault", "sddefault"):
+            url = f"https://i.ytimg.com/vi/{vid}/{name}.jpg"
+            print("+ curl", url, flush=True)
+            if subprocess.run(["curl", "-sSfL", "-o", str(out), url]).returncode == 0:
+                break
+        else:
+            sys.exit(f"no thumbnail for {vid}")
+
+
+def thumbs():
+    """YouTube's thumbnails cut to 16:9: 640x360 for the gallery, and the talk's at 1280x720 as its poster."""
+    from PIL import Image
+    (IMG / "yt").mkdir(parents=True, exist_ok=True)
+    for vid in THUMBS:
+        im = Image.open(src(f"thumb_{vid}")).convert("RGB")
+        w, h = im.size
+        if w * 9 != h * 16:  # sddefault: keep the 16:9 picture between the letterbox bars
+            ch = w * 9 // 16
+            im = im.crop((0, (h - ch) // 2, w, (h - ch) // 2 + ch))
+        if vid == YT["talk"]:
+            im.resize((1280, 720), Image.LANCZOS).save(IMG / "talk_title.jpg", quality=85, optimize=True,
+                                                       progressive=True)
+            print("  -> talk_title.jpg")
+        im.resize((640, 360), Image.LANCZOS).save(IMG / "yt" / f"{vid}.jpg", quality=80, optimize=True,
+                                                 progressive=True)
+        print("  ->", f"yt/{vid}.jpg")
 
 
 def x264(inp, out, vf, extra_in=(), crf=26, fps=30, preset="slow"):
@@ -219,6 +273,7 @@ def build():
     cell_build()
     for name, t in TALK_POSTERS.items():
         poster(src("talk"), IMG / f"{name}.jpg", t)
+    thumbs()
     apriltag_figure()
     park_figure(src("park_run4"), IMG / "park_trace.png")
     sessions_figure(HERE / "sessions_weekly.csv", IMG / "sessions.png")
@@ -586,7 +641,7 @@ def sessions_figure(csv_path, out_png, last_day="2026-12-02"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fetch", "build", "teaser", "all"])
+    ap.add_argument("cmd", choices=["fetch", "build", "teaser", "thumbs", "all"])
     ap.add_argument("--proxy", help="proxy for YouTube, e.g. socks5://127.0.0.1:1080")
     a = ap.parse_args()
     if a.cmd in ("fetch", "all"):
@@ -595,3 +650,6 @@ if __name__ == "__main__":
         build()
     if a.cmd in ("teaser", "all"):
         teaser()
+    if a.cmd == "thumbs":
+        fetch_thumbs()
+        thumbs()
