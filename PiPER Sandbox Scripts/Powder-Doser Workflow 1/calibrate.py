@@ -272,17 +272,26 @@ def main():
             if remote:
                 move(load, "to the card pose")
             arm.gripper_to(S.GRIPPER_MAX_READING_MM)
-            if remote:
-                print(f"CARD: put the card in the open gripper, tags below the fingers, and hold "
-                      f"it still by its bottom edge (waiting up to {args.remote:g} min)", flush=True)
-                card = wait_for_card(args.remote, args.images, sim.capture if sim else V.capture)
-            else:
-                ask("Put the card in the gripper (tags below the fingers), hold it, Enter: ")
-                card = True
-            held = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM) if card else None
-            if held is not None and held < S.GRIPPER_CLOSED_READING_MM + 0.8:
-                print(f"the gripper closed on nothing (reads {held:.1f} mm)", flush=True)
-                card = False
+            card, held, t_end = False, None, time.time() + 60 * args.remote
+            while not card:
+                if remote:
+                    print(f"CARD: put the card in the open gripper, tags below the fingers, and "
+                          f"hold it still by its bottom edge (waiting up to {args.remote:g} min)",
+                          flush=True)
+                    left = (t_end - time.time()) / 60
+                    if left <= 0 or not wait_for_card(left, args.images,
+                                                      sim.capture if sim else V.capture):
+                        break
+                else:
+                    ask("Put the card in the gripper (tags below the fingers), hold it, Enter: ")
+                held = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM)
+                card = held >= S.GRIPPER_CLOSED_READING_MM + 0.8  # it stopped on the card
+                if not card:  # the card was seen, but not between the fingers: try again
+                    print(f"the gripper closed on nothing (reads {held:.1f} mm): opening again",
+                          flush=True)
+                    arm.gripper_to(S.GRIPPER_MAX_READING_MM)
+                    if not remote:
+                        break
             if not card:
                 print("CALIBRATION NOT RUN, nothing saved: no card. Parking", flush=True)
                 move(arm.ready, "back to READY")
