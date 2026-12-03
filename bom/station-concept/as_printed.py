@@ -18,6 +18,7 @@ check assumed) checks the method against the cantilever formula. Writes fea/.
 
     sudo apt-get install calculix-ccx
     python bambu_slice.py && python as_printed.py
+    MUJOCO_GL=egl python as_printed.py --clip-check   # clip_press.py's tests at the FE's stiffness
 """
 
 from __future__ import annotations
@@ -45,10 +46,12 @@ DX, DY = 0.1, 0.2              # mm, voxel size in the layer (X across the leg, 
 F_MIN = 0.05                   # voxels less full than this are left out
 N_BINS = 12                    # stiffness bins for the voxels' fill fraction
 
-# Bambu's technical data sheets: printed test bars, 100 % infill (MPa). Filled in from the TDS, see README.
+# Bambu's technical data sheets (MPa, %): printed test bars, 100 % infill, annealed, so an upper bound
+# for a real part. X-Y is along the layers, Z across them. PETG HF: TDS V1.0; PLA Basic: TDS V3.0.
+# Young's modulus is the tensile one; the sheets' bending moduli are higher (PETG HF 2050 / 1810).
 MATERIALS = {
-    "PETG HF": dict(E_xy=1810.0, E_z=1540.0, nu=0.35, ten_xy=34.0, ten_z=23.0, elong_xy=None),
-    "PLA Basic": dict(E_xy=2750.0, E_z=2460.0, nu=0.35, ten_xy=35.0, ten_z=26.0, elong_xy=None),
+    "PETG HF": dict(E_xy=1810.0, E_z=1540.0, nu=0.35, ten_xy=34.0, ten_z=23.0, elong_xy=8.6, elong_z=5.1),
+    "PLA Basic": dict(E_xy=2580.0, E_z=2060.0, nu=0.35, ten_xy=35.0, ten_z=31.0, elong_xy=12.2, elong_z=7.5),
 }
 SOLID = dict(E_xy=2000.0, E_z=2000.0, nu=0.35)    # what clip_press.py and doser_dfa.py assumed for PETG
 FIELDS = pathlib.Path(os.environ.get("STATION_CACHE", "/tmp/station-concept-cache")) / "leg_fields.npz"
@@ -287,10 +290,55 @@ def leg_section(V: dict, y_band: tuple, x0: float, z_top: float) -> dict:
     return {"area_per_mm": round(A, 4), "I_per_mm": round(I, 5), "fill_profile": f.round(3).tolist()}
 
 
+def clip_check_E(cp, k_barb: float) -> float:
+    """The Young's modulus that gives clip_press.py's rigid-bar leg a stiffness k_barb (N/m) at the barb,
+    k = 3EI/a^3. The FE gives k_barb for the sliced clip: its beads, its walls and the give at the
+    leg's root, which the formula leaves out."""
+    return k_barb * cp.A_CONTACT ** 3 / (3 * cp.LEG_W * cp.T ** 3 / 12)
+
+
+def clip_check() -> dict:
+    """clip_press.py's tests 1-3 (press, pull, gear load) with each leg stiffness the FE found, beside
+    the formula's (that check's own)."""
+    os.environ.setdefault("MUJOCO_GL", "egl")
+    import clip_press as cp
+    fe = json.loads((OUT / "as_printed.json").read_text())["cases"]
+    legs = {"formula, solid, E = 2.0 GPa (this check)": (cp.MATERIALS["PETG"], None)}
+    for name, c in fe.items():
+        k = c["stiffness at the barb (N/mm)"] * 1000
+        legs[f"FE, {name}"] = (clip_check_E(cp, k), k)
+    out = {"what": "the press, the pull and the gear load (tests 1-3) with the leg's hinge set to the stiffness "
+                   "at the barb that this FE found for the solid CAD and for the sliced clip",
+           "fe": "fea/as_printed.json", "legs": {}}
+    for name, (E, k) in legs.items():
+        row = {"stiffness at the barb (N/mm)": round((k or cp.leg_hinge(E) / cp.A_CONTACT ** 2) / 1000, 3),
+               "relative to this check's leg": round(E / cp.MATERIALS["PETG"], 3),
+               "hinge stiffness (N m/rad)": round(cp.leg_hinge(E), 5)}
+        for mu in cp.MUS:
+            r = cp.press_numbers(cp.press_and_pull(E, mu, pull=(mu == cp.MU), every=10))
+            r["hand estimate"] = cp.hand_estimate(E, mu)
+            row[f"press, friction {mu}"] = r
+        row["pull, friction 0.0"] = {k_: v for k_, v in cp.press_numbers(cp.press_and_pull(E, 0.0, every=10)).items()
+                                     if k_.startswith("pull")}
+        for mu in (cp.MU, 0.0):
+            row[f"gear load, tilted 30 deg, friction {mu}"] = cp.gear_load(E, mu, T_end=2.0)
+        print(name, json.dumps(row, default=float)[:600], flush=True)
+        out["legs"][name] = row
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--keep", action="store_true", help="keep the CalculiX files in /tmp")
+    ap.add_argument("--clip-check", action="store_true",
+                    help="only rerun clip_press.py's press, pull and gear load at the FE's leg stiffnesses: "
+                         "fea/clip_press_as_printed.json")
     a = ap.parse_args()
+    if a.clip_check:
+        res = clip_check()
+        (OUT / "clip_press_as_printed.json").write_text(json.dumps(res, indent=1, default=float) + "\n")
+        print("wrote", OUT / "clip_press_as_printed.json")
+        return
     import animate_station as st
     OUT.mkdir(exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix="ccx-"))

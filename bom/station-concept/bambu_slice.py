@@ -18,6 +18,8 @@ is re-sliced the same way first, as a check against the lab's own G-code.
 
     python bambu_slice.py --install        # download and unpack Bambu Studio (about 190 MB) once
     python bambu_slice.py                  # writes sliced/
+    python bambu_slice.py --only motor-clip nest     # just these, kept with the others in slicing.json
+    python bambu_slice.py --figure         # redraws sliced/plate_supports.png
 """
 
 from __future__ import annotations
@@ -201,7 +203,11 @@ def slice_info(path: pathlib.Path) -> dict:
         xml = z.read("Metadata/slice_info.config").decode()
     meta = dict(re.findall(r'<metadata key="([^"]+)" value="([^"]*)"', xml))
     warn = re.findall(r'<warning msg="([^"]+)" level="(\d)"', xml)
+    fil = [dict(re.findall(r'(\w+)="([^"]*)"', f)) for f in re.findall(r"<filament ([^>]*)/>", xml)]
     return {"prediction_s": float(meta.get("prediction", "nan")), "weight_g": float(meta.get("weight", "nan")),
+            "filaments": [{"type": f.get("type"), "used_g": float(f.get("used_g", "nan")),
+                           "nozzle_diameter": f.get("nozzle_diameter")} for f in fil],
+            "nozzle_diameters": meta.get("nozzle_diameters"),
             "support_used": meta.get("support_used") == "true", "warnings": sorted({w for w, _ in warn})}
 
 
@@ -317,7 +323,8 @@ def summarize(path: pathlib.Path) -> dict:
     sup_ids = [i for i, f in enumerate(g["features"]) if f in SUPPORT_FEATURES]
     zs = [la["z"] for la in g["layers"] if np.isin(la["segs"][:, 5], sup_ids).any()]
     return {"file": path.name, "model_time": h.get("model_time"), "total_time": h.get("total_time"),
-            "prediction_s": info["prediction_s"], "filament_g": float(h.get("filament_g", "nan")),
+            "prediction_s": info["prediction_s"], "filament_g": info["weight_g"],
+            "filaments": info["filaments"], "nozzle_diameters": info["nozzle_diameters"],
             "support_g": round(sup * dens / 1000, 2), "support_share": round(sup / total, 4) if total else 0,
             "support_z_mm": [round(min(zs), 2), round(max(zs), 2)] if zs else None,
             "layers": int(h.get("layers", 0)), "volume_by_feature_mm3": vol,
@@ -337,6 +344,8 @@ def jobs(orig_stl: pathlib.Path) -> list[dict]:
              why="powder-doser's plate as it is, re-sliced with the lab's own settings as a check"),
         dict(name="mounting-plate-dfa", stl=d / "mounting-plate-dfa.stl", printer="A1 mini", material="PLA",
              over=DOSER_PLATE, why="the changed plate, with the same settings as the lab's plate"),
+        dict(name="mounting-plate-dfa-h2d", stl=d / "mounting-plate-dfa.stl", printer="H2D", material="PLA",
+             over=DOSER_PLATE, why="the changed plate on the H2D, PLA only, as a baseline for the breakaway one"),
         dict(name="mounting-plate-dfa-h2d-breakaway", stl=d / "mounting-plate-dfa.stl", printer="H2D",
              material="PLA+Bambu Support For PLA @BBL H2D",
              over={**DOSER_PLATE, "support_interface_filament": "2", "support_filament": "0",
@@ -359,8 +368,6 @@ def jobs(orig_stl: pathlib.Path) -> list[dict]:
              why="fixture, stock 0.20 mm Standard"),
         dict(name="grid-tile-4x4", stl=t / "grid" / "grid-tile-4x4.stl", printer="A1 mini", material="PLA",
              over={}, why="table grid tile, stock 0.20 mm Standard"),
-        dict(name="grid-tile-7x7", stl=t / "grid" / "grid-tile-7x7.stl", printer="H2D", material="PLA",
-             over={}, why="table grid tile, stock 0.20 mm Standard, left nozzle"),
         dict(name="nest-on-grid-3x4", stl=t / "grid" / "nest-on-grid-3x4.stl", printer="A1 mini", material="PLA",
              over={}, why="the nest on grid feet"),
         dict(name="clip_rack-on-grid-2x3", stl=t / "grid" / "clip_rack-on-grid-2x3.stl", printer="A1 mini",
@@ -368,48 +375,6 @@ def jobs(orig_stl: pathlib.Path) -> list[dict]:
         dict(name="datum-bin-1x1", stl=t / "grid" / "datum-bin-1x1.stl", printer="A1 mini", material="PLA",
              over={}, why="the grid's datum: the arm touches two"),
     ]
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--install", action="store_true", help="download and unpack Bambu Studio, then exit")
-    ap.add_argument("--only", nargs="*", help="slice only these jobs")
-    a = ap.parse_args()
-    if a.install:
-        install()
-        return
-    OUT.mkdir(exist_ok=True)
-    cache = pathlib.Path(os.environ.get("STATION_CACHE", "/tmp/station-concept-cache"))
-    cache.mkdir(parents=True, exist_ok=True)
-    orig = cache / "mounting-plate-one-piece.stl"
-    if not orig.exists():
-        subprocess.run(["curl", "-fsSL", ORIG_STL_URL, "-o", str(orig)], check=True)
-    results = {"bambu_studio": studio_version(), "presets": PRINTERS, "bed": BED["curr_bed_type"], "parts": {}}
-    old = OUT / "slicing.json"
-    if a.only and old.exists():
-        results["parts"] = json.loads(old.read_text()).get("parts", {})
-    logs = pathlib.Path(tempfile.mkdtemp(prefix="slice-logs-"))
-    for j in jobs(orig):
-        if a.only and j["name"] not in a.only:
-            continue
-        print("slicing", j["name"], flush=True)
-        f = slice_part(j["stl"], j["printer"], j["material"], j["over"], OUT / f"{j['name']}.gcode.3mf",
-                       logs / f"{j['name']}.log")
-        s = summarize(f)
-        # does it need supports at all? the same part with tree supports allowed anywhere
-        probe = slice_part(j["stl"], j["printer"], j["material"], {**j["over"], **SUPPORT_PROBE},
-                           logs / f"{j['name']}-probe.gcode.3mf")
-        p = summarize(probe)
-        s["supports_if_allowed_anywhere"] = {"support_g": p["support_g"], "support_z_mm": p["support_z_mm"]}
-        results["parts"][j["name"]] = {"printer": j["printer"], "material": j["material"], "why": j["why"],
-                                       "overrides": j["over"], **s}
-        print(json.dumps(results["parts"][j["name"]], indent=1), flush=True)
-    (OUT / "slicing.json").write_text(json.dumps(results, indent=1) + "\n")
-    print("wrote", OUT / "slicing.json")
-
-
-if __name__ == "__main__":
-    main()
 
 
 # ----------------------------------------------------------------------------- figure
@@ -458,3 +423,56 @@ def support_figure(out: pathlib.Path, jobs_: list[tuple[str, str]]) -> None:
     fig.savefig(out, dpi=110)
     plt.close(fig)
     print("wrote", out)
+
+
+FIGURE_JOBS = [("mounting-plate-original", "powder-doser's plate as it is, A1 mini"),
+               ("mounting-plate-dfa", "the changed plate (slot for the motor), A1 mini"),
+               ("mounting-plate-dfa-h2d-breakaway", "the changed plate, H2D, breakaway interface")]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--install", action="store_true", help="download and unpack Bambu Studio, then exit")
+    ap.add_argument("--only", nargs="*", help="slice only these jobs")
+    ap.add_argument("--figure", action="store_true", help="only redraw sliced/plate_supports.png")
+    a = ap.parse_args()
+    if a.install:
+        install()
+        return
+    if a.figure:
+        support_figure(OUT / "plate_supports.png", FIGURE_JOBS)
+        return
+    OUT.mkdir(exist_ok=True)
+    cache = pathlib.Path(os.environ.get("STATION_CACHE", "/tmp/station-concept-cache"))
+    cache.mkdir(parents=True, exist_ok=True)
+    orig = cache / "mounting-plate-one-piece.stl"
+    if not orig.exists():
+        subprocess.run(["curl", "-fsSL", ORIG_STL_URL, "-o", str(orig)], check=True)
+    results = {"bambu_studio": studio_version(), "presets": PRINTERS, "bed": BED["curr_bed_type"], "parts": {}}
+    old = OUT / "slicing.json"
+    if a.only and old.exists():
+        results["parts"] = json.loads(old.read_text()).get("parts", {})
+    logs = pathlib.Path(tempfile.mkdtemp(prefix="slice-logs-"))
+    for j in jobs(orig):
+        if a.only and j["name"] not in a.only:
+            continue
+        print("slicing", j["name"], flush=True)
+        f = slice_part(j["stl"], j["printer"], j["material"], j["over"], OUT / f"{j['name']}.gcode.3mf",
+                       logs / f"{j['name']}.log")
+        s = summarize(f)
+        # does it need supports at all? the same part with tree supports allowed anywhere
+        probe = slice_part(j["stl"], j["printer"], j["material"], {**j["over"], **SUPPORT_PROBE},
+                           logs / f"{j['name']}-probe.gcode.3mf")
+        p = summarize(probe)
+        s["supports_if_allowed_anywhere"] = {"support_g": p["support_g"], "support_z_mm": p["support_z_mm"]}
+        results["parts"][j["name"]] = {"printer": j["printer"], "material": j["material"], "why": j["why"],
+                                       "overrides": j["over"], **s}
+        print(json.dumps(results["parts"][j["name"]], indent=1), flush=True)
+    (OUT / "slicing.json").write_text(json.dumps(results, indent=1) + "\n")
+    print("wrote", OUT / "slicing.json")
+    if all((OUT / f"{n}.gcode.3mf").exists() for n, _ in FIGURE_JOBS):
+        support_figure(OUT / "plate_supports.png", FIGURE_JOBS)
+
+
+if __name__ == "__main__":
+    main()

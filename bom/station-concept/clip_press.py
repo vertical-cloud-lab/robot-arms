@@ -25,8 +25,6 @@ Five tests, each on the clip alone:
 
     MUJOCO_GL=egl python clip_press.py              # writes dfa/clip_press.{gif,json}, clip_checks.png, clip_window.png
     MUJOCO_GL=egl python clip_press.py --quick      # numbers only
-    MUJOCO_GL=egl python clip_press.py --as-printed # tests 1-3 with the leg as stiff as the sliced clip:
-                                                    # fea/clip_press_as_printed.json (needs as_printed.py's FE)
 """
 
 from __future__ import annotations
@@ -1107,43 +1105,6 @@ def make_window_figure(path: pathlib.Path, wmap: list[dict], note: str = "") -> 
 # ----------------------------------------------------------------------------- main
 
 
-AS_PRINTED = HERE / "fea" / "as_printed.json"
-
-
-def as_printed_E(k_barb: float) -> float:
-    """The Young's modulus that gives the rigid-bar leg a stiffness k_barb (N/m) at the barb, k = 3EI/a^3.
-    as_printed.py's FE gives k_barb for the sliced clip: its beads, its walls and the give at the leg's
-    root, which the formula leaves out."""
-    return k_barb * A_CONTACT ** 3 / (3 * LEG_W * T ** 3 / 12)
-
-
-def as_printed_runs() -> dict:
-    """Tests 1-3 with each leg stiffness as_printed.py's FE found, beside the formula's (this check's own)."""
-    fe = json.loads(AS_PRINTED.read_text())["cases"]
-    legs = {"formula, solid, E = 2.0 GPa (this check)": (MATERIALS["PETG"], None)}
-    for name, c in fe.items():
-        k = c["stiffness at the barb (N/mm)"] * 1000
-        legs[f"FE, {name}"] = (as_printed_E(k), k)
-    out = {"what": "the press, the pull and the gear load (tests 1-3) with the leg's hinge set to the stiffness "
-                   "at the barb that as_printed.py's FE found for the solid CAD and for the sliced clip",
-           "fe": str(AS_PRINTED.relative_to(HERE)), "legs": {}}
-    for name, (E, k) in legs.items():
-        row = {"stiffness at the barb (N/mm)": round((k or leg_hinge(E) / A_CONTACT ** 2) / 1000, 3),
-               "relative to this check's leg": round(E / MATERIALS["PETG"], 3),
-               "hinge stiffness (N m/rad)": round(leg_hinge(E), 5)}
-        for mu in MUS:
-            r = press_numbers(press_and_pull(E, mu, pull=(mu == MU), every=10))
-            r["hand estimate"] = hand_estimate(E, mu)
-            row[f"press, friction {mu}"] = r
-        row["pull, friction 0.0"] = {k_: v for k_, v in press_numbers(press_and_pull(E, 0.0, every=10)).items()
-                                     if k_.startswith("pull")}
-        for mu in (MU, 0.0):
-            row[f"gear load, tilted 30 deg, friction {mu}"] = gear_load(E, mu, T_end=2.0)
-        print(name, json.dumps(row, default=float)[:600], flush=True)
-        out["legs"][name] = row
-    return out
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true", help="numbers only: no GIF or figure")
@@ -1151,17 +1112,8 @@ def main() -> None:
                     help="only compare plain fingers with pronged printed fingertips: writes dfa/clip_prongs.json")
     ap.add_argument("--tongue-gap", action="store_true",
                     help="only the window map with the tongue 0.5 mm behind the wall: dfa/clip_gap.{json,png}")
-    ap.add_argument("--as-printed", action="store_true",
-                    help="only tests 1-3 with the leg as stiff as as_printed.py's FE of the sliced clip: "
-                         "writes fea/clip_press_as_printed.json")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
-    if args.as_printed:
-        res = as_printed_runs()
-        path = AS_PRINTED.with_name("clip_press_as_printed.json")
-        path.write_text(json.dumps(res, indent=1, default=float) + "\n")
-        print("wrote", path)
-        return
     if args.prongs:
         rows = prong_comparison()
         for r in rows:

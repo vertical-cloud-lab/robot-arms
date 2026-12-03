@@ -13,15 +13,17 @@
    "nu": 0.35,
    "ten_xy": 34.0,
    "ten_z": 23.0,
-   "elong_xy": null
+   "elong_xy": 8.6,
+   "elong_z": 5.1
   },
   "PLA Basic": {
-   "E_xy": 2750.0,
-   "E_z": 2460.0,
+   "E_xy": 2580.0,
+   "E_z": 2060.0,
    "nu": 0.35,
    "ten_xy": 35.0,
-   "ten_z": 26.0,
-   "elong_xy": null
+   "ten_z": 31.0,
+   "elong_xy": 12.2,
+   "elong_z": 7.5
   }
  },
  "solid_assumption": {
@@ -33,7 +35,7 @@
   "solid CAD, E = 2.0 GPa (the clip check's assumption)": {
    "elements": 111495,
    "nodes": 122305,
-   "ccx_seconds": 101.4,
+   "ccx_seconds": 106.0,
    "stiffness at the barb (N/mm)": 1.76,
    "cantilever formula with this section and E, root clamped (N/mm)": 1.995,
    "force to spread the leg 0.60 mm (N)": 1.056,
@@ -69,7 +71,7 @@
   "as sliced: 3 walls, 100 % infill (sliced/motor-clip)": {
    "elements": 111111,
    "nodes": 121916,
-   "ccx_seconds": 118.6,
+   "ccx_seconds": 124.4,
    "stiffness at the barb (N/mm)": 1.433,
    "cantilever formula with this section and E, root clamped (N/mm)": 1.615,
    "force to spread the leg 0.60 mm (N)": 0.86,
@@ -105,7 +107,7 @@
   "as sliced: Studio's stock 2 walls, 15 % grid": {
    "elements": 86462,
    "nodes": 101531,
-   "ccx_seconds": 39.1,
+   "ccx_seconds": 39.3,
    "stiffness at the barb (N/mm)": 1.378,
    "cantilever formula with this section and E, root clamped (N/mm)": 1.615,
    "force to spread the leg 0.60 mm (N)": 0.827,

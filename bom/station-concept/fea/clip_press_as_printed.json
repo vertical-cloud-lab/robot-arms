@@ -1,5 +1,5 @@
 {
- "what": "the press, the pull and the gear load (tests 1-3) with the leg's hinge set to the stiffness at the barb that as_printed.py's FE found for the solid CAD and for the sliced clip",
+ "what": "the press, the pull and the gear load (tests 1-3) with the leg's hinge set to the stiffness at the barb that this FE found for the solid CAD and for the sliced clip",
  "fe": "fea/as_printed.json",
  "legs": {
   "formula, solid, E = 2.0 GPa (this check)": {
