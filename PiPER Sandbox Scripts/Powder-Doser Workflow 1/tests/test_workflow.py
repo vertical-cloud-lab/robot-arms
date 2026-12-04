@@ -176,10 +176,13 @@ def test_recover_from_a_stop_down_at_the_auger():
         plan = T.Plan(cell.holder, cell.box, arm.ready)
         assert arm.follow(plan.to_pick, "above the auger") is None
         assert arm.follow(plan.down_fast + plan.down_slow, "down to it") is None
+        open(T.RECOVER, "w").close()  # with --yes, the person's "back up and park" (REMOTE)
         assert T.recover(arm, SimpleNamespace(yes=True)) == 0
         assert not any(cell.piper.GetArmEnableStatus())
     finally:
         cell.piper.close()
+        if os.path.exists(T.RECOVER):
+            os.remove(T.RECOVER)
 
 
 def test_no_auger_is_D_stuck_is_C_no_box_is_F():

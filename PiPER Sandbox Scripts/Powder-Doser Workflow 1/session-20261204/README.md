@@ -102,10 +102,10 @@ keeps the script's grade under `suggested` and says why in `note`.
 |---|---|
 | `1cae974`, `07c0905` | One close for both: on nothing at READY and on the tube, to 30 mm (past where the sleeves meet). A close counts as empty only within 0.3 mm of the shut reading. |
 | `f8d6670` | Close hard, ease off 3 mm for the pull, squeeze again once the tube is free. Prints J5's current after the close and the ease. |
-| `dc3abf9` | Runs carry on to the box whatever the gripper reads (noted, not acted on). `--look-once`: only the first run takes a still to find the holder and box. The still after each run counts toward the 15 s reset. J5's pull limit raised from 4.5 to 8 A. |
+| `dc3abf9` + the next commit | Runs carry on to the box whatever the gripper reads; the readings only suggest the grade (closed on nothing D, stayed in the clips C, slipped B). `--look-once`: only the first run takes a still to find the holder and box. The still after each run counts toward the 15 s reset. J5's pull limit raised from 4.5 to 8 A. |
 
 None of `dc3abf9`'s or `f8d6670`'s changes have run on the arm yet: only in the simulator
-and the tests. Earlier today:
+and the tests (all 11 pass). Earlier today:
 - the camera refit ([`../refit_lens.py`](../refit_lens.py));
 - the holder found by tag 12 ([`../find_auger.py`](../find_auger.py), with the inputs in
   [`fits/`](fits/));

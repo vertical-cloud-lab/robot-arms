@@ -352,22 +352,25 @@ def suggest(rec):
         return "F", rec.get("why", "fault")
     if not rec.get("found"):
         return "D", rec.get("why", "not found")
+    # The gripper's readings grade the run, though it carries on to the box whatever they say.
+    if rec.get("closed_on_nothing"):
+        return "D", "the gripper's reading says it closed on nothing (it carried on anyway)"
     if not rec.get("picked"):
         return "C", rec.get("why", "not picked up")
+    if rec.get("lost_while_pulling"):
+        return "C", "the gripper's reading says the auger stayed in the clips (it carried on anyway)"
     if not rec.get("released"):
         return "B", rec.get("why", "not placed")
+    if rec.get("slipped"):
+        return "B", rec["slipped"] + " (it carried on anyway)"
     where = rec.get("auger_in_box")
     if where is not None:
         x, y, _ = where
         if abs(x) > (S.BOX_INSIDE_MM[0] - S.AUGER_LENGTH_MM) / 2 + 3 or \
                 abs(y) > (S.BOX_INSIDE_MM[1] - S.AUGER_GEAR_DIAMETER_MM) / 2 + 3:
             return "B", f"the auger's tag says it lies {x:+.0f}, {y:+.0f} mm off the box's middle"
-    doubts = [d for d, k in (("closed on nothing", "closed_on_nothing"),
-                             ("stayed in the clips", "lost_while_pulling"),
-                             ("slipped", "slipped")) if rec.get(k)]
     return "A", "picked up and let go over the box" + (
-        "" if where is None else f", lying {where[0]:+.1f}, {where[1]:+.1f} mm off its middle") + (
-        f" (the gripper's reading said: {', '.join(doubts)})" if doubts else "")
+        "" if where is None else f", lying {where[0]:+.1f}, {where[1]:+.1f} mm off its middle")
 
 
 def ask(prompt, args, default=""):
