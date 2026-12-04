@@ -11,6 +11,12 @@ Without --go nothing moves: it looks, plans, prints the plan and saves results/p
 For the first runs on the real arm, --until above (stop over the auger) and --until grasp
 (close on it and let go, no pull) check the setup one step at a time.
 
+With nobody at the keyboard (an @claude run), add --yes --reset-s 15: every suggested grade is
+taken, and between runs the arm waits 15 s at READY for the auger to be put back. Files on the
+Pi steer it instead of the keyboard (see REMOTE below): HOLD pauses before the next run, STOP
+finishes and parks, and after a stop the arm holds until RECOVER (back up and park) or STOP
+(leave it holding) appears.
+
 One run:
   1. LOOK   a still from mpzy's camera; find the holder and the box by their AprilTags.
   2. PLAN   every pose and path, checked before the arm moves: reach, J1's range, J6's 90 deg
@@ -42,6 +48,8 @@ import settings as S
 import vision as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# REMOTE: files that steer a --yes session in place of the keyboard (touch / rm them over SSH).
+HOLD, STOP, RECOVER = "/tmp/auger_test.hold", "/tmp/auger_test.stop", "/tmp/auger_test.recover"
 TUBE_READING = S.GRIPPER_CLOSED_READING_MM + S.AUGER_TUBE_DIAMETER_MM
 FIELDS = ["time_utc", "session", "spot", "run", "grade", "suggested", "why", "note",
           "holder_x", "holder_y", "holder_z", "holder_yaw", "holder_fit_px",
@@ -75,6 +83,8 @@ class Eyes:
         self.known_z = {}  # each object's height from its last look with 2+ tags
         if len(S.HOLDER_TAGS) == 1:  # one tag can't give the holder's height: settings.py does
             self.known_z["holder"] = S.HOLDER_AXIS_HEIGHT_MM
+        if S.BOX_ON_TABLE:  # the box's height is known, so its tags fit only x, y and yaw
+            self.known_z["box"] = S.BOX_FLOOR_MM
 
     def look(self, name):
         """(holder, box, detections, image): where the holder and the box are (None if not
@@ -248,13 +258,16 @@ def back_up(arm, rec):
     return True
 
 
-def pick(arm, plan, rec, args):
+def pick(arm, plan, rec, args, snap=None):
     """Step 3: True if the auger came out of the holder in the gripper. With --until above or
-    --until grasp it stops early (rec["practice"]), and the caller backs it up to READY."""
+    --until grasp it stops early (rec["practice"]), and the caller backs it up to READY.
+    snap(label): take a still there (the practice stops)."""
     if not moved(arm, arm.follow(plan.to_pick, "above the auger"), rec, "going to the auger"):
         return False
     arm.gripper_to(TUBE_READING + S.OPEN_FOR_GRASP_MM)
     if args.until == "above":
+        if snap:
+            snap("above")
         ask("Above the auger, gripper open. Check the fingers are lined up to close across the "
             "tube, one each side. Enter = back to READY: ", args)
         rec["practice"], rec["why"] = True, "stopped above the auger (--until above)"
@@ -273,6 +286,8 @@ def pick(arm, plan, rec, args):
         return False
     rec["closed_on_auger"] = True
     if args.until == "grasp":
+        if snap:
+            snap("grasp")
         rec["practice"], rec["why"] = True, f"closed on the tube at {w:.1f} mm (expected " \
             f"{TUBE_READING:.1f}), then let go (--until grasp)"
         return False
@@ -393,6 +408,13 @@ def one_run(arm, eyes, n, args, session):
            "session": session, "spot": args.spot, "run": n}
     name = f"spot{args.spot}_run{n:02d}"
     holder, box, det, _ = eyes.look(name + "_before")
+    for _ in range(2 if args.yes else 0):  # someone's arm in the way? look again
+        if holder is not None and box is not None:
+            break
+        print(f"didn't see the {'holder' if holder is None else 'box'} (tags {sorted(det)}): "
+              "looking again in 5 s", flush=True)
+        time.sleep(5)
+        holder, box, det, _ = eyes.look(name + "_before")
     rec.update(holder_found=holder, box_found=box, image_before=f"images/{name}_before.jpg")
     rec["at_ready"] = True  # until the arm moves
     if holder is None:
@@ -410,7 +432,8 @@ def one_run(arm, eyes, n, args, session):
             plan = None
         if plan:
             rec["at_ready"] = False
-            rec["picked"] = pick(arm, plan, rec, args)
+            rec["picked"] = pick(arm, plan, rec, args,
+                                 lambda label: eyes.look(f"{name}_{label}"))
             if rec["picked"]:
                 place(arm, plan, rec)
             if not rec.get("at_ready") and not rec.get("fault") and not rec.get("stop_after"):
@@ -440,8 +463,11 @@ def recover(arm, args):
     arm.hold()
     print(f"holding at {A.UD.fmt(arm.joints())}, motors on", flush=True)
     try:
-        answer = ask("Clear what stopped it. Enter = open the gripper, go straight up, back to "
-                     "READY and park; q = leave it holding: ", args)
+        if args.yes:  # nobody at the keyboard: a person decides, through the REMOTE files
+            answer = wait_for_word(10 * 60)
+        else:
+            answer = ask("Clear what stopped it. Enter = open the gripper, go straight up, "
+                         "back to READY and park; q = leave it holding: ", args)
     except KeyboardInterrupt:
         answer = "q"
     if answer.lower().startswith("q"):
@@ -458,6 +484,37 @@ def recover(arm, args):
     print(f"couldn't park: {rec.get('why')}. Holding, motors on", flush=True)
     arm.hold()
     return 1
+
+
+def wait_for_word(timeout_s):
+    """--yes after a stop: wait for RECOVER ("" = back up and park) or STOP ("q" = leave it
+    holding). Leaves it holding if neither appears within timeout_s."""
+    print(f"waiting up to {timeout_s / 60:.0f} min for {RECOVER} (back up and park) or {STOP} "
+          "(leave it holding)", flush=True)
+    t_end = time.time() + timeout_s
+    while time.time() < t_end:
+        if os.path.exists(STOP):
+            return "q"
+        if os.path.exists(RECOVER):
+            os.remove(RECOVER)
+            return ""
+        time.sleep(0.5)
+    return "q"
+
+
+def between_runs(args):
+    """--yes: wait args.reset_s at READY for the auger to be put back, then while HOLD exists.
+    False if STOP appeared (finish and park)."""
+    print(f"reset: auger back in its holder, box empty, stand clear ({args.reset_s:g} s)",
+          flush=True)
+    time.sleep(args.reset_s)
+    said = False
+    while os.path.exists(HOLD) and not os.path.exists(STOP):
+        if not said:
+            print(f"holding at READY until {HOLD} is removed", flush=True)
+            said = True
+        time.sleep(0.5)
+    return not os.path.exists(STOP)
 
 
 def recover_only(args, sim):
@@ -510,7 +567,10 @@ def main():
                     help="after a stop left the arm holding (motors on): go straight up, back "
                          "to READY and park it, so arm_power.py can switch it off")
     ap.add_argument("--yes", action="store_true",
-                    help="don't ask: take every suggested grade (for --dry-run and tests)")
+                    help="don't ask: take every suggested grade (for --dry-run, tests and "
+                         "@claude runs; see REMOTE)")
+    ap.add_argument("--reset-s", type=float, default=0.0,
+                    help="with --yes: seconds to wait at READY between runs for the reset")
     ap.add_argument("--dry-run", action="store_true",
                     help="simulated arm and camera (sim.py): no CAN, no camera")
     ap.add_argument("--results", default=os.path.join(HERE, S.RESULTS_DIR))
@@ -548,16 +608,25 @@ def main():
            "Enter = go, q = quit: ", args).lower().startswith("q"):
         return 0
     rc = 1
+    if args.yes and not args.dry_run:
+        for f in (HOLD, STOP, RECOVER):  # nothing left over from an earlier session
+            if os.path.exists(f):
+                os.remove(f)
     try:
         arm.start()
         for n in range(first, first + args.runs):
             if n > first:
                 if S.BETWEEN_RUNS == "park":
                     arm.park()
-                answer = ask(f"Reset: auger back in its holder, box empty, stand clear. "
-                             f"Enter = run {n}, q = finish: ", args)
-                if answer.lower().startswith("q"):
-                    break
+                if args.yes:
+                    if not between_runs(args):
+                        print("STOP file: finishing", flush=True)
+                        break
+                else:
+                    answer = ask(f"Reset: auger back in its holder, box empty, stand clear. "
+                                 f"Enter = run {n}, q = finish: ", args)
+                    if answer.lower().startswith("q"):
+                        break
                 if sim:
                     sim.reset()
                 if S.BETWEEN_RUNS == "park":

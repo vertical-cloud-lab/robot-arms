@@ -183,14 +183,15 @@ def _corners_in_arm(p, centres, turns, size_mm):
 
 def locate(detections, tags, size_mm, camera, z=None):
     """Where an object is, from its tags (settings: {id: (x, y, z) of the tag's centre in the
-    object frame}), all lying flat and face up. None if none of them was seen, or if only one
+    object frame}, or (x, y, z, turn) with the tag's x axis turned that many degrees from the
+    object's x), all lying flat and face up. None if none of them was seen, or if only one
     was and z (the object frame's height, known from an earlier look) isn't given: one tag on
     its own can't tell its distance from the camera well enough (5-20 mm off in tests).
 
     1. A first guess: each tag's pose on its own (solvePnP). With two or more tags, the line
        between their centres gives the direction, and each tag's own turn on the object is
        rounded to a multiple of 90 deg, so a tag stuck on sideways or upside down still works.
-       With one tag, it must be stuck with its x along the object's x.
+       With one tag, its turn comes from settings (0 if not given: its x along the object's x).
     2. Then x, y, z and the yaw are fitted to every corner of every tag at once (least
        squares, Gauss-Newton). The tags then act as one big tag, and lying flat is built in,
        which makes the height and position several times better than one tag's solvePnP."""
@@ -199,15 +200,18 @@ def locate(detections, tags, size_mm, camera, z=None):
         return None
     poses = {i: camera.tag_in_arm(detections[i], size_mm) for i in seen}
     m = np.array([poses[i][:3, 3] for i in seen])         # measured centres, arm frame
-    c = np.array([tags[i] for i in seen], float)          # the same centres, object frame
+    c = np.array([tags[i][:3] for i in seen], float)      # the same centres, object frame
+    given = {i: math.radians(tags[i][3]) for i in seen if len(tags[i]) > 3}  # set turns
     tag_yaw = {i: math.atan2(poses[i][1, 0], poses[i][0, 0]) for i in seen}
     if len(seen) == 1:
-        yaw, turns = tag_yaw[seen[0]], [0.0]
+        turns = [given.get(seen[0], 0.0)]
+        yaw = tag_yaw[seen[0]] - turns[0]
     else:  # the best-fitting turn of the layout onto the measured centres (2D Kabsch)
         a, b = c[:, :2] - c[:, :2].mean(0), m[:, :2] - m[:, :2].mean(0)
         yaw = math.atan2(np.sum(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]),
                          np.sum(a[:, 0] * b[:, 0] + a[:, 1] * b[:, 1]))
-        turns = [math.radians(90 * round(math.degrees(tag_yaw[i] - yaw) / 90)) for i in seen]
+        turns = [given[i] if i in given else
+                 math.radians(90 * round(math.degrees(tag_yaw[i] - yaw) / 90)) for i in seen]
     R = np.array([[math.cos(yaw), -math.sin(yaw)], [math.sin(yaw), math.cos(yaw)]])
     xy = (m[:, :2] - c[:, :2] @ R.T).mean(0)
     p = np.array([xy[0], xy[1], (m[:, 2] - c[:, 2]).mean() if z is None else z, yaw])

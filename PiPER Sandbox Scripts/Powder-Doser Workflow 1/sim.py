@@ -74,7 +74,8 @@ class SimCell:
             if obj is None:
                 continue
             for i, p in tags.items():
-                out.append((i, size, V.flat_tag_pose(*obj.to_arm(p), obj.yaw)))
+                turn = p[3] if len(p) > 3 else 0.0  # the tag's own turn on the object
+                out.append((i, size, V.flat_tag_pose(*obj.to_arm(p), obj.yaw + turn)))
         if S.AUGER_TAG and self.auger != "missing":
             mid, axis = self.auger_now()
             yaw = math.degrees(math.atan2(axis[1], axis[0]))

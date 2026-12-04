@@ -72,7 +72,8 @@ def scene(holder, box, turns=None):
     for obj, layout, size in ((holder, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM),
                               (box, S.BOX_TAGS, S.BOX_TAG_SIZE_MM)):
         for i, p in layout.items():
-            tags.append((i, size, V.flat_tag_pose(*obj.to_arm(p), obj.yaw + (turns or {}).get(i, 0))))
+            turn = (p[3] if len(p) > 3 else 0.0) + (turns or {}).get(i, 0)
+            tags.append((i, size, V.flat_tag_pose(*obj.to_arm(p), obj.yaw + turn)))
     return tags
 
 

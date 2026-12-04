@@ -17,30 +17,33 @@ AUGER_GEAR_DIAMETER_MM = 46.0    # the widest part, so the auger's "width"
 # Where the gripper holds the auger, measured along it from its middle (+ toward the gear).
 # 0 = the middle. It must land between the holder's two clips and clear of the gear; the
 # finger sleeves are about 28 mm wide.
-GRASP_OFFSET_MM = 0.0            # MEASURE (check it is between the clips)
+# On 2026-12-04 the clips held the auger 90-100 and 180-190 mm from its plain (black) end, and
+# its middle is at 125: -15 centres the fingers between the clips, 26 mm clear of each.
+GRASP_OFFSET_MM = -15.0
 
 # --------------------------------------------------------------------------------------------
 # The holder ("test clamp"): the wood block with the two clips, on wood blocks on the table.
 #
 # HOLDER FRAME: origin on the auger's axis at the auger's middle, x along the auger toward the
 # gear (outlet) end, y to the left of x, z up. Each tag lies flat, face up: give its centre in
-# this frame as (x, y, z), z negative because the tag is below the auger's axis.
+# this frame as (x, y, z), z negative because the tag is below the auger's axis. A fourth
+# number, if given, is how far (deg) the tag's x axis (its right edge as printed) is turned
+# from the holder's x.
 #
-# The tags on the table (2026-12-01): the clamp's own two tags are hidden under the auger from
-# mpzy's camera, so tag 39 lies on the table right beside the clamp, on the arm's side. With
-# one tag, the holder's height can't come from the tags (one tag alone misjudges its distance
-# from the camera by 5-20 mm), so it comes from HOLDER_AXIS_HEIGHT_MM, and the tag must lie
-# square to the clamp with its x axis (its right edge as printed) along the auger toward the
-# gear. Tape it down so it moves with the clamp, then measure its centre from the auger's middle.
-# Seeing two tags fixed to the clamp is better: list both here and the fit uses them together.
+# The tags on the table (2026-12-04): the clamp's own tags, 40 (under the auger, between the
+# clips) and 41 (beside the clips), are hidden under the auger from mpzy's camera. So the
+# holder is found by tag 12, a 50 mm tag on the table on the clamp's far side from the arm.
+# One tag can't give the holder's height (it misjudges its distance from the camera by 5-20 mm),
+# so that comes from HOLDER_AXIS_HEIGHT_MM. Tag 12's place relative to the auger was measured
+# in mpzy's still of 2026-12-04 01:05 UTC: the outline of the auger's black tube and gear,
+# fitted through the calibrated camera at the measured axis height (find_auger.py). It holds
+# while tag 12 and the clamp stay where they are: if either moves, measure again.
 # --------------------------------------------------------------------------------------------
-HOLDER_AXIS_HEIGHT_MM = 60.0     # the auger's axis above the table, in the clamp         MEASURE
-HOLDER_TAGS = {                  # tag36h11 id: (x, y, z) of the tag's centre, mm         MEASURE
-    39: (0.0, 70.0, -HOLDER_AXIS_HEIGHT_MM),   # on the table, 70 mm toward the arm from the axis
+HOLDER_AXIS_HEIGHT_MM = 46.5     # the auger's axis above the table: its top measured at 59 mm
+HOLDER_TAGS = {                  # tag36h11 id: (x, y, z[, turn]) of the tag's centre, mm, deg
+    12: (-14.3, 77.4, -HOLDER_AXIS_HEIGHT_MM, -176.9),  # on the table, beyond the clamp
 }
-HOLDER_TAG_SIZE_MM = 30.0        # edge of the tag's black square (not the white border)   MEASURE
-# (The calibrated camera reads the tags flat on the table by the arm's base, 44 and 45, as
-# about 25 mm squares, and tag 39 as about 22 mm: measure 39, 37 and 49 with a ruler.)
+HOLDER_TAG_SIZE_MM = 50.0        # edge of the tag's black square (not the white border)
 # How high the clips' arms reach above the auger's axis: the gripper stays clear of them.
 HOLDER_CLIP_TOP_ABOVE_AXIS_MM = 21.0
 
@@ -64,7 +67,9 @@ BOX_TAGS = {                     # tag36h11 id: (x, y, z) of the tag's centre, m
     37: (-151.0, 0.0, 27.5),     # in the end blocks' pockets (either tag in either pocket):
     49: (151.0, 0.0, 27.5),      # the printed box's tags, 2026-12-01
 }
-BOX_TAG_SIZE_MM = 30.0           # the black square's edge: MEASURE (see HOLDER_TAG_SIZE_MM)
+BOX_TAG_SIZE_MM = 25.0           # the black square's edge (measured 2026-12-04)
+BOX_ON_TABLE = True              # the box sits flat on the table: its height is known, so its
+                                 # tags only need to give x, y and its turn
 
 # Optional: a tag on the auger itself (a small flat flag on top of the tube, away from where
 # the gripper holds it). With it, every run also measures where the auger landed in the box,
@@ -80,9 +85,9 @@ AUGER_TAG = None                 # e.g. {"id": 205, "size_mm": 20.0, "pos": (-80
 # README for why.
 # This example (layout.png) keeps clear of the A1 mini at the arm's front right, so it uses
 # the table in front of the arm and to its left, the camera's side.
-HOLDER_EXPECTED = (367.1, 98.4, 90.0)   # 380 mm out at J1 = 15, 15 deg off across the reach
+HOLDER_EXPECTED = (300.1, 175.1, -92.2)  # where the clamp is (2026-12-04): 347 mm out, J1 +30
 SPOTS = {                        # name: (x, y, yaw) of the box's centre   MEASURE / choose
-    "1": (251.1, 145.0, 90.0),   # 290 mm out at J1 = 30, parallel to the holder
+    "1": (163.8, 274.4, 88.2),   # where the box is (2026-12-04): 320 mm out at J1 +59, along y
     "2": (141.4, 141.4, 120.0),  # 200 mm out at J1 = 45, 15 deg off across the reach
     "3": (114.7, 163.8, 130.0),  # 200 mm out at J1 = 55, 15 deg off across the reach
 }
@@ -102,7 +107,8 @@ GRIP_EFFORT_NM = 2.0             # gripper effort while holding (piper_sdk's uni
 GRIP_SQUEEZE_MM = 8.0            # close this much tighter than the tube, so it squeezes
 GRIP_TOLERANCE_MM = 6.0          # "holding the tube" = the reading within this of the tube's
 OPEN_FOR_GRASP_MM = 30.0         # on the way down, the gap is this much wider than the tube
-OPEN_FOR_RELEASE_MM = 10.0       # in the box, open only this much wider (the box is narrow)
+OPEN_FOR_RELEASE_MM = 4.0        # in the box, open only this much wider: the open fingers are
+                                 # then 45 mm across in the 56 mm box, 5.5 mm clear each side
 GRIPPER_MM_S = 40.0              # how fast the gripper's target moves
 
 # Which way the fingers close. With J4 = 0 and the gripper pointing down, the two fingers line
@@ -123,7 +129,7 @@ J4_DEG = 0.0                     # the forearm roll is held here (centred) the w
 # J1 (the base) only turns inside this range. The A1 mini is at the arm's front right: the
 # calibrated camera puts its bed between J1 = -29 and -49 deg, 300-600 mm out (2026-12-04),
 # and the keep-out box below covers it. mpzy's camera is at the arm's front left (J1 = +46).
-J1_RANGE_DEG = (-20.0, 60.0)
+J1_RANGE_DEG = (-20.0, 70.0)     # +70 since 2026-12-04, for the box at J1 +59 (open table there)
 # Boxes no part of the arm (or the auger it carries) may enter, arm frame, mm:
 # (x_min, y_min, z_min, x_max, y_max, z_max).
 # - The A1 mini, measured with the calibrated camera on 2026-12-04: its bed's corners at
