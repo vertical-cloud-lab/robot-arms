@@ -1,0 +1,110 @@
+{
+ "what": "mpzy's camera relative to the PiPER's base (calibrate.py)",
+ "date_utc": "2026-12-04T00:10:54Z",
+ "image_size": [
+  4608,
+  2592
+ ],
+ "K": [
+  [
+   1945.2315981884783,
+   0,
+   2304.0
+  ],
+  [
+   0,
+   1945.2315981884783,
+   1296.0
+  ],
+  [
+   0,
+   0,
+   1
+  ]
+ ],
+ "dist": [
+  -0.032752706657638485,
+  0.001454042810942587,
+  0,
+  0,
+  0
+ ],
+ "cam_in_arm": [
+  [
+   -0.711459,
+   0.323679,
+   -0.623745,
+   572.359287
+  ],
+  [
+   0.701376,
+   0.272044,
+   -0.658835,
+   603.025161
+  ],
+  [
+   -0.043565,
+   -0.906214,
+   -0.420569,
+   446.407503
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "tag_in_flange": {
+  "200": [
+   [
+    -0.399134,
+    0.003931,
+    -0.916884,
+    -0.662899
+   ],
+   [
+    0.91651,
+    -0.027157,
+    -0.399088,
+    -1.075871
+   ],
+   [
+    -0.026468,
+    -0.999623,
+    0.007236,
+    188.970041
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ]
+ },
+ "rms_px": 1.29,
+ "median_mm": 0.389,
+ "poses": 16,
+ "lens_position": 1.2,
+ "dry_run": false,
+ "refit": {
+  "date_utc": "2026-12-04T01:15:00Z",
+  "how": "refit_lens.py: run 2's 16 card sightings plus tags lying flat on the table (44, 45, 39 at 25 mm, 12 at 50 mm, z = 0) and the box's tags 37 and 49 (25 mm, in its pockets, box on the table), all fitted at once",
+  "why": "the first fit saw the card only near the middle of the picture: its distortion terms read tags toward the edges 2-3 mm small",
+  "before": {
+   "f": 1932.3761751445065,
+   "k1": 0.038365853369277635,
+   "k2": 0.05385834769982287,
+   "camera_mm": [
+    573.7,
+    602.3,
+    439.2
+   ],
+   "rms_px": 1.369
+  },
+  "card_rms_px": 1.29,
+  "table_rms_px": 1.44,
+  "box_rms_px": 1.85
+ }
+}
