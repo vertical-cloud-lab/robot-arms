@@ -168,8 +168,9 @@ CAMERA_INDEX = 0
 CAMERA_SIZE = (4608, 2592)       # full sensor
 CAMERA_LENS_POSITION = 1.2       # fixed focus (dioptres, 1/m): autofocus would change the calibration
 CAMERA_FOCAL_PX = 1964.0         # nominal: 2.75 mm lens, 1.4 um pixels
-CAMERA_GUESS_POSITION = (920.0, -170.0, 560.0)  # arm frame (Digital Twin estimate)
-CAMERA_GUESS_LOOK_AT = (250.0, 60.0, 40.0)
+CAMERA_GUESS_POSITION = (580.0, 627.0, 459.0)  # arm frame: from the first calibration run's
+CAMERA_GUESS_LOOK_AT = (0.0, 0.0, 0.0)          # 7 sightings, 2026-12-03 (the Digital Twin's
+                                                # estimate, (920, -170, 560), was the wrong side)
 CALIBRATION_FILE = "calibration.json"
 
 # calibrate.py: the card the gripper holds, a tag on each face (README, "Calibrate").

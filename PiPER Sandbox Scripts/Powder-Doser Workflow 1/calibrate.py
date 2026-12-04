@@ -43,6 +43,11 @@ import vision as V
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HEIGHTS_MM = (160.0, 230.0)  # the TCP's two heights: the card's bottom stays 45 mm or more up
+# J1's three angles: toward the camera's side of J1's range, where J6's window can turn the
+# card to face it (mpzy's camera is at the arm's front left, 2026-12-03)
+J1S_DEG = (S.J1_RANGE_DEG[0] + 0.5 * (S.J1_RANGE_DEG[1] - S.J1_RANGE_DEG[0]),
+           S.J1_RANGE_DEG[0] + 0.75 * (S.J1_RANGE_DEG[1] - S.J1_RANGE_DEG[0]),
+           S.J1_RANGE_DEG[1] - 4.0)
 CARD_SPOT_MM = (280.0, 230.0, 160.0)  # --remote: reach, height to load it, height to drop it
 
 
@@ -53,22 +58,42 @@ def facing(p):
     return math.degrees(math.atan2(cam[1] - p[1], cam[0] - p[0]))
 
 
+def toward(p, yaw, seed=None):
+    """Joint angles with the TCP at p and the fingers' line as near yaw as J6's window allows
+    (K.ik refuses a yaw outside it; here J6 stops at the window's end instead)."""
+    q = K.ik(p, math.degrees(math.atan2(p[1], p[0])), seed)  # along the reach: always fits
+    for _ in range(8):  # as K.j6_for, then the turn (mod 180) nearest the window, clamped
+        q[5] += K.wrap90(K.finger_yaw(q) - yaw)
+    lo, hi = S.J6_RANGE_DEG
+    j6 = min((q[5] + k * 180.0 for k in (-2, -1, 0, 1, 2)),
+             key=lambda j: max(lo - j, j - hi, 0.0))
+    q[5] = min(max(j6, lo), hi)
+    return q
+
+
+def off_camera(q):
+    """How far (deg, seen from above) the card's face points from the camera."""
+    return abs(K.wrap90(K.finger_yaw(q) - facing(K.tcp(q))))
+
+
 def poses(start):
-    """Joint angles for the calibration poses: three J1 angles across J1's range, two
-    reaches, two heights, and two turns of the card about the camera-facing one. start: the
-    pose the arm comes from (READY, or the card pose), for checking the first path."""
-    lo, hi = S.J1_RANGE_DEG
+    """Joint angles for the calibration poses: three J1 angles, two reaches, two heights, and
+    two turns of the card about the camera-facing one, as far as J6's window allows; a pose
+    whose card would face more than 40 deg from the camera is left out. start: the pose the
+    arm comes from (READY, or the card pose), for checking the first path."""
     out = []
-    for j1 in (lo + 8, (lo + hi) / 2, hi - 8):
+    for j1 in J1S_DEG:
         for r in (240.0, 330.0):
             for z in HEIGHTS_MM:
                 p = [r * math.cos(math.radians(j1)), r * math.sin(math.radians(j1)), z]
                 for turn in (-15.0, 15.0):  # the card's face is across the fingers' line
                     try:
-                        q = K.ik(p, facing(p) + turn, out[-1] if out else None)
+                        q = toward(p, facing(p) + turn, out[-1] if out else None)
                         K.check_path(K.joint_line(out[-1] if out else start, q), "to the pose")
                     except K.IKError:
                         continue
+                    if off_camera(q) > 40 or any(abs(q[5] - x[5]) < 3 for x in out[-1:]):
+                        continue  # facing away, or the same as the last (J6 at its stop)
                     if all(K.tcp(x)[2] > 130 for x in K.joint_line(out[-1] if out else start, q)):
                         out.append(q)
     return out
@@ -78,11 +103,11 @@ def card_poses(ready):
     """--remote: (load, drop). load: the gripper pointing down in front of the arm, at J1's
     mid-range, its fingers' line toward the camera, where someone puts the card in. drop: the
     same, lower, where it lets go of the card at the end."""
-    j1 = math.radians(sum(S.J1_RANGE_DEG) / 2)
+    j1 = math.radians(J1S_DEG[1])
     r, z_load, z_drop = CARD_SPOT_MM
     up = [r * math.cos(j1), r * math.sin(j1), z_load]
-    load = K.ik(up, facing(up))
-    drop = K.ik([up[0], up[1], z_drop], facing(up), load)
+    load = toward(up, facing(up))
+    drop = K.ik([up[0], up[1], z_drop], K.finger_yaw(load), load)
     K.check_path(K.joint_line(ready, load), "to the card pose")
     K.check_path(K.joint_line(load, drop), "down to drop the card")
     return load, drop
