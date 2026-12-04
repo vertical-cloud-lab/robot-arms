@@ -3,7 +3,8 @@
 auger_test.py needs it to turn the tags it sees into positions the arm can go to. Run it once,
 and again whenever the camera is moved or bumped.
 
-    python calibrate.py --dry-run --go --yes            # simulated arm and camera
+    python calibrate.py --dry-run --go --yes            # simulated arm and camera (a rehearsal:
+                                                        # saves results/calibration_dry_run.json)
     ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python calibrate.py --go
 
 How. The gripper holds a flat card with a tag on each face (settings.CAL_TAG_IDS, see the
@@ -243,13 +244,23 @@ def main():
     ap.add_argument("--go", action="store_true", help="move the arm (without it: list the poses)")
     ap.add_argument("--yes", action="store_true", help="don't ask (--dry-run and tests)")
     ap.add_argument("--dry-run", action="store_true", help="simulated arm and camera")
-    ap.add_argument("--out", default=os.path.join(HERE, S.CALIBRATION_FILE))
-    ap.add_argument("--images", default=os.path.join(HERE, S.RESULTS_DIR, "calibration"))
+    ap.add_argument("--out", help="the calibration file to write (default calibration.json; "
+                                  "results/calibration_dry_run.json with --dry-run)")
+    ap.add_argument("--images", help="the folder for the stills (default results/calibration; "
+                                     "results/calibration_dry_run with --dry-run)")
     ap.add_argument("--can", default="can0")
     ap.add_argument("--remote", type=float, default=0, metavar="MINUTES",
                     help="nobody at the keyboard: take the card once the camera sees it in the "
                          "open gripper (wait up to MINUTES), and drop it on the table at the end")
     args = ap.parse_args()
+    # A rehearsal (--dry-run) never overwrites the real calibration or its stills
+    results = os.path.join(HERE, S.RESULTS_DIR)
+    if args.dry_run:
+        args.out = args.out or os.path.join(results, "calibration_dry_run.json")
+        args.images = args.images or os.path.join(results, "calibration_dry_run")
+    else:
+        args.out = args.out or os.path.join(HERE, S.CALIBRATION_FILE)
+        args.images = args.images or os.path.join(results, "calibration")
 
     sim = None
     if args.dry_run:

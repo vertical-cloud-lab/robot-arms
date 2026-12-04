@@ -71,7 +71,7 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 |---|---|
 | [`settings.py`](settings.py) | **Every number**: the auger, the tag IDs and where they sit, the gripper, J1's range, J6's window, the keep-out boxes, speeds, current limits, the camera. Edit this, not the scripts. |
 | [`auger_test.py`](auger_test.py) | **The test.** Look, plan, pick, place, grade and log, for `--runs` runs at one `--spot`. Read-only without `--go`. |
-| [`calibrate.py`](calibrate.py) | Measures where the camera is relative to the arm, and its lens. Writes `calibration.json`. |
+| [`calibrate.py`](calibrate.py) | Measures where the camera is relative to the arm, and its lens. Writes `calibration.json`. Step by step: [`CALIBRATION.md`](CALIBRATION.md). |
 | [`refit_lens.py`](refit_lens.py) | Refits the camera from `calibrate.py`'s card sightings plus tags lying flat on the table (how `calibration.json`'s 2026-12-04 `refit` was made). |
 | [`find_auger.py`](find_auger.py) | Fits the auger's outline in a still and says where the holder's tag sits relative to it (`HOLDER_TAGS`). |
 | [`report.py`](report.py) | Grades and rates per spot with 95% intervals, and repeatability. Writes `results/report.md` and `grades.png`. |
@@ -242,6 +242,8 @@ and `P=~/piper-venv/bin/python` below.
 1. **Are the tags seen?** Run `$P auger_test.py --spot 1` (read-only). It lists the tags it saw
    and saves `results/plan.jpg` with them outlined.
 2. **Calibrate the camera** (done on 2026-12-04; run it again whenever the camera moves).
+   [`CALIBRATION.md`](CALIBRATION.md) has every step, the checks, and what went wrong the
+   first time.
    - **The card.** A stiff card, about 60 × 130 mm and 2–3 mm thick, with tag 199 on one face
      and tag 200 on the other. Centre both tags about 40 mm from the bottom edge. The gripper
      grips the top 30 mm, and the tags hang below the fingers.
