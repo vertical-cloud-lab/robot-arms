@@ -276,7 +276,12 @@ def pick(arm, plan, rec, args, snap=None):
                                (plan.down_slow, "down to the auger", S.APPROACH_MM_S)):
         if not moved(arm, arm.follow(path, label, speed), rec, label):
             return False
+    if args.until == "grasp" and snap:
+        snap("low")  # the open fingers around the tube, before they close
     rec["grip_closed_mm"] = w = arm.gripper_to(TUBE_READING - S.GRIP_SQUEEZE_MM)
+    print(f"gripper closed at {w:.1f} mm (the tube should read {TUBE_READING:.1f})", flush=True)
+    if args.until == "grasp" and snap:
+        snap("grasp")
     if w < TUBE_READING - S.GRIP_TOLERANCE_MM:
         rec["closed_on_nothing"] = True
         rec["why"] = f"the gripper closed on nothing ({w:.1f} mm): no auger where it was seen"
@@ -286,8 +291,6 @@ def pick(arm, plan, rec, args, snap=None):
         return False
     rec["closed_on_auger"] = True
     if args.until == "grasp":
-        if snap:
-            snap("grasp")
         rec["practice"], rec["why"] = True, f"closed on the tube at {w:.1f} mm (expected " \
             f"{TUBE_READING:.1f}), then let go (--until grasp)"
         return False

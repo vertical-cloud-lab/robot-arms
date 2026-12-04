@@ -108,7 +108,8 @@ FINGER_THICKNESS_MM = 8.0        # one sleeve, inner face to outer face         
 GRIPPER_CLOSED_READING_MM = 45.6
 GRIPPER_MAX_READING_MM = 108.0
 GRIP_EFFORT_NM = 2.0             # gripper effort while holding (piper_sdk's unit; 5 = its max, ~40 N)
-GRIP_SQUEEZE_MM = 8.0            # close this much tighter than the tube, so it squeezes
+GRIP_SQUEEZE_MM = 22.0           # close toward this much tighter than the tube (so nearly shut):
+                                 # it stops on the tube. 8 left the sleeves short of it (2026-12-04)
 GRIP_TOLERANCE_MM = 6.0          # "holding the tube" = the reading within this of the tube's
 OPEN_FOR_GRASP_MM = 30.0         # on the way down, the gap is this much wider than the tube
 OPEN_FOR_RELEASE_MM = 4.0        # in the box, open only this much wider: the open fingers are
