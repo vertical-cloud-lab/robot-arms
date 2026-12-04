@@ -97,8 +97,11 @@ SPOT_TOLERANCE_MM = 40.0
 # --------------------------------------------------------------------------------------------
 # The gripper, with the lab's custom finger sleeves.
 # --------------------------------------------------------------------------------------------
-TCP_MM = 125.0                   # flange to the middle of the finger pads (where the tube sits)   MEASURE
-FINGERTIP_MM = 140.0             # flange to the fingertips                                        MEASURE
+# 2026-12-04: in mpzy's still with the gripper open above the auger, the sleeves reach about
+# 162 mm from the flange, not 140. The tube is held 22 mm above their tips, low in the sleeves,
+# so they stay clear of the clamp's board.                                          MEASURE
+TCP_MM = 140.0                   # flange to where the tube sits between the finger sleeves
+FINGERTIP_MM = 162.0             # flange to the fingertips
 FINGER_THICKNESS_MM = 8.0        # one sleeve, inner face to outer face                            MEASURE
 # The gripper's own reading (mm): 45.6 with the sleeves touching, 108.6 fully open (moved by
 # hand, Teleoperation README). The gap between the sleeves is the reading minus this.
@@ -155,7 +158,10 @@ J5_COMFORT_DEG = 65.0            # the tool tips outward when pointing straight 
 APPROACH_MM = 70.0               # hover this far above the grasp / release point first
 PULL_MM = 40.0                   # pull the auger straight up this far, slowly, out of the clips
 CARRY_CLEARANCE_MM = 50.0        # carried auger's lowest point this far above the clips / box rim
-RELEASE_HEIGHT_MM = 8.0          # auger's lowest point this far above the box floor when let go
+RELEASE_HEIGHT_MM = 30.0         # auger's lowest point (its gear) this far above the box floor
+                                 # when let go: the fingertips stay 3 mm above the box's rim, as
+                                 # the sleeves' width is unmeasured. The tube drops ~26 mm onto
+                                 # the ledges
 MOVE_MM_S = 50.0                 # straight-line moves
 APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to the release
 PULL_MM_S = 8.0                  # pulling out of the clips
