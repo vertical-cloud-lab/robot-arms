@@ -278,11 +278,13 @@ def pick(arm, plan, rec, args, snap=None):
             return False
     if args.until == "grasp" and snap:
         snap("low")  # the open fingers around the tube, before they close
-    rec["grip_closed_mm"] = w = arm.gripper_to(TUBE_READING - S.GRIP_SQUEEZE_MM)
-    print(f"gripper closed at {w:.1f} mm (the tube should read {TUBE_READING:.1f})", flush=True)
+    # The sleeves hold the tube in a recess, so they close as far as they go: on nothing they
+    # shut (arm.shut_mm, measured at READY), on the tube they stop a little short of that.
+    rec["grip_closed_mm"] = w = arm.gripper_to(arm.shut_mm - S.GRIP_SQUEEZE_MM)
+    print(f"gripper closed at {w:.2f} mm (shut on nothing: {arm.shut_mm:.2f})", flush=True)
     if args.until == "grasp" and snap:
         snap("grasp")
-    if w < S.GRIPPER_CLOSED_READING_MM + S.NOTHING_MM:  # shut (or nearly): nothing between
+    if w < arm.shut_mm + S.NOTHING_MM:  # shut: nothing between the sleeves
         rec["closed_on_nothing"] = True
         rec["why"] = f"the gripper closed on nothing ({w:.1f} mm): no auger where it was seen"
         return False
@@ -306,9 +308,9 @@ def pick(arm, plan, rec, args, snap=None):
 
 
 def holding(w, rec):
-    """Still holding the tube: the gripper reads what it read when it closed on it (it shuts
-    further if the tube slips out)."""
-    return abs(w - rec["grip_closed_mm"]) <= S.SLIP_MM
+    """Still holding the tube: the gripper hasn't shut further than where it closed on it (it
+    shuts if the tube slips out)."""
+    return w >= rec["grip_closed_mm"] - S.SLIP_MM
 
 
 def place(arm, plan, rec):
@@ -623,6 +625,8 @@ def main():
                 os.remove(f)
     try:
         arm.start()
+        arm.shut_mm = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM - S.GRIP_SQUEEZE_MM)
+        print(f"gripper shut on nothing at {arm.shut_mm:.2f} mm", flush=True)
         for n in range(first, first + args.runs):
             if n > first:
                 if S.BETWEEN_RUNS == "park":
