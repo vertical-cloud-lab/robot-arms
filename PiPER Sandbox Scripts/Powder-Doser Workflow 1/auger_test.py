@@ -282,7 +282,7 @@ def pick(arm, plan, rec, args, snap=None):
     print(f"gripper closed at {w:.1f} mm (the tube should read {TUBE_READING:.1f})", flush=True)
     if args.until == "grasp" and snap:
         snap("grasp")
-    if w < TUBE_READING - S.GRIP_TOLERANCE_MM:
+    if w < S.GRIPPER_CLOSED_READING_MM + S.NOTHING_MM:  # shut (or nearly): nothing between
         rec["closed_on_nothing"] = True
         rec["why"] = f"the gripper closed on nothing ({w:.1f} mm): no auger where it was seen"
         return False
@@ -299,10 +299,16 @@ def pick(arm, plan, rec, args, snap=None):
         return False
     time.sleep(0.3)  # let the gripper's reading settle
     rec["grip_after_pull_mm"] = w = arm.gripper_mm()
-    if abs(w - TUBE_READING) > S.GRIP_TOLERANCE_MM:
+    if not holding(w, rec):
         rec["why"] = f"lost the auger while pulling (gripper {w:.1f} mm)"
         return False
     return True
+
+
+def holding(w, rec):
+    """Still holding the tube: the gripper reads what it read when it closed on it (it shuts
+    further if the tube slips out)."""
+    return abs(w - rec["grip_closed_mm"]) <= S.SLIP_MM
 
 
 def place(arm, plan, rec):
@@ -314,7 +320,7 @@ def place(arm, plan, rec):
         if not moved(arm, arm.follow(path, label, speed), rec, label):
             return False
         w = arm.gripper_mm()
-        if abs(w - TUBE_READING) > S.GRIP_TOLERANCE_MM:
+        if not holding(w, rec):
             rec["why"] = f"dropped the auger during '{label}' (gripper {w:.1f} mm)"
             return False
     rec["grip_before_release_mm"] = arm.gripper_mm()

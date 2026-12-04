@@ -18,8 +18,9 @@ AUGER_GEAR_DIAMETER_MM = 46.0    # the widest part, so the auger's "width"
 # 0 = the middle. It must land between the holder's two clips and clear of the gear; the
 # finger sleeves are about 28 mm wide.
 # On 2026-12-04 the clips held the auger 90-100 and 180-190 mm from its plain (black) end, and
-# its middle is at 125: -15 centres the fingers between the clips, 26 mm clear of each.
-GRASP_OFFSET_MM = -15.0
+# its middle is at 125. Practice 2 at -15 came down slightly over the clip nearer the camera
+# (the one away from the gear), so -10, 5 mm toward the gear (Chris's call).
+GRASP_OFFSET_MM = -10.0
 
 # --------------------------------------------------------------------------------------------
 # The holder ("test clamp"): the wood block with the two clips, on wood blocks on the table.
@@ -107,10 +108,13 @@ FINGER_THICKNESS_MM = 8.0        # one sleeve, inner face to outer face         
 # hand, Teleoperation README). The gap between the sleeves is the reading minus this.
 GRIPPER_CLOSED_READING_MM = 45.6
 GRIPPER_MAX_READING_MM = 108.0
-GRIP_EFFORT_NM = 2.0             # gripper effort while holding (piper_sdk's unit; 5 = its max, ~40 N)
+GRIP_EFFORT_NM = 4.0             # gripper effort while holding (piper_sdk's unit; 5 = its max, ~40 N):
+                                 # firm, as the clips hold the auger with ~18 N each (PR #77)
 GRIP_SQUEEZE_MM = 22.0           # close toward this much tighter than the tube (so nearly shut):
                                  # it stops on the tube. 8 left the sleeves short of it (2026-12-04)
-GRIP_TOLERANCE_MM = 6.0          # "holding the tube" = the reading within this of the tube's
+GRIP_TOLERANCE_MM = 6.0          # stopped more than this wider than the tube: on something else
+NOTHING_MM = 5.0                 # stopped within this of shut: closed on nothing
+SLIP_MM = 3.0                    # still holding = within this of where it closed on the tube
 OPEN_FOR_GRASP_MM = 30.0         # on the way down, the gap is this much wider than the tube
 OPEN_FOR_RELEASE_MM = 4.0        # in the box, open only this much wider: the open fingers are
                                  # then 45 mm across in the 56 mm box, 5.5 mm clear each side
