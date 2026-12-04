@@ -39,9 +39,10 @@ GRASP_OFFSET_MM = -15.0
 # fitted through the calibrated camera at the measured axis height (find_auger.py). It holds
 # while tag 12 and the clamp stay where they are: if either moves, measure again.
 # --------------------------------------------------------------------------------------------
-HOLDER_AXIS_HEIGHT_MM = 46.5     # the auger's axis above the table: its top measured at 59 mm
+HOLDER_AXIS_HEIGHT_MM = 48.0     # the auger's axis above the table: its top measured at 59 mm
+                                 # and its bottom at 37 (2026-12-04), so 46.5-49.5
 HOLDER_TAGS = {                  # tag36h11 id: (x, y, z[, turn]) of the tag's centre, mm, deg
-    12: (-14.3, 77.4, -HOLDER_AXIS_HEIGHT_MM, -176.9),  # on the table, beyond the clamp
+    12: (-12.0, 76.4, -HOLDER_AXIS_HEIGHT_MM, -176.9),  # on the table, beyond the clamp
 }
 HOLDER_TAG_SIZE_MM = 50.0        # edge of the tag's black square (not the white border)
 # How high the clips' arms reach above the auger's axis: the gripper stays clear of them.
@@ -85,7 +86,7 @@ AUGER_TAG = None                 # e.g. {"id": 205, "size_mm": 20.0, "pos": (-80
 # README for why.
 # This example (layout.png) keeps clear of the A1 mini at the arm's front right, so it uses
 # the table in front of the arm and to its left, the camera's side.
-HOLDER_EXPECTED = (300.1, 175.1, -92.2)  # where the clamp is (2026-12-04): 347 mm out, J1 +30
+HOLDER_EXPECTED = (301.2, 177.5, -92.2)  # where the clamp is (2026-12-04): 350 mm out, J1 +30
 SPOTS = {                        # name: (x, y, yaw) of the box's centre   MEASURE / choose
     "1": (163.8, 274.4, 88.2),   # where the box is (2026-12-04): 320 mm out at J1 +59, along y
     "2": (141.4, 141.4, 120.0),  # 200 mm out at J1 = 45, 15 deg off across the reach
