@@ -115,8 +115,9 @@ GRIP_CLOSE_TO_MM = 30.0          # the gripper is told to close to this reading,
                                  # GRIP_EFFORT_NM. The sleeves hold the tube in a recess: at 49.8 mm
                                  # they were around it but loose (Chris, 2026-12-04)
 GRIP_TOLERANCE_MM = 6.0          # stopped more than this wider than the tube: on something else
-NOTHING_MM = 0.6                 # stopped within this of where it shuts on nothing (the same
-                                 # close, made at READY): closed on nothing
+NOTHING_MM = 0.3                 # stopped within this of where it shuts on nothing (the same
+                                 # close, made at READY): closed on nothing. Small, so when in
+                                 # doubt it lifts (Chris: keep it closed and lift)
 SLIP_MM = 0.4                    # still holding = not shut further than this past where it closed
 OPEN_FOR_GRASP_MM = 30.0         # on the way down, the gap is this much wider than the tube
 OPEN_FOR_RELEASE_MM = 4.0        # in the box, open only this much wider: the open fingers are
