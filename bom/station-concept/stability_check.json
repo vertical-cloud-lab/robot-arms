@@ -1,0 +1,77 @@
+{
+ "No clip, level": {
+  "pinion_teeth_moved_mm_xyz_plate_frame": [
+   0.0,
+   0.0,
+   -0.01
+  ],
+  "pinion_centre_moved_mm_xyz_plate_frame": [
+   0.0,
+   0.0,
+   -0.01
+  ],
+  "centre_distance_change_mm": -0.0,
+  "worst_centre_distance_change_mm": 0.001,
+  "moved_mm": 0.01,
+  "moved_mm_xyz_plate_frame": [
+   0.0,
+   0.0,
+   -0.01
+  ],
+  "turned_deg": 0.0,
+  "worst_moved_mm": 0.01,
+  "worst_turned_deg": 0.0,
+  "verdict": "stays on its rails",
+  "ok": true
+ },
+ "No clip, gear load on the pinion": {
+  "pinion_teeth_moved_mm_xyz_plate_frame": [
+   -0.6,
+   1.89,
+   8.56
+  ],
+  "pinion_centre_moved_mm_xyz_plate_frame": [
+   -0.59,
+   1.88,
+   8.1
+  ],
+  "centre_distance_change_mm": 1.578,
+  "worst_centre_distance_change_mm": 1.578,
+  "moved_mm": 3.68,
+  "moved_mm_xyz_plate_frame": [
+   -0.39,
+   1.58,
+   3.3
+  ],
+  "turned_deg": 7.68,
+  "worst_moved_mm": 3.68,
+  "worst_turned_deg": 7.68,
+  "verdict": "teeth skip: gears 1.6 mm further apart",
+  "ok": false
+ },
+ "Clip on, gear load, tilted 30°": {
+  "pinion_teeth_moved_mm_xyz_plate_frame": [
+   -0.11,
+   0.68,
+   0.45
+  ],
+  "pinion_centre_moved_mm_xyz_plate_frame": [
+   -0.11,
+   0.7,
+   0.45
+  ],
+  "centre_distance_change_mm": 0.115,
+  "worst_centre_distance_change_mm": 0.235,
+  "moved_mm": 0.71,
+  "moved_mm_xyz_plate_frame": [
+   -0.03,
+   0.7,
+   0.15
+  ],
+  "turned_deg": 0.47,
+  "worst_moved_mm": 0.72,
+  "worst_turned_deg": 0.47,
+  "verdict": "in mesh: gears 0.12 mm further apart",
+  "ok": true
+ }
+}
