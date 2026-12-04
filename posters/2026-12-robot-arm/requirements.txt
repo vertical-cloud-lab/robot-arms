@@ -1,0 +1,8 @@
+# python build.py needs these; the last one is optional (it checks that each QR code scans)
+matplotlib>=3.8
+numpy
+fonttools[woff]>=4.47
+segno>=1.6
+playwright>=1.45
+pymupdf>=1.24
+opencv-python-headless>=4.8
