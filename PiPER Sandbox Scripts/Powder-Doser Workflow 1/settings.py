@@ -114,6 +114,8 @@ GRIP_CLOSE_TO_MM = 30.0          # the gripper is told to close to this reading,
                                  # the sleeves meet, so it stops on the tube and squeezes it at
                                  # GRIP_EFFORT_NM. The sleeves hold the tube in a recess: at 49.8 mm
                                  # they were around it but loose (Chris, 2026-12-04)
+EASE_FOR_PULL_MM = 3.0           # after the close, open this much for the pull out of the clips:
+                                 # the sleeves still cage the tube, but don't strain the arm
 GRIP_TOLERANCE_MM = 6.0          # stopped more than this wider than the tube: on something else
 NOTHING_MM = 0.3                 # stopped within this of where it shuts on nothing (the same
                                  # close, made at READY): closed on nothing. Small, so when in

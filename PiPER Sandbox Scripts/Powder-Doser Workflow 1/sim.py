@@ -183,7 +183,8 @@ class SimPiper(FakePiper):
         cmd = gripper_angle / 1000
         self.requested = cmd
         cell = self.cell
-        if cell.auger == "held" and cmd > TUBE_READING + 2:
+        # Easing off for the pull keeps the tube caged in the sleeves; opening wider lets go.
+        if cell.auger == "held" and cmd > TUBE_READING + S.EASE_FOR_PULL_MM + 0.5:
             cell.release()
         elif cmd < TUBE_READING and cell.auger != "held":
             cell.try_grab()

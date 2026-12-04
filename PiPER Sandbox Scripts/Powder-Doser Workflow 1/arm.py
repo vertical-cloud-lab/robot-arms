@@ -53,6 +53,10 @@ class Arm:
     def gripper_mm(self):
         return self.piper.GetArmGripperMsgs().gripper_state.grippers_angle / 1000
 
+    def j5_amps(self):
+        """J5's current (A): the wrist strains when something pushes the fingers sideways."""
+        return UD.currents_a(self.piper)[4]
+
     def check(self):
         fault = UD.arm_fault(self.piper)
         if fault:

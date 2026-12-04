@@ -281,7 +281,8 @@ def pick(arm, plan, rec, args, snap=None):
     # The sleeves hold the tube in a recess, so they close as far as they go: on nothing they
     # shut (arm.shut_mm, the same close made at READY), on the tube they stop short of that.
     rec["grip_closed_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
-    print(f"gripper closed at {w:.2f} mm (shut on nothing: {arm.shut_mm:.2f})", flush=True)
+    print(f"gripper closed at {w:.2f} mm (shut on nothing: {arm.shut_mm:.2f}), "
+          f"J5 {arm.j5_amps():+.1f} A", flush=True)
     if args.until == "grasp" and snap:
         snap("grasp")
     if w < arm.shut_mm + S.NOTHING_MM:  # shut: nothing between the sleeves
@@ -296,14 +297,20 @@ def pick(arm, plan, rec, args, snap=None):
         rec["practice"], rec["why"] = True, f"closed on the tube at {w:.1f} mm (expected " \
             f"{TUBE_READING:.1f}), then let go (--until grasp)"
         return False
+    # Squeezing a tube the clips hold strains the arm if the fingers are a little off its
+    # middle (runs 3 and 4: J5 over its limit before the pull moved). So ease off: the sleeves
+    # still cage the tube and lift it out of the clips, and squeeze again once it's free.
+    w = arm.gripper_to(w + S.EASE_FOR_PULL_MM)
+    print(f"eased to {w:.2f} mm for the pull, J5 {arm.j5_amps():+.1f} A", flush=True)
     if not moved(arm, arm.follow(plan.pull, "pull out of the clips", S.PULL_MM_S,
                                  S.PULL_MAX_CURRENT_A), rec, "pulling out of the clips"):
         return False
-    time.sleep(0.3)  # let the gripper's reading settle
-    rec["grip_after_pull_mm"] = w = arm.gripper_mm()
-    if not holding(w, rec):
-        rec["why"] = f"lost the auger while pulling (gripper {w:.1f} mm)"
+    rec["grip_after_pull_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
+    print(f"gripper closed again at {w:.2f} mm", flush=True)
+    if w < arm.shut_mm + S.NOTHING_MM:
+        rec["why"] = f"lost the auger while pulling (gripper shut to {w:.1f} mm)"
         return False
+    rec["grip_closed_mm"] = w  # place() checks for slips against this
     return True
 
 
