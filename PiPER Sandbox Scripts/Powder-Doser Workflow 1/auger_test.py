@@ -279,8 +279,8 @@ def pick(arm, plan, rec, args, snap=None):
     if args.until == "grasp" and snap:
         snap("low")  # the open fingers around the tube, before they close
     # The sleeves hold the tube in a recess, so they close as far as they go: on nothing they
-    # shut (arm.shut_mm, measured at READY), on the tube they stop a little short of that.
-    rec["grip_closed_mm"] = w = arm.gripper_to(arm.shut_mm - S.GRIP_SQUEEZE_MM)
+    # shut (arm.shut_mm, the same close made at READY), on the tube they stop short of that.
+    rec["grip_closed_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
     print(f"gripper closed at {w:.2f} mm (shut on nothing: {arm.shut_mm:.2f})", flush=True)
     if args.until == "grasp" and snap:
         snap("grasp")
@@ -625,7 +625,7 @@ def main():
                 os.remove(f)
     try:
         arm.start()
-        arm.shut_mm = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM - S.GRIP_SQUEEZE_MM)
+        arm.shut_mm = arm.gripper_to(S.GRIP_CLOSE_TO_MM)  # the grasp's close, on nothing
         print(f"gripper shut on nothing at {arm.shut_mm:.2f} mm", flush=True)
         for n in range(first, first + args.runs):
             if n > first:

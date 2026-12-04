@@ -110,11 +110,13 @@ GRIPPER_CLOSED_READING_MM = 45.6
 GRIPPER_MAX_READING_MM = 108.0
 GRIP_EFFORT_NM = 4.0             # gripper effort while holding (piper_sdk's unit; 5 = its max, ~40 N):
                                  # firm, as the clips hold the auger with ~18 N each (PR #77)
-GRIP_SQUEEZE_MM = 3.0            # close toward this much past shut: the sleeves hold the tube in
-                                 # a recess, around it but loose until they're nearly shut (Chris,
-                                 # 2026-12-04: at 49.8 mm they were around the tube, not tight)
+GRIP_CLOSE_TO_MM = 30.0          # the gripper is told to close to this reading, well past where
+                                 # the sleeves meet, so it stops on the tube and squeezes it at
+                                 # GRIP_EFFORT_NM. The sleeves hold the tube in a recess: at 49.8 mm
+                                 # they were around it but loose (Chris, 2026-12-04)
 GRIP_TOLERANCE_MM = 6.0          # stopped more than this wider than the tube: on something else
-NOTHING_MM = 0.6                 # stopped within this of shut (measured at READY): closed on nothing
+NOTHING_MM = 0.6                 # stopped within this of where it shuts on nothing (the same
+                                 # close, made at READY): closed on nothing
 SLIP_MM = 0.4                    # still holding = not shut further than this past where it closed
 OPEN_FOR_GRASP_MM = 30.0         # on the way down, the gap is this much wider than the tube
 OPEN_FOR_RELEASE_MM = 4.0        # in the box, open only this much wider: the open fingers are
