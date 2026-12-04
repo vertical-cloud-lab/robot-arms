@@ -39,6 +39,8 @@ HOLDER_TAGS = {                  # tag36h11 id: (x, y, z) of the tag's centre, m
     39: (0.0, 70.0, -HOLDER_AXIS_HEIGHT_MM),   # on the table, 70 mm toward the arm from the axis
 }
 HOLDER_TAG_SIZE_MM = 30.0        # edge of the tag's black square (not the white border)   MEASURE
+# (The calibrated camera reads the tags flat on the table by the arm's base, 44 and 45, as
+# about 25 mm squares, and tag 39 as about 22 mm: measure 39, 37 and 49 with a ruler.)
 # How high the clips' arms reach above the auger's axis: the gripper stays clear of them.
 HOLDER_CLIP_TOP_ABOVE_AXIS_MM = 21.0
 
@@ -62,7 +64,7 @@ BOX_TAGS = {                     # tag36h11 id: (x, y, z) of the tag's centre, m
     37: (-151.0, 0.0, 27.5),     # in the end blocks' pockets (either tag in either pocket):
     49: (151.0, 0.0, 27.5),      # the printed box's tags, 2026-12-01
 }
-BOX_TAG_SIZE_MM = 30.0           # they fit the 38.5 mm pockets with their white borders
+BOX_TAG_SIZE_MM = 30.0           # the black square's edge: MEASURE (see HOLDER_TAG_SIZE_MM)
 
 # Optional: a tag on the auger itself (a small flat flag on top of the tube, away from where
 # the gripper holds it). With it, every run also measures where the auger landed in the box,
@@ -76,8 +78,8 @@ AUGER_TAG = None                 # e.g. {"id": 205, "size_mm": 20.0, "pos": (-80
 # something is more than SPOT_TOLERANCE_MM from where it should be (the box on the wrong spot).
 # Lay the auger and the box ACROSS the arm's reach (yaw = J1 + 90): see "Orientation" in the
 # README for why.
-# This example (layout.png) keeps clear of the A1 mini and the black shelf on the arm's right,
-# so it uses the table in front of the arm and to its left: move the big cardboard box.
+# This example (layout.png) keeps clear of the A1 mini at the arm's front right, so it uses
+# the table in front of the arm and to its left, the camera's side.
 HOLDER_EXPECTED = (367.1, 98.4, 90.0)   # 380 mm out at J1 = 15, 15 deg off across the reach
 SPOTS = {                        # name: (x, y, yaw) of the box's centre   MEASURE / choose
     "1": (251.1, 145.0, 90.0),   # 290 mm out at J1 = 30, parallel to the holder
@@ -118,17 +120,22 @@ FINGERS_ALONG_REACH_J6_DEG = -25.7
 # J6 at about -55).
 J6_RANGE_DEG = (-52.0, 38.0)
 J4_DEG = 0.0                     # the forearm roll is held here (centred) the whole time
-# J1 (the base) only turns inside this range. The A1 mini is on the arm's right (negative J1,
-# about -90 deg), and the black shelf at its front right: keep J1 well clear of them.
-J1_RANGE_DEG = (-20.0, 60.0)     # MEASURE: set it from where the printer and shelf really are
+# J1 (the base) only turns inside this range. The A1 mini is at the arm's front right: the
+# calibrated camera puts its bed between J1 = -29 and -49 deg, 300-600 mm out (2026-12-04),
+# and the keep-out box below covers it. mpzy's camera is at the arm's front left (J1 = +46).
+J1_RANGE_DEG = (-20.0, 60.0)
 # Boxes no part of the arm (or the auger it carries) may enter, arm frame, mm:
-# (x_min, y_min, z_min, x_max, y_max, z_max). From the Digital Twin's estimate of the cell
-# (PR #77), which mpzy's frame of 2026-11-24 agrees with roughly:            MEASURE both
-# - the A1 mini: centre x = -20, y = -380, 347 x 315 x 365 mm, bed fully forward, + 50 mm;
-# - the black shelf at the arm's front right: 400 x 300 mm, top 65 mm up, + 30 mm (the arm
-#   may pass over it, not into it).
+# (x_min, y_min, z_min, x_max, y_max, z_max).
+# - The A1 mini, measured with the calibrated camera on 2026-12-04: its bed's corners at
+#   (397, -451), (377, -210) and (209, -223), 80 mm up, its screen's foot at (108, -262) and
+#   its base's far foot at (403, -634); the box is those plus 80 mm, and as tall as the printer.
+#   (The Digital Twin's estimate, x -227..277, y -603..-157, came from a camera on the wrong
+#   side and missed the bed's front.) The bed slides as it prints, and that frame shows it in
+#   one place: check how far toward the arm it comes and widen the box to match.  MEASURE
+# - The Digital Twin's "black shelf" at the arm's front right (no longer on the table on
+#   2026-12-03, kept until someone checks).                                        MEASURE
 KEEP_OUT_BOXES = {
-    "A1 mini": (-227.0, -603.0, -10.0, 277.0, -157.0, 450.0),
+    "A1 mini": (28.0, -714.0, -10.0, 483.0, -130.0, 450.0),
     "black shelf": (140.0, -495.0, -10.0, 500.0, -35.0, 95.0),
 }
 TABLE_CLEARANCE_MM = 5.0         # nothing below this height (the table is z = 0)
@@ -168,9 +175,8 @@ CAMERA_INDEX = 0
 CAMERA_SIZE = (4608, 2592)       # full sensor
 CAMERA_LENS_POSITION = 1.2       # fixed focus (dioptres, 1/m): autofocus would change the calibration
 CAMERA_FOCAL_PX = 1964.0         # nominal: 2.75 mm lens, 1.4 um pixels
-CAMERA_GUESS_POSITION = (580.0, 627.0, 459.0)  # arm frame: from the first calibration run's
-CAMERA_GUESS_LOOK_AT = (0.0, 0.0, 0.0)          # 7 sightings, 2026-12-03 (the Digital Twin's
-                                                # estimate, (920, -170, 560), was the wrong side)
+CAMERA_GUESS_POSITION = (574.0, 602.0, 439.0)  # arm frame: calibrate.py on 2026-12-04, at the
+CAMERA_GUESS_LOOK_AT = (136.0, 139.0, 149.0)    # arm's front left (calibration.json is exact)
 CALIBRATION_FILE = "calibration.json"
 
 # calibrate.py: the card the gripper holds, a tag on each face (README, "Calibrate").

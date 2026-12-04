@@ -5,10 +5,15 @@ holder's clips and puts it in a box, then grades the run A–F. Thirty runs at e
 box spots measure how repeatable and accurate that is
 ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)).
 
-**Status (2026-11-25): not yet run on the real arm.** Everything has run only on the
-simulated arm (`Arm Control/fake_piper.py`) with rendered AprilTag images: the tests and
-`--dry-run` sessions. Before the first real run, measure the numbers marked `MEASURE` in
-[`settings.py`](settings.py), calibrate the camera, and work through [First runs](#first-runs-in-order).
+**Status (2026-12-04): the camera is calibrated; no pick-and-place has run yet.**
+- **Calibration.** `calibrate.py` has run on the real arm twice. The second run saw the card
+  in 16 of 20 poses and wrote [`calibration.json`](calibration.json): 1.37 px RMS, about
+  0.4 mm at the card. See [`calibration-20261203/`](calibration-20261203/).
+- **The camera** is at the arm's front left, (574, 602, 439) mm. The Digital Twin had put it
+  on the other side, and its A1 mini estimate with it.
+- **Before the first pick,** measure the numbers marked `MEASURE` in
+  [`settings.py`](settings.py), above all the tags' sizes. Then work through
+  [First runs](#first-runs-in-order) from step 3.
 
 ## One run
 
@@ -101,11 +106,19 @@ reasons:
 The plan checks both, and if an object is turned too far it says how far to turn it back.
 
 **J1's range and the keep-out boxes** (`J1_RANGE_DEG`, `KEEP_OUT_BOXES`) keep the arm, and the
-auger it carries, away from the A1 mini and the black shelf. Their positions come from the
-Digital Twin's estimate of the cell (PR #77), and mpzy's frame of 2026-11-24 agrees with them
-roughly. Measure where they really are in the arm's frame and edit the numbers. The example
-layout uses the table in front of and to the left of the arm, so move the big cardboard box
-off it.
+auger it carries, away from the A1 mini.
+- **The A1 mini is at the arm's front right.** Its bed is between J1 = −29° and −49°, 300–600 mm
+  out. Its keep-out box was measured through the calibrated camera on 2026-12-04, and the
+  picture below shows it. The bed slides as it prints and the frame shows it in one place, so
+  check how far toward the arm it comes.
+- **The "black shelf" box** is still the Digital Twin's guess; nothing was there on 2026-12-03.
+- **Use the table in front of the arm and to its left,** on the camera's side, as the example
+  layout does.
+
+![The cell through the calibrated camera](calibration-20261203/cell_map.jpg)
+
+*Seen through the calibrated camera: J1's range and the reach (blue), the A1 mini's keep-out
+box (red), and the example holder (green) and box spots (orange) from `settings.py`.*
 
 ### The box
 
@@ -140,17 +153,30 @@ tag. Stick the tags flat.
 
 ![What to measure](frames.png)
 
-- **Holder, tags 201 and 202.** Put them flat on the holder, one near each end, on the side of
-  the auger that faces the camera. Keep them clear of the tube and the gear, which stand up to
-  52 mm above them and would hide them. Measure each tag's centre in the holder frame and
-  put it in `HOLDER_TAGS`. The holder frame has its origin on the auger's axis at the auger's
-  middle, x toward the gear end, and z up. A tag on the block's top is about 29 mm below
-  the axis, which is where the clips hold it.
-- **Box, tags 203 and 204.** Press one into each of the box's end pockets, either tag in either
-  pocket. The pockets fix where they are, so `BOX_TAGS` is already right. If you'd rather use
-  another box, measure its tags into `BOX_TAGS` in the box frame: origin at the middle of the
-  inside floor, x along the long side. Then set `BOX_INSIDE_MM`, `BOX_LEDGE_MM` (0 for a flat
-  floor) and `BOX_WALL_HEIGHT_MM` to match.
+Since 2026-12-03, the settings use the tags already in the cell. `tags_to_print.pdf` prints them
+again; only the calibration card's 199 and 200 come from it.
+
+- **Measure every tag's black square with a ruler** and set `HOLDER_TAG_SIZE_MM` and
+  `BOX_TAG_SIZE_MM`.
+  - The settings say 30 mm. The calibrated camera reads tags 44 and 45 (flat by the arm's base)
+    as about 25 mm, and tag 39 as about 22 mm.
+  - A size 20% off puts an object about 20% too far from the camera, so this matters more than
+    anything else here.
+- **Holder: tag 39,** flat on the table right beside the clamp, on the arm's side.
+  - **Its height.** One tag can't give the holder's height, so `HOLDER_AXIS_HEIGHT_MM` (the
+    auger's axis above the table) does.
+  - **Where it lies.** Tape the tag down square to the clamp, with its x axis (its right edge as
+    printed) along the auger toward the gear. Then measure its centre from the auger's middle
+    into `HOLDER_TAGS`.
+  - **Two tags on the clamp itself are better.** It has two, hidden under the auger from the
+    camera, so turn the clamp until the camera sees them. Then list both in `HOLDER_TAGS`,
+    each at its centre in the holder frame: origin on the auger's axis at its middle, x toward
+    the gear end, z up.
+- **Box: tags 37 and 49,** one in each of the box's end pockets, either tag in either pocket.
+  The pockets fix where they are, so `BOX_TAGS` is already right. If you'd rather use another
+  box, measure its tags into `BOX_TAGS` in the box frame: origin at the middle of the inside
+  floor, x along the long side. Then set `BOX_INSIDE_MM`, `BOX_LEDGE_MM` (0 for a flat floor)
+  and `BOX_WALL_HEIGHT_MM` to match.
 - **Two tags per object, both seen.** All the corners are fitted together, so two tags act as
   one big tag. In the simulation the holder and box came out within 0.2–1.6 mm with two tags.
   A single tag on its own was 5–19 mm off in distance, so a lone tag is only used once that
@@ -171,18 +197,19 @@ about 70.6 mm.
 
 ## On the arm Pi (mpzy)
 
-Everything runs on mpzy, which has the arm's CAN adapter, its relay and the front camera. On
-2026-11-25, `~/piper-venv` (Python 3.13) had `piper_sdk` but no numpy or OpenCV, so install
-them once:
+Everything runs on mpzy, which has the arm's CAN adapter, its relay and the front camera.
+
+**Already installed (2026-12-03):**
+- numpy 2.5.5 and opencv-python-headless 5.1.0.95 in `~/piper-venv` (Python 3.13). These are
+  the versions the tests ran with. matplotlib, which only `report.py` uses, is not installed.
+- `~/robot-arms`, a clone of this repo on this PR's branch. Update it before each session:
 
 ```bash
-git clone https://github.com/vertical-cloud-lab/robot-arms ~/robot-arms   # or git pull
-cd ~/robot-arms/"PiPER Sandbox Scripts/Powder-Doser Workflow 1"
-~/piper-venv/bin/pip install -r requirements.txt
+cd ~/robot-arms && git pull
+cd "PiPER Sandbox Scripts/Powder-Doser Workflow 1"
 ```
 
-`~/robot-arms` and the packages would be new on mpzy; record them in CLAUDE.md, as its rules
-ask for every change made on a Pi.
+`calibration.json` is committed, so a pull brings it.
 
 - **The camera.** mpzy's camera is the Camera Module 3 Wide (`imx708_wide`, 4608 × 2592), and
   its livestream holds it. Each still borrows it the way PR #81's `livestream/README.md`
@@ -199,22 +226,28 @@ Every step that moves the arm needs the workspace clear except for the holder an
 someone at the E-stop, and the arm resting on its rest with its motors off. `A=~/arm_power.py`
 and `P=~/piper-venv/bin/python` below.
 
-1. **Are the tags seen?** Run `$P auger_test.py --spot 1` (read-only). Before calibration the
-   positions are rough, but it lists the tags it saw and saves `results/plan.jpg` with them
-   outlined.
-2. **Calibrate the camera.** The gripper holds a stiff card, about 60 × 130 mm and 2–3 mm
-   thick, with tag 199 on one face and tag 200 on the other. Centre both tags about 40 mm from
-   the bottom edge. The gripper grips the top 30 mm, and the tags hang below the fingers. Take
-   the holder and the box off the table, then run
-   `$P $A run -- $P calibrate.py --go`.
-   - The arm rises to READY, opens, and waits while you put the card in, then closes.
-   - It visits about 20 poses, turning the card to face the camera, and takes a still at each.
-   - It parks, then fits everything at once: where the camera is, where the tags sit on the
-     card, and the lens. Nothing has to be measured by hand.
-   - It prints the fit's error. In the simulation that was 0.4 px and 0.3 mm at the card, with
-     the camera found within about 2 mm. If yours is several pixels, look at the stills in
-     `results/calibration/`.
-   - Run it again whenever the camera moves.
+1. **Are the tags seen?** Run `$P auger_test.py --spot 1` (read-only). It lists the tags it saw
+   and saves `results/plan.jpg` with them outlined.
+2. **Calibrate the camera** (done on 2026-12-04; run it again whenever the camera moves).
+   - **The card.** A stiff card, about 60 × 130 mm and 2–3 mm thick, with tag 199 on one face
+     and tag 200 on the other. Centre both tags about 40 mm from the bottom edge. The gripper
+     grips the top 30 mm, and the tags hang below the fingers.
+   - **Run it.** Take the holder and the box off the table, then run
+     `$P $A run -- $P calibrate.py --go`. From an `@claude` run, where nobody is at the
+     keyboard, add `--yes --remote 10`.
+   - **The card goes in.** The arm rises to READY, opens, and waits while you put the card in,
+     then closes. With `--remote`, it first moves the open gripper to a spot in front of
+     itself. It closes once the camera has seen the card there in two stills in a row,
+     waiting up to 10 minutes. If it closes on nothing, it opens again.
+   - **The poses.** It visits about 20 poses, turning the card toward the camera as far as
+     J6's window allows, and takes a still at each. The poses use the camera's side of J1's
+     range.
+   - **The fit.** It parks, then fits everything at once: where the camera is, where the tags
+     sit on the card, and the lens. Nothing has to be measured by hand. With `--remote`, it
+     drops the card on the table before parking.
+   - **The result.** It prints the fit's error. In the simulation that was 0.4 px. On the real
+     arm on 2026-12-04 it was 1.37 px, about 0.4 mm at the card. If yours is several pixels,
+     look at the stills in `results/calibration/`.
 3. **Check the plan.** Put the holder and the box back and run `$P auger_test.py --spot 1`
    again. Open `results/plan.jpg`: the red dot (grasp) should be on the auger between the
    clips, and the blue dot (release) at the box's middle.
@@ -222,8 +255,10 @@ and `P=~/piper-venv/bin/python` below.
    `$P $A run -- $P auger_test.py --spot 1 --go --until above`. The arm stops above the auger
    with the gripper open. The fingers should be lined up to close across the tube, one on each
    side. If they are turned, change `FINGERS_ALONG_REACH_J6_DEG` by that angle; turning J6 up
-   turns the fingers clockwise seen from above. Its value comes from PR #20's rest-pose photo
-   and hasn't been checked with the gripper pointing down.
+   turns the fingers clockwise seen from above. Its value comes from PR #20's rest-pose photo.
+   The calibration agrees with it: the card, which lies across the fingers' closing line, came
+   out within about 2° of where this setting puts it. A card gripped slightly askew would
+   account for that.
 5. **Check the grip.** Run the same with `--until grasp`. It closes on the tube, prints the
    reading (expected about 70.6 mm), opens, backs up and parks. Neither step 4 nor step 5 is
    graded or logged.
@@ -315,12 +350,14 @@ Copy `results/` off the Pi, then run `python report.py`.
 
 ## Still to do
 
-- [ ] Measure everything marked `MEASURE` in `settings.py`: the holder's tag offsets, the grip
-      point, TCP and fingertip lengths, and the A1 mini and shelf keep-out boxes.
-- [ ] Print the box, [`box/auger_box.stl`](box/auger_box.stl), on the H2D.
-- [ ] Install numpy and OpenCV in mpzy's `~/piper-venv`, clone the repo there, and record both
-      in CLAUDE.md.
-- [ ] Print the tags and the calibration card, then calibrate.
+- [ ] Measure everything marked `MEASURE` in `settings.py`: the holder's tag offset and axis
+      height, the grip point, TCP and fingertip lengths, how far the A1 mini's bed comes toward
+      the arm, and the shelf keep-out box.
+- [x] Print the box, [`box/auger_box.stl`](box/auger_box.stl), on the H2D (2026-11-30).
+- [x] Install numpy and OpenCV in mpzy's `~/piper-venv`, and clone the repo there (2026-12-03).
+- [x] Calibrate the camera (2026-12-04, [`calibration-20261203/`](calibration-20261203/)).
+- [ ] Measure the tags' black squares (37, 49, 39), and set `HOLDER_TAG_SIZE_MM` and
+      `BOX_TAG_SIZE_MM`.
 - [ ] Check `FINGERS_ALONG_REACH_J6_DEG` with `--until above`.
 - [ ] First supervised runs. If straight pulls don't free the auger, add a peel (tip one end up
       first, as the Digital Twin did).
