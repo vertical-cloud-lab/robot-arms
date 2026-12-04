@@ -33,8 +33,8 @@ PAGE_W_IN, PAGE_H_IN = 48, 36
 
 # QR codes: file in figures/ -> link. poster.html's footer shows the files.
 QR_CODES = {
-    # Project page being built in https://github.com/vertical-cloud-lab/digital-alloy-lab/issues/313
-    "qr-project-page.svg": "https://vertical-cloud-lab.github.io/digital-alloy-lab/",
+    # This repo's project page: docs/index.html (#96, PR #97), deployed by .github/workflows/pages.yml
+    "qr-project-page.svg": "https://vertical-cloud-lab.github.io/robot-arms/",
     # "qr-video.svg": "https://youtu.be/...",  # once an experiment video is public or unlisted
 }
 
@@ -48,7 +48,7 @@ HIGHLIGHTS = [  # (per-action success, label offset x and y in points, label ali
     (0.999, -22, 0, "right"),
 ]
 
-# Auger trials (robot-arms PR #83): one row per trial in data/auger-trials.csv
+# Auger trials (PR #83): one row per trial in data/auger-trials.csv
 AUGER_CSV = HERE / "data" / "auger-trials.csv"
 AUGER_SPOTS = ["Spot 1", "Spot 2", "Spot 3"]
 TRIALS_PER_SPOT = 30
