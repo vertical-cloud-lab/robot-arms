@@ -5,15 +5,22 @@ holder's clips and puts it in a box, then grades the run A–F. Thirty runs at e
 box spots measure how repeatable and accurate that is
 ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)).
 
-**Status (2026-12-04): the camera is calibrated; no pick-and-place has run yet.**
-- **Calibration.** `calibrate.py` has run on the real arm twice. The second run saw the card
-  in 16 of 20 poses and wrote [`calibration.json`](calibration.json): 1.37 px RMS, about
-  0.4 mm at the card. See [`calibration-20261203/`](calibration-20261203/).
-- **The camera** is at the arm's front left, (574, 602, 439) mm. The Digital Twin had put it
-  on the other side, and its A1 mini estimate with it.
-- **Before the first pick,** measure the numbers marked `MEASURE` in
-  [`settings.py`](settings.py), above all the tags' sizes. Then work through
-  [First runs](#first-runs-in-order) from step 3.
+**Status (2026-12-04): first pick attempts; the auger hasn't come out of the clips yet.**
+- **Runs 1–4 were all C:** found and gripped, not picked up.
+  - **Runs 1 and 2:** the script misjudged the gripper's reading.
+  - **Runs 3 and 4:** the pull stopped as soon as it began, on the script's own J5 current
+    check. The hard squeeze on the clamped tube was straining the wrist.
+- **Since then** (simulated, not yet on the arm):
+  - the gripper eases off for the pull and squeezes again after;
+  - runs go all the way to the box whatever the gripper reads;
+  - J5's limit for the pull is 8 A;
+  - `--look-once` saves a still per run.
+- **The full account,** with Chris's notes and what the J5 limit is:
+  [`session-20261204/`](session-20261204/).
+- **Calibration.** `calibrate.py`'s card plus the tags flat on the table, refit together
+  ([`refit_lens.py`](refit_lens.py)): 1.29 px RMS at the card, 1.44 px at the table tags.
+  See [`calibration-20261203/`](calibration-20261203/) and `calibration.json`'s `refit`.
+- **The camera** is at the arm's front left, (572, 603, 446) mm.
 
 ## One run
 
@@ -65,6 +72,8 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 | [`settings.py`](settings.py) | **Every number**: the auger, the tag IDs and where they sit, the gripper, J1's range, J6's window, the keep-out boxes, speeds, current limits, the camera. Edit this, not the scripts. |
 | [`auger_test.py`](auger_test.py) | **The test.** Look, plan, pick, place, grade and log, for `--runs` runs at one `--spot`. Read-only without `--go`. |
 | [`calibrate.py`](calibrate.py) | Measures where the camera is relative to the arm, and its lens. Writes `calibration.json`. |
+| [`refit_lens.py`](refit_lens.py) | Refits the camera from `calibrate.py`'s card sightings plus tags lying flat on the table (how `calibration.json`'s 2026-12-04 `refit` was made). |
+| [`find_auger.py`](find_auger.py) | Fits the auger's outline in a still and says where the holder's tag sits relative to it (`HOLDER_TAGS`). |
 | [`report.py`](report.py) | Grades and rates per spot with 95% intervals, and repeatability. Writes `results/report.md` and `grades.png`. |
 | [`layout.py`](layout.py) | Plans each spot from `settings.py` with no arm or camera. Draws `layout.png`, and `frames.png` (what to measure). |
 | [`make_tags.py`](make_tags.py) | Writes `tags_to_print.pdf`, this workflow's tags at their real size. |
@@ -191,9 +200,13 @@ again; only the calibration card's 199 and 200 come from it.
 `GRASP_OFFSET_MM` sets where the fingers close, measured along the auger from its middle
 (default 0, the middle). It must be between the two clips and clear of the gear; the finger
 sleeves are about 28 mm wide. `TCP_MM` and `FINGERTIP_MM` set where the finger pads and
-fingertips are, measured from the flange; measure them with the sleeves on. The gripper reads
-45.6 mm with the sleeves touching (Teleoperation README), so on the 25 mm tube it should read
-about 70.6 mm.
+fingertips are, measured from the flange; measure them with the sleeves on.
+
+The sleeves hold the tube in a recess, so the gripper reading doesn't tell the tube's width:
+on 2026-12-04 the sleeves shut on nothing at 34.7 mm and stopped on the tube at 36.1 mm, both
+told to close to `GRIP_CLOSE_TO_MM` (30). The script closes that hard, eases off
+`EASE_FOR_PULL_MM` for the pull out of the clips, and squeezes again once the tube is free.
+Its readings are only notes: a run carries on to the box whatever they say.
 
 ## On the arm Pi (mpzy)
 
@@ -356,9 +369,11 @@ Copy `results/` off the Pi, then run `python report.py`.
 - [x] Print the box, [`box/auger_box.stl`](box/auger_box.stl), on the H2D (2026-11-30).
 - [x] Install numpy and OpenCV in mpzy's `~/piper-venv`, and clone the repo there (2026-12-03).
 - [x] Calibrate the camera (2026-12-04, [`calibration-20261203/`](calibration-20261203/)).
-- [ ] Measure the tags' black squares (37, 49, 39), and set `HOLDER_TAG_SIZE_MM` and
-      `BOX_TAG_SIZE_MM`.
+- [x] Measure the tags' black squares (37, 49, 39 are 25 mm; tag 12 is 50 mm), and set
+      `HOLDER_TAG_SIZE_MM` and `BOX_TAG_SIZE_MM` (2026-12-04).
 - [ ] Check `FINGERS_ALONG_REACH_J6_DEG` with `--until above`.
-- [ ] First supervised runs. If straight pulls don't free the auger, add a peel (tip one end up
-      first, as the Digital Twin did).
+- [ ] First supervised runs. Runs 1–4 (2026-12-04, [`session-20261204/`](session-20261204/))
+      gripped the tube but didn't pull it out. Next: the eased pull with J5 at 8 A. If
+      straight pulls still don't free the auger, add a peel (tip one end up first, as the
+      Digital Twin did).
 - [ ] 3 spots × 30 runs, then `report.py`.
