@@ -181,7 +181,10 @@ SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
 # A joint drawing more than this (A, J1..J6), or more than LAG_DEG behind its target, is a
 # snag: the arm stops. From follower.py (teleop) for normal moves; the pull may need more.
 MAX_CURRENT_A = (3.0, 7.0, 6.0, 2.0, 4.5, 1.5)
-PULL_MAX_CURRENT_A = (3.0, 7.0, 6.0, 2.0, 4.5, 2.0)
+# J5 8 A for the pull: runs 3 and 4 (2026-12-04) stopped at 4.6-4.8 A as it began, and 4.5 is
+# only this script's snag check, not the arm's (Chris: override it). The lag check still stops
+# a stall.
+PULL_MAX_CURRENT_A = (3.0, 7.0, 6.0, 2.0, 8.0, 2.0)
 LAG_DEG = 5.0
 
 # READY: the pose the arm waits in between runs (raised off its rest, like teleop's READY).

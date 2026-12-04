@@ -81,6 +81,7 @@ class Eyes:
                       "moving", flush=True)
                 self.camera = V.Camera.nominal()
         self.known_z = {}  # each object's height from its last look with 2+ tags
+        self.found_once = None  # --look-once: (holder, box) from the first run's look
         if len(S.HOLDER_TAGS) == 1:  # one tag can't give the holder's height: settings.py does
             self.known_z["holder"] = S.HOLDER_AXIS_HEIGHT_MM
         if S.BOX_ON_TABLE:  # the box's height is known, so its tags fit only x, y and yaw
@@ -285,11 +286,12 @@ def pick(arm, plan, rec, args, snap=None):
           f"J5 {arm.j5_amps():+.1f} A", flush=True)
     if args.until == "grasp" and snap:
         snap("grasp")
-    if w < arm.shut_mm + S.NOTHING_MM:  # shut: nothing between the sleeves
+    # The gripper's readings are only notes: it carries on to the box whatever they say (Chris,
+    # 2026-12-04: he watches, and grades from what he sees).
+    if w < arm.shut_mm + S.NOTHING_MM:  # shut: nothing between the sleeves?
         rec["closed_on_nothing"] = True
-        rec["why"] = f"the gripper closed on nothing ({w:.1f} mm): no auger where it was seen"
-        return False
-    if w > TUBE_READING + S.GRIP_TOLERANCE_MM:
+        print("  (the reading says it closed on nothing: carrying on anyway)", flush=True)
+    if w > TUBE_READING + S.GRIP_TOLERANCE_MM:  # on something much wider: don't pull it up
         rec["why"] = f"the fingers stopped at {w:.1f} mm, not on the tube ({TUBE_READING:.1f})"
         return False
     rec["closed_on_auger"] = True
@@ -308,9 +310,9 @@ def pick(arm, plan, rec, args, snap=None):
     rec["grip_after_pull_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
     print(f"gripper closed again at {w:.2f} mm", flush=True)
     if w < arm.shut_mm + S.NOTHING_MM:
-        rec["why"] = f"lost the auger while pulling (gripper shut to {w:.1f} mm)"
-        return False
-    rec["grip_closed_mm"] = w  # place() checks for slips against this
+        rec["lost_while_pulling"] = True
+        print("  (the reading says the auger stayed in the clips: carrying on anyway)", flush=True)
+    rec["grip_closed_mm"] = w  # place() notes slips against this
     return True
 
 
@@ -329,9 +331,9 @@ def place(arm, plan, rec):
         if not moved(arm, arm.follow(path, label, speed), rec, label):
             return False
         w = arm.gripper_mm()
-        if not holding(w, rec):
-            rec["why"] = f"dropped the auger during '{label}' (gripper {w:.1f} mm)"
-            return False
+        if not holding(w, rec) and not rec.get("slipped"):
+            rec["slipped"] = f"the reading says it slipped during '{label}' ({w:.1f} mm)"
+            print(f"  ({rec['slipped']}: carrying on anyway)", flush=True)
     rec["grip_before_release_mm"] = arm.gripper_mm()
     arm.gripper_to(TUBE_READING + S.OPEN_FOR_RELEASE_MM)
     rec["released"] = True
@@ -350,8 +352,6 @@ def suggest(rec):
         return "F", rec.get("why", "fault")
     if not rec.get("found"):
         return "D", rec.get("why", "not found")
-    if rec.get("closed_on_nothing"):
-        return "D", rec["why"]
     if not rec.get("picked"):
         return "C", rec.get("why", "not picked up")
     if not rec.get("released"):
@@ -362,8 +362,12 @@ def suggest(rec):
         if abs(x) > (S.BOX_INSIDE_MM[0] - S.AUGER_LENGTH_MM) / 2 + 3 or \
                 abs(y) > (S.BOX_INSIDE_MM[1] - S.AUGER_GEAR_DIAMETER_MM) / 2 + 3:
             return "B", f"the auger's tag says it lies {x:+.0f}, {y:+.0f} mm off the box's middle"
+    doubts = [d for d, k in (("closed on nothing", "closed_on_nothing"),
+                             ("stayed in the clips", "lost_while_pulling"),
+                             ("slipped", "slipped")) if rec.get(k)]
     return "A", "picked up and let go over the box" + (
-        "" if where is None else f", lying {where[0]:+.1f}, {where[1]:+.1f} mm off its middle")
+        "" if where is None else f", lying {where[0]:+.1f}, {where[1]:+.1f} mm off its middle") + (
+        f" (the gripper's reading said: {', '.join(doubts)})" if doubts else "")
 
 
 def ask(prompt, args, default=""):
@@ -425,15 +429,22 @@ def one_run(arm, eyes, n, args, session):
     rec = {"time_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "session": session, "spot": args.spot, "run": n}
     name = f"spot{args.spot}_run{n:02d}"
-    holder, box, det, _ = eyes.look(name + "_before")
-    for _ in range(2 if args.yes else 0):  # someone's arm in the way? look again
-        if holder is not None and box is not None:
-            break
-        print(f"didn't see the {'holder' if holder is None else 'box'} (tags {sorted(det)}): "
-              "looking again in 5 s", flush=True)
-        time.sleep(5)
+    if eyes.found_once:  # --look-once: where the first run saw them
+        holder, box = eyes.found_once
+        det = {}
+    else:
         holder, box, det, _ = eyes.look(name + "_before")
-    rec.update(holder_found=holder, box_found=box, image_before=f"images/{name}_before.jpg")
+        for _ in range(2 if args.yes else 0):  # someone's arm in the way? look again
+            if holder is not None and box is not None:
+                break
+            print(f"didn't see the {'holder' if holder is None else 'box'} (tags {sorted(det)}): "
+                  "looking again in 5 s", flush=True)
+            time.sleep(5)
+            holder, box, det, _ = eyes.look(name + "_before")
+        rec["image_before"] = f"images/{name}_before.jpg"
+        if args.look_once and holder is not None and box is not None:
+            eyes.found_once = holder, box
+    rec.update(holder_found=holder, box_found=box)
     rec["at_ready"] = True  # until the arm moves
     if holder is None:
         rec["why"] = f"the holder's tags weren't seen (saw tags {sorted(det)})"
@@ -458,6 +469,7 @@ def one_run(arm, eyes, n, args, session):
                 rec["at_ready"] = back_up(arm, rec)
     rec["seconds"] = time.time() - t0
     if rec["at_ready"]:  # a still of how it ended (the arm is back at READY)
+        rec["ready_at"] = time.time()  # the reset time counts from here
         _, box_after, det_after, _ = eyes.look(name + "_after")
         rec["image_after"] = f"images/{name}_after.jpg"
         rec["auger_in_box"] = eyes.auger_in_box(det_after, box_after or box)
@@ -520,12 +532,13 @@ def wait_for_word(timeout_s):
     return "q"
 
 
-def between_runs(args):
-    """--yes: wait args.reset_s at READY for the auger to be put back, then while HOLD exists.
-    False if STOP appeared (finish and park)."""
-    print(f"reset: auger back in its holder, box empty, stand clear ({args.reset_s:g} s)",
+def between_runs(args, ready_at):
+    """--yes: wait until args.reset_s after the arm got back to READY (ready_at) for the auger
+    to be put back, then while HOLD exists. False if STOP appeared (finish and park)."""
+    left = max(0.0, ready_at + args.reset_s - time.time())
+    print(f"reset: auger back in its holder, box empty, stand clear ({left:.0f} s more)",
           flush=True)
-    time.sleep(args.reset_s)
+    time.sleep(left)
     said = False
     while os.path.exists(HOLD) and not os.path.exists(STOP):
         if not said:
@@ -587,6 +600,8 @@ def main():
     ap.add_argument("--yes", action="store_true",
                     help="don't ask: take every suggested grade (for --dry-run, tests and "
                          "@claude runs; see REMOTE)")
+    ap.add_argument("--look-once", action="store_true",
+                    help="look for the holder and box only before the first run: they stay put, and each look is a ~15 s still")
     ap.add_argument("--reset-s", type=float, default=0.0,
                     help="with --yes: seconds to wait at READY between runs for the reset")
     ap.add_argument("--dry-run", action="store_true",
@@ -639,7 +654,7 @@ def main():
                 if S.BETWEEN_RUNS == "park":
                     arm.park()
                 if args.yes:
-                    if not between_runs(args):
+                    if not between_runs(args, rec.get("ready_at", time.time())):
                         print("STOP file: finishing", flush=True)
                         break
                 else:
