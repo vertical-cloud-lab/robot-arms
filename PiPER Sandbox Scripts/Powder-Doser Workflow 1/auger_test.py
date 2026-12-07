@@ -17,6 +17,10 @@ Pi steer it instead of the keyboard (see REMOTE below): HOLD pauses before the n
 finishes and parks, and after a stop the arm holds until RECOVER (back up and park) or STOP
 (leave it holding) appears.
 
+Finding the limits (LIMITS.md): every move logs the highest current each joint drew, to
+results/currents.csv, and --pull-current-a / --grip-effort-nm try other limits for the pull
+and another squeeze for a session, without editing settings.py.
+
 One run:
   1. LOOK   a still from mpzy's camera; find the holder and the box by their AprilTags.
   2. PLAN   every pose and path, checked before the arm moves: reach, J1's range, J6's 90 deg
@@ -283,7 +287,7 @@ def pick(arm, plan, rec, args, snap=None):
     # shut (arm.shut_mm, the same close made at READY), on the tube they stop short of that.
     rec["grip_closed_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
     print(f"gripper closed at {w:.2f} mm (shut on nothing: {arm.shut_mm:.2f}), "
-          f"J5 {arm.j5_amps():+.1f} A", flush=True)
+          f"currents {currents_now(arm, 'gripper closed')}", flush=True)
     if args.until == "grasp" and snap:
         snap("grasp")
     # The gripper's readings are only notes: it carries on to the box whatever they say (Chris,
@@ -303,17 +307,27 @@ def pick(arm, plan, rec, args, snap=None):
     # middle (runs 3 and 4: J5 over its limit before the pull moved). So ease off: the sleeves
     # still cage the tube and lift it out of the clips, and squeeze again once it's free.
     w = arm.gripper_to(w + S.EASE_FOR_PULL_MM)
-    print(f"eased to {w:.2f} mm for the pull, J5 {arm.j5_amps():+.1f} A", flush=True)
+    print(f"eased to {w:.2f} mm for the pull, currents {currents_now(arm, 'gripper eased')}",
+          flush=True)
     if not moved(arm, arm.follow(plan.pull, "pull out of the clips", S.PULL_MM_S,
                                  S.PULL_MAX_CURRENT_A), rec, "pulling out of the clips"):
         return False
     rec["grip_after_pull_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
-    print(f"gripper closed again at {w:.2f} mm", flush=True)
+    print(f"gripper closed again at {w:.2f} mm, currents "
+          f"{currents_now(arm, 'gripper closed again')}", flush=True)
     if w < arm.shut_mm + S.NOTHING_MM:
         rec["lost_while_pulling"] = True
         print("  (the reading says the auger stayed in the clips: carrying on anyway)", flush=True)
     rec["grip_closed_mm"] = w  # place() notes slips against this
     return True
+
+
+def currents_now(arm, step):
+    """The six joints' currents now (A, J1-J6), for the log, and kept in arm.moves for
+    results/currents.csv (no limit applies while the arm stands still)."""
+    amps = arm.amps()
+    arm.moves.append((step, [abs(a) for a in amps], None))
+    return f"(A, J1-J6) {A.slashed(amps, '{:+.1f}')}"
 
 
 def holding(w, rec):
@@ -415,6 +429,27 @@ def log(rec, args):
         if new:
             w.writeheader()
         w.writerow(row)
+    log_currents(rec, args)
+
+
+def log_currents(rec, args):
+    """results/currents.csv: one row per move of the run, with the highest current each joint
+    drew during it and the limits it was held to, plus the currents just after the gripper
+    closed, eased and closed again (no limits: the arm stood still). The data for setting the
+    limits (LIMITS.md)."""
+    path = os.path.join(args.results, "currents.csv")
+    new = not os.path.exists(path)
+    with open(path, "a", newline="") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["time_utc", "session", "spot", "run", "step"]
+                       + [f"j{i}_a" for i in range(1, 7)]
+                       + [f"limit_j{i}_a" for i in range(1, 7)] + ["grip_effort_nm"])
+        for step, amps, limits in rec.get("moves", []):
+            w.writerow([rec["time_utc"], rec["session"], rec["spot"], rec["run"], step]
+                       + [f"{a:.2f}" for a in amps]
+                       + ([f"{v:g}" for v in limits] if limits else [""] * 6)
+                       + [f"{S.GRIP_EFFORT_NM:g}"])
 
 
 def next_run_number(args):
@@ -431,6 +466,7 @@ def one_run(arm, eyes, n, args, session):
     t0 = time.time()
     rec = {"time_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "session": session, "spot": args.spot, "run": n}
+    arm.moves.clear()  # this run's moves and their peak currents (results/currents.csv)
     name = f"spot{args.spot}_run{n:02d}"
     if eyes.found_once:  # --look-once: where the first run saw them
         holder, box = eyes.found_once
@@ -471,6 +507,7 @@ def one_run(arm, eyes, n, args, session):
             if not rec.get("at_ready") and not rec.get("fault") and not rec.get("stop_after"):
                 rec["at_ready"] = back_up(arm, rec)
     rec["seconds"] = time.time() - t0
+    rec["moves"] = list(arm.moves)
     if rec["at_ready"]:  # a still of how it ended (the arm is back at READY)
         rec["ready_at"] = time.time()  # the reset time counts from here
         _, box_after, det_after, _ = eyes.look(name + "_after")
@@ -607,6 +644,14 @@ def main():
                     help="look for the holder and box only before the first run: they stay put, and each look is a ~15 s still")
     ap.add_argument("--reset-s", type=float, default=0.0,
                     help="with --yes: seconds to wait at READY between runs for the reset")
+    ap.add_argument("--pull-current-a", metavar="J1,J2,J3,J4,J5,J6",
+                    help="this session's current limits (A) for the pull out of the clips, in "
+                         "place of settings.PULL_MAX_CURRENT_A "
+                         f"({A.slashed(S.PULL_MAX_CURRENT_A, '{:g}')}), e.g. 3,7,6,3,8,2. For "
+                         "finding the thresholds: see LIMITS.md")
+    ap.add_argument("--grip-effort-nm", type=float,
+                    help="this session's gripper effort (piper_sdk's 0-5), in place of "
+                         f"settings.GRIP_EFFORT_NM ({S.GRIP_EFFORT_NM:g})")
     ap.add_argument("--dry-run", action="store_true",
                     help="simulated arm and camera (sim.py): no CAN, no camera")
     ap.add_argument("--results", default=os.path.join(HERE, S.RESULTS_DIR))
@@ -617,6 +662,18 @@ def main():
         args.runs = 1
     if args.spot not in S.SPOTS:
         raise SystemExit(f"--spot must be one of {sorted(S.SPOTS)} (settings.SPOTS)")
+    if args.pull_current_a:  # this session only: settings.py stays as it is
+        try:
+            limits = tuple(float(v) for v in args.pull_current_a.split(","))
+        except ValueError:
+            limits = ()
+        if len(limits) != 6 or not all(0 < v <= 10 for v in limits):
+            raise SystemExit("--pull-current-a takes six values in (0, 10] A, J1 to J6")
+        S.PULL_MAX_CURRENT_A = limits
+    if args.grip_effort_nm is not None:
+        if not 0 < args.grip_effort_nm <= 5:
+            raise SystemExit("--grip-effort-nm must be in (0, 5], piper_sdk's range")
+        S.GRIP_EFFORT_NM = args.grip_effort_nm
     os.makedirs(args.results, exist_ok=True)
 
     sim = None
@@ -640,6 +697,9 @@ def main():
     session = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%SZ")
     first = next_run_number(args)
     print(f"session {session}: spot {args.spot}, runs {first} to {first + args.runs - 1}")
+    print(f"limits: current (A, J1-J6) {A.slashed(S.MAX_CURRENT_A, '{:g}')}, for the pull "
+          f"{A.slashed(S.PULL_MAX_CURRENT_A, '{:g}')}; lag {S.LAG_DEG:g} deg; gripper effort "
+          f"{S.GRIP_EFFORT_NM:g}", flush=True)
     if ask("The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? "
            "Enter = go, q = quit: ", args).lower().startswith("q"):
         return 0

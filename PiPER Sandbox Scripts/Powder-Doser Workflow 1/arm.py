@@ -10,7 +10,9 @@ code teleop's follower.py uses), so the arm starts and parks exactly as it does 
 - go() / follow(): every move is streamed at 50 Hz with a smooth start and stop, capped by the
   arm's own speed limit, and stops on a snag: a joint drawing more current than its limit, or
   falling more than settings.LAG_DEG behind. A snag returns ("stuck", why) and the arm holds
-  where it is; a fault (E-stop, power cut, no feedback) returns ("fault", why).
+  where it is; a fault (E-stop, power cut, no feedback) returns ("fault", why). Each move
+  prints the highest current every joint drew and adds it to arm.moves, so every run shows
+  how close each joint came to its limit (LIMITS.md).
 """
 import math
 import os
@@ -32,6 +34,11 @@ class ArmError(Exception):
     """Something stopped the arm; the message says what and where it was left."""
 
 
+def slashed(values, fmt="{:.1f}"):
+    """Six numbers (J1..J6) as '0.2/1.5/...' for the log."""
+    return "/".join(fmt.format(v) for v in values)
+
+
 class Arm:
     def __init__(self, piper):
         self.piper = piper
@@ -45,6 +52,7 @@ class Arm:
         self.ready = None     # the READY pose
         self.widened = False  # J2/J3 firmware limits widened for the landing
         self.enabled = False
+        self.moves = []       # (label, peak A of J1..J6, limits A) per follow(); one_run() clears it
 
     # ---------------------------------------------------------------- reading the arm
     def joints(self):
@@ -53,9 +61,10 @@ class Arm:
     def gripper_mm(self):
         return self.piper.GetArmGripperMsgs().gripper_state.grippers_angle / 1000
 
-    def j5_amps(self):
-        """J5's current (A): the wrist strains when something pushes the fingers sideways."""
-        return UD.currents_a(self.piper)[4]
+    def amps(self):
+        """The six joints' motor currents (A), J1..J6. The wrist (J4, J5) strains first when
+        something pushes on the fingers."""
+        return UD.currents_a(self.piper)
 
     def check(self):
         fault = UD.arm_fault(self.piper)
@@ -169,47 +178,56 @@ class Arm:
         """A joint-space move (all joints start and stop together) to goal."""
         return self.follow([self.joints(), list(goal)], label)
 
-    def follow(self, path, label, mm_s=S.MOVE_MM_S, currents=S.MAX_CURRENT_A):
+    def follow(self, path, label, mm_s=S.MOVE_MM_S, currents=None):
         """Stream the arm along path (a list of joint angles, a few mm apart) with a smooth
         start and stop. The time it takes comes from the TCP's path length at mm_s and the
-        joints' travel at settings.JOINT_DEG_S, whichever is slower. Returns None once there,
+        joints' travel at settings.JOINT_DEG_S, whichever is slower. currents: each joint's
+        limit (A, J1..J6), settings.MAX_CURRENT_A unless given. Returns None once there,
         else ("stuck", why) or ("fault", why); after a snag the arm holds where it is."""
+        currents = S.MAX_CURRENT_A if currents is None else currents
         n = len(path) - 1
         length = sum(math.dist(K.tcp(a), K.tcp(b)) for a, b in zip(path, path[1:]))
         travel = max(sum(abs(b[j] - a[j]) for a, b in zip(path, path[1:])) for j in range(6))
         mean_s = max(length / mm_s, travel / S.JOINT_DEG_S, 0.3)
         duration = math.pi / 2 * mean_s  # the raised cosine peaks at pi/2 x the mean speed
         print(f"{label}: {length:.0f} mm, {duration:.1f} s", flush=True)
+        peak = [0.0] * 6  # the highest current each joint drew during this move (A)
         t0 = time.time()
-        while True:
-            t = time.time() - t0
-            s = 0.5 - 0.5 * math.cos(math.pi * min(t / duration, 1.0))
-            i = min(int(s * n), n - 1)
-            f = s * n - i
-            target = [a + f * (b - a) for a, b in zip(path[i], path[i + 1])]
-            UD.send(self.piper, target, S.SPEED_PERCENT)
-            time.sleep(PERIOD_S)
-            fault = UD.arm_fault(self.piper)
-            if fault:
-                return "fault", fault
-            q = self.joints()
-            amps = UD.currents_a(self.piper)
-            over = [j for j in range(6) if abs(amps[j]) > currents[j]]
-            lag = [abs(a - b) for a, b in zip(q, UD.last_target[0])]
-            worst = max(range(6), key=lambda j: lag[j])
-            why = None
-            if over:
-                why = "; ".join(f"J{j + 1} drew {amps[j]:.1f} A (limit {currents[j]:g})"
-                                for j in over)
-            elif lag[worst] > S.LAG_DEG:
-                why = f"J{worst + 1} is {lag[worst]:.1f} deg behind its target"
-            if why:
-                self.hold()
-                return "stuck", f"{label}: {why}, at {UD.fmt(q)}"
-            if t >= duration and max(abs(a - b) for a, b in zip(q, path[-1])) <= 1.0:
-                return None
-            if t > duration + 3.0:
-                return "stuck", f"{label}: not within 1 deg of the end 3 s after: {UD.fmt(q)}"
+        try:
+            while True:
+                t = time.time() - t0
+                s = 0.5 - 0.5 * math.cos(math.pi * min(t / duration, 1.0))
+                i = min(int(s * n), n - 1)
+                f = s * n - i
+                target = [a + f * (b - a) for a, b in zip(path[i], path[i + 1])]
+                UD.send(self.piper, target, S.SPEED_PERCENT)
+                time.sleep(PERIOD_S)
+                fault = UD.arm_fault(self.piper)
+                if fault:
+                    return "fault", fault
+                q = self.joints()
+                amps = UD.currents_a(self.piper)
+                peak = [max(p, abs(a)) for p, a in zip(peak, amps)]
+                over = [j for j in range(6) if abs(amps[j]) > currents[j]]
+                lag = [abs(a - b) for a, b in zip(q, UD.last_target[0])]
+                worst = max(range(6), key=lambda j: lag[j])
+                why = None
+                if over:
+                    why = "; ".join(f"J{j + 1} drew {amps[j]:.1f} A (limit {currents[j]:g})"
+                                    for j in over)
+                elif lag[worst] > S.LAG_DEG:
+                    why = f"J{worst + 1} is {lag[worst]:.1f} deg behind its target"
+                if why:
+                    self.hold()
+                    return "stuck", f"{label}: {why}, at {UD.fmt(q)}"
+                if t >= duration and max(abs(a - b) for a, b in zip(q, path[-1])) <= 1.0:
+                    return None
+                if t > duration + 3.0:
+                    return "stuck", f"{label}: not within 1 deg of the end 3 s after: {UD.fmt(q)}"
+        finally:  # however the move ended: how close each joint came to its limit
+            print(f"  peak current (A, J1-J6) {slashed(peak)}, limits {slashed(currents, '{:g}')}",
+                  flush=True)
+            self.moves.append((label, peak, list(currents)))
 
     # ---------------------------------------------------------------- the gripper
     def gripper_on(self):
@@ -219,10 +237,12 @@ class Arm:
             self.piper.GripperCtrl(round(hold * 1000), round(S.GRIP_EFFORT_NM * 1000), 0x01, 0)
             time.sleep(0.05)
 
-    def gripper_to(self, reading_mm, effort_nm=S.GRIP_EFFORT_NM, timeout_s=4.0):
+    def gripper_to(self, reading_mm, effort_nm=None, timeout_s=4.0):
         """Move the gripper's target to reading_mm at settings.GRIPPER_MM_S (its own position
         control slams shut far faster), then wait until it stops: at the target, or on
-        whatever is between the fingers. Returns the reading it stopped at."""
+        whatever is between the fingers. It squeezes with effort_nm (settings.GRIP_EFFORT_NM
+        unless given). Returns the reading it stopped at."""
+        effort_nm = S.GRIP_EFFORT_NM if effort_nm is None else effort_nm
         reading_mm = min(max(reading_mm, 0.0), S.GRIPPER_MAX_READING_MM)
         start = self.gripper_mm()
         ramp_s = abs(reading_mm - start) / S.GRIPPER_MM_S

@@ -185,6 +185,27 @@ def test_recover_from_a_stop_down_at_the_auger():
             os.remove(T.RECOVER)
 
 
+def test_currents_logged_and_limits_set_from_the_command_line():
+    """Every move's peak currents go to currents.csv with the limits in force; --pull-current-a
+    and --grip-effort-nm change the pull's limits and the squeeze for the session only."""
+    p, rows, d = session("--spot", "1", "--pull-current-a", "3,7,6,3.5,8,2",
+                         "--grip-effort-nm", "1.5")
+    assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
+    assert [r["grade"] for r in rows] == ["A"], [(r["grade"], r["why"]) for r in rows]
+    assert "for the pull 3/7/6/3.5/8/2" in p.stdout and "gripper effort 1.5" in p.stdout
+    with open(os.path.join(d, "currents.csv"), newline="") as f:
+        steps = {r["step"]: r for r in csv.DictReader(f)}
+    pull = steps["pull out of the clips"]
+    assert [pull[f"limit_j{i}_a"] for i in range(1, 7)] == ["3", "7", "6", "3.5", "8", "2"]
+    assert steps["lift"]["limit_j5_a"] == f"{S.MAX_CURRENT_A[4]:g}"  # other moves: settings.py
+    assert steps["gripper closed"]["limit_j1_a"] == "" and pull["grip_effort_nm"] == "1.5"
+    assert all(0 <= float(pull[f"j{i}_a"]) < 10 for i in range(1, 7))
+    assert "peak current (A, J1-J6)" in p.stdout
+    bad = subprocess.run([sys.executable, os.path.join(WF, "auger_test.py"), "--dry-run",
+                          "--pull-current-a", "3,7,6"], capture_output=True, text=True)
+    assert bad.returncode != 0 and "six values" in bad.stderr, bad.stdout + bad.stderr
+
+
 def test_no_auger_is_D_stuck_is_C_no_box_is_F():
     for extra, want in ((("--sim", "missing"), "D"), (("--sim", "stuck"), "C"),
                         (("--sim", "nobox"), "F")):

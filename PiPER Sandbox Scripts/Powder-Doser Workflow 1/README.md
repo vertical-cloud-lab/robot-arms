@@ -17,6 +17,10 @@ box spots measure how repeatable and accurate that is
   - `--look-once` saves a still per run.
 - **The full account,** with Chris's notes and what the J5 limit is:
   [`session-20261204/`](session-20261204/).
+- **Every limit on the arm,** what each one does and how to find the right values:
+  [`LIMITS.md`](LIMITS.md) (2026-12-07). In the teleop try that freed the auger, J4 drew up to
+  4.1 A and J5 up to 7.3 A. J4's limit for the pull is still 2 A, so J4 will probably stop the
+  next pull: `--pull-current-a` raises it for a session.
 - **Calibration.** `calibrate.py`'s card plus the tags flat on the table, refit together
   ([`refit_lens.py`](refit_lens.py)): 1.29 px RMS at the card, 1.44 px at the table tags.
   See [`calibration-20261203/`](calibration-20261203/) and `calibration.json`'s `refit`.
@@ -71,6 +75,7 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 |---|---|
 | [`settings.py`](settings.py) | **Every number**: the auger, the tag IDs and where they sit, the gripper, J1's range, J6's window, the keep-out boxes, speeds, current limits, the camera. Edit this, not the scripts. |
 | [`auger_test.py`](auger_test.py) | **The test.** Look, plan, pick, place, grade and log, for `--runs` runs at one `--spot`. Read-only without `--go`. |
+| [`LIMITS.md`](LIMITS.md) | **Every limit on the arm**: current, lag, joint ranges, the gripper, the arm's own protections. What stopped runs 1–4, what teleop drew, and how to find thresholds that let the pull work. |
 | [`calibrate.py`](calibrate.py) | Measures where the camera is relative to the arm, and its lens. Writes `calibration.json`. Step by step: [`CALIBRATION.md`](CALIBRATION.md). |
 | [`refit_lens.py`](refit_lens.py) | Refits the camera from `calibrate.py`'s card sightings plus tags lying flat on the table (how `calibration.json`'s 2026-12-04 `refit` was made). |
 | [`find_auger.py`](find_auger.py) | Fits the auger's outline in a still and says where the holder's tag sits relative to it (`HOLDER_TAGS`). |
@@ -82,7 +87,7 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 | [`vision.py`](vision.py) | Takes stills (borrowing the camera from mpzy's livestream), detects tags, and finds the holder and the box from them. |
 | [`arm.py`](arm.py) | Rises from the rest and parks the arm the way teleop does, using `Up_and_Down.py`. Streams the planned paths with snag checks, and opens and closes the gripper. |
 | [`sim.py`](sim.py) | The simulated cell for `--dry-run` and the tests: an auger the gripper can hold, and a camera that renders the tags. |
-| [`tests/test_workflow.py`](tests/test_workflow.py) | IK, the J6 window, the keep-out boxes, tag location (including tags stuck on turned), calibration, and recovering from a stop, and whole sessions: A twice in a row, D with no auger, C stuck in the clips, F with no box. |
+| [`tests/test_workflow.py`](tests/test_workflow.py) | IK, the J6 window, the keep-out boxes, tag location (including tags stuck on turned), calibration, and recovering from a stop, and whole sessions: A twice in a row, D with no auger, C stuck in the clips, F with no box, and the current log with limits set from the command line. |
 
 The scripts import `Up_and_Down.py` and `fake_piper.py` from [`../Arm Control/`](../Arm%20Control/),
 unchanged. Nothing in `Arm Control/` or `CAD/` was changed.
@@ -320,6 +325,10 @@ $P $A run -- $P auger_test.py --spot 3 --runs 30 --go
 - the before and after stills: 1600 px copies with the tags outlined, in `results/images/`,
   which git ignores.
 
+`results/currents.csv` has one row per move of each run, with the highest current each joint
+drew and the limits it was held to. It also has the currents just after the gripper closed,
+eased and closed again. These are the numbers for setting the limits ([`LIMITS.md`](LIMITS.md)).
+
 Copy `results/` off the Pi, then run `python report.py`.
 
 - **Per spot:** the count of each grade; the success rates with 95% intervals (A, A+B and
@@ -375,7 +384,7 @@ Copy `results/` off the Pi, then run `python report.py`.
       `HOLDER_TAG_SIZE_MM` and `BOX_TAG_SIZE_MM` (2026-12-04).
 - [ ] Check `FINGERS_ALONG_REACH_J6_DEG` with `--until above`.
 - [ ] First supervised runs. Runs 1–4 (2026-12-04, [`session-20261204/`](session-20261204/))
-      gripped the tube but didn't pull it out. Next: the eased pull with J5 at 8 A. If
-      straight pulls still don't free the auger, add a peel (tip one end up first, as the
-      Digital Twin did).
+      gripped the tube but didn't pull it out. Next: the eased pull with J5 at 8 A, raising
+      J4's limit for the pull a step at a time ([`LIMITS.md`](LIMITS.md)). If straight pulls
+      still don't free the auger, add a peel (tip one end up first, as the Digital Twin did).
 - [ ] 3 spots × 30 runs, then `report.py`.
