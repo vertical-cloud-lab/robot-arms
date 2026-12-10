@@ -198,6 +198,16 @@ class SimPiper(FakePiper):
         self.check_slip()
         super().JointCtrl(*mdeg)
 
+    def _currents(self):
+        """fake_piper's currents, except that J5 keeps holding the gripper up (-1.8 A) while the
+        arm is up off its rest. fake_piper counts the gripper as resting whenever J5 is past its
+        rest angle, which it is at the grasp, and the step from -1.8 to -0.1 A would look like a
+        spike to the spike check."""
+        amps = super()._currents()
+        if self.enabled and self.q[1] > 5.0:
+            amps[4] = -1.8
+        return amps
+
     def GetArmGripperMsgs(self):
         self.check_slip()
         return super().GetArmGripperMsgs()

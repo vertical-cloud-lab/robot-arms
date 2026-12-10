@@ -185,7 +185,11 @@ SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
 # jumping by more than SPIKE_A (A, J1..J6) within about SPIKE_WINDOW_S. The moves are smooth,
 # so a joint's current only changes slowly unless something pushes on the arm. The pull out of
 # the clips is the one move where contact is expected, so it has no spike check.
-SPIKE_A = (1.5, 2.0, 2.0, 1.5, 2.0, 1.5)
+# On the real arm (2026-12-10: a free-moves test, then run 5, which put the auger in the box), no
+# joint's current jumped more than 0.37 A in any move but the pull, so 1 A leaves a margin of
+# almost 3. The pull itself, real contact at 8 mm/s, jumped J5 by 1.02 A; the other moves go at
+# 20-50 mm/s, so running into something on them should jump a joint faster than that.
+SPIKE_A = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
 SPIKE_WINDOW_S = 0.5             # compare with the currents over this long before ...
 SPIKE_SAMPLES = 3                # ... the last 3 readings (60 ms), so one odd reading doesn't count
 # A STALL on any move, the pull included: a joint more than this behind its target, because

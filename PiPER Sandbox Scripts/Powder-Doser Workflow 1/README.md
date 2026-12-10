@@ -5,25 +5,23 @@ holder's clips and puts it in a box, then grades the run A–F. Thirty runs at e
 box spots measure how repeatable and accurate that is
 ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)).
 
-**Status (2026-12-04): first pick attempts; the auger hasn't come out of the clips yet.**
-- **Runs 1–4 were all C:** found and gripped, not picked up.
-  - **Runs 1 and 2:** the script misjudged the gripper's reading.
-  - **Runs 3 and 4:** the pull stopped as soon as it began, on the script's own J5 current
-    check. The hard squeeze on the clamped tube was straining the wrist.
-- **Since then** (simulated, not yet on the arm):
-  - the gripper eases off for the pull and squeezes again after;
-  - runs go all the way to the box whatever the gripper reads;
-  - `--look-once` saves a still per run;
-  - **since 2026-12-10, no current limits from the script** (below).
-- **The full account,** with Chris's notes and what the J5 limit is:
-  [`session-20261204/`](session-20261204/).
-- **Every limit on the arm,** what each one does and how to tune it: [`LIMITS.md`](LIMITS.md).
-  Since 2026-12-10 the script sets no current limit of its own: how hard a joint pushes is up
-  to the arm (its drivers, and its collision protection at level 1). The script stops a move
-  only on a **spike** (a joint's current jumping by more than `SPIKE_A` where nothing should
-  touch the arm) or a **stall** (a joint 5° behind). The pull out of the clips expects contact,
-  so it has no spike check. In the teleop try that freed the auger, J4 drew up to 4.1 A and J5
-  up to 7.3 A, which the old fixed limits (J4 2 A) would have stopped.
+**Status (2026-12-10): the first auger in the box.** Run 5 picked the auger out of the clips
+and put it in the box: grade A, 71 s ([`session-20261210/`](session-20261210/README.md)).
+- **What changed for it:** the script sets no current limit of its own any more. How hard a
+  joint pushes is up to the arm (its drivers, and its collision protection, at level 1 on every
+  joint). The script stops a move only on:
+  - a **spike** where nothing should touch the arm: a joint's current jumping by more than
+    `SPIKE_A` (1 A) within half a second. The pull out of the clips expects contact, so it has
+    none;
+  - a **stall:** a joint 5° behind its target.
+- **Measured on the real arm:** outside the pull, no joint's current jumped more than 0.37 A.
+  The pull drew up to 5.0 A on J5 and 2.0 A on J4, which the old fixed limits (J5 4.5 A, J4 2 A)
+  would have stopped. Every limit, and how to tune the spike check: [`LIMITS.md`](LIMITS.md).
+- **Runs 1–4 (2026-12-04) were all C:** found and gripped, not picked up. Runs 1 and 2 misread
+  the gripper; runs 3 and 4 stopped on the old J5 limit
+  ([`session-20261204/`](session-20261204/)).
+- **Every run** now writes each joint's currents to `results/traces/`, and
+  [`plot_trace.py`](plot_trace.py) plots them.
 - **Calibration.** `calibrate.py`'s card plus the tags flat on the table, refit together
   ([`refit_lens.py`](refit_lens.py)): 1.29 px RMS at the card, 1.44 px at the table tags.
   See [`calibration-20261203/`](calibration-20261203/) and `calibration.json`'s `refit`.
@@ -395,9 +393,8 @@ Copy `results/` off the Pi, then run `python report.py`.
 - [x] Measure the tags' black squares (37, 49, 39 are 25 mm; tag 12 is 50 mm), and set
       `HOLDER_TAG_SIZE_MM` and `BOX_TAG_SIZE_MM` (2026-12-04).
 - [ ] Check `FINGERS_ALONG_REACH_J6_DEG` with `--until above`.
-- [ ] First supervised runs. Runs 1–4 (2026-12-04, [`session-20261204/`](session-20261204/))
-      gripped the tube but didn't pull it out. Next: the eased pull with no current limit
-      from the script, only the spike and stall checks ([`LIMITS.md`](LIMITS.md)). If straight
-      pulls still don't free the auger, add a peel (tip one end up first, as the Digital Twin
-      did).
+- [x] First supervised runs. Runs 1–4 (2026-12-04, [`session-20261204/`](session-20261204/))
+      gripped the tube but didn't pull it out. Run 5 (2026-12-10,
+      [`session-20261210/`](session-20261210/README.md)), with no current limit from the
+      script, only the spike and stall checks, put the auger in the box: A.
 - [ ] 3 spots × 30 runs, then `report.py`.

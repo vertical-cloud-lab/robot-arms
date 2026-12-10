@@ -3,7 +3,7 @@
 where each joint's current may go before the check stops the arm (LIMITS.md).
 
     python plot_trace.py results/traces/spot1_run05.csv            # writes ..._run05.png
-    python plot_trace.py TRACE.csv --spike-a 1.5,2,2,1.5,2,1.5 --out trace.png
+    python plot_trace.py TRACE.csv --spike-a 0.5,0.5,0.5,0.5,0.5,0.5 --out tighter.png
 
 One panel per joint, on a shared time axis that leaves out the pauses between moves (the
 gripper closing, the stills). The band is the middle of the half second before each reading,

@@ -1,0 +1,2 @@
+time_utc,session,spot,run,grade,suggested,why,note,holder_x,holder_y,holder_z,holder_yaw,holder_fit_px,box_x,box_y,box_z,box_yaw,box_fit_px,grip_closed_mm,grip_after_pull_mm,grip_before_release_mm,auger_in_box_x,auger_in_box_y,auger_in_box_yaw,seconds,image_before,image_after
+2026-12-10T21:21:27Z,20261210-212118Z,1,5,A,A,picked up and let go over the box,,301.41,177.40,48.00,267.80,2.22,165.91,274.41,2.00,88.44,2.14,36.10,36.10,36.10,,,,71.26,images/spot1_run05_before.jpg,images/spot1_run05_after.jpg
