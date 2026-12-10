@@ -1,0 +1,236 @@
+<!doctype html>
+<!--
+  The robot-arm poster in the #betterposter layout (vertical-cloud-lab/robot-arms#98, PR #102):
+  the lab's better-poster deck (54 x 36 in, plum billboard column, 2 x 2 panels, people strip),
+  as powder-doser PR 227 settled it. Sizes are in inches (layout) and points (type), so a number
+  here is the size it prints at. Build with `python build.py` (README.md). Where every word,
+  number and picture comes from: SOURCES.md (the poster itself carries no references).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A $3k robot arm, programmed by AI and guided by cameras, can take over repetitive lab tasks</title>
+<style>
+@page { size: 54in 36in; margin: 0; }
+/* PosterSans is Lato 2.015, renamed as its licence asks (../fonts/OFL-PosterSans.txt), the same
+   files as powder-doser's poster. Static fonts, so Chrome embeds them as TrueType. */
+@font-face { font-family: "PosterSans"; font-weight: 400; src: url("../fonts/PosterSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "PosterSans"; font-weight: 400; font-style: italic; src: url("../fonts/PosterSans-Italic.woff2") format("woff2"); }
+@font-face { font-family: "PosterSans"; font-weight: 700; src: url("../fonts/PosterSans-Bold.woff2") format("woff2"); }
+@font-face { font-family: "PosterSans"; font-weight: 900; src: url("../fonts/PosterSans-Black.woff2") format("woff2"); }
+:root {
+  --plum: #31092d;
+  --yellow: #fbe2a3;         /* the billboard's twist, and our arm wherever it appears */
+  --grey: #808080;           /* the third line of each heading */
+  --line: #666666;           /* leader lines */
+  --claude: #d9653b;         /* frames what the agent sent back */
+  --ok: #257ddf; --fail: #f37230;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 54in; height: 36in; }
+.poster-page { position: relative; width: 54in; height: 36in; overflow: hidden; background: #fff; color: #000;
+               font-family: "PosterSans", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.poster-page > * { position: absolute; margin: 0; }
+p, h1, figure { margin: 0; }
+img { display: block; }
+
+/* ---------- plum column: the billboard and the cost pictograph ---------- */
+.plum { left: 0; top: 0; width: 20.37in; height: 36in; background: var(--plum); }
+.bill { font-size: 125pt; line-height: 1.13; font-weight: 400; color: #fff; }
+.bill strong { font-weight: 900; }
+.bill .tw { color: var(--yellow); }
+.bill .nw { white-space: nowrap; }
+.cost { color: #fff; }
+.cost .what { font-size: 44pt; line-height: 1.2; font-weight: 700; }
+.cost .row { margin-top: 0.55in; }
+.cost .row + .row { margin-top: 0.9in; }
+.cost .lbl { font-size: 40pt; line-height: 1.2; }
+.cost .lbl b { font-weight: 900; }
+.cost .units { margin-top: 0.22in; display: grid; grid-template-columns: repeat(20, 0.68in); gap: 0.15in; }
+.cost .units i { display: block; width: 0.68in; height: 0.68in; border-radius: 0.08in; background: rgba(255,255,255,0.42); }
+.cost .units.ours i { background: var(--yellow); }
+.cost .units.ours i.part { width: 0.102in; }   /* the last $150 of $3,150 */
+.cost .price { margin-top: 0.2in; font-size: 60pt; line-height: 1.1; font-weight: 900; }
+.cost .ours-price { color: var(--yellow); }
+.cost .key { margin-top: 0.6in; font-size: 30pt; line-height: 1.2; display: flex; align-items: center; gap: 0.2in; }
+.cost .key i { display: inline-block; width: 0.68in; height: 0.68in; border-radius: 0.08in; background: rgba(255,255,255,0.42); }
+
+/* ---------- cards and headings ---------- */
+.card { background: #fff; box-shadow: 0.0884in 0.0884in 0.7917in rgba(0,0,0,0.10); }
+.hd { font-size: 48pt; line-height: 1.33; white-space: nowrap; }
+.hd b { font-weight: 700; }
+.q { color: var(--grey); }
+
+/* ---------- top left: self-driving labs and what their arms cost ---------- */
+.mosaic { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 0.22in; }
+.tile { position: relative; overflow: hidden; border-radius: 0.12in; background: #eee; }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.tile .tag { position: absolute; left: 0.14in; top: 0.14in; background: #fff; border-radius: 0.1in;
+             padding: 0.04in 0.16in 0.06in; font-size: 44pt; line-height: 1.1; font-weight: 900; }
+.tile .who { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92);
+             padding: 0.06in 0.14in 0.1in; font-size: 30pt; line-height: 1.12; }
+.tile .who b { font-weight: 700; }
+.tile.ours { outline: 0.12in solid var(--yellow); outline-offset: -0.12in; }
+.tile.ours .tag { background: var(--yellow); }
+.credit { font-size: 22pt; line-height: 1.25; color: #333; }
+
+/* ---------- top right: the cell, its twin and its cameras ---------- */
+.shot { overflow: hidden; border-radius: 0.1in; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot .label { position: absolute; left: 0; top: 0; background: rgba(0,0,0,0.72); color: #fff;
+               padding: 0.06in 0.18in 0.1in; border-bottom-right-radius: 0.1in; font-size: 32pt; line-height: 1.15; font-weight: 700; }
+.feed { overflow: hidden; border-radius: 0.1in; border: 0.05in solid #222; }
+.feed img { width: 100%; height: 100%; object-fit: cover; }
+.cam { font-size: 40pt; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.cam span { display: block; font-size: 30pt; font-weight: 400; }
+.live { text-align: left; }
+.live .cam { white-space: normal; }
+
+/* ---------- bottom left: prompts in plain words, and what the arm did ---------- */
+.prompt { background: #f4f4f4; border-radius: 0.28in; padding: 0.2in 0.3in 0.24in; }
+.prompt .who { font-size: 30pt; font-weight: 700; line-height: 1.1; margin-bottom: 0.12in; }
+.prompt .who span { font-weight: 400; color: #555; }
+.prompt p { font-size: 32pt; line-height: 1.26; }
+.prompt mark { background: #fff1a8; color: inherit; padding: 0 0.04in; }
+.out { border-radius: 0.14in; overflow: hidden; border: 0.06in solid var(--claude); background: #fff; }
+.out img { width: 100%; height: 100%; object-fit: cover; }
+.out figcaption { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92); font-size: 30pt;
+                  white-space: nowrap; font-weight: 700; line-height: 1.2; padding: 0.05in 0.14in 0.08in; }
+
+/* ---------- bottom right: how often it works ---------- */
+.trial { font-size: 32pt; line-height: 1.2; }
+.trial b { font-weight: 700; }
+.squares { display: flex; gap: 0.09in; }
+.sq { width: 0.56in; height: 0.56in; border-radius: 0.08in; flex: none; }
+.sq.ok { background: var(--ok); }
+.sq.fail { border: 0.06in solid var(--fail); background: #fff; position: relative; }
+.sq.fail::before, .sq.fail::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.4in; height: 0.05in;
+                                    background: var(--fail); transform: translate(-50%, -50%) rotate(45deg); }
+.sq.fail::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.sq.half { background: linear-gradient(90deg, var(--ok) 50%, #fff 50%); border: 0.06in solid var(--ok); }
+.ladder .lead { font-size: 32pt; line-height: 1.25; }
+.ladder .rung { display: grid; grid-template-columns: 1.85in 1fr; align-items: center; column-gap: 0.2in; margin-top: 0.3in; }
+.ladder .p { font-size: 36pt; font-weight: 700; text-align: right; line-height: 1; }
+.ladder .bar { height: 0.62in; background: #e3e3e3; border-radius: 0.06in; position: relative; }
+.ladder .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); border-radius: 0.06in; }
+.ladder .bar span { position: absolute; top: 50%; transform: translateY(-50%); font-size: 32pt; font-weight: 700; line-height: 1; white-space: nowrap; }
+.ladder .target .p { color: var(--plum); }
+.ladder .target .bar { outline: 0.06in solid var(--yellow); outline-offset: 0.05in; }
+
+/* ---------- footer: people, the QR code, logos ---------- */
+.qr { background: #fff; }
+.qr img { width: 100%; height: 100%; }
+.url { font-size: 30pt; line-height: 1.2; }
+.url b { font-weight: 700; }
+.head { border-radius: 0.12in; object-fit: cover; }
+.initials { border-radius: 0.12in; background: #ece6eb; color: var(--plum); display: grid; place-items: center;
+            font-size: 60pt; font-weight: 900; }
+.name { font-size: 32pt; line-height: 1.12; text-align: center; white-space: nowrap; }
+.name b { font-weight: 700; }
+.affil { font-size: 30pt; line-height: 1.2; text-align: center; white-space: nowrap; }
+.logo { object-fit: contain; }
+</style>
+</head>
+<body>
+<main class="poster-page">
+
+<!-- ===================== PLUM COLUMN ===================== -->
+<div class="plum"></div>
+<h1 class="bill" style="left:1.42in;top:6.3in;width:18.4in">A <strong class="nw">$3k robot arm</strong>, programmed by&nbsp;AI and guided by&nbsp;cameras, can&nbsp;take&nbsp;over <strong class="tw nw">repetitive lab tasks</strong></h1>
+
+<!-- Each square is $1,000. UR5e list price and PiPER quote: SOURCES.md -->
+<div class="cost" style="left:1.42in;top:18.2in;width:17.6in">
+  <p class="what">What one robot arm costs</p>
+  <div class="row">
+    <p class="lbl">A <b>UR5e</b>, the arm many self-driving labs use</p>
+    <div class="units"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="price">≈ $50,000</p>
+  </div>
+  <div class="row">
+    <p class="lbl">Our <b>AgileX PiPER</b></p>
+    <div class="units ours"><i></i><i></i><i></i><i class="part"></i></div>
+    <p class="price ours-price">$3,150</p>
+  </div>
+  <p class="key"><i></i> = $1,000</p>
+</div>
+
+<!-- ===================== TOP CARD: TWO PANELS ===================== -->
+<div class="card" style="left:22.75in;top:1.5in;width:28.72in;height:15.0in"></div>
+
+<!-- top left: the problem -->
+<div class="hd" style="left:23.14in;top:1.95in;width:11.7in"><span>Self-driving labs move samples with</span><br><b>robot arms that cost $30k to $100k+</b><br><span class="q">so few labs can afford one</span></div>
+<div class="mosaic" style="left:23.14in;top:5.05in;width:11.7in;height:10.2in">
+  <!-- MOSAIC_TILES -->
+</div>
+<p class="credit" style="left:23.14in;top:15.42in;width:11.7in"><!-- MOSAIC_CREDIT --></p>
+
+<!-- top right: our cell -->
+<div class="hd" style="left:35.45in;top:1.95in;width:15.75in"><span>We built a work cell around a $3k arm</span><br><b>with three cameras and a digital twin</b><br><span class="q">so new moves can be tried in simulation</span></div>
+<figure class="shot" style="left:35.45in;top:5.05in;width:7.675in;height:4.935in"><img src="images/cell-real.jpg" alt="The real work cell seen by the front camera: the PiPER arm parked at the back, a 3D printer at the left, the auger clamp and tray on the table"><span class="label">Real, front camera</span></figure>
+<figure class="shot" style="left:43.525in;top:5.05in;width:7.675in;height:4.935in"><img src="images/cell-twin.jpg" alt="The same cell in the MuJoCo digital twin, rendered from the front camera's pose"><span class="label">Digital twin, same view</span></figure>
+<!-- camera feeds, joined to their cameras by lines (overlay below) -->
+<figure class="feed" style="left:35.45in;top:11.0in;width:5.0in;height:3.75in"><img src="../images/wrist-camera.jpg" alt="What the wrist camera sees: the part rack in front of the gripper" style="object-view-box: inset(9.14% 15.9% 0% 15.78%)"></figure>
+<p class="cam" style="left:35.45in;top:14.85in;width:5.0in">Wrist cameras<span>two, on the gripper</span></p>
+<figure class="feed" style="left:41.05in;top:11.0in;width:5.0in;height:3.75in"><img src="../images/back-right-camera.jpg" alt="What the back camera sees: the arm and printer from the back right" style="object-view-box: inset(9.33% 0% 0.98% 32.65%)"></figure>
+<p class="cam" style="left:41.05in;top:14.85in;width:5.0in">Back camera<span>on the right-hand post</span></p>
+<div class="live" style="left:46.65in;top:11.0in;width:4.55in">
+  <img class="qr" src="figures/qr-livestream.svg" alt="QR code: the front camera's live stream playlist on YouTube" style="width:2.75in;height:2.75in">
+  <p class="cam" style="margin-top:0.12in">Scan to watch<br>the front camera live</p>
+</div>
+<svg class="overlay" style="left:35.45in;top:5.05in;width:15.75in;height:11.0in" viewBox="0 0 15.75 11.0" aria-hidden="true">
+  <!-- wrist cameras: the camera board by the J6 flange --><path d="M3.148 2.19V5.95" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M3.148 2.19V5.95" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="3.148" cy="2.19" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="3.148" cy="2.19" r="0.045" fill="#222"/>
+  <!-- back camera: on the right-hand post --><path d="M7.241 0.495V5.95" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M7.241 0.495V5.95" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="7.241" cy="0.495" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="7.241" cy="0.495" r="0.045" fill="#222"/>
+</svg>
+
+<!-- ===================== BOTTOM LEFT ===================== -->
+<div class="hd" style="left:22.75in;top:16.95in;width:13.9in"><span>We ask an AI agent in plain words;</span><br><b>it writes and runs the arm’s code,</b><br><span class="q">and the cameras check what happened</span></div>
+<div class="card" style="left:22.75in;top:19.85in;width:13.9in;height:9.75in"></div>
+<div class="prompt" style="left:23.1in;top:20.15in;width:7.4in;height:2.9in"><p class="who">Josh <span>· 9 Oct 2026</span></p><p>“…use the PiPER’s camera to <mark>see the tape</mark> … could you control the arm to move and <mark>pick&nbsp;it?</mark>”</p></div>
+<svg style="left:30.55in;top:21.4in;width:0.8in;height:0.4in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figure class="out" style="left:31.4in;top:20.15in;width:4.9in;height:2.9in"><img src="images/chain-tape.jpg" alt="The PiPER over the tape roll, seen by its camera, during a camera-guided pick"><figcaption>Picked it up, by camera</figcaption></figure>
+<div class="prompt" style="left:23.1in;top:23.3in;width:7.4in;height:2.9in"><p class="who">Chris <span>· 3 Dec 2026</span></p><p>“I have the calibration card ready and I am waiting for you to <mark>grab it with the arm.</mark>”</p></div>
+<svg style="left:30.55in;top:24.55in;width:0.8in;height:0.4in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figure class="out" style="left:31.4in;top:23.3in;width:4.9in;height:2.9in"><img src="images/chain-calibration.jpg" alt="The arm holding a calibration card in front of the front camera, its joints traced in yellow"><figcaption>Camera fitted to the arm</figcaption></figure>
+<div class="prompt" style="left:23.1in;top:26.45in;width:7.4in;height:2.9in"><p class="who">Chris <span>· 3 Dec 2026</span></p><p>“…start a workflow of <mark>moving the auger from the clamps to the box</mark>”</p></div>
+<svg style="left:30.55in;top:27.7in;width:0.8in;height:0.4in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figure class="out" style="left:31.4in;top:26.45in;width:4.9in;height:2.9in"><img src="images/chain-auger.jpg" alt="The gripper closed around the powder-doser auger in its clamps"><figcaption>Gripped it 4 times of 4</figcaption></figure>
+
+<!-- ===================== BOTTOM RIGHT ===================== -->
+<div class="hd" style="left:37.55in;top:16.95in;width:13.92in"><span>In first tests, the arm grips parts often</span><br><b>but not yet the 99 times in 100</b><br><span class="q">that a night of unattended runs needs</span></div>
+<div class="card" style="left:37.55in;top:19.85in;width:13.92in;height:9.75in"></div>
+<div style="left:37.95in;top:20.25in;width:6.7in">
+  <p class="trial"><b>Tape roll</b>, October</p>
+  <div class="squares" style="margin-top:0.2in"><span class="sq ok"></span><span class="sq ok"></span><span class="sq ok"></span><span class="sq ok"></span><span class="sq ok"></span><span class="sq ok"></span><span class="sq fail" title="missed"></span><span class="sq fail" title="missed"></span><span class="sq fail" title="slipped"></span><span class="sq fail" title="dropped"></span></div>
+  <p class="trial" style="margin-top:0.2in;font-size:30pt">6 held; 2 missed, 1 slipped, 1&nbsp;dropped</p>
+  <p class="trial" style="margin-top:0.75in"><b>Auger</b>, 3 December</p>
+  <div class="squares" style="margin-top:0.2in"><span class="sq half"></span><span class="sq half"></span><span class="sq half"></span><span class="sq half"></span></div>
+  <p class="trial" style="margin-top:0.2in;font-size:30pt">found and gripped 4 of 4; a wrist current limit stopped each pull</p>
+  <p class="trial" style="margin-top:0.75in;font-size:30pt"><b>Now:</b> 90 auger swaps, 30 at each of 3 spots</p>
+</div>
+<div class="ladder" style="left:45.0in;top:20.25in;width:6.15in">
+  <p class="lead">A 50-step run finishes with no help in this share of nights</p>
+  <p class="lead" style="margin-top:0.12in;font-size:30pt;color:#555">if each step works this often:</p>
+  <div class="rung"><p class="p">95%</p><div class="bar"><i style="width:8%"></i><span style="left:calc(8% + 0.15in)">8%</span></div></div><div class="rung"><p class="p">98%</p><div class="bar"><i style="width:36%"></i><span style="left:calc(36% + 0.15in)">36%</span></div></div><div class="rung target"><p class="p">99%</p><div class="bar"><i style="width:61%"></i><span style="left:calc(61% + 0.15in)">61%</span></div></div><div class="rung"><p class="p">99.9%</p><div class="bar"><i style="width:95%"></i><span style="right:0.15in;color:#fff">95%</span></div></div>
+  <p class="lead" style="margin-top:0.3in;font-size:30pt">The lab’s target: <b>99%</b> per step</p>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<img class="qr" src="../figures/qr-video.svg" alt="QR code: youtu.be/SLOu14lP1x4, the auger test video" style="left:22.75in;top:30.55in;width:2.75in;height:2.75in">
+<p class="url" style="left:25.8in;top:30.62in;width:4.0in">Scan to watch<br>the auger test.<br>More:<br><b>vertical-cloud-lab<br>.github.io/<br>robot-arms</b></p>
+<div class="initials" style="left:30.31in;top:30.55in;width:2.0in;height:2.0in" title="headshot to come">JS</div>
+<p class="name" style="left:30.0in;top:32.7in;width:2.62in"><b>Josh</b><br>Spiesman</p>
+<div class="initials" style="left:32.93in;top:30.55in;width:2.0in;height:2.0in" title="headshot to come">CP</div>
+<p class="name" style="left:32.62in;top:32.7in;width:2.62in"><b>Chris</b><br>Policky</p>
+<div class="initials" style="left:35.55in;top:30.55in;width:2.0in;height:2.0in" title="headshot to come">CB</div>
+<p class="name" style="left:35.24in;top:32.7in;width:2.62in"><b>Clay</b><br>Blodgett</p>
+<div class="initials" style="left:38.17in;top:30.55in;width:2.0in;height:2.0in" title="headshot to come">SB</div>
+<p class="name" style="left:37.86in;top:32.7in;width:2.62in"><b>Sterling</b><br>Baird</p>
+<p class="affil" style="left:30.0in;top:33.85in;width:10.48in">Mechanical Engineering, Brigham Young University</p>
+<p class="affil" style="left:22.75in;top:34.5in;width:28.72in">This work was performed within the High Impact BYU Experiential Research (HIYER) program, BYU Department of Mechanical Engineering.</p>
+<p class="affil" style="left:22.75in;top:35.05in;width:28.72in">The PiPER arm is on loan from [Dr. Taylor Sparks], University of Utah.</p>
+<img class="logo" src="../images/vcl_logo.png" alt="Vertical Cloud Laboratory" style="left:45.75in;top:30.55in;width:5.72in;height:1.551in">
+<img class="logo" src="../images/byu_logo.png" alt="Brigham Young University" style="left:46.85in;top:32.3in;width:3.52in;height:1.775in">
+
+</main>
+</body>
+</html>

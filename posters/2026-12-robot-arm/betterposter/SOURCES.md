@@ -1,0 +1,44 @@
+# Sources for the #betterposter version
+
+The poster carries no references or issue numbers (powder-doser PR 227: "Track that yourself
+internally somewhere else. Don't muddy the poster"), so they are here. Times are Mountain Time
+unless marked UTC.
+
+## Words and numbers
+
+| On the poster | Source |
+|---|---|
+| The billboard | The base sentence in the request on PR #102 (10 Dec 2026), "A $3k robot arm, programmed by AI and guided by a camera, can take over repetitive lab tasks", with "cameras" for "a camera", since the cell has three kinds |
+| PiPER **$3,150** | AgileX PiPER quote, Sep 2025 ([borysgroup/aurora-cloud-infra#4](https://github.com/borysgroup/aurora-cloud-infra/issues/4)), the first draft's reference [1] |
+| UR5e **≈ $50,000** and the mosaic's prices | See [Arm prices](#arm-prices) below |
+| "6 held; 2 missed, 1 slipped, 1 dropped" | The first draft's grasp panel: ten camera-guided tape-roll grasps, October 2026 (#19, #20) |
+| "Auger, 3 December … found and gripped 4 of 4; a wrist current limit stopped each pull" | The first four auger trials, evening of 3 Dec (4 Dec UTC), all graded C by Chris ([`results.csv`](https://github.com/vertical-cloud-lab/robot-arms/blob/909e075/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/session-20261204/results.csv), PR #83), as in `../data/auger-trials.csv` |
+| "90 auger swaps, 30 at each of 3 spots" | The experiment PR #83 runs (`../build.py`: `AUGER_SPOTS`, `TRIALS_PER_SPOT`) |
+| 95 % → 8 %, 98 % → 36 %, 99 % → 61 %, 99.9 % → 95 % | A 50-action run with no human help: p<sup>50</sup>, the series model (NIST/SEMATECH e-Handbook §8.1.8.2), as in the first draft's reliability chart |
+| "The lab's target: 99 % per step" | PiPER reliability pre-registration, draft v2 (#21) |
+| Josh's request | [#19](https://github.com/vertical-cloud-lab/robot-arms/issues/19), opened 9 Oct 2026, shortened with ellipses: "use the PiPER's camera to see the tape. … Do you feel confident that you could control the arm to move and pick it ?" |
+| Chris's first request | [PR #83, 3 Dec 2026 23:40 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/83): "I have the calibration card ready and I am waiting for you to grab it with the arm." |
+| Chris's second request | PR #83, 4 Dec 2026 00:18 UTC (3 Dec, 5:18 pm): "…what else do we need to do to start a workflow of moving the auger from the clamps to the box." |
+| "two, on the gripper" | The gripper mount carries an HQ Camera and a Camera Module 3 Wide on a Pi 5 (#4, PR #10) |
+| "on the right-hand post" | The back camera (eufi), back-right post (#40, #61) |
+| Live-stream QR code | [*PiPER arm front cam Livestreams Playlist*](https://www.youtube.com/playlist?list=PLEplFHLNPMWo) on BYU VCL Hardware Streams (#61). Each broadcast gets a new link; the playlist keeps one |
+| Auger-video QR code | [`youtu.be/SLOu14lP1x4`](https://youtu.be/SLOu14lP1x4), *PiPER auger pick-and-place: autonomous runs vs teleop, 3 Dec 2026* (PR #83) |
+| HIYER line | The wording on powder-doser's poster (PR 227) |
+| Loan line | The first draft's acknowledgement, still in brackets until confirmed |
+
+## Pictures
+
+| File | Shows | Source |
+|---|---|---|
+| `images/cell-real.jpg` | The cell, front camera (mpzy), full 4608 × 2592 frame, 4 Dec 2026 01:05 UTC, columns 576 to 4608 | robot-arms `909e075` `PiPER Sandbox Scripts/Powder-Doser Workflow 1/session-20261204/fits/cell_0105utc.jpg` (`make_images.py`) |
+| `images/cell-twin.jpg` | **Simulation.** The MuJoCo twin from the same camera, same crop | robot-arms `2600668` `PiPER Sandbox Scripts/Digital Twin` (PR #77), rendered by `twin/render_front.py` with the camera fit in `909e075` `…/Powder-Doser Workflow 1/calibration.json` |
+| `images/chain-tape.jpg` | The arm over the tape roll, test 2, run 4, 16 Oct 2026 | `a84f477` `docs/static/images/tape_pick.jpg` (from [`M5MEyZLKfgI`](https://youtu.be/M5MEyZLKfgI)), cropped clear of the clip's labels |
+| `images/chain-calibration.jpg` | The arm holding the calibration card before the front camera, 3 Dec 2026 | `909e075` `…/calibration-20261203/validate_poses.jpg`, first of four panels |
+| `images/chain-auger.jpg` | The gripper closed on the auger, 3 Dec 2026 | `909e075` `…/session-20261204/diag_closed.jpg` |
+| `../images/wrist-camera.jpg`, `../images/back-right-camera.jpg` | The wrist and back cameras' feeds | The first draft's camera row, cropped as it cropped them |
+| `../images/vcl_logo.png`, `../images/byu_logo.png` | Logos | powder-doser `5cf268a` `docs/poster/multi-doser/landscape-c/assets/` |
+| `../fonts/PosterSans-*.woff2` | Lato 2.015, renamed as its licence requires (`../fonts/OFL-PosterSans.txt`) | powder-doser `5cf268a` `docs/poster/multi-doser/fonts/` |
+
+## Arm prices
+
+<!-- ARM_PRICES -->
