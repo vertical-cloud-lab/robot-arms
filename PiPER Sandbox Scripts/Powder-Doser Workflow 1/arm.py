@@ -8,16 +8,24 @@ code teleop's follower.py uses), so the arm starts and parks exactly as it does 
 - park(): back to READY, down, land on the rest, lower the gripper onto it, disable, put the
   firmware limits back. Only then may arm_power.py switch the power off.
 - go() / follow(): every move is streamed at 50 Hz with a smooth start and stop, capped by the
-  arm's own speed limit, and stops on a snag: a joint drawing more current than its limit, or
-  falling more than settings.LAG_DEG behind. A snag returns ("stuck", why) and the arm holds
-  where it is; a fault (E-stop, power cut, no feedback) returns ("fault", why). Each move
-  prints the highest current every joint drew and adds it to arm.moves, so every run shows
-  how close each joint came to its limit (LIMITS.md).
+  arm's own speed limit. This script sets no current limit: how hard a joint may push is up
+  to the arm (its motor drivers and its own collision protection). It stops a move on a snag:
+  - a SPIKE, where nothing should touch the arm: a joint's current jumping by more than
+    settings.SPIKE_A within about half a second (jumps()). The moves are smooth, so a joint's
+    current only changes slowly unless something pushes on the arm. Moves where contact is
+    expected (follow(contact=True): the pull out of the clips) aren't watched for spikes;
+  - a STALL, on every move: a joint more than settings.LAG_DEG behind its target.
+  A snag returns ("stuck", why) and the arm holds where it is; a fault (E-stop, power cut,
+  the arm's own collision protection, no feedback) returns ("fault", why). Each move prints
+  the highest current and the biggest jump every joint had, and adds them to arm.moves; every
+  reading goes to arm.trace (LIMITS.md).
 """
 import math
 import os
+import statistics
 import sys
 import time
+from collections import deque
 from types import SimpleNamespace
 
 import kinematics as K
@@ -39,6 +47,18 @@ def slashed(values, fmt="{:.1f}"):
     return "/".join(fmt.format(v) for v in values)
 
 
+def jumps(recent):
+    """How far each joint's current (A, J1..J6) has just jumped: the middle of its last
+    settings.SPIKE_SAMPLES readings against the middle of the readings before them (about
+    settings.SPIKE_WINDOW_S). Medians, so one odd reading doesn't count. All zeros until the
+    move has that many readings (its first half second)."""
+    if len(recent) < recent.maxlen:
+        return [0.0] * 6
+    before, now = list(recent)[:-S.SPIKE_SAMPLES], list(recent)[-S.SPIKE_SAMPLES:]
+    return [abs(statistics.median(r[j] for r in now) - statistics.median(r[j] for r in before))
+            for j in range(6)]
+
+
 class Arm:
     def __init__(self, piper):
         self.piper = piper
@@ -52,7 +72,8 @@ class Arm:
         self.ready = None     # the READY pose
         self.widened = False  # J2/J3 firmware limits widened for the landing
         self.enabled = False
-        self.moves = []       # (label, peak A of J1..J6, limits A) per follow(); one_run() clears it
+        self.moves = []       # per follow(): {step, peak, jump, spike} (A, J1..J6); one_run() clears it
+        self.trace = []       # every reading of every follow(): [step, t, q x6, target x6, amps x6]
 
     # ---------------------------------------------------------------- reading the arm
     def joints(self):
@@ -178,20 +199,23 @@ class Arm:
         """A joint-space move (all joints start and stop together) to goal."""
         return self.follow([self.joints(), list(goal)], label)
 
-    def follow(self, path, label, mm_s=S.MOVE_MM_S, currents=None):
+    def follow(self, path, label, mm_s=S.MOVE_MM_S, contact=False):
         """Stream the arm along path (a list of joint angles, a few mm apart) with a smooth
         start and stop. The time it takes comes from the TCP's path length at mm_s and the
-        joints' travel at settings.JOINT_DEG_S, whichever is slower. currents: each joint's
-        limit (A, J1..J6), settings.MAX_CURRENT_A unless given. Returns None once there,
-        else ("stuck", why) or ("fault", why); after a snag the arm holds where it is."""
-        currents = S.MAX_CURRENT_A if currents is None else currents
+        joints' travel at settings.JOINT_DEG_S, whichever is slower. contact: True for a move
+        meant to push on something (the pull out of the clips): its currents aren't watched
+        for spikes, so each joint pushes as hard as the arm itself allows. Returns None once
+        there, else ("stuck", why) or ("fault", why); after a snag the arm holds where it is."""
         n = len(path) - 1
         length = sum(math.dist(K.tcp(a), K.tcp(b)) for a, b in zip(path, path[1:]))
         travel = max(sum(abs(b[j] - a[j]) for a, b in zip(path, path[1:])) for j in range(6))
         mean_s = max(length / mm_s, travel / S.JOINT_DEG_S, 0.3)
         duration = math.pi / 2 * mean_s  # the raised cosine peaks at pi/2 x the mean speed
-        print(f"{label}: {length:.0f} mm, {duration:.1f} s", flush=True)
+        print(f"{label}: {length:.0f} mm, {duration:.1f} s"
+              + (" (contact expected: no spike check)" if contact else ""), flush=True)
         peak = [0.0] * 6  # the highest current each joint drew during this move (A)
+        jump = [0.0] * 6  # the biggest jump in each joint's current during this move (A)
+        recent = deque(maxlen=round(S.SPIKE_WINDOW_S / PERIOD_S) + S.SPIKE_SAMPLES)
         t0 = time.time()
         try:
             while True:
@@ -207,16 +231,22 @@ class Arm:
                     return "fault", fault
                 q = self.joints()
                 amps = UD.currents_a(self.piper)
+                sent = UD.last_target[0]
+                self.trace.append([label, round(t, 3), *q, *sent, *amps])
+                recent.append(amps)
+                now = jumps(recent)
                 peak = [max(p, abs(a)) for p, a in zip(peak, amps)]
-                over = [j for j in range(6) if abs(amps[j]) > currents[j]]
-                lag = [abs(a - b) for a, b in zip(q, UD.last_target[0])]
+                jump = [max(a, b) for a, b in zip(jump, now)]
+                spiked = [] if contact else [j for j in range(6) if now[j] > S.SPIKE_A[j]]
+                lag = [abs(a - b) for a, b in zip(q, sent)]
                 worst = max(range(6), key=lambda j: lag[j])
                 why = None
-                if over:
-                    why = "; ".join(f"J{j + 1} drew {amps[j]:.1f} A (limit {currents[j]:g})"
-                                    for j in over)
+                if spiked:
+                    why = "; ".join(f"spike: J{j + 1}'s current jumped {now[j]:.1f} A to "
+                                    f"{amps[j]:+.1f} A (spike check {S.SPIKE_A[j]:g} A)"
+                                    for j in spiked)
                 elif lag[worst] > S.LAG_DEG:
-                    why = f"J{worst + 1} is {lag[worst]:.1f} deg behind its target"
+                    why = f"stall: J{worst + 1} is {lag[worst]:.1f} deg behind its target"
                 if why:
                     self.hold()
                     return "stuck", f"{label}: {why}, at {UD.fmt(q)}"
@@ -224,10 +254,12 @@ class Arm:
                     return None
                 if t > duration + 3.0:
                     return "stuck", f"{label}: not within 1 deg of the end 3 s after: {UD.fmt(q)}"
-        finally:  # however the move ended: how close each joint came to its limit
-            print(f"  peak current (A, J1-J6) {slashed(peak)}, limits {slashed(currents, '{:g}')}",
+        finally:  # however the move ended: the most each joint drew, and its biggest jump
+            print(f"  peak current (A, J1-J6) {slashed(peak)}; biggest jump {slashed(jump)}"
+                  + ("" if contact else f", spike check {slashed(S.SPIKE_A, '{:g}')}"),
                   flush=True)
-            self.moves.append((label, peak, list(currents)))
+            self.moves.append({"step": label, "peak": peak, "jump": jump,
+                               "spike": None if contact else list(S.SPIKE_A)})
 
     # ---------------------------------------------------------------- the gripper
     def gripper_on(self):

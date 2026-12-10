@@ -178,13 +178,18 @@ APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to
 PULL_MM_S = 8.0                  # pulling out of the clips
 JOINT_DEG_S = 15.0               # peak joint speed (all moves)
 SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
-# A joint drawing more than this (A, J1..J6), or more than LAG_DEG behind its target, is a
-# snag: the arm stops. From follower.py (teleop) for normal moves; the pull may need more.
-MAX_CURRENT_A = (3.0, 7.0, 6.0, 2.0, 4.5, 1.5)
-# J5 8 A for the pull: runs 3 and 4 (2026-12-04) stopped at 4.6-4.8 A as it began, and 4.5 is
-# only this script's snag check, not the arm's (Chris: override it). The lag check still stops
-# a stall.
-PULL_MAX_CURRENT_A = (3.0, 7.0, 6.0, 2.0, 8.0, 2.0)
+# Watching the currents (LIMITS.md). This script sets NO current limit: how hard a joint may
+# push is up to the arm itself (its motor drivers, and its collision protection, which was at
+# level 1 on every joint on 2026-12-10). Chris, 2026-12-10: the arm's limits, not the script's.
+# What the script watches for is a SPIKE where nothing should touch the arm: a joint's current
+# jumping by more than SPIKE_A (A, J1..J6) within about SPIKE_WINDOW_S. The moves are smooth,
+# so a joint's current only changes slowly unless something pushes on the arm. The pull out of
+# the clips is the one move where contact is expected, so it has no spike check.
+SPIKE_A = (1.5, 2.0, 2.0, 1.5, 2.0, 1.5)
+SPIKE_WINDOW_S = 0.5             # compare with the currents over this long before ...
+SPIKE_SAMPLES = 3                # ... the last 3 readings (60 ms), so one odd reading doesn't count
+# A STALL on any move, the pull included: a joint more than this behind its target, because
+# something stops it (it's pushing as hard as it can) or it can't keep up.
 LAG_DEG = 5.0
 
 # READY: the pose the arm waits in between runs (raised off its rest, like teleop's READY).

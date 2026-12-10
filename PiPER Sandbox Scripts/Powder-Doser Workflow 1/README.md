@@ -13,14 +13,17 @@ box spots measure how repeatable and accurate that is
 - **Since then** (simulated, not yet on the arm):
   - the gripper eases off for the pull and squeezes again after;
   - runs go all the way to the box whatever the gripper reads;
-  - J5's limit for the pull is 8 A;
-  - `--look-once` saves a still per run.
+  - `--look-once` saves a still per run;
+  - **since 2026-12-10, no current limits from the script** (below).
 - **The full account,** with Chris's notes and what the J5 limit is:
   [`session-20261204/`](session-20261204/).
-- **Every limit on the arm,** what each one does and how to find the right values:
-  [`LIMITS.md`](LIMITS.md) (2026-12-07). In the teleop try that freed the auger, J4 drew up to
-  4.1 A and J5 up to 7.3 A. J4's limit for the pull is still 2 A, so J4 will probably stop the
-  next pull: `--pull-current-a` raises it for a session.
+- **Every limit on the arm,** what each one does and how to tune it: [`LIMITS.md`](LIMITS.md).
+  Since 2026-12-10 the script sets no current limit of its own: how hard a joint pushes is up
+  to the arm (its drivers, and its collision protection at level 1). The script stops a move
+  only on a **spike** (a joint's current jumping by more than `SPIKE_A` where nothing should
+  touch the arm) or a **stall** (a joint 5° behind). The pull out of the clips expects contact,
+  so it has no spike check. In the teleop try that freed the auger, J4 drew up to 4.1 A and J5
+  up to 7.3 A, which the old fixed limits (J4 2 A) would have stopped.
 - **Calibration.** `calibrate.py`'s card plus the tags flat on the table, refit together
   ([`refit_lens.py`](refit_lens.py)): 1.29 px RMS at the card, 1.44 px at the table tags.
   See [`calibration-20261203/`](calibration-20261203/) and `calibration.json`'s `refit`.
@@ -73,9 +76,11 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 
 | File | What |
 |---|---|
-| [`settings.py`](settings.py) | **Every number**: the auger, the tag IDs and where they sit, the gripper, J1's range, J6's window, the keep-out boxes, speeds, current limits, the camera. Edit this, not the scripts. |
+| [`settings.py`](settings.py) | **Every number**: the auger, the tag IDs and where they sit, the gripper, J1's range, J6's window, the keep-out boxes, speeds, the spike check, the camera. Edit this, not the scripts. |
 | [`auger_test.py`](auger_test.py) | **The test.** Look, plan, pick, place, grade and log, for `--runs` runs at one `--spot`. Read-only without `--go`. |
-| [`LIMITS.md`](LIMITS.md) | **Every limit on the arm**: current, lag, joint ranges, the gripper, the arm's own protections. What stopped runs 1–4, what teleop drew, and how to find thresholds that let the pull work. |
+| [`LIMITS.md`](LIMITS.md) | **Every limit on the arm**: the spike and stall checks, joint ranges, the gripper, the arm's own protections. What stopped runs 1–4, what teleop drew, and how to tune the spike check. |
+| [`arm_limits.py`](arm_limits.py) | Reads the arm's own limits and protections (collision levels, firmware angle, speed and acceleration limits, driver flags). Read-only. |
+| [`plot_trace.py`](plot_trace.py) | Plots one run's joint currents from `results/traces/` with the spike check's band. |
 | [`calibrate.py`](calibrate.py) | Measures where the camera is relative to the arm, and its lens. Writes `calibration.json`. Step by step: [`CALIBRATION.md`](CALIBRATION.md). |
 | [`refit_lens.py`](refit_lens.py) | Refits the camera from `calibrate.py`'s card sightings plus tags lying flat on the table (how `calibration.json`'s 2026-12-04 `refit` was made). |
 | [`find_auger.py`](find_auger.py) | Fits the auger's outline in a still and says where the holder's tag sits relative to it (`HOLDER_TAGS`). |
@@ -283,7 +288,9 @@ and `P=~/piper-venv/bin/python` below.
    reading (expected about 70.6 mm), opens, backs up and parks. Neither step 4 nor step 5 is
    graded or logged.
 6. **One full run**, watching it: `--runs 1`. If the pull stops (the clips hold too hard),
-   that's a C. You can try `PULL_MAX_CURRENT_A` a little higher or a firmer `GRIP_EFFORT_NM`.
+   that's a C. The pull has no current limit from the script, only the arm's own, so a stop
+   there is a stall (the auger won't come) or the arm's protection. Try a firmer
+   `GRIP_EFFORT_NM`, or change the motion (LIMITS.md).
    The Digital Twin found the doser's clips need about 18 N each, and that pulling straight up
    can fail where peeling one end out first works (PR #77).
 
@@ -326,8 +333,11 @@ $P $A run -- $P auger_test.py --spot 3 --runs 30 --go
   which git ignores.
 
 `results/currents.csv` has one row per move of each run, with the highest current each joint
-drew and the limits it was held to. It also has the currents just after the gripper closed,
-eased and closed again. These are the numbers for setting the limits ([`LIMITS.md`](LIMITS.md)).
+drew, the biggest jump in it and the spike check it was held to (none for the pull). It also
+has the currents just after the gripper closed, eased and closed again.
+`results/traces/<run>.csv` has every reading of every move, about 50 a second, and
+`python plot_trace.py results/traces/<run>.csv` plots it. These are the numbers for tuning the
+spike check ([`LIMITS.md`](LIMITS.md)).
 
 Copy `results/` off the Pi, then run `python report.py`.
 
@@ -362,7 +372,9 @@ Copy `results/` off the Pi, then run `python report.py`.
     the arm's own speed cap.
   - Near the objects the moves are straight lines. Carrying swings around the base at a fixed
     height.
-  - A joint over its current limit, or more than 5° behind, is a snag, and the arm stops.
+  - A spike (a joint's current jumping by more than `SPIKE_A` within half a second, on any
+    move but the pull) or a stall (a joint more than 5° behind) is a snag, and the arm stops.
+    How hard a joint pushes is otherwise up to the arm's own protections.
 
 **What is not checked:**
 
@@ -384,7 +396,8 @@ Copy `results/` off the Pi, then run `python report.py`.
       `HOLDER_TAG_SIZE_MM` and `BOX_TAG_SIZE_MM` (2026-12-04).
 - [ ] Check `FINGERS_ALONG_REACH_J6_DEG` with `--until above`.
 - [ ] First supervised runs. Runs 1–4 (2026-12-04, [`session-20261204/`](session-20261204/))
-      gripped the tube but didn't pull it out. Next: the eased pull with J5 at 8 A, raising
-      J4's limit for the pull a step at a time ([`LIMITS.md`](LIMITS.md)). If straight pulls
-      still don't free the auger, add a peel (tip one end up first, as the Digital Twin did).
+      gripped the tube but didn't pull it out. Next: the eased pull with no current limit
+      from the script, only the spike and stall checks ([`LIMITS.md`](LIMITS.md)). If straight
+      pulls still don't free the auger, add a peel (tip one end up first, as the Digital Twin
+      did).
 - [ ] 3 spots × 30 runs, then `report.py`.

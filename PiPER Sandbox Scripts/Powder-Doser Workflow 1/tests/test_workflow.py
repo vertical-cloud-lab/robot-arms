@@ -185,25 +185,81 @@ def test_recover_from_a_stop_down_at_the_auger():
             os.remove(T.RECOVER)
 
 
-def test_currents_logged_and_limits_set_from_the_command_line():
-    """Every move's peak currents go to currents.csv with the limits in force; --pull-current-a
-    and --grip-effort-nm change the pull's limits and the squeeze for the session only."""
-    p, rows, d = session("--spot", "1", "--pull-current-a", "3,7,6,3.5,8,2",
+def test_currents_logged_and_spike_check_set_from_the_command_line():
+    """Every move's peak current and biggest jump go to currents.csv with the spike check in
+    force (none for the pull), every reading to traces/; --spike-a and --grip-effort-nm change
+    the spike check and the squeeze for the session only."""
+    p, rows, d = session("--spot", "1", "--spike-a", "2,2.5,2.5,2,2.5,2",
                          "--grip-effort-nm", "1.5")
     assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
     assert [r["grade"] for r in rows] == ["A"], [(r["grade"], r["why"]) for r in rows]
-    assert "for the pull 3/7/6/3.5/8/2" in p.stdout and "gripper effort 1.5" in p.stdout
+    assert "spike check (A, J1-J6) 2/2.5/2.5/2/2.5/2" in p.stdout
+    assert "gripper effort 1.5" in p.stdout and "no spike check" in p.stdout
     with open(os.path.join(d, "currents.csv"), newline="") as f:
         steps = {r["step"]: r for r in csv.DictReader(f)}
     pull = steps["pull out of the clips"]
-    assert [pull[f"limit_j{i}_a"] for i in range(1, 7)] == ["3", "7", "6", "3.5", "8", "2"]
-    assert steps["lift"]["limit_j5_a"] == f"{S.MAX_CURRENT_A[4]:g}"  # other moves: settings.py
-    assert steps["gripper closed"]["limit_j1_a"] == "" and pull["grip_effort_nm"] == "1.5"
+    assert [pull[f"spike_j{i}_a"] for i in range(1, 7)] == [""] * 6  # contact: no spike check
+    assert [steps["lift"][f"spike_j{i}_a"] for i in range(1, 7)] == ["2", "2.5", "2.5", "2",
+                                                                      "2.5", "2"]
+    assert steps["gripper closed"]["jump_j1_a"] == "" and pull["grip_effort_nm"] == "1.5"
     assert all(0 <= float(pull[f"j{i}_a"]) < 10 for i in range(1, 7))
-    assert "peak current (A, J1-J6)" in p.stdout
+    assert "peak current (A, J1-J6)" in p.stdout and "biggest jump" in p.stdout
+    with open(os.path.join(d, "traces", "spot1_run01.csv"), newline="") as f:
+        trace = list(csv.DictReader(f))
+    assert len(trace) > 500 and {"above the auger", "pull out of the clips"} <= {
+        r["step"] for r in trace}
     bad = subprocess.run([sys.executable, os.path.join(WF, "auger_test.py"), "--dry-run",
-                          "--pull-current-a", "3,7,6"], capture_output=True, text=True)
+                          "--spike-a", "3,7,6"], capture_output=True, text=True)
     assert bad.returncode != 0 and "six values" in bad.stderr, bad.stdout + bad.stderr
+
+
+def test_jumps_ignore_slow_changes_and_one_odd_reading():
+    """jumps(): a joint's current creeping up as the arm moves isn't a jump; one odd reading
+    isn't either; a sudden step is, by its size."""
+    from collections import deque
+
+    import arm as A
+    n = round(S.SPIKE_WINDOW_S / A.PERIOD_S) + S.SPIKE_SAMPLES
+    recent = deque(maxlen=n)
+    for k in range(n):  # J2 creeping up 0.02 A a reading (1 A a second)
+        recent.append([0.2, 1.0 + 0.02 * k, -1.4, 0.1, -1.8, 0.0])
+    assert max(A.jumps(recent)) < 0.5
+    recent.append([0.2, 1.5, -1.4, 0.1, 9.0, 0.0])  # one odd J5 reading
+    assert A.jumps(recent)[4] < 0.1
+    for _ in range(S.SPIKE_SAMPLES):  # J5 pushed on: -1.8 A to +1.0 A and staying there
+        recent.append([0.2, 1.5, -1.4, 0.1, 1.0, 0.0])
+    assert abs(A.jumps(recent)[4] - 2.8) < 0.01
+
+
+def test_spike_stops_a_free_move_but_not_the_pull():
+    """Something in the way on the way to the auger: the spike check stops the arm within a
+    fraction of a degree, before the stall check would. The pull expects contact, so the same
+    push there only stops when the joint falls behind (a stall), never on a spike."""
+    import arm as A
+    import auger_test as T
+    cell = sim.SimCell("1")
+    arm = A.connect(True, cell)
+    try:
+        arm.start()
+        plan = T.Plan(cell.holder, cell.box, arm.ready)
+        q0, q1 = plan.to_pick[0][0], plan.to_pick[-1][0]
+        block = q0 + 0.4 * (q1 - q0)  # J1 can't get past here
+        cell.piper.obstacle = (0, block, 1 if q1 > q0 else -1)
+        result = arm.follow(plan.to_pick, "above the auger")
+        assert result and result[0] == "stuck" and "spike: J1" in result[1], result
+        assert abs(arm.joints()[0] - block) < 0.5
+        assert arm.moves[-1]["jump"][0] > S.SPIKE_A[0] and arm.moves[-1]["spike"]
+        cell.piper.obstacle = None
+        assert arm.go(arm.ready, "back to READY") is None
+        assert arm.follow(plan.to_pick, "above the auger") is None
+        assert arm.follow(plan.down_fast + plan.down_slow, "down to it") is None
+        q = arm.joints()  # J2 can't rise: the pull pushes on, then stops as a stall
+        cell.piper.obstacle = (1, q[1], 1 if plan.pull[-1][1] > q[1] else -1)
+        result = arm.follow(plan.pull, "pull", S.PULL_MM_S, contact=True)
+        assert result and result[0] == "stuck" and "spike" not in result[1], result
+        assert arm.moves[-1]["spike"] is None and arm.moves[-1]["peak"][1] > 5
+    finally:
+        cell.piper.close()
 
 
 def test_no_auger_is_D_stuck_is_C_no_box_is_F():

@@ -17,9 +17,13 @@ Pi steer it instead of the keyboard (see REMOTE below): HOLD pauses before the n
 finishes and parks, and after a stop the arm holds until RECOVER (back up and park) or STOP
 (leave it holding) appears.
 
-Finding the limits (LIMITS.md): every move logs the highest current each joint drew, to
-results/currents.csv, and --pull-current-a / --grip-effort-nm try other limits for the pull
-and another squeeze for a session, without editing settings.py.
+Currents (LIMITS.md): this script sets no current limit; the arm's own protections do. It
+stops a move only on a spike where nothing should touch the arm (a joint's current jumping by
+more than settings.SPIKE_A), or a stall (a joint far behind its target). The pull out of the
+clips expects contact, so it has no spike check. Every move logs each joint's highest current
+and biggest jump to results/currents.csv, and every reading to results/traces/. --spike-a and
+--grip-effort-nm try other spike checks and another squeeze for a session, without editing
+settings.py.
 
 One run:
   1. LOOK   a still from mpzy's camera; find the holder and the box by their AprilTags.
@@ -309,8 +313,10 @@ def pick(arm, plan, rec, args, snap=None):
     w = arm.gripper_to(w + S.EASE_FOR_PULL_MM)
     print(f"eased to {w:.2f} mm for the pull, currents {currents_now(arm, 'gripper eased')}",
           flush=True)
+    # The one move that is meant to push on something: no spike check, so each joint pulls as
+    # hard as the arm allows. The stall check still stops it if the auger won't come.
     if not moved(arm, arm.follow(plan.pull, "pull out of the clips", S.PULL_MM_S,
-                                 S.PULL_MAX_CURRENT_A), rec, "pulling out of the clips"):
+                                 contact=True), rec, "pulling out of the clips"):
         return False
     rec["grip_after_pull_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
     print(f"gripper closed again at {w:.2f} mm, currents "
@@ -324,9 +330,9 @@ def pick(arm, plan, rec, args, snap=None):
 
 def currents_now(arm, step):
     """The six joints' currents now (A, J1-J6), for the log, and kept in arm.moves for
-    results/currents.csv (no limit applies while the arm stands still)."""
+    results/currents.csv (the arm stands still: no spike check)."""
     amps = arm.amps()
-    arm.moves.append((step, [abs(a) for a in amps], None))
+    arm.moves.append({"step": step, "peak": [abs(a) for a in amps], "jump": None, "spike": None})
     return f"(A, J1-J6) {A.slashed(amps, '{:+.1f}')}"
 
 
@@ -434,22 +440,38 @@ def log(rec, args):
 
 def log_currents(rec, args):
     """results/currents.csv: one row per move of the run, with the highest current each joint
-    drew during it and the limits it was held to, plus the currents just after the gripper
-    closed, eased and closed again (no limits: the arm stood still). The data for setting the
-    limits (LIMITS.md)."""
+    drew during it, the biggest jump in it, and the spike check it was held to (blank for the
+    pull, which has none), plus the currents just after the gripper closed, eased and closed
+    again (the arm stood still). results/traces/<run>.csv: every reading of every move, about
+    50 a second. The data for setting the spike check (LIMITS.md)."""
     path = os.path.join(args.results, "currents.csv")
     new = not os.path.exists(path)
+    blank = [""] * 6
     with open(path, "a", newline="") as f:
         w = csv.writer(f)
         if new:
             w.writerow(["time_utc", "session", "spot", "run", "step"]
                        + [f"j{i}_a" for i in range(1, 7)]
-                       + [f"limit_j{i}_a" for i in range(1, 7)] + ["grip_effort_nm"])
-        for step, amps, limits in rec.get("moves", []):
-            w.writerow([rec["time_utc"], rec["session"], rec["spot"], rec["run"], step]
-                       + [f"{a:.2f}" for a in amps]
-                       + ([f"{v:g}" for v in limits] if limits else [""] * 6)
+                       + [f"jump_j{i}_a" for i in range(1, 7)]
+                       + [f"spike_j{i}_a" for i in range(1, 7)] + ["grip_effort_nm"])
+        run = f"{rec['run']}-practice" if rec.get("practice") else rec["run"]
+        for m in rec.get("moves", []):
+            w.writerow([rec["time_utc"], rec["session"], rec["spot"], run, m["step"]]
+                       + [f"{a:.2f}" for a in m["peak"]]
+                       + ([f"{a:.2f}" for a in m["jump"]] if m["jump"] else blank)
+                       + ([f"{v:g}" for v in m["spike"]] if m["spike"] else blank)
                        + [f"{S.GRIP_EFFORT_NM:g}"])
+    if rec.get("trace"):
+        name = f"spot{rec['spot']}_run{rec['run']:02d}"
+        name += "_practice.csv" if rec.get("practice") else ".csv"
+        os.makedirs(os.path.join(args.results, "traces"), exist_ok=True)
+        with open(os.path.join(args.results, "traces", name), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["step", "t_s"] + [f"q{i}_deg" for i in range(1, 7)]
+                       + [f"target{i}_deg" for i in range(1, 7)]
+                       + [f"j{i}_a" for i in range(1, 7)])
+            for row in rec["trace"]:
+                w.writerow(row[:2] + [f"{v:.2f}" for v in row[2:]])
 
 
 def next_run_number(args):
@@ -466,7 +488,8 @@ def one_run(arm, eyes, n, args, session):
     t0 = time.time()
     rec = {"time_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "session": session, "spot": args.spot, "run": n}
-    arm.moves.clear()  # this run's moves and their peak currents (results/currents.csv)
+    arm.moves.clear()  # this run's moves: peak currents and jumps (results/currents.csv)
+    arm.trace.clear()  # and every reading (results/traces/)
     name = f"spot{args.spot}_run{n:02d}"
     if eyes.found_once:  # --look-once: where the first run saw them
         holder, box = eyes.found_once
@@ -507,7 +530,7 @@ def one_run(arm, eyes, n, args, session):
             if not rec.get("at_ready") and not rec.get("fault") and not rec.get("stop_after"):
                 rec["at_ready"] = back_up(arm, rec)
     rec["seconds"] = time.time() - t0
-    rec["moves"] = list(arm.moves)
+    rec["moves"], rec["trace"] = list(arm.moves), list(arm.trace)
     if rec["at_ready"]:  # a still of how it ended (the arm is back at READY)
         rec["ready_at"] = time.time()  # the reset time counts from here
         _, box_after, det_after, _ = eyes.look(name + "_after")
@@ -644,11 +667,10 @@ def main():
                     help="look for the holder and box only before the first run: they stay put, and each look is a ~15 s still")
     ap.add_argument("--reset-s", type=float, default=0.0,
                     help="with --yes: seconds to wait at READY between runs for the reset")
-    ap.add_argument("--pull-current-a", metavar="J1,J2,J3,J4,J5,J6",
-                    help="this session's current limits (A) for the pull out of the clips, in "
-                         "place of settings.PULL_MAX_CURRENT_A "
-                         f"({A.slashed(S.PULL_MAX_CURRENT_A, '{:g}')}), e.g. 3,7,6,3,8,2. For "
-                         "finding the thresholds: see LIMITS.md")
+    ap.add_argument("--spike-a", metavar="J1,J2,J3,J4,J5,J6",
+                    help="this session's spike check (A): how far a joint's current may jump "
+                         "where nothing should touch the arm, in place of settings.SPIKE_A "
+                         f"({A.slashed(S.SPIKE_A, '{:g}')}). See LIMITS.md")
     ap.add_argument("--grip-effort-nm", type=float,
                     help="this session's gripper effort (piper_sdk's 0-5), in place of "
                          f"settings.GRIP_EFFORT_NM ({S.GRIP_EFFORT_NM:g})")
@@ -662,14 +684,14 @@ def main():
         args.runs = 1
     if args.spot not in S.SPOTS:
         raise SystemExit(f"--spot must be one of {sorted(S.SPOTS)} (settings.SPOTS)")
-    if args.pull_current_a:  # this session only: settings.py stays as it is
+    if args.spike_a:  # this session only: settings.py stays as it is
         try:
-            limits = tuple(float(v) for v in args.pull_current_a.split(","))
+            spike = tuple(float(v) for v in args.spike_a.split(","))
         except ValueError:
-            limits = ()
-        if len(limits) != 6 or not all(0 < v <= 10 for v in limits):
-            raise SystemExit("--pull-current-a takes six values in (0, 10] A, J1 to J6")
-        S.PULL_MAX_CURRENT_A = limits
+            spike = ()
+        if len(spike) != 6 or not all(0 < v <= 10 for v in spike):
+            raise SystemExit("--spike-a takes six values in (0, 10] A, J1 to J6")
+        S.SPIKE_A = spike
     if args.grip_effort_nm is not None:
         if not 0 < args.grip_effort_nm <= 5:
             raise SystemExit("--grip-effort-nm must be in (0, 5], piper_sdk's range")
@@ -697,9 +719,9 @@ def main():
     session = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%SZ")
     first = next_run_number(args)
     print(f"session {session}: spot {args.spot}, runs {first} to {first + args.runs - 1}")
-    print(f"limits: current (A, J1-J6) {A.slashed(S.MAX_CURRENT_A, '{:g}')}, for the pull "
-          f"{A.slashed(S.PULL_MAX_CURRENT_A, '{:g}')}; lag {S.LAG_DEG:g} deg; gripper effort "
-          f"{S.GRIP_EFFORT_NM:g}", flush=True)
+    print(f"currents: no limit from this script (the arm's own protections); spike check (A, "
+          f"J1-J6) {A.slashed(S.SPIKE_A, '{:g}')}, not during the pull; stall {S.LAG_DEG:g} deg; "
+          f"gripper effort {S.GRIP_EFFORT_NM:g}", flush=True)
     if ask("The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? "
            "Enter = go, q = quit: ", args).lower().startswith("q"):
         return 0
@@ -731,8 +753,9 @@ def main():
                     arm.start()
             print(f"---- run {n} (spot {args.spot})", flush=True)
             rec = one_run(arm, eyes, n, args, session)
-            if rec.get("practice"):  # --until: not a graded run
+            if rec.get("practice"):  # --until: not a graded run, but its currents are kept
                 print(f"practice run: {rec['why']}", flush=True)
+                log_currents(rec, args)
                 if not rec["at_ready"]:
                     raise A.ArmError(rec["why"])
                 continue
