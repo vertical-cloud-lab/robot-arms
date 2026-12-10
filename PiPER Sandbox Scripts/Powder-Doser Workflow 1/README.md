@@ -182,10 +182,10 @@ that box with tag 49's end opened up, as Joshua marked on a photo of it (PR #83,
   can't move more than 5 mm sideways, and with it the rest of the auger, so the auger can't roll
   out.
 - **A V-cradle holds the threaded tip.** It sits against tag 49's end block. Without it the tip
-  would drop to the floor and the auger would tilt about 4.6°. The white part would then sit
-  only about 20 mm above the table, too low for the sleeves to get under it. The 90° V centres
-  the tip and holds it at the old ledge height (axis 29 mm above the table), so the tube lies
-  level, as before.
+  would drop to the floor and the auger would tilt about 4.3°. The white part's axis would then
+  be only about 20 mm above the table, and the sleeves, which reach 22 mm below it, couldn't
+  get under it. The 90° V centres the tip and holds it at the old ledge height (axis 29 mm
+  above the table), so the tube lies level, as before.
 - **Room for the gripper.** With the fingers open 30 mm wider than the tube, there is 4.9 mm
   under the fingertips. Along the box there are 30 mm to the cradle and 56 mm to the walls,
   wherever the auger has slid in its ±5 mm.

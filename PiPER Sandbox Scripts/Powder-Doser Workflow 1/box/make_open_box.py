@@ -20,7 +20,8 @@ that end:
 - the ledge is lowered to the floor;
 - except for a V-cradle against the end block, under the threaded tip. It holds the tube level,
   at the height it had on the ledges. Without it the tip would rest on the floor, the auger
-  would tilt about 4.6 deg, and the white part would sit too low for the sleeves to get under.
+  would tilt about 4.3 deg, and the white part would sit too low for the sleeves to get under:
+  its axis about 20 mm above the table, the fingertips 2 mm below it.
 Tag 37's half is the old box: its ledge, and the walls either side of the gear, which keep the
 auger from rolling out. Everything the workflow measures from is unchanged: the inside
 (260 x 56 mm), the floor, the ledge's height, the tag pockets and settings.BOX_TAGS.
@@ -250,9 +251,10 @@ def draw(box, path):
     fig = plt.figure(figsize=(16, 15), dpi=110)
     fig.suptitle(f"Open-sided auger box (v2): tag {OPEN_END_TAG}'s end opened up so the gripper "
                  f"can pick the auger back out. Sizes in mm.\nDashed orange: the auger lying in "
-                 f"it. Grey: the finger sleeves at the grasp, open {S.OPEN_FOR_GRASP_MM:g} mm wider "
-                 f"than the tube\n(drawn {SLEEVE_WIDTH_MM:g} x {T:g} mm each, on the generous side: "
-                 f"they aren't measured). Orange fill: the new V-cradle", fontsize=12, y=0.995)
+                 f"it. Grey: the finger sleeves at the grasp, open {S.OPEN_FOR_GRASP_MM:g} mm "
+                 f"wider than the tube\n(drawn {SLEEVE_WIDTH_MM:g} x {T:g} mm each, on the "
+                 f"generous side: they aren't measured). Orange fill: the new V-cradle",
+                 fontsize=12, y=0.995)
 
     # Top view ------------------------------------------------------------------------------
     ax = fig.add_axes([0.04, 0.655, 0.92, 0.30])
