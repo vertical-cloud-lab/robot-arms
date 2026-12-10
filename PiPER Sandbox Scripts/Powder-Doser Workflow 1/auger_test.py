@@ -8,6 +8,13 @@ run. Repeat for 30 runs at each of 3 box spots to measure repeatability and accu
         ~/piper-venv/bin/python auger_test.py --spot 1 --runs 30 --go
 
 Without --go nothing moves: it looks, plans, prints the plan and saves results/plan.jpg.
+
+Back to the clips: --back-to-clips makes each run a round trip: clips -> box, a pause of
+settings.BOX_PAUSE_S, then it picks the auger up out of the box (by the same white part) and
+pushes it back down into the clips, slowly and with no spike check (contact expected), lets go
+and rises. --from-box does only that return, for an auger already lying in the box. Each checks
+the camera first: the clamp's own tags (settings.HOLDER_CLIP_TAGS) show only when the clips
+are empty.
 For the first runs on the real arm, --until above (stop over the auger) and --until grasp
 (close on it and let go, no pull) check the setup one step at a time.
 
@@ -64,7 +71,7 @@ FIELDS = ["time_utc", "session", "spot", "run", "grade", "suggested", "why", "no
           "box_x", "box_y", "box_z", "box_yaw", "box_fit_px",
           "grip_closed_mm", "grip_after_pull_mm", "grip_before_release_mm",
           "auger_in_box_x", "auger_in_box_y", "auger_in_box_yaw", "seconds",
-          "image_before", "image_after"]
+          "image_before", "image_after", "back_grade", "back_why", "grip_in_box_mm"]
 
 
 class PlanError(Exception):
@@ -129,13 +136,25 @@ class Eyes:
 
 
 # ---------------------------------------------------------------- 2. PLAN
-class Plan:
-    """Every pose and path of one run, worked out and checked before anything moves."""
+def nudged(p, obj):
+    """p (a grasp or release point on obj, arm frame) moved settings.REACH_SHIFT_MM across
+    obj's long axis, away from the arm's base (toward it when negative)."""
+    a = obj.axis()
+    c = [-a[1], a[0], 0.0]  # across the object, level
+    if c[0] * p[0] + c[1] * p[1] < 0:  # pointing away from the base
+        c = [-v for v in c]
+    return K.add(p, c, S.REACH_SHIFT_MM)
 
-    def __init__(self, holder, box, ready):
+
+class Plan:
+    """Every pose and path of one run, worked out and checked before anything moves.
+    back: also the return, out of the box and back into the clips (from_box: only that)."""
+
+    def __init__(self, holder, box, ready, back=False, from_box=False):
         up = [0.0, 0.0, 1.0]
+        self.back = back or from_box
         # The pick: the fingers close across the auger, at GRASP_OFFSET_MM from its middle.
-        self.grasp = holder.to_arm((S.GRASP_OFFSET_MM, 0.0, 0.0))
+        self.grasp = nudged(holder.to_arm((S.GRASP_OFFSET_MM, 0.0, 0.0)), holder)
         self.pick_yaw = K.wrap90(holder.yaw + 90.0)
         # Carry height: the auger's lowest point (its gear) CARRY_CLEARANCE_MM above the
         # clips' tops and the box's rim.
@@ -165,8 +184,8 @@ class Plan:
         # toward tag 49, its gear RELEASE_HEIGHT_MM above the floor. The fingers close across
         # the box.
         self.place_yaw = K.wrap90(box.yaw + 90.0)
-        middle = box.to_arm((S.RELEASE_SHIFT_MM, 0.0,
-                             S.RELEASE_HEIGHT_MM + S.AUGER_GEAR_DIAMETER_MM / 2))
+        middle = nudged(box.to_arm((S.RELEASE_SHIFT_MM, 0.0,
+                                    S.RELEASE_HEIGHT_MM + S.AUGER_GEAR_DIAMETER_MM / 2)), box)
         try:
             self.release = list(middle)
             for _ in range(3):  # the TCP holds the auger GRASP_OFFSET_MM from its middle
@@ -189,17 +208,22 @@ class Plan:
             self.to_ready = K.joint_line(self.rise[-1], ready)
         except K.IKError as e:
             raise PlanError(f"the place: {e}")
+        paths = [("READY to above the auger", self.to_pick, None),
+                 ("down to the auger", self.down_fast + self.down_slow, None),
+                 ("pulling the auger out", self.pull, self.carried),
+                 ("lifting it", self.lift, self.carried),
+                 ("carrying it to the box", self.swing, self.carried),
+                 ("lowering it into the box", self.lower_fast + self.lower_slow, self.carried),
+                 ("rising from the box", self.rise, None),
+                 ("back to READY", self.to_ready, None)]
+        if from_box:
+            paths = []
+        if self.back:
+            paths += self.plan_back(box, ready, from_box, carry_box, carry_pick, above_grasp,
+                                    holder)
         # Check every path: the table, the keep-out boxes, J1's range, J6's window.
         try:
-            for name, path, carrying in (
-                    ("READY to above the auger", self.to_pick, None),
-                    ("down to the auger", self.down_fast + self.down_slow, None),
-                    ("pulling the auger out", self.pull, self.carried),
-                    ("lifting it", self.lift, self.carried),
-                    ("carrying it to the box", self.swing, self.carried),
-                    ("lowering it into the box", self.lower_fast + self.lower_slow, self.carried),
-                    ("rising from the box", self.rise, None),
-                    ("back to READY", self.to_ready, None)):
+            for name, path, carrying in paths:
                 K.check_path(path, name, carrying, every=2)
         except K.IKError as e:
             raise PlanError(str(e))
@@ -211,18 +235,82 @@ class Plan:
                             f"({S.BOX_INSIDE_MM[1]:.0f} mm inside): lower OPEN_FOR_RELEASE_MM")
         self.ready = ready
 
+    def plan_back(self, box, ready, from_box, carry_box, carry_pick, above_grasp, holder):
+        """The return: down to the auger lying in the box (its middle AUGER_IN_BOX_MM along
+        the box toward tag 49, its gear end toward tag 37), close, lift it out, carry it over
+        the clips, and push it down into them along the pull's path, backwards: the TCP ends
+        exactly where the pick closed on it. Then open, rise, READY. Returns the paths to
+        check, as (name, path, carried)."""
+        up = [0.0, 0.0, 1.0]
+        level = S.BOX_LEDGE_MM + S.AUGER_TUBE_DIAMETER_MM / 2  # the axis, lying level
+        self.box_grasp = nudged(box.to_arm((S.AUGER_IN_BOX_MM - S.GRASP_OFFSET_MM, 0.0, level)),
+                                box)
+        above = K.add(self.box_grasp, up, S.APPROACH_MM)
+        carry = [above[0], above[1], max(self.carry_z, above[2])]
+        yaw = self.place_yaw
+        try:
+            if from_box:
+                self.to_box_auger = K.joint_line(ready, K.ik(carry, yaw))
+            else:
+                self.to_box_auger = K.line(self.rise[-1], carry_box, carry, yaw, yaw)
+            self.down_box_fast = K.line(self.to_box_auger[-1], carry, above, yaw, yaw)
+            self.down_box_slow = K.line(self.down_box_fast[-1], above, self.box_grasp, yaw, yaw)
+            q_box = self.down_box_slow[-1]
+            self.lift_box = K.line(q_box, self.box_grasp, above, yaw, yaw)
+            self.lift_box_fast = K.line(self.lift_box[-1], above, carry, yaw, yaw)
+            self.swing_back = K.swing(self.lift_box_fast[-1], carry, carry_pick, yaw,
+                                      self.pick_yaw)
+            # Down at full speed (spike check on) until the tube's bottom is 5 mm above the
+            # clips' arms, then slowly into them with no spike check.
+            near = K.add(self.grasp, up, S.HOLDER_CLIP_TOP_ABOVE_AXIS_MM
+                         + S.AUGER_TUBE_DIAMETER_MM / 2 + 5.0)
+            self.lower_clips = K.line(self.swing_back[-1], carry_pick, near, self.pick_yaw,
+                                      self.pick_yaw)
+            self.push_in = K.line(self.lower_clips[-1], near, self.grasp, self.pick_yaw,
+                                  self.pick_yaw)
+            self.rise_clips = K.line(self.push_in[-1], self.grasp, above_grasp, self.pick_yaw,
+                                     self.pick_yaw)
+            self.back_to_ready = K.joint_line(self.rise_clips[-1], ready)
+        except K.IKError as e:
+            raise PlanError(f"back to the clips: {e}")
+        # What the gripper holds now: the auger's gear end toward tag 37 (the box's -x).
+        R, _ = K.tool(q_box)
+        gear = [-v for v in box.axis()]
+        self.carried_back = ([sum(R[i][k] * gear[i] for i in range(3)) for k in range(3)],
+                             S.GRASP_OFFSET_MM)
+        R, _ = K.tool(self.push_in[-1])
+        d = [K.dot(R[i], self.carried_back[0]) for i in range(3)]
+        if K.dot(d, holder.axis()) < math.cos(math.radians(5)):
+            raise PlanError("back to the clips: the auger wouldn't line up with the clips, gear "
+                            "end toward the far clip")
+        c = self.carried_back
+        return [("to the auger in the box", self.to_box_auger, None),
+                ("down to the auger in the box", self.down_box_fast + self.down_box_slow, None),
+                ("lifting it out of the box", self.lift_box + self.lift_box_fast, c),
+                ("carrying it to the clips", self.swing_back, c),
+                ("lowering it into the clips", self.lower_clips + self.push_in, c),
+                ("rising from the clips", self.rise_clips, None),
+                ("back to READY from the clips", self.back_to_ready, None)]
+
     def auger_axis(self, q):
         R, _ = K.tool(q)
         return [K.dot(R[i], self.carried[0]) for i in range(3)]
 
     def summary(self):
         q_grasp, q_rel = self.down_slow[-1], self.lower_slow[-1]
-        return "\n".join([
+        lines = [
             f"  grasp   TCP ({self.grasp[0]:.0f}, {self.grasp[1]:.0f}, {self.grasp[2]:.0f}) mm, "
             f"J1 {q_grasp[0]:.1f}, J5 {q_grasp[4]:.1f}, J6 {q_grasp[5]:.1f}",
             f"  release TCP ({self.release[0]:.0f}, {self.release[1]:.0f}, "
             f"{self.release[2]:.0f}) mm, J1 {q_rel[0]:.1f}, J5 {q_rel[4]:.1f}, J6 {q_rel[5]:.1f}",
-            f"  carried {self.carry_z:.0f} mm up (TCP)"])
+            f"  carried {self.carry_z:.0f} mm up (TCP)"]
+        if self.back:
+            q = self.down_box_slow[-1]
+            p = self.box_grasp
+            lines.append(f"  pick in the box TCP ({p[0]:.0f}, {p[1]:.0f}, {p[2]:.0f}) mm, "
+                         f"J1 {q[0]:.1f}, J5 {q[4]:.1f}, J6 {q[5]:.1f}; then pushed into the "
+                         "clips at the grasp")
+        return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- 3-4. PICK and PLACE
@@ -359,17 +447,92 @@ def place(arm, plan, rec):
     rec["grip_before_release_mm"] = arm.gripper_mm()
     arm.gripper_to(TUBE_READING + S.OPEN_FOR_RELEASE_MM)
     rec["released"] = True
-    for path, label in ((plan.rise, "rise from the box"), (plan.to_ready, "to READY")):
+    steps = [(plan.rise, "rise from the box")]
+    if not plan.back:  # with the return, it picks the auger up again from above the box
+        steps.append((plan.to_ready, "to READY"))
+    for path, label in steps:
         if not moved(arm, arm.follow(path, label), rec, label):
             rec["stop_after"] = True  # let go in the box, but stuck on the way back
             return True
-    rec["at_ready"] = True
+    rec["at_ready"] = not plan.back
     return True
+
+
+def back_to_clips(arm, plan, back):
+    """The return: down to the auger in the box, close, lift it out, carry it over the clips,
+    push it down into them (slowly, no spike check: the clips' arms have to spread), let go,
+    rise and go back to READY. back: this leg's record. True once back at READY."""
+    for path, label, speed in ((plan.to_box_auger, "over the auger in the box", S.MOVE_MM_S),
+                               (plan.down_box_fast, "down", S.MOVE_MM_S)):
+        if not moved(arm, arm.follow(path, label, speed), back, label):
+            return False
+    arm.gripper_to(TUBE_READING + S.OPEN_FOR_GRASP_MM)
+    if not moved(arm, arm.follow(plan.down_box_slow, "down to the auger in the box",
+                                 S.APPROACH_MM_S), back, "down to the auger in the box"):
+        return False
+    back["grip_in_box_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
+    print(f"gripper closed in the box at {w:.2f} mm (shut on nothing: {arm.shut_mm:.2f}), "
+          f"currents {currents_now(arm, 'gripper closed in the box')}", flush=True)
+    if w < arm.shut_mm + S.NOTHING_MM:
+        back["closed_on_nothing"] = True
+        print("  (the reading says it closed on nothing: carrying on anyway)", flush=True)
+    if w > TUBE_READING + S.GRIP_TOLERANCE_MM:
+        back["why"] = f"the fingers stopped at {w:.1f} mm in the box, not on the tube"
+        return False
+    for path, label, speed in ((plan.lift_box, "lift out of the box", S.APPROACH_MM_S),
+                               (plan.lift_box_fast, "lift", S.MOVE_MM_S),
+                               (plan.swing_back, "carry to the clips", S.MOVE_MM_S),
+                               (plan.lower_clips, "lower over the clips", S.MOVE_MM_S)):
+        if not moved(arm, arm.follow(path, label, speed), back, label):
+            return False
+    back["lifted"] = True
+    w = arm.gripper_mm()
+    if w < arm.shut_mm + S.NOTHING_MM:
+        back["lost"] = True
+        print(f"  (the reading says it lost the auger on the way ({w:.1f} mm): carrying on "
+              "anyway)", flush=True)
+    # The pull, backwards: contact expected, so no spike check; the stall check stays.
+    if not moved(arm, arm.follow(plan.push_in, "push into the clips", S.PULL_MM_S,
+                                 contact=True), back, "pushing into the clips"):
+        return False
+    back["pushed_in"] = True
+    print(f"in the clips, currents {currents_now(arm, 'pushed into the clips')}", flush=True)
+    arm.gripper_to(TUBE_READING + S.OPEN_FOR_GRASP_MM)
+    back["let_go"] = True
+    for path, label in ((plan.rise_clips, "rise from the clips"),
+                        (plan.back_to_ready, "to READY")):
+        if not moved(arm, arm.follow(path, label), back, label):
+            return False
+    return True
+
+
+def suggest_back(back, clips_empty):
+    """(grade, reason) for the return leg, on the same A-F as the pick and place: A = out of
+    the box and into the clips. clips_empty: the clamp's own tags showed in the still after
+    (None = no still)."""
+    if back.get("fault"):
+        return "F", back.get("why", "fault")
+    if not back.get("tried"):
+        return "F", back.get("why", "the return didn't start")
+    if back.get("closed_on_nothing") and not back.get("lifted"):
+        return "C", "the gripper's reading says it closed on nothing in the box"
+    if not back.get("lifted"):
+        return "C", back.get("why", "not picked up out of the box")
+    if back.get("lost"):
+        return "B", "the gripper's reading says it lost the auger on the way to the clips"
+    if not back.get("pushed_in"):
+        return "B", back.get("why", "not pushed into the clips")
+    if clips_empty:
+        return "B", "pushed down, but the clamp's tags show: the auger isn't in the clips"
+    return "A", "picked up out of the box and pushed into the clips" + (
+        "" if clips_empty is None else " (the clamp's tags hidden after)")
 
 
 # ---------------------------------------------------------------- 5. GRADE
 def suggest(rec):
     """(grade, reason) from what happened in the run."""
+    if rec.get("from_box") and rec.get("back_grade"):  # only the return was run
+        return rec["back_grade"], "back to the clips: " + rec["back_why"]
     if rec.get("fault") and not rec.get("released"):
         return "F", rec.get("why", "fault")
     if not rec.get("found"):
@@ -420,6 +583,10 @@ def grade(rec, args):
 def log(rec, args):
     path = os.path.join(args.results, "results.csv")
     new = not os.path.exists(path)
+    fields = FIELDS
+    if not new:  # an older file keeps its own columns
+        with open(path, newline="") as f:
+            fields = next(csv.reader(f), FIELDS) or FIELDS
     row = {k: rec.get(k, "") for k in FIELDS}
     for key, obj in (("holder", rec.get("holder_found")), ("box", rec.get("box_found"))):
         if obj is not None:
@@ -429,11 +596,12 @@ def log(rec, args):
     if rec.get("auger_in_box"):
         row.update(dict(zip(("auger_in_box_x", "auger_in_box_y", "auger_in_box_yaw"),
                             (f"{v:.2f}" for v in rec["auger_in_box"]))))
-    for k in ("grip_closed_mm", "grip_after_pull_mm", "grip_before_release_mm", "seconds"):
+    for k in ("grip_closed_mm", "grip_after_pull_mm", "grip_before_release_mm", "seconds",
+              "grip_in_box_mm"):
         if isinstance(row[k], float):
             row[k] = f"{row[k]:.2f}"
     with open(path, "a", newline="") as f:
-        w = csv.DictWriter(f, FIELDS)
+        w = csv.DictWriter(f, fields, extrasaction="ignore")
         if new:
             w.writeheader()
         w.writerow(row)
@@ -489,7 +657,7 @@ def next_run_number(args):
 def one_run(arm, eyes, n, args, session):
     t0 = time.time()
     rec = {"time_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "session": session, "spot": args.spot, "run": n}
+           "session": session, "spot": args.spot, "run": n, "from_box": args.from_box}
     arm.moves.clear()  # this run's moves: peak currents and jumps (results/currents.csv)
     arm.trace.clear()  # and every reading (results/traces/)
     name = f"spot{args.spot}_run{n:02d}"
@@ -519,16 +687,39 @@ def one_run(arm, eyes, n, args, session):
         rec["found"] = True
         warn_if_moved(holder, box, args)
         try:
-            plan = Plan(holder, box, arm.ready)
+            plan = Plan(holder, box, arm.ready, args.back_to_clips, args.from_box)
         except PlanError as e:
             rec["fault"], rec["why"] = True, f"no safe plan: {e}"
             plan = None
+        empty = [t for t in S.HOLDER_CLIP_TAGS if t in det]  # the clamp's own tags in view
+        if plan and det and not eyes.sim:
+            if args.from_box and not empty:
+                rec["fault"], plan = True, None
+                rec["why"] = (f"the clamp's tags {S.HOLDER_CLIP_TAGS} are hidden: is the auger "
+                              "still in the clips? (--from-box picks it up out of the box)")
+            elif not args.from_box and empty:
+                rec["fault"], plan = True, None
+                rec["why"] = f"the clips look empty (the clamp's tags {empty} show)"
         if plan:
             rec["at_ready"] = False
-            rec["picked"] = pick(arm, plan, rec, args,
-                                 lambda label: eyes.look(f"{name}_{label}"))
-            if rec["picked"]:
-                place(arm, plan, rec)
+            if args.from_box:
+                rec["picked"] = rec["released"] = True  # (by hand: graded on the return only)
+            else:
+                rec["picked"] = pick(arm, plan, rec, args,
+                                     lambda label: eyes.look(f"{name}_{label}"))
+                if rec["picked"]:
+                    place(arm, plan, rec)
+            if plan.back and rec.get("released") and not rec.get("stop_after") \
+                    and not rec.get("at_ready"):
+                if not args.from_box:
+                    print(f"in the box: waiting {S.BOX_PAUSE_S:g} s", flush=True)
+                    time.sleep(S.BOX_PAUSE_S)
+                back = rec["back"] = {"tried": True}
+                rec["at_ready"] = back_to_clips(arm, plan, back)
+                if not rec["at_ready"] and not back.get("fault"):
+                    rec["at_ready"] = back_up(arm, back)
+                if back.get("fault"):
+                    rec["fault"] = rec["stop_after"] = True
             if not rec.get("at_ready") and not rec.get("fault") and not rec.get("stop_after"):
                 rec["at_ready"] = back_up(arm, rec)
     rec["seconds"] = time.time() - t0
@@ -538,6 +729,13 @@ def one_run(arm, eyes, n, args, session):
         _, box_after, det_after, _ = eyes.look(name + "_after")
         rec["image_after"] = f"images/{name}_after.jpg"
         rec["auger_in_box"] = eyes.auger_in_box(det_after, box_after or box)
+        rec["clips_empty"] = (None if eyes.sim else
+                              any(t in det_after for t in S.HOLDER_CLIP_TAGS))
+    if "back" in rec:
+        g, why = suggest_back(rec["back"], rec.get("clips_empty"))
+        rec["back_grade"], rec["back_why"] = g, why
+        rec["grip_in_box_mm"] = rec["back"].get("grip_in_box_mm", "")
+        print(f"back to the clips: suggested {g} ({why})", flush=True)
     return rec
 
 
@@ -636,12 +834,16 @@ def plan_only(eyes, args, ready):
     print(f"tags seen: {sorted(det)}")
     print(f"holder: {holder}")
     print(f"box:    {box}")
+    empty = [t for t in S.HOLDER_CLIP_TAGS if t in det]
+    print(f"the clips look {'empty' if empty else 'full'} (the clamp's tags seen: {empty})")
     marks = []
     if holder and box:
         try:
-            plan = Plan(holder, box, ready)
+            plan = Plan(holder, box, ready, args.back_to_clips, args.from_box)
             print("plan OK:\n" + plan.summary())
             marks = [("grasp", plan.grasp, (0, 0, 255)), ("release", plan.release, (255, 0, 0))]
+            if plan.back:
+                marks.append(("pick in box", plan.box_grasp, (0, 200, 255)))
         except PlanError as e:
             print(f"NO SAFE PLAN: {e}")
     path = os.path.join(args.results, "plan.jpg")
@@ -659,6 +861,12 @@ def main():
     ap.add_argument("--until", choices=("above", "grasp"),
                     help="first runs: stop above the auger, or after closing on it (no pull), "
                          "then back to READY and park. Not graded or logged")
+    ap.add_argument("--back-to-clips", action="store_true",
+                    help="a round trip: clips -> box, then pick it up out of the box and push "
+                         "it back into the clips")
+    ap.add_argument("--from-box", action="store_true",
+                    help="only the return: the auger lies in the box; pick it up and push it "
+                         "into the clips")
     ap.add_argument("--recover", action="store_true",
                     help="after a stop left the arm holding (motors on): go straight up, back "
                          "to READY and park it, so arm_power.py can switch it off")
@@ -699,11 +907,15 @@ def main():
             raise SystemExit("--grip-effort-nm must be in (0, 5], piper_sdk's range")
         S.GRIP_EFFORT_NM = args.grip_effort_nm
     os.makedirs(args.results, exist_ok=True)
+    if args.until and (args.back_to_clips or args.from_box):
+        raise SystemExit("--until is for the pick out of the clips only")
 
     sim = None
     if args.dry_run:
+        S.REACH_SHIFT_MM = 0.0  # the simulated arm goes exactly where it's sent
         import sim as simulation
-        sim = simulation.SimCell(args.spot, auger="missing" if "missing" in args.sim else "holder",
+        sim = simulation.SimCell(args.spot, auger="missing" if "missing" in args.sim else
+                                 "box" if args.from_box else "holder",
                                  stuck="stuck" in args.sim,
                                  box=False if "nobox" in args.sim else None)
         print("DRY RUN: simulated arm and camera")

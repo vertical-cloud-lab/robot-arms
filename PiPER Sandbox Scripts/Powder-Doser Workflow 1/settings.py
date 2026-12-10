@@ -25,7 +25,10 @@ AUGER_GEAR_DIAMETER_MM = 46.0    # the widest part, so the auger's "width"
 # from the black end; the middle is at 125). -55 is 180 from the black end, the middle of the
 # smooth white part: the sleeves stay ~30 mm clear of the clip and ~20 mm clear of the thread.
 # (Until then: -10, between the clips, with the gear just outside them.)
-GRASP_OFFSET_MM = -55.0
+# 2026-12-10 22:55 UTC (Clayton): runs 6 and 7 gripped a little too close to the thread, so the
+# grasp moved 10 mm toward the gear: -45 is 170 from the black end, the sleeves ~22 mm clear of
+# the clip and ~30 mm clear of the thread (was -55).
+GRASP_OFFSET_MM = -45.0
 
 # --------------------------------------------------------------------------------------------
 # The holder ("test clamp"): the wood block with the two clips, on wood blocks on the table.
@@ -104,6 +107,15 @@ SPOTS = {                        # name: (x, y, yaw) of the box's centre   MEASU
                                  # until RELEASE_SHIFT_MM, which took the release to J1 = 70.7)
 }
 SPOT_TOLERANCE_MM = 40.0
+# Clayton, 2026-12-10 22:55 UTC: over the auger in the clips and over the box (runs 6 and 7) the
+# gripper was about 1 cm off-centre toward the E-stop edge of the table, i.e. too far out from
+# the arm. mpzy's camera puts the auger where it really is (to a few mm), so it's the arm's
+# reach. Every grasp and release moves this far across the object (the auger in its clips, the
+# box), toward the arm's base when negative, away from it when positive. Along the object it
+# doesn't move. 0 in --dry-run (the simulated arm goes exactly where it's sent).
+REACH_SHIFT_MM = -10.0
+# The clamp's own tags, which the auger hides when it's in the clips: seen = the clips are empty.
+HOLDER_CLIP_TAGS = (40, 41)
 
 # --------------------------------------------------------------------------------------------
 # The gripper, with the lab's custom finger sleeves.
@@ -193,9 +205,17 @@ RELEASE_SHIFT_MM = 10.0          # the auger's middle is let go this far from th
                                  # lies toward tag 37. Let go over the box's middle in run 6
                                  # (2026-12-10), the auger landed with its black end on tag 37's
                                  # end block instead of in the box; Chris: 1 cm toward tag 49
+# Back to the clips (--back-to-clips, --from-box): where the auger lies in the box after it's
+# dropped there, as how far its middle is from the box's middle along the box toward tag 49.
+# Run 7's after still (2026-12-10) puts it at about +3: let go at +10, it lands ~10 mm back
+# toward tag 37. It's picked up by the white part GRASP_OFFSET_MM from its middle, with the TCP
+# where the tube's axis would be lying level on the ledges: tag 49's end of the box is cut down,
+# so the white end lies lower, and the closing fingers lift it level into their recess.
+AUGER_IN_BOX_MM = 3.0
+BOX_PAUSE_S = 1.0                # after dropping it in the box, wait this long before picking it up
 MOVE_MM_S = 50.0                 # straight-line moves
 APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to the release
-PULL_MM_S = 8.0                  # pulling out of the clips
+PULL_MM_S = 8.0                  # pulling out of the clips, and pushing back into them
 JOINT_DEG_S = 15.0               # peak joint speed (all moves)
 SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
 # Watching the currents (LIMITS.md). This script sets NO current limit: how hard a joint may

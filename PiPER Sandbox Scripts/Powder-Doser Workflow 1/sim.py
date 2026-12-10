@@ -44,6 +44,10 @@ class SimCell:
         self.box = None if b is False or b is None else V.Found(b[0], b[1], box_z, b[2], [], 0.0)
         self.auger = auger          # "holder", "held", "box", "dropped" or "missing"
         self.auger_pose = None      # (middle, axis toward the gear end) once out of the holder
+        if auger == "box":          # lying in the box as settings.AUGER_IN_BOX_MM says
+            self.auger_pose = (self.box.to_arm((S.AUGER_IN_BOX_MM, 0.0, S.BOX_LEDGE_MM
+                                                + S.AUGER_TUBE_DIAMETER_MM / 2)),
+                               [-v for v in self.box.axis()])
         self.held = None            # (axis, middle) in the flange frame while held
         self.stuck = stuck
         self.camera = V.Camera.nominal(scale)
@@ -155,6 +159,11 @@ class SimCell:
         if self.from_holder and K.tcp(self.piper_joints())[2] < self.grab_z + 5:
             self.auger = "holder"
             return
+        # Pushed back down into the clips (the return): in them if it's lined up with them
+        if math.dist(mid, self.holder.to_arm((0, 0, 0))) < 8.0 \
+                and K.dot(axis, self.holder.axis()) > 0.99:
+            self.auger, self.auger_pose = "holder", None
+            return
         mid = [m + LANDS_TOWARD_GEAR_MM * a for m, a in zip(mid, axis)]
         ok = False
         if self.box is not None:
@@ -167,7 +176,7 @@ class SimCell:
                 inside.append(abs(bx) <= S.BOX_INSIDE_MM[0] / 2
                               and abs(by) <= (S.BOX_INSIDE_MM[1] - S.AUGER_TUBE_DIAMETER_MM) / 2)
             low = mid[2] - S.AUGER_GEAR_DIAMETER_MM / 2 - self.box.z
-            ok = all(inside) and -1.0 <= low <= S.BOX_WALL_HEIGHT_MM
+            ok = all(inside) and -1.0 <= low <= S.BOX_WALL_HEIGHT_MM + 10.0  # let go just above the rim, it drops in
         if ok:
             self.auger, self.auger_pose = "box", ([mid[0], mid[1], self.box.z + S.BOX_LEDGE_MM
                                                   + S.AUGER_TUBE_DIAMETER_MM / 2], axis)

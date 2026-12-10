@@ -293,6 +293,45 @@ def test_spike_stops_a_free_move_but_not_the_pull():
         cell.piper.close()
 
 
+def test_back_to_clips_round_trip_and_from_box():
+    """--back-to-clips: clips -> box, then out of the box and pushed back into the clips, both
+    legs A. --from-box: only the return, graded on it. The push into the clips has no spike
+    check (contact expected), the moves around it do."""
+    for extra in (("--back-to-clips",), ("--from-box",)):
+        p, rows, d = session(*extra)
+        assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
+        assert [(r["grade"], r["back_grade"]) for r in rows] == [("A", "A")], \
+            (extra, [(r["grade"], r["back_grade"], r["why"], r["back_why"]) for r in rows])
+        assert "push into the clips" in p.stdout and "firmware limits back to J2 >= 0" in p.stdout
+        with open(os.path.join(d, "currents.csv"), newline="") as f:
+            moves = {r["step"]: r for r in csv.DictReader(f)}
+        assert moves["push into the clips"]["spike_j1_a"] == ""
+        assert moves["lower over the clips"]["spike_j1_a"] != ""
+
+
+def test_reach_shift_moves_grasp_and_release_across_toward_the_arm():
+    """REACH_SHIFT_MM moves the grasp and the release across the auger and the box, toward
+    the arm's base when negative, and not along them."""
+    import layout
+    shift = S.REACH_SHIFT_MM
+    try:
+        S.REACH_SHIFT_MM = 0.0
+        _, plain = layout.plan_all()
+        S.REACH_SHIFT_MM = -10.0
+        _, moved = layout.plan_all()
+    finally:
+        S.REACH_SHIFT_MM = shift
+    for spot, (plan, box) in moved.items():
+        p0 = plain[spot][0]
+        for a, b, obj_axis in ((plan.grasp, p0.grasp, None), (plan.release, p0.release, box.axis())):
+            d = [x - y for x, y in zip(a, b)]
+            # (the release follows the carried auger's axis, which tips a little with the pose)
+            assert abs(math.hypot(d[0], d[1]) - 10.0) < 0.5 and abs(d[2]) < 1.0, (spot, d)
+            assert K.dot(d, b) < 0, (spot, d)  # toward the base
+            if obj_axis:
+                assert abs(K.dot(d, obj_axis)) < 0.5, (spot, d)  # not along the box
+
+
 def test_no_auger_is_D_stuck_is_C_no_box_is_F():
     for extra, want in ((("--sim", "missing"), "D"), (("--sim", "stuck"), "C"),
                         (("--sim", "nobox"), "F")):
