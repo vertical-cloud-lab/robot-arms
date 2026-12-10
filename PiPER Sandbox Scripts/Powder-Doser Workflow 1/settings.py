@@ -213,6 +213,8 @@ RELEASE_SHIFT_MM = 10.0          # the auger's middle is let go this far from th
 # so the white end lies lower, and the closing fingers lift it level into their recess.
 AUGER_IN_BOX_MM = 3.0
 BOX_PAUSE_S = 1.0                # after dropping it in the box, wait this long before picking it up
+CLIPS_PAUSE_S = 1.0              # cycle_test.py: after pushing it into the clips and rising, wait this
+                                 # long before going back down for it
 MOVE_MM_S = 50.0                 # straight-line moves
 APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to the release
 PULL_MM_S = 8.0                  # pulling out of the clips, and pushing back into them
