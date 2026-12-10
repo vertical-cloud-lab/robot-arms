@@ -13,9 +13,9 @@ HIYER's poster requirements (handout checklist and template rules) and how this 
 meets them are in [`HIYER-REQUIREMENTS.md`](HIYER-REQUIREMENTS.md).
 
 **The #betterposter version (10 Dec 2026) is in [`betterposter/`](betterposter/)**: the same project on
-the lab's better-poster deck as powder-doser PR 227 settled it (54 × 36 in, the message in a plum
-column, four panels in a 2 × 2 grid), with the cell beside its digital twin and a QR code to the
-front camera's live stream. It shares this folder's fonts, camera frames and auger-video QR code.
+the lab's better-poster deck as powder-doser PR 227 settled it (the message in a plum column, four
+panels in a 2 × 2 grid), on HIYER's 26.7 × 20 in slide, with the cell beside its digital twin and a
+QR code to the front camera's live stream. It shares this folder's fonts, camera frames and auger-video QR code.
 The 48 × 36 in three-column version below is kept for reference.
 
 ![Preview of the poster](poster-preview.png)

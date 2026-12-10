@@ -2,15 +2,31 @@
 
 The robot-arm poster (#98, PR #102) rebuilt on the lab's better-poster deck
 (`powder-doser-betterposter.pptx`), the layout powder-doser's PR 227 settled on for the three-auger
-doser poster: **54 × 36 in**, a plum column on the left with the message in one sentence, four
-panels in a 2 × 2 grid on the right, and the people along the bottom. The HIYER template isn't
-used. Where the deck, Doumont and Morrison disagree, the lab's own review comments on PR 227 win.
+doser poster: a plum column on the left with the message in one sentence, four panels in a 2 × 2
+grid on the right, and the people along the bottom. The HIYER template isn't used, but its slide
+size is: the page is **26.7 × 20 in** (Chris's request on PR #102, 10 Dec 2026), which HIYER
+prints at 150 % as a 40 × 30 in board. Where the deck, Doumont and Morrison disagree, the lab's
+own review comments on PR 227 win.
+
+**Sizes in `poster.html` are layout sizes.** The poster is laid out at 48.06 × 36 in and shrunk
+by 5/9 onto the page, so the lab's 30 pt floor and the deck's proportions carry over unchanged.
+Multiply by 5/9 for the size on the 26.7 × 20 in page, or by 5/6 for the size on the 40 × 30 in
+board:
+
+| | Layout | Page, 26.7 × 20 in | Board, 40 × 30 in |
+|---|---|---|---|
+| Billboard | 124 pt | 69 pt | 103 pt |
+| Panel headings | 48 pt | 26.7 pt | 40 pt |
+| Body text | 32–36 pt | 17.8–20 pt | 26.7–30 pt |
+| Smallest live text | 30 pt | 16.7 pt | 25 pt |
+| Picture credit | 22 pt | 12.2 pt | 18.3 pt |
+| QR codes | 2.75 in | 1.53 in | 2.3 in |
 
 ![preview](poster.png)
 
 | File | What it is |
 |---|---|
-| [`poster.pdf`](poster.pdf) | The poster, 54 × 36 in, for the printer |
+| [`poster.pdf`](poster.pdf) | The poster, 26.7 × 20 in, for the printer |
 | [`poster.png`](poster.png) | Preview, 2400 px wide |
 | [`poster.html`](poster.html) | The source: all text, layout and colours, sizes in inches and points |
 | [`build.py`](build.py) | Makes the live-stream QR code, renders the PDF in headless Chrome, checks it |
@@ -26,15 +42,15 @@ used. Where the deck, Doumont and Morrison disagree, the lab's own review commen
 | Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 35 squares of $1,000 for a UR5e, 3 and a sliver for our PiPER |
 | Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price, and a one-line picture credit (all CC BY 4.0) |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
-| Bottom left | Three real requests to the agent, in the students' words, each with what the arm did |
-| Bottom right | Sample sizes and outcomes so far (10 tape grasps; 4 auger trials of 90), and why 99 % per step is the target |
-| Footer | QR code to the auger test video with the project page's address; the four authors with headshot slots; affiliation, the HIYER line and the arm's loan; the VCL and BYU logos |
+| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83); until that test has run, its picture is where the test starts and its caption is `[Result to come]` |
+| Bottom right | The auger runs so far (PR #83): 4 on 3 Dec, gripped but stopped by the wrist's current limit; 3 on 10 Dec, out of the clips and into the box. What comes next, and why 99 % per step is the target |
+| Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; affiliation, the HIYER line and the arm's loan; the VCL and BYU logos |
 
 ## Building
 
 ```bash
 pip install -r ../requirements.txt && playwright install chromium
-python make_images.py      # images/cell-real.jpg and the three chain photos (needs git)
+python make_images.py      # images/cell-real.jpg, mosaic-piper.jpg and the chain photos (needs git)
 python build.py            # figures/qr-livestream.svg, poster.pdf, poster.png, checks
 ```
 
@@ -43,9 +59,9 @@ are crops of figures in open-access papers. The source figures aren't in this re
 gives each paper's DOI, the figure and the crop box. Each crop was fitted within 1400 px and saved
 as JPEG at quality 88.
 
-`build.py` fails if an image or the font doesn't load, text spills out of its box or off the page,
-live text is under 30 pt (the picture credits excepted), or a QR code doesn't scan back to its link
-from the PDF. The auger-video QR code is the one `../build.py` makes (`../figures/qr-video.svg`).
+`build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
+(captions, labels and prompt bubbles included), live text is under 30 pt in the layout (16.7 pt on
+the page; the picture credits excepted), or a QR code doesn't scan back to its link from the PDF. The auger-video QR code is the one `../build.py` makes (`../figures/qr-video.svg`).
 
 **The twin render** (`images/cell-twin.jpg`) needs MuJoCo with EGL or OSMesa:
 
@@ -66,16 +82,19 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 
 ## Before printing
 
-- [ ] Pick the billboard (options in the PR comment; the poster shows the base sentence from the
-      request, with "cameras" in place of "a camera")
-- [ ] Headshots: the grey squares with initials are slots. Put a square photo of each author in
-      `images/heads/` and swap each `<div class="initials">` for an `<img class="head">`
+- [x] Billboard: option 5 of the eight in `billboard-options.png`, Chris's pick (10 Dec)
+- [x] Headshots: each author's GitHub profile photo, in `images/heads/` (10 Dec). To use a
+      different photo, replace that person's file with a square one
+- [ ] Clay's box-to-clips test (PR #83): put a still of what the arm did in `images/`, point the
+      third `<figure class="out">` at it, and replace `[Result to come]` with what happened
+- [ ] Bottom right: add the 30-run results and the loop test as they come in (the squares are one
+      per run; `sq ok`, `sq half` and `sq fail` are full, partial and failed)
 - [ ] Confirm the loan acknowledgement (in brackets) and whether a funding line is needed
 - [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
       broadcasts
 - [ ] Check the arm prices in the mosaic and the unit chart against a current quote
-- [ ] Board size: HIYER's template slide is 4:3 (26.7 × 20 in, printed at 150 % as 40 × 30 in). This
-      poster is 3:2. powder-doser's `landscape-c/fit_hiyer.py` shows how it relaid its 3:2 poster
-      for that slide; ask HIYER first
+- [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is. At
+      40 × 30 in the smallest text is 25 pt; at 26.7 × 20 in it is 16.7 pt, under the template's
+      "at least about 21 pt" (`../HIYER-REQUIREMENTS.md`)
 - [ ] Scan both QR codes from a print at the final size

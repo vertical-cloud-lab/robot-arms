@@ -5,9 +5,11 @@
     python build.py              # figures/qr-livestream.svg, poster.pdf, poster.png, checks
 
 Text, layout and colours live in poster.html; photos are cropped by make_images.py and the
-digital-twin render comes from twin/render_front.py (see README.md). The build fails (exit 1)
-if an image or the font doesn't load, text spills out of its box or off the page, live text is
-smaller than 30 pt (picture credits excepted), or a QR code doesn't scan back to its link.
+digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
+26.7 x 20 in; poster.html lays the poster out at 48.06 x 36 in and shrinks it by 5/9 onto it.
+The build fails (exit 1) if an image or the font doesn't load, text spills out of its box or off
+the page, live text is smaller than 30 pt in the layout (16.7 pt on the page, 25 pt on HIYER's
+40 x 30 in board; picture credits excepted), or a QR code doesn't scan back to its link.
 """
 from __future__ import annotations
 
@@ -22,8 +24,10 @@ ROOT = HERE.parent                      # served over HTTP, so ../fonts and ../i
 FIGURES = HERE / "figures"
 PDF = HERE / "poster.pdf"
 PREVIEW = HERE / "poster.png"
-PAGE_W_IN, PAGE_H_IN = 54, 36
-MIN_PT = 30                             # smallest live text, as on powder-doser's poster
+PAGE_W_IN, PAGE_H_IN = 26.7, 20        # HIYER's slide; their board is this at 150 %, 40 x 30 in
+SCALE = 5 / 9                           # poster.html's layout (48.06 x 36 in) -> the page
+BOARD = 1.5                             # the page -> HIYER's 40 x 30 in board
+MIN_PT = 30                             # smallest live text in the layout, as on powder-doser's poster
 SMALL_OK = (".credit",)                 # picture credits may be smaller
 
 # QR codes this folder makes: file in figures/ -> link
@@ -61,7 +65,9 @@ CHECK = r"""
       problems.push(`<${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 40)}" runs off the page`);
     if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) {
       const cs = getComputedStyle(el);
-      if (cs.overflow !== 'visible' && el.tagName.toLowerCase() !== 'figure')
+      // captions, labels and prompt bubbles have a fixed box, so text past it is clipped or spills
+      const boxed = el.matches('figcaption, .label, .tag, .prompt');
+      if (boxed || (cs.overflow !== 'visible' && el.tagName.toLowerCase() !== 'figure'))
         problems.push(`text overflows its box: "${el.textContent.trim().slice(0, 40)}"`);
     }
   }
@@ -83,7 +89,7 @@ CHECK = r"""
     const pt = parseFloat(getComputedStyle(el).fontSize) * 72 / 96;
     if (SMALL_OK.some(s => el.closest(s))) continue;
     smallest = Math.min(smallest, pt);
-    if (pt < MIN_PT - 0.01) problems.push(`${pt.toFixed(1)} pt text: "${n.textContent.trim().slice(0, 40)}"`);
+    if (pt < MIN_PT - 0.01) problems.push(`${pt.toFixed(1)} pt text (layout size): "${n.textContent.trim().slice(0, 40)}"`);
   }
   for (const img of document.images)
     if (!img.complete || !img.naturalWidth) problems.push(`image did not load: ${img.getAttribute('src')}`);
@@ -112,7 +118,7 @@ def render():
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            page = browser.new_page(viewport={"width": PAGE_W_IN * 96, "height": PAGE_H_IN * 96})
+            page = browser.new_page(viewport={"width": round(PAGE_W_IN * 96), "height": round(PAGE_H_IN * 96)})
             page.on("pageerror", lambda e: errors.append(f"page error: {e}"))
             page.on("requestfailed", lambda r: errors.append(f"failed to load {r.url}"))
             page.on("response", lambda r: r.status >= 400 and errors.append(f"HTTP {r.status} for {r.url}"))
@@ -158,7 +164,7 @@ def finish_pdf(report):
         pad = 0.3
         clip = pymupdf.Rect((qr["x"] - pad) * 72, (qr["y"] - pad) * 72, (qr["x"] + qr["w"] + pad) * 72,
                             (qr["y"] + qr["h"] + pad) * 72)
-        pix = page.get_pixmap(dpi=150, clip=clip)
+        pix = page.get_pixmap(dpi=200, clip=clip)
         img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
         text, _, _ = cv2.QRCodeDetector().detectAndDecode(cv2.cvtColor(img[:, :, :3], cv2.COLOR_RGB2GRAY))
         want = links.get(qr["src"])
@@ -173,7 +179,9 @@ def main():
     qr_codes()
     report = render()
     problems = report["problems"] + finish_pdf(report)
-    print(f"{PDF.name} and {PREVIEW.name} written; smallest live text {report['smallest']:.1f} pt")
+    s = report["smallest"]
+    print(f"{PDF.name} ({PAGE_W_IN} x {PAGE_H_IN} in) and {PREVIEW.name} written; smallest live text "
+          f"{s:.1f} pt in the layout = {s * SCALE:.1f} pt on the page = {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
     if problems:
         print("PROBLEMS:\n  " + "\n  ".join(problems))
         sys.exit(1)
