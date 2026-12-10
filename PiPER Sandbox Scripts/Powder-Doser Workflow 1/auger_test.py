@@ -161,10 +161,12 @@ class Plan:
         axis = holder.axis()
         self.carried = ([sum(R[i][k] * axis[i] for i in range(3)) for k in range(3)],
                         S.GRASP_OFFSET_MM)
-        # The place: the auger's middle over the box's middle, along the box, its gear
-        # RELEASE_HEIGHT_MM above the floor. The fingers close across the box.
+        # The place: the auger along the box, its middle RELEASE_SHIFT_MM from the box's middle
+        # toward tag 49, its gear RELEASE_HEIGHT_MM above the floor. The fingers close across
+        # the box.
         self.place_yaw = K.wrap90(box.yaw + 90.0)
-        middle = box.to_arm((0.0, 0.0, S.RELEASE_HEIGHT_MM + S.AUGER_GEAR_DIAMETER_MM / 2))
+        middle = box.to_arm((S.RELEASE_SHIFT_MM, 0.0,
+                             S.RELEASE_HEIGHT_MM + S.AUGER_GEAR_DIAMETER_MM / 2))
         try:
             self.release = list(middle)
             for _ in range(3):  # the TCP holds the auger GRASP_OFFSET_MM from its middle

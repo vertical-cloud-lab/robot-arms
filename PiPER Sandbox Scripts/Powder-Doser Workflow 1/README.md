@@ -44,7 +44,10 @@ and put it in the box: grade A, 71 s ([`session-20261210/`](session-20261210/REA
      closing on nothing means no auger there.
    - Pull straight up 70 mm (`PULL_MM`), slowly, out of the clips, and check it is still held.
 4. **Place.** Carry it over the box, clear of the clips and the box's rim. Lower it straight
-   down until it is 8 mm above the floor, let go, go straight up, then back to READY.
+   down until its gear is 30 mm above the floor (`RELEASE_HEIGHT_MM`), with its middle 10 mm
+   from the box's middle toward tag 49 (`RELEASE_SHIFT_MM`), let go, go straight up, then back
+   to READY. The shift is there because, let go over the box's middle, the auger landed with
+   its black end on tag 37's end block (run 6).
 5. **Grade.** The script suggests a grade from what happened. The operator presses Enter to
    accept it, or types another letter and an optional note.
 6. **Log.** It writes one row to `results/results.csv` and saves the before and after stills.
@@ -310,8 +313,9 @@ and `P=~/piper-venv/bin/python` below.
      arm on 2026-12-04 it was 1.37 px, about 0.4 mm at the card. If yours is several pixels,
      look at the stills in `results/calibration/`.
 3. **Check the plan.** Put the holder and the box back and run `$P auger_test.py --spot 1`
-   again. Open `results/plan.jpg`: the red dot (grasp) should be on the auger between the
-   clips, and the blue dot (release) at the box's middle.
+   again. Open `results/plan.jpg`: the red dot (grasp) should be on the auger where the
+   fingers are to close, clear of the clips, and the blue dot (release) over the box, where
+   the fingers let go.
 4. **Check which way the fingers close.** Run
    `$P $A run -- $P auger_test.py --spot 1 --go --until above`. The arm stops above the auger
    with the gripper open. The fingers should be lined up to close across the tube, one on each

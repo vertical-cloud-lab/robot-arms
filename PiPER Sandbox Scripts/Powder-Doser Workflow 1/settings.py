@@ -100,7 +100,8 @@ SPOTS = {                        # name: (x, y, yaw) of the box's centre   MEASU
     "1": (165.9, 274.4, 103.0),  # 320 mm out at J1 +59, turned 15 deg from along y (2026-12-10:
                                  # with the grasp at the white end, along y needs J6 = 40)
     "2": (141.4, 141.4, 120.0),  # 200 mm out at J1 = 45, 15 deg off across the reach
-    "3": (114.7, 163.8, 130.0),  # 200 mm out at J1 = 55, 15 deg off across the reach
+    "3": (123.1, 157.6, 127.0),  # 200 mm out at J1 = 52, 15 deg off across the reach (J1 = 55
+                                 # until RELEASE_SHIFT_MM, which took the release to J1 = 70.7)
 }
 SPOT_TOLERANCE_MM = 40.0
 
@@ -186,6 +187,12 @@ RELEASE_HEIGHT_MM = 30.0         # auger's lowest point (its gear) this far abov
                                  # when let go: the fingertips stay 3 mm above the box's rim, as
                                  # the sleeves' width is unmeasured. The tube drops ~26 mm onto
                                  # the ledges
+RELEASE_SHIFT_MM = 10.0          # the auger's middle is let go this far from the box's middle,
+                                 # along the box toward tag 49 (BOX_TAGS' + x end; negative =
+                                 # toward tag 37). At every spot the auger's black (gear) end
+                                 # lies toward tag 37. Let go over the box's middle in run 6
+                                 # (2026-12-10), the auger landed with its black end on tag 37's
+                                 # end block instead of in the box; Chris: 1 cm toward tag 49
 MOVE_MM_S = 50.0                 # straight-line moves
 APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to the release
 PULL_MM_S = 8.0                  # pulling out of the clips

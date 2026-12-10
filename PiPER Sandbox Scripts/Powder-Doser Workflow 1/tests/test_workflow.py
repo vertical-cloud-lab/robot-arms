@@ -140,6 +140,37 @@ def test_every_spot_has_a_safe_plan():
         assert not isinstance(plan, str), f"spot {spot}: {plan}"
 
 
+def test_release_shift_moves_the_auger_toward_tag_49():
+    """RELEASE_SHIFT_MM moves where the auger is let go along the box toward tag 49 (the box's
+    +x) and leaves the grasp alone. Landing like the real one (sim.LANDS_TOWARD_GEAR_MM toward
+    its black end), the auger then lies inside the box; without the shift its black end lands
+    on tag 37's end block, as in run 6."""
+    import layout
+    shift = S.RELEASE_SHIFT_MM
+    try:
+        S.RELEASE_SHIFT_MM = 0.0
+        _, unshifted = layout.plan_all()
+    finally:
+        S.RELEASE_SHIFT_MM = shift
+    _, shifted = layout.plan_all()
+
+    def ends(plan, box):
+        """Where the auger's two ends land, mm along the box from its middle."""
+        d = plan.auger_axis(plan.lower_slow[-1])  # toward the gear (black) end
+        mid = K.add(plan.release, d, -S.GRASP_OFFSET_MM + sim.LANDS_TOWARD_GEAR_MM)
+        return [K.dot([K.add(mid, d, e * S.AUGER_LENGTH_MM / 2)[i] - box.to_arm((0, 0, 0))[i]
+                       for i in range(3)], box.axis()) for e in (1, -1)]
+
+    for spot, (plan, box) in shifted.items():
+        plan0 = unshifted[spot][0]
+        moved = [a - b for a, b in zip(plan.release, plan0.release)]
+        assert abs(K.dot(moved, box.axis()) - shift) < 0.5, (spot, moved)
+        assert plan.grasp == plan0.grasp
+        assert max(abs(e) for e in ends(plan, box)) <= S.BOX_INSIDE_MM[0] / 2, ends(plan, box)
+        black, _ = ends(plan0, box)
+        assert black < -S.BOX_INSIDE_MM[0] / 2, (spot, black)  # past the end at tag 37
+
+
 def session(*extra, runs=1):
     d = tempfile.mkdtemp()
     p = subprocess.run([sys.executable, os.path.join(WF, "auger_test.py"), "--dry-run", "--go",

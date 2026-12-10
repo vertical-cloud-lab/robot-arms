@@ -22,6 +22,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "Arm Control"))
 from fake_piper import FakePiper  # noqa: E402
 
 TUBE_READING = S.GRIPPER_CLOSED_READING_MM + S.AUGER_TUBE_DIAMETER_MM
+# The real auger lands about this far toward its gear (black) end of where the plan lets it go.
+# Let go over the box's middle in run 6 (2026-12-10), its black end landed on the box's end
+# block (Chris), and settings.RELEASE_SHIFT_MM makes up for it. The simulated auger lands the
+# same way, so --dry-run and the tests behave like the real arm.
+LANDS_TOWARD_GEAR_MM = 10.0
 
 
 class SimCell:
@@ -150,6 +155,7 @@ class SimCell:
         if self.from_holder and K.tcp(self.piper_joints())[2] < self.grab_z + 5:
             self.auger = "holder"
             return
+        mid = [m + LANDS_TOWARD_GEAR_MM * a for m, a in zip(mid, axis)]
         ok = False
         if self.box is not None:
             c, s = math.cos(math.radians(self.box.yaw)), math.sin(math.radians(self.box.yaw))

@@ -167,6 +167,7 @@ These set how long a run takes (run 5: 71 s, including two stills), not whether 
 | `SPEED_PERCENT` | 25 | the arm's own cap |
 | `PULL_MM` | 70 mm | 40 until run 6. Held by the white end, run 6's auger came free 28 mm up |
 | `APPROACH_MM`, `CARRY_CLEARANCE_MM`, `RELEASE_HEIGHT_MM` | 70, 50, 30 mm | |
+| `RELEASE_SHIFT_MM` | 10 mm | the auger's middle is let go this far from the box's middle, toward tag 49. 0 until run 7: run 6's black end landed on tag 37's end block |
 | `--reset-s` | 15 s | the wait at READY between runs |
 
 ## Starting and parking
