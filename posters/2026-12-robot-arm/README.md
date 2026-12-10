@@ -9,6 +9,9 @@ The issue started in digital-alloy-lab as #311, and this folder was first built 
 branch [`claude/issue-311-20261202-1401`](https://github.com/vertical-cloud-lab/digital-alloy-lab/tree/5252015/posters/2026-12-robot-arm).
 It moved here on 4 Dec 2026 with the issue. That branch keeps its three commits.
 
+HIYER's poster requirements (handout checklist and template rules) and how this poster
+meets them are in [`HIYER-REQUIREMENTS.md`](HIYER-REQUIREMENTS.md).
+
 ![Preview of the poster](poster-preview.png)
 
 | File | What it is |
@@ -93,4 +96,7 @@ The reasoning behind each claim, number and reference is in the body of
 - [ ] Run the rest of the auger trials ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)): 4 of 90 are in `data/auger-trials.csv`
 - [ ] Confirm the acknowledgement, the funding source and the 99 % target citation
 - [x] Second QR code: the 3 Dec auger highlight (swap it in `build.py` if another video suits better)
+- [ ] Confirm the print size with HIYER: 40 × 30 in (the template's size) or 48 × 36 in (this file). Same shape, so it scales
+- [ ] Add HIYER's acknowledgement sentence (see [`HIYER-REQUIREMENTS.md`](HIYER-REQUIREMENTS.md))
+- [ ] Add a conclusion that ties back to the 99 % target, and a caption for the task workflow (handout checklist)
 - [ ] Optional: a cleaner front-camera photo, a photo of the camera mounts, author headshots
