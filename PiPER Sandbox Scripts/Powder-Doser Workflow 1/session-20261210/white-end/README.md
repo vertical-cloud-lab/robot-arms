@@ -30,9 +30,9 @@ both clips and lies in the box.
 
 ![Run 6's currents](run06.png)
 
-| Before | After |
-|---|---|
-| ![](images/spot1_run06_before.jpg) | ![](images/spot1_run06_after.jpg) |
+![Before and after run 6, close up](images/run06_before_after.jpg)
+
+The full stills: [before](images/spot1_run06_before.jpg), [after](images/spot1_run06_after.jpg).
 
 - **The grip:** closed at 36.6 mm (34.9 mm shut on nothing), eased to 40.7 mm for the pull,
   and closed again at 35.8 mm once the auger was out.
