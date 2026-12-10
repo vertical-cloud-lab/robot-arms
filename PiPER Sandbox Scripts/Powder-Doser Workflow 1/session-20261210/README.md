@@ -17,6 +17,7 @@ autonomous run to do so.
 | 21:21–21:23 | **Run 5, spot 1**: the full pick and place | **A**, 71 s. The auger came out of the clips and lies in the box. [`traces/run05.csv`](traces/run05.csv), [`run05.png`](run05.png) |
 | 22:03–22:05 | **Run 6, spot 1**: gripped by the white end, the gear between the clips, as in the powder doser | **A**, 81 s. [`white-end/`](white-end/README.md) |
 | 22:47–22:49 | **Run 7, spot 1**: let go 10 mm closer to tag 49 (`RELEASE_SHIFT_MM`), as run 6's black end hadn't gone all the way into the box | **A**, 80 s; the black end went in. [`run7/`](run7/README.md) |
+| 23:25–23:27 | **Back to the clips**: picked up out of the box by the white end and pushed into the clips (`--from-box`), the grasp 10 mm further from the thread and 10 mm closer to the arm | **A**, 74 s. [`back-to-clips/`](back-to-clips/README.md) |
 
 Both moved with the spike check at 1.5/2/2/1.5/2/1.5 A (J1–J6). After them, `SPIKE_A` became
 1 A on every joint. Against 1 A, neither run would have tripped (the plots).

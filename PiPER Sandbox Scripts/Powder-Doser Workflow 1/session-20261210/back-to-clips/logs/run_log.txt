@@ -1,0 +1,65 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-10T23:25:23Z
+arm talking 2.9 s after the relay switched on
+arm joints (deg): [  -0.57,   -1.87,    1.74,   -0.51,   23.00,  -52.27]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python auger_test.py --spot 1 --runs 1 --go --yes --from-box --results results/back-to-clips  (output also in /home/vcl/arm_power_runs/20261210-232528.184Z.log)
+session 20261210-232528Z: spot 1, runs 1 to 1
+currents: no limit from this script (the arm's own protections); spike check (A, J1-J6) 1/1/1/1/1/1, not during the pull; stall 5 deg; gripper effort 4
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.12 s; rising to READY
+level the wrist: [  -0.57,   -1.87,    1.74,   -0.51,    5.13,  -52.27] over 2.4 s
+  reached in 2.4 s: [  -0.57,   -1.95,    1.76,   -0.51,    5.28,  -52.27]
+up off the rest: [  -0.57,   20.00,  -20.00,   -0.51,    5.00,  -52.27] over 2.9 s
+  reached in 2.9 s: [  -0.57,   19.95,  -19.93,   -0.51,    5.00,  -52.27]
+READY: [  -0.57,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.57,   19.95,  -19.93,    0.00,    5.00,  -52.05]
+gripper shut on nothing at 34.70 mm
+---- run 1 (spot 1)
+NOTE: the box (spot 1) is 53 mm from where settings.py expects it
+over the auger in the box: 352 mm, 11.1 s
+  peak current (A, J1-J6) 0.4/1.2/1.7/0.3/1.9/0.5; biggest jump 0.2/0.3/0.3/0.1/0.4/0.2, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.2/1.4/0.2/0.3/0.2; biggest jump 0.1/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.4/0.0/0.2/0.0, spike check 1/1/1/1/1/1
+gripper closed in the box at 35.70 mm (shut on nothing: 34.70), currents (A, J1-J6) +0.0/-1.4/-0.9/+0.1/-0.0/+0.1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.2/0.1; biggest jump 0.0/0.3/0.4/0.1/0.1/0.0, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.6/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.8/1.4/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.4/1.4/0.7/1.0/0.8; biggest jump 0.1/1.4/0.6/0.3/0.8/0.3
+in the clips, currents (A, J1-J6) -0.0/-1.9/-0.9/-0.4/+0.1/-0.7
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+to READY: 371 mm, 11.7 s
+  peak current (A, J1-J6) 0.3/2.1/1.4/0.2/2.0/0.4; biggest jump 0.2/0.3/0.2/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+back to the clips: suggested A (picked up out of the box and pushed into the clips (the clamp's tags hidden after))
+run 1: suggested A (back to the clips: picked up out of the box and pushed into the clips (the clamp's tags hidden after)).
+  Enter = A, or type A/B/C/D/F and an optional note: (--yes)
+run 1: A  (back to the clips: picked up out of the box and pushed into the clips (the clamp's tags hidden after)), 74 s
+down to home: [  -0.57,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.49,    0.00,    0.00,    0.00,    5.01,  -51.94]
+land on the rest: [  -0.57,   -1.47,    1.34,    0.00,    5.13,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.49,   -1.41,    1.34,    0.00,    5.12,  -51.94]
+lower the gripper: J5 from 5.12 toward 23.50 at 4 deg/s until it rests (J5 holding -1.78 A now)
+  stopped at J5 = 23.41: reached J5 = 23.41 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.65, J3 +0.77, J4 -0.53, J5 +0.40, J6 -0.42
+firmware limits back to J2 >= 0, J3 <= 0
+results: results/back-to-clips/results.csv (python report.py)
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.49,   -2.06,    2.11,   -0.53,   23.82,  -52.36]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.49,   -2.06,    2.11,   -0.53,   23.82,  -52.36] all motors disabled
+relay OFF at 2026-12-10T23:27:24Z
+arm silent 2.0 s after the relay switched off: power is off
+can0 down

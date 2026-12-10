@@ -115,7 +115,7 @@ def main():
                plt.Rectangle((0, 0), 1, 1, color=BAND, alpha=0.14,
                              label="spike check: median of the last 0.5 s ± SPIKE_A"),
                plt.Rectangle((0, 0), 1, 1, color=PULL, alpha=0.12,
-                             label="pull out of the clips: no spike check")]
+                             label="pull out of / push into the clips: no spike check")]
     if any(outside):
         handles.append(plt.Line2D([], [], color=SPIKE, marker="o", lw=0, ms=4,
                                   label="outside the band: the check stops the arm"))

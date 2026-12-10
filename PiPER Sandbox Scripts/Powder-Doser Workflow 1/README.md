@@ -60,6 +60,20 @@ and put it in the box: grade A, 71 s ([`session-20261210/`](session-20261210/REA
 | **D** | Not found | The holder's tags weren't seen, or the gripper closed on nothing. |
 | **F** | Test failed completely | There was no safe plan, the box wasn't seen, or the arm faulted (E-stop, power, CAN). |
 
+## Back to the clips (`--back-to-clips`, `--from-box`)
+
+`--from-box` picks the auger up out of the box by its white part and pushes it back down into
+the clips. `--back-to-clips` makes each run a round trip: clips → box, `BOX_PAUSE_S` (1 s), then
+back. The push is the pull backwards: fast with the spike check to 38 mm above the clips, then
+8 mm/s with no spike check to where the pick closes on the tube. Before anything moves, the
+clamp's own tags (`HOLDER_CLIP_TAGS`, 40 and 41) say which way round it is: they show only when
+the clips are empty. `AUGER_IN_BOX_MM` is where the auger lies in the box. First run on the arm,
+2026-12-10: **A** ([`session-20261210/back-to-clips/`](session-20261210/back-to-clips/README.md)).
+
+```bash
+~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python auger_test.py --spot 1 --runs 1 --go --from-box
+```
+
 ## Try it without the arm
 
 On any computer, with Python 3.9 or newer:
