@@ -21,7 +21,7 @@ unless marked UTC.
 | Chris's second request | PR #83, 4 Dec 2026 00:18 UTC (3 Dec, 5:18 pm): "…what else do we need to do to start a workflow of moving the auger from the clamps to the box." |
 | "two, on the gripper" | The gripper mount carries an HQ Camera and a Camera Module 3 Wide on a Pi 5 (#4, PR #10) |
 | "on the right-hand post" | The back camera (eufi), back-right post (#40, #61) |
-| Live-stream QR code | [*PiPER arm front cam Livestreams Playlist*](https://www.youtube.com/playlist?list=PLEplFHLNPMWo) on BYU VCL Hardware Streams (#61). Each broadcast gets a new link; the playlist keeps one |
+| Live-stream QR code | [*PiPER arm front cam Livestreams Playlist*](https://www.youtube.com/playlist?list=PLEplFHLNPMWo) on BYU VCL Hardware Streams (#61). Each broadcast gets a new link; the playlist keeps one. Checked over the YouTube Data API on 10 Dec 2026: public, 4 broadcasts, the latest ([`h5TJ0nLUljU`](https://www.youtube.com/watch?v=h5TJ0nLUljU)) live since 20 Nov 2026 15:28 UTC |
 | Auger-video QR code | [`youtu.be/SLOu14lP1x4`](https://youtu.be/SLOu14lP1x4), *PiPER auger pick-and-place: autonomous runs vs teleop, 3 Dec 2026* (PR #83) |
 | HIYER line | The wording on powder-doser's poster (PR 227) |
 | Loan line | The first draft's acknowledgement, still in brackets until confirmed |

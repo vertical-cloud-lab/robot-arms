@@ -71,8 +71,9 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [ ] Headshots: the grey squares with initials are slots. Put a square photo of each author in
       `images/heads/` and swap each `<div class="initials">` for an `<img class="head">`
 - [ ] Confirm the loan acknowledgement (in brackets) and whether a funding line is needed
-- [ ] Start the front camera's live stream before the session, or the live-stream QR code opens a
-      playlist of past broadcasts
+- [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
+      broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
+      broadcasts
 - [ ] Check the arm prices in the mosaic and the unit chart against a current quote
 - [ ] Board size: HIYER's template slide is 4:3 (26.7 × 20 in, printed at 150 % as 40 × 30 in). This
       poster is 3:2. powder-doser's `landscape-c/fit_hiyer.py` shows how it relaid its 3:2 poster
