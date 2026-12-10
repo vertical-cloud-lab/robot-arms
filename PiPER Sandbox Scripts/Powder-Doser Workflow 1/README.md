@@ -85,7 +85,7 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 | [`report.py`](report.py) | Grades and rates per spot with 95% intervals, and repeatability. Writes `results/report.md` and `grades.png`. |
 | [`layout.py`](layout.py) | Plans each spot from `settings.py` with no arm or camera. Draws `layout.png`, and `frames.png` (what to measure). |
 | [`make_tags.py`](make_tags.py) | Writes `tags_to_print.pdf`, this workflow's tags at their real size. |
-| [`box/`](box/) | **The box to place the auger in:** [`auger_box.stl`](box/auger_box.stl) and [`auger_box.step`](box/auger_box.step) to print, [`auger_box_dimensions.png`](box/auger_box_dimensions.png), and [`make_box.py`](box/make_box.py), which makes all three from `settings.py` and checks the auger's STL fits. |
+| [`box/`](box/) | **The box to place the auger in:** [`auger_box.stl`](box/auger_box.stl) and [`auger_box.step`](box/auger_box.step) to print, [`auger_box_dimensions.png`](box/auger_box_dimensions.png), and [`make_box.py`](box/make_box.py), which makes all three from `settings.py` and checks the auger's STL fits. **The open-sided box (v2)**, for picking the auger back up: [`auger_box_open.stl`](box/auger_box_open.stl), [`.step`](box/auger_box_open.step), [`auger_box_open_dimensions.png`](box/auger_box_open_dimensions.png) and [`auger_box_open_changes.png`](box/auger_box_open_changes.png), made by [`make_open_box.py`](box/make_open_box.py). |
 | [`kinematics.py`](kinematics.py) | Inverse kinematics for picking from above, straight and swinging paths, and the reach, J1, J6, table and keep-out checks. Uses `Up_and_Down.fk`. |
 | [`vision.py`](vision.py) | Takes stills (borrowing the camera from mpzy's livestream), detects tags, and finds the holder and the box from them. |
 | [`arm.py`](arm.py) | Rises from the rest and parks the arm the way teleop does, using `Up_and_Down.py`. Streams the planned paths with snag checks, and opens and closes the gripper. |
@@ -161,6 +161,44 @@ auger is 250 mm long and 46 mm across its gear (powder-doser PR 200's STL). Outs
 the STL, the STEP and the drawing from `settings.py`. It also downloads the auger's STL and
 checks that it fits: lying on the ledges both ways round, and 4.9 mm off toward each wall and
 each end.
+
+### The open-sided box (v2), for picking the auger back up
+
+![The box before and after](box/auger_box_open_changes.png)
+
+For runs that pick the auger back out of the box and put it back in the clips, the gripper has
+to get its finger sleeves down on both sides of the tube's white part. The sleeves reach 22 mm
+below the tube's axis, so in the box above they would hit the walls and the ledge.
+[`box/auger_box_open.stl`](box/auger_box_open.stl) (and [`.step`](box/auger_box_open.step)) is
+that box with tag 49's end opened up, as Joshua marked on a photo of it (PR #83, 2026-12-10):
+
+- **Open at tag 49's end.** The auger's white end lands there at every spot in `settings.py`
+  (the fingers let go 55 mm from the box's middle, toward tag 49). From 20 mm past the middle
+  to the end block there are no walls, and the ledge is down to the floor.
+- **Tag 37's half is as before.** Its ledge holds the black end. Its walls hold the gear, which
+  can't move more than 5 mm sideways, and with it the rest of the auger, so the auger can't roll
+  out.
+- **A V-cradle holds the threaded tip.** It sits against tag 49's end block. Without it the tip
+  would drop to the floor and the auger would tilt about 4.6°. The white part would then sit
+  only about 20 mm above the table, too low for the sleeves to get under it. The 90° V centres
+  the tip and holds it at the old ledge height (axis 29 mm above the table), so the tube lies
+  level, as before.
+- **Room for the gripper.** With the fingers open 30 mm wider than the tube, there is 4.9 mm
+  under the fingertips. Along the box there are 30 mm to the cradle and 56 mm to the walls,
+  wherever the auger has slid in its ±5 mm.
+- **Put tag 49 on the open end.** The box frame's +x points at tag 49, so with the tags swapped
+  the arm would put the white end at the walled end. Each end block has its tag's id sunk into
+  its top.
+- **The workflow's numbers don't change:** the inside, the floor, the ledge height, the tag
+  pockets and `BOX_TAGS` are the same as the box above, so `auger_test.py` places into either.
+  It prints the same way, turned about 40° on the H2D.
+
+`python box/make_open_box.py` remakes it and checks it:
+- **The auger.** Its STL lies clear in 10 placements: both ways round, ±5 mm along the box, and
+  turned as far as the gear allows.
+- **The sleeves.** Open and closed, they clear the box at the grasp.
+- **The checks themselves.** Each is also run where it must fail: the auger lower, moved too
+  far, or turned too far; the sleeves in the old box, or closed over the cradle.
 
 ### Tags
 
@@ -388,6 +426,8 @@ Copy `results/` off the Pi, then run `python report.py`.
       height, the grip point, TCP and fingertip lengths, how far the A1 mini's bed comes toward
       the arm, and the shelf keep-out box.
 - [x] Print the box, [`box/auger_box.stl`](box/auger_box.stl), on the H2D (2026-11-30).
+- [ ] Print the open-sided box, [`box/auger_box_open.stl`](box/auger_box_open.stl), for the
+      pick-it-back-up loop, and move tags 37 and 49 into it (49 on the open end).
 - [x] Install numpy and OpenCV in mpzy's `~/piper-venv`, and clone the repo there (2026-12-03).
 - [x] Calibrate the camera (2026-12-04, [`calibration-20261203/`](calibration-20261203/)).
 - [x] Measure the tags' black squares (37, 49, 39 are 25 mm; tag 12 is 50 mm), and set

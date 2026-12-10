@@ -30,7 +30,9 @@ import settings as S  # noqa: E402
 # ---------------------------------------------------------------- print-only sizes, mm
 WALL_MM = 3.0             # the long walls
 END_BLOCK_MM = 42.0       # each end wall is a block with a tag pocket on top
-POCKET_MM = S.BOX_TAG_SIZE_MM * 10 / 8 + 1.0  # the printed tag with its white border, + 1 mm
+# The pocket was sized for a 30 mm tag from tags_to_print.pdf with its white border, + 1 mm.
+# The tags now in the printed box's pockets (37 and 49, 25 mm black squares) fit it, so it stays.
+POCKET_MM = 38.5
 POCKET_DEPTH_MM = 0.6     # three 0.2 mm layers
 PAPER_MM = 0.1            # the tag's paper, for the tag's height in BOX_TAGS
 CORNER_RADIUS_MM = 3.0    # outside vertical corners
@@ -57,12 +59,18 @@ TAG_X = L_IN / 2 + END_BLOCK_MM / 2
 TAG_Z = RIM - POCKET_DEPTH_MM + PAPER_MM - FLOOR   # box frame: above the inside floor
 
 
+def tag_id(side):
+    """The id of the tag in the pocket at side * TAG_X (settings.BOX_TAGS)."""
+    return next(i for i, p in S.BOX_TAGS.items() if p[0] * side > 0)
+
+
 def check_settings():
     """The numbers settings.py gives the workflow must be the box's."""
-    want = {203: (-TAG_X, 0.0, TAG_Z), 204: (TAG_X, 0.0, TAG_Z)}
-    for i, p in want.items():
-        if i not in S.BOX_TAGS or max(abs(a - b) for a, b in zip(S.BOX_TAGS[i], p)) > 0.05:
-            sys.exit(f"settings.BOX_TAGS should be {want} for this box")
+    want = [(-TAG_X, 0.0, TAG_Z), (TAG_X, 0.0, TAG_Z)]  # one tag in each pocket, any ids
+    have = sorted(S.BOX_TAGS.values())
+    if len(have) != 2 or any(max(abs(a - b) for a, b in zip(h, w)) > 0.05
+                             for h, w in zip(have, want)):
+        sys.exit(f"settings.BOX_TAGS should put one tag at each of {want} for this box")
     gear_hang = S.AUGER_GEAR_DIAMETER_MM / 2 - S.AUGER_TUBE_DIAMETER_MM / 2
     if S.BOX_LEDGE_MM < gear_hang + 2:
         sys.exit(f"BOX_LEDGE_MM must be at least {gear_hang + 2:g}: the gear would touch the floor")
@@ -183,7 +191,7 @@ def draw(box, path):
                                lw=0.8, hatch="///", alpha=0.6))
         ax.add_patch(Rectangle((side * TAG_X - POCKET_MM / 2, -POCKET_MM / 2), POCKET_MM,
                                POCKET_MM, fc="white", ec=ink, lw=0.8))
-        ax.text(side * TAG_X, 0, f"tag {203 if side < 0 else 204}\npocket", ha="center",
+        ax.text(side * TAG_X, 0, f"tag {tag_id(side)}\npocket", ha="center",
                 va="center", fontsize=9, color=ink)
         ax.text(side * (WELL_HALF + (L_IN / 2 - WELL_HALF) / 2), -W_IN / 2 + 5, "ledge",
                 ha="center", fontsize=9, color=ink)
