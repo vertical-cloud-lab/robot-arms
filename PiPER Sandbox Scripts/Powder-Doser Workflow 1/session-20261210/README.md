@@ -15,6 +15,7 @@ autonomous run to do so.
 | 21:07 | [`arm_limits.py`](../arm_limits.py): the arm powered with its motors off, read, powered down | Collision protection **on, level 1 on every joint** (0 = off, 1 = the most sensitive of 8). No driver flags; drivers 23 °C, motors 21 °C. |
 | 21:15–21:17 | **Free moves only** (`--until above`): rise, above the auger, open, a still, straight up, READY, park | Nothing tripped. The biggest jump in any joint's current was 0.32 A. [`traces/free_moves.csv`](traces/free_moves.csv), [`free_moves.png`](free_moves.png) |
 | 21:21–21:23 | **Run 5, spot 1**: the full pick and place | **A**, 71 s. The auger came out of the clips and lies in the box. [`traces/run05.csv`](traces/run05.csv), [`run05.png`](run05.png) |
+| 22:03–22:05 | **Run 6, spot 1**: gripped by the white end, the gear between the clips, as in the powder doser | **A**, 81 s. [`white-end/`](white-end/README.md) |
 
 Both moved with the spike check at 1.5/2/2/1.5/2/1.5 A (J1–J6). After them, `SPIKE_A` became
 1 A on every joint. Against 1 A, neither run would have tripped (the plots).
@@ -62,7 +63,7 @@ Over all the watched moves (1,740 readings at about 48 a second), the 99th perce
 
 ## Files
 
-- [`results.csv`](results.csv): run 5's row, as `auger_test.py` wrote it.
+- [`results.csv`](results.csv): runs 5 and 6, as `auger_test.py` wrote them.
 - [`currents.csv`](currents.csv): each move's highest current and biggest jump, for both
   sessions (the free-moves test is run `5-practice`).
 - [`traces/`](traces/): every reading of every move, about 48 a second.

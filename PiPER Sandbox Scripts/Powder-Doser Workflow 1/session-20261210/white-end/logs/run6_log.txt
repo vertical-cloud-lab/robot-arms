@@ -1,0 +1,49 @@
+# 2026-12-10T22:03:34Z arm_power run: /home/vcl/piper-venv/bin/python auger_test.py --spot 1 --runs 1 --go --yes
+session 20261210-220335Z: spot 1, runs 6 to 6
+currents: no limit from this script (the arm's own protections); spike check (A, J1-J6) 1/1/1/1/1/1, not during the pull; stall 5 deg; gripper effort 4
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.05 s; rising to READY
+level the wrist: [  -0.32,   -1.87,    1.74,   -0.46,    5.13,  -52.35] over 2.4 s
+  reached in 2.4 s: [  -0.32,   -1.93,    1.79,   -0.46,    5.26,  -52.35]
+up off the rest: [  -0.32,   20.00,  -20.00,   -0.46,    5.00,  -52.35] over 2.9 s
+  reached in 2.9 s: [  -0.32,   20.00,  -19.93,   -0.46,    5.04,  -52.35]
+READY: [  -0.32,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.32,   20.00,  -19.93,    0.00,    5.04,  -52.02]
+gripper shut on nothing at 34.90 mm
+---- run 6 (spot 1)
+above the auger: 369 mm, 11.6 s
+  peak current (A, J1-J6) 0.4/1.8/1.7/0.3/1.9/0.4; biggest jump 0.2/0.2/0.2/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+down: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.1/0.5/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.4/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+gripper closed at 36.60 mm (shut on nothing: 34.90), currents (A, J1-J6) -0.8/-2.2/-2.0/-2.6/-4.2/-1.2
+eased to 40.70 mm for the pull, currents (A, J1-J6) -0.8/-2.3/-1.9/-1.9/-3.4/-0.2
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.8/2.8/1.9/1.9/3.3/0.6; biggest jump 0.1/0.8/0.6/0.9/1.1/0.3
+gripper closed again at 35.80 mm, currents (A, J1-J6) -0.1/-2.0/-1.2/+0.1/-0.3/+0.0
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.1/2.2/1.4/0.1/0.5/0.1; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 164 mm, 5.1 s
+  peak current (A, J1-J6) 0.4/2.1/1.3/0.2/0.7/0.2; biggest jump 0.2/0.3/0.2/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+lower: 19 mm, 0.6 s
+  peak current (A, J1-J6) 0.2/1.6/0.9/0.1/0.3/0.2; biggest jump 0.0/0.3/0.1/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.4/0.1/0.3/0.2; biggest jump 0.0/0.3/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 89 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/2.1/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+to READY: 403 mm, 12.7 s
+  peak current (A, J1-J6) 0.4/1.7/1.4/0.2/2.1/0.4; biggest jump 0.2/0.3/0.3/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+run 6: suggested A (picked up and let go over the box).
+  Enter = A, or type A/B/C/D/F and an optional note: (--yes)
+run 6: A  (picked up and let go over the box), 81 s
+down to home: [  -0.32,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.23,    0.00,    0.00,    0.00,    5.01,  -51.99]
+land on the rest: [  -0.32,   -1.47,    1.34,    0.00,    5.13,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.23,   -1.48,    1.31,    0.00,    5.13,  -51.99]
+lower the gripper: J5 from 5.13 toward 23.39 at 4 deg/s until it rests (J5 holding -1.77 A now)
+  stopped at J5 = 23.41: reached J5 = 23.41 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.57, J3 +0.87, J4 -0.44, J5 -0.01, J6 -0.33
+firmware limits back to J2 >= 0, J3 <= 0
+results: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/results.csv (python report.py)
+# 2026-12-10T22:05:32Z exit 0

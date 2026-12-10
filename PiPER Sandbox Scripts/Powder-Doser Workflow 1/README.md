@@ -42,7 +42,7 @@ and put it in the box: grade A, 71 s ([`session-20261210/`](session-20261210/REA
    - Go above the auger and open the gripper.
    - Go straight down and close on the tube. The fingers must stop at the tube's width;
      closing on nothing means no auger there.
-   - Pull straight up 40 mm, slowly, out of the clips, and check it is still held.
+   - Pull straight up 70 mm (`PULL_MM`), slowly, out of the clips, and check it is still held.
 4. **Place.** Carry it over the box, clear of the clips and the box's rim. Lower it straight
    down until it is 8 mm above the floor, let go, go straight up, then back to READY.
 5. **Grade.** The script suggests a grade from what happened. The operator presses Enter to

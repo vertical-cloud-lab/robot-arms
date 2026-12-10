@@ -162,10 +162,10 @@ These set how long a run takes (run 5: 71 s, including two stills), not whether 
 |---|---|---|
 | `MOVE_MM_S` | 50 mm/s | straight-line moves |
 | `APPROACH_MM_S` | 20 mm/s | the last 70 mm down to the grasp and the release |
-| `PULL_MM_S` | 8 mm/s | the pull: 40 mm in 7.9 s |
+| `PULL_MM_S` | 8 mm/s | the pull: 40 mm in 7.9 s (run 5), 70 mm in 13.7 s (run 6) |
 | `JOINT_DEG_S` | 15°/s | the fastest any joint moves |
 | `SPEED_PERCENT` | 25 | the arm's own cap |
-| `PULL_MM` | 40 mm | J2 −5.4°, J3 −1.7°, J5 +3.5° over the pull |
+| `PULL_MM` | 70 mm | 40 until run 6. Held by the white end, run 6's auger came free 28 mm up |
 | `APPROACH_MM`, `CARRY_CLEARANCE_MM`, `RELEASE_HEIGHT_MM` | 70, 50, 30 mm | |
 | `--reset-s` | 15 s | the wait at READY between runs |
 
@@ -205,6 +205,11 @@ What this means for the pull:
   from the plain end). So the nearer clip takes about 78% of a straight pull and lets go first.
   The tube then tips, with one end still clipped, and J4 alone holds it. That fits teleop's 12 J4
   snags at its old 2 A limit, and run 5's J4 peak of 2.0 A.
+- **Since run 6 the grasp is on the white end, outside the clips** (`GRASP_OFFSET_MM` −55; the
+  gear sits between the clips). It is about 51 mm past the near clip and 141 mm from the far one,
+  so lifting there levers the near clip off with the far clip as the fulcrum, then pries the far
+  one out. That takes less than a straight pull: run 6's pull peaked at J2 −2.8 A, J4 −1.9 A and
+  J5 −3.3 A (run 5: −3.2, −2.0 and −5.0), and the auger came free 28 mm up.
 
 ## Tuning the spike check
 
