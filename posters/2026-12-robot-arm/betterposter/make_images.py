@@ -26,7 +26,9 @@ CROPS = {
     "chain-tape.jpg": ("a84f477", "docs/static/images/tape_pick.jpg", (0, 66, 916, 676), 916),
     # the arm holding the calibration card in front of mpzy, 3 Dec 2026 (PR #83): first of four poses
     "chain-calibration.jpg": ("909e075", f"{WF}/calibration-20261203/validate_poses.jpg", (0, 0, 800, 600), 800),
-    # the gripper closed on the auger, 4 Dec 2026 (PR #83)
+    # our arm for the mosaic's last tile: the same frame, around the PiPER and the auger clamp
+    "mosaic-piper.jpg": ("909e075", f"{WF}/session-20261204/fits/cell_0105utc.jpg", (1660, 640, 3160, 1490), 1400),
+    # the gripper closed on the auger, 3 Dec 2026 (4 Dec UTC, PR #83)
     "chain-auger.jpg": ("909e075", f"{WF}/session-20261204/diag_closed.jpg", (0, 0, 922, 729), 922),
 }
 

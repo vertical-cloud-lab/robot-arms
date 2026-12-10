@@ -10,7 +10,7 @@ unless marked UTC.
 |---|---|
 | The billboard | The base sentence in the request on PR #102 (10 Dec 2026), "A $3k robot arm, programmed by AI and guided by a camera, can take over repetitive lab tasks", with "cameras" for "a camera", since the cell has three kinds |
 | PiPER **$3,150** | AgileX PiPER quote, Sep 2025 ([borysgroup/aurora-cloud-infra#4](https://github.com/borysgroup/aurora-cloud-infra/issues/4)), the first draft's reference [1] |
-| UR5e **≈ $50,000** and the mosaic's prices | See [Arm prices](#arm-prices) below |
+| UR5e **≈ $35,000**, "$25k to $200k", "8 to 60 times" and the mosaic's prices | See [Arm prices](#arm-prices) below. 8 to 60 times is $25k and $200k over the PiPER's $3,150, rounded |
 | "6 held; 2 missed, 1 slipped, 1 dropped" | The first draft's grasp panel: ten camera-guided tape-roll grasps, October 2026 (#19, #20) |
 | "Auger, 3 December … found and gripped 4 of 4; a wrist current limit stopped each pull" | The first four auger trials, evening of 3 Dec (4 Dec UTC), all graded C by Chris ([`results.csv`](https://github.com/vertical-cloud-lab/robot-arms/blob/909e075/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/session-20261204/results.csv), PR #83), as in `../data/auger-trials.csv` |
 | "90 auger swaps, 30 at each of 3 spots" | The experiment PR #83 runs (`../build.py`: `AUGER_SPOTS`, `TRIALS_PER_SPOT`) |
@@ -36,9 +36,31 @@ unless marked UTC.
 | `images/chain-calibration.jpg` | The arm holding the calibration card before the front camera, 3 Dec 2026 | `909e075` `…/calibration-20261203/validate_poses.jpg`, first of four panels |
 | `images/chain-auger.jpg` | The gripper closed on the auger, 3 Dec 2026 | `909e075` `…/session-20261204/diag_closed.jpg` |
 | `../images/wrist-camera.jpg`, `../images/back-right-camera.jpg` | The wrist and back cameras' feeds | The first draft's camera row, cropped as it cropped them |
+| `images/mosaic-alab.jpg` | A-Lab, Berkeley: a UR5e at the X-ray diffractometer | Szymanski, N. J. et al. *Nature* 624, 86–91 (2023), [doi:10.1038/s41586-023-06734-w](https://doi.org/10.1038/s41586-023-06734-w), Fig. 1, photo 3, box (1579, 751, 2144, 1103) of the 2151 × 1123 figure. Photo M. Sargent, Berkeley Lab. CC BY 4.0, cropped |
+| `images/mosaic-liverpool.jpg` | Liverpool: the KUKA mobile arm reaching into an instrument | Dai, T. et al. *Nature* 635, 890–897 (2024), [doi:10.1038/s41586-024-08173-7](https://doi.org/10.1038/s41586-024-08173-7), Extended Data Fig. 1, right-hand gripper photo, box (1587, 686, 2123, 1148). CC BY 4.0, cropped |
+| `images/mosaic-ada.jpg` | Ada, UBC: a UR5e between the N9 thin-film robot and the XRF microscope | MacLeod, B. P. et al. *Nat. Commun.* 13, 995 (2022), [doi:10.1038/s41467-022-28580-6](https://doi.org/10.1038/s41467-022-28580-6), Fig. 2a, box (0, 115, 1996, 956), below the publisher's labels. CC BY 4.0, cropped |
+| `images/mosaic-polybot.jpg` | Polybot, Argonne: a UR5e beside a Chemspeed platform | Vescovi, R. et al. *Digital Discovery* 2, 1980–1998 (2023), [doi:10.1039/D3DD00142C](https://doi.org/10.1039/D3DD00142C); the label-free photo in Fig. 15 (left), from the source of [arXiv:2308.09793v2](https://arxiv.org/abs/2308.09793) (`Figs/polybot_for_rpl.pdf`). arXiv v2 is CC BY 4.0, cropped |
+| `images/mosaic-argonne-rpl.jpg` | Argonne's Rapid Prototyping Lab: a PreciseFlex 400 on a 2 m rail | The same paper, Fig. 7 (left), label-free photo from the arXiv source (`Figs/layout.pdf`). CC BY 4.0, cropped |
+| `images/mosaic-piper.jpg` | Ours: the PiPER in the cell | `909e075` `…/session-20261204/fits/cell_0105utc.jpg`, box (1660, 640, 3160, 1490) (`make_images.py`) |
 | `../images/vcl_logo.png`, `../images/byu_logo.png` | Logos | powder-doser `5cf268a` `docs/poster/multi-doser/landscape-c/assets/` |
 | `../fonts/PosterSans-*.woff2` | Lato 2.015, renamed as its licence requires (`../fonts/OFL-PosterSans.txt`) | powder-doser `5cf268a` `docs/poster/multi-doser/fonts/` |
 
 ## Arm prices
 
-<!-- ARM_PRICES -->
+Prices are approximate US dollars for the arm alone, as compiled on 10 Dec 2026. Where no list
+price exists the figure is an estimate and says so. The request on PR #102 suggested "~$50k for
+UR"; the list prices found for a UR5e are $30,000 to $40,000, so the poster says ≈ $35,000.
+
+| Arm | On the poster | Source |
+|---|---|---|
+| Universal Robots **UR5e** (A-Lab ×2, Ada, Polybot) | ≈ $35,000; "$35k", "2 × $35k" | Vention, "$34,527 USD" (arm, control box and pendant; listing now marked obsolete): [vention.com](https://vention.com/parts/universal-robots-ur5e-collaborative-robot-arm-2445). Standard Bots, "$30,000 to $40,000" (2025 reseller data): [standardbots.com](https://standardbots.com/articles/universal-robot-price) |
+| KUKA **KMR iiwa** mobile manipulator (Liverpool) | "$65–200k" | A. Cooper in *BBC Science Focus*, 20 Oct 2020: "Mobile robots of this kind cost between £50,000 and £150,000" ([sciencefocus.com](https://www.sciencefocus.com/future-technology/kuka-mobile-robot)), converted at about $1.30 per pound and rounded. The LBR iiwa arm alone is "$60,000–$70,000" new ([standardbots.com](https://standardbots.com/articles/kuka-robot-pricing)). No KUKA list price was found. That the Dai et al. platform is a KMR iiwa is inferred from the same lab's Lunt et al., *Chem. Sci.* 15, 2456 (2024) |
+| Precise Automation **PreciseFlex 400** on a 2 m rail (Argonne RPL) | "~$25k" | **Estimate.** No new list price was found; used units sell for €11,400 (2021 unit, machineseeker.com) to $18,995 (DOTmed). The "~" marks it |
+| North Robotics **N9** (Ada) | "+" after $35k | No price was found anywhere (quote only), so the poster gives it no figure |
+| AgileX **PiPER** (ours) | $3,150; "$3k" | The lab's quote ([borysgroup/aurora-cloud-infra#4](https://github.com/borysgroup/aurora-cloud-infra/issues/4)). For comparison, AgileX's own store lists the arm alone at US$1,999 ([global.agilex.ai](https://global.agilex.ai/products/piper-6-dof-robotic-arm)) and the US distributor at $3,500 plus $500 for the gripper ([roboticscenter.ai](https://www.roboticscenter.ai/store/product/agilex-agilex-piper)) |
+
+Left out of the mosaic: Rainbow (NC State; *Nat. Commun.* 16, 7841, 2025), whose CC BY-NC-ND
+licence forbids drawing a price tag on its photo; Lunt et al. (CC BY-NC 3.0, small photos); and
+the AI-Chemist (USTC; *Natl. Sci. Rev.* 2022), whose photo is 346 px wide. Coscientist ran an
+Opentrons OT-2 and Emerald Cloud Lab with no arm. Burger et al. (*Nature* 2020) and CRESt
+(*Nature* 2025) are not open access, and ORGANA has no reuse licence.

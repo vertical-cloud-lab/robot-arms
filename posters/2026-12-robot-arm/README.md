@@ -12,6 +12,12 @@ It moved here on 4 Dec 2026 with the issue. That branch keeps its three commits.
 HIYER's poster requirements (handout checklist and template rules) and how this poster
 meets them are in [`HIYER-REQUIREMENTS.md`](HIYER-REQUIREMENTS.md).
 
+**The #betterposter version (10 Dec 2026) is in [`betterposter/`](betterposter/)**: the same project on
+the lab's better-poster deck as powder-doser PR 227 settled it (54 × 36 in, the message in a plum
+column, four panels in a 2 × 2 grid), with the cell beside its digital twin and a QR code to the
+front camera's live stream. It shares this folder's fonts, camera frames and auger-video QR code.
+The 48 × 36 in three-column version below is kept for reference.
+
 ![Preview of the poster](poster-preview.png)
 
 | File | What it is |
@@ -20,8 +26,8 @@ meets them are in [`HIYER-REQUIREMENTS.md`](HIYER-REQUIREMENTS.md).
 | `build.py` | Draws the charts and QR codes, renders `poster.pdf` with headless Chrome, writes `poster-preview.png`, and checks the layout. Chart data and QR links are in its `CONFIG` block. |
 | `data/auger-trials.csv` | Auger-swap trials ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)), one row per trial. Holds the first 4 (Spot 1, 3 Dec 2026, all C), from [`session-20261204/results.csv`](https://github.com/vertical-cloud-lab/robot-arms/blob/909e075/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/session-20261204/results.csv), using the grades Chris gave (the script had suggested D for trials 1 and 2). |
 | `figures/` | Made by `build.py`: `reliability.svg`, `auger-trials.svg`, `qr-project-page.svg` and `qr-video.svg` (plus 1350 px PNGs of the QR codes for slides). Don't edit by hand. |
-| `images/` | The render and camera frames, unchanged from files elsewhere in this repo (sources below). |
-| `fonts/` | Inter 4.1 by The Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)), regular, italic and bold, under the SIL Open Font License 1.1 (`fonts/LICENSE.txt`), not this repo's MIT license. Static files rather than the variable font, so Chrome embeds them in the PDF as TrueType. For another weight, add its file from the Inter release and an `@font-face` rule. |
+| `images/` | The render and camera frames, unchanged from files elsewhere in this repo (sources below), and the VCL and BYU logos that `betterposter/` uses (from powder-doser's poster). |
+| `fonts/` | `PosterSans-*.woff2` (for `betterposter/`) are Lato 2.015, renamed as its licence requires, under the SIL Open Font License 1.1 (`fonts/OFL-PosterSans.txt`), the same files as powder-doser's poster. The rest: Inter 4.1 by The Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)), regular, italic and bold, under the SIL Open Font License 1.1 (`fonts/LICENSE.txt`), not this repo's MIT license. Static files rather than the variable font, so Chrome embeds them in the PDF as TrueType. For another weight, add its file from the Inter release and an `@font-face` rule. |
 | `poster.pdf`, `poster-preview.png` | Build output, committed so the PDF can be downloaded from GitHub. |
 
 ## Build

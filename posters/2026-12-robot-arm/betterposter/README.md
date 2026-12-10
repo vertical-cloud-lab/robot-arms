@@ -23,8 +23,8 @@ used. Where the deck, Doumont and Morrison disagree, the lab's own review commen
 
 | Place | Panel |
 |---|---|
-| Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 50 squares for a UR5e, 3 for our PiPER |
-| Top left | Self-driving labs that move samples with robot arms, each photo tagged with its arm's price |
+| Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 35 squares of $1,000 for a UR5e, 3 and a sliver for our PiPER |
+| Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price, and a one-line picture credit (all CC BY 4.0) |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
 | Bottom left | Three real requests to the agent, in the students' words, each with what the arm did |
 | Bottom right | Sample sizes and outcomes so far (10 tape grasps; 4 auger trials of 90), and why 99 % per step is the target |
@@ -37,6 +37,11 @@ pip install -r ../requirements.txt && playwright install chromium
 python make_images.py      # images/cell-real.jpg and the three chain photos (needs git)
 python build.py            # figures/qr-livestream.svg, poster.pdf, poster.png, checks
 ```
+
+The mosaic tiles (`images/mosaic-*.jpg`, except `mosaic-piper.jpg`, which `make_images.py` makes)
+are crops of figures in open-access papers. The source figures aren't in this repo: `SOURCES.md`
+gives each paper's DOI, the figure and the crop box. Each crop was fitted within 1400 px and saved
+as JPEG at quality 88.
 
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page,
 live text is under 30 pt (the picture credits excepted), or a QR code doesn't scan back to its link
