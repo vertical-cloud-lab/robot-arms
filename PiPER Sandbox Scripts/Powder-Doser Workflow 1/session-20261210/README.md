@@ -16,6 +16,7 @@ autonomous run to do so.
 | 21:15–21:17 | **Free moves only** (`--until above`): rise, above the auger, open, a still, straight up, READY, park | Nothing tripped. The biggest jump in any joint's current was 0.32 A. [`traces/free_moves.csv`](traces/free_moves.csv), [`free_moves.png`](free_moves.png) |
 | 21:21–21:23 | **Run 5, spot 1**: the full pick and place | **A**, 71 s. The auger came out of the clips and lies in the box. [`traces/run05.csv`](traces/run05.csv), [`run05.png`](run05.png) |
 | 22:03–22:05 | **Run 6, spot 1**: gripped by the white end, the gear between the clips, as in the powder doser | **A**, 81 s. [`white-end/`](white-end/README.md) |
+| 22:47–22:49 | **Run 7, spot 1**: let go 10 mm closer to tag 49 (`RELEASE_SHIFT_MM`), as run 6's black end hadn't gone all the way into the box | **A**, 80 s; the black end went in. [`run7/`](run7/README.md) |
 
 Both moved with the spike check at 1.5/2/2/1.5/2/1.5 A (J1–J6). After them, `SPIKE_A` became
 1 A on every joint. Against 1 A, neither run would have tripped (the plots).
