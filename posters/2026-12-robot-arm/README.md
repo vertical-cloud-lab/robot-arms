@@ -15,8 +15,8 @@ It moved here on 4 Dec 2026 with the issue. That branch keeps its three commits.
 |---|---|
 | `poster.html` | All text, layout and colours. Sizes are in inches and points, so a number is the size it prints at. |
 | `build.py` | Draws the charts and QR codes, renders `poster.pdf` with headless Chrome, writes `poster-preview.png`, and checks the layout. Chart data and QR links are in its `CONFIG` block. |
-| `data/auger-trials.csv` | Auger-swap trials ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)), one row per trial. Empty for now, so the chart shows the placeholder. |
-| `figures/` | Made by `build.py`: `reliability.svg`, `auger-trials.svg`, and `qr-project-page.svg` (plus a 1350 px `qr-project-page.png` for slides). Don't edit by hand. |
+| `data/auger-trials.csv` | Auger-swap trials ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)), one row per trial. Holds the first 4 (Spot 1, 3 Dec 2026, all C), from [`session-20261204/results.csv`](https://github.com/vertical-cloud-lab/robot-arms/blob/909e075/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/session-20261204/results.csv), using the grades Chris gave (the script had suggested D for trials 1 and 2). |
+| `figures/` | Made by `build.py`: `reliability.svg`, `auger-trials.svg`, `qr-project-page.svg` and `qr-video.svg` (plus 1350 px PNGs of the QR codes for slides). Don't edit by hand. |
 | `images/` | The render and camera frames, unchanged from files elsewhere in this repo (sources below). |
 | `fonts/` | Inter 4.1 by The Inter Project Authors ([rsms/inter](https://github.com/rsms/inter)), regular, italic and bold, under the SIL Open Font License 1.1 (`fonts/LICENSE.txt`), not this repo's MIT license. Static files rather than the variable font, so Chrome embeds them in the PDF as TrueType. For another weight, add its file from the Inter release and an `@font-face` rule. |
 | `poster.pdf`, `poster-preview.png` | Build output, committed so the PDF can be downloaded from GitHub. |
@@ -42,13 +42,12 @@ the spare height left in each card, which tells you how much room an edit has.
   `object-view-box: inset(top right bottom left)`, as percentages of the original image, so a
   crop changes without touching the image.
 - **Auger results:** add one row per trial to `data/auger-trials.csv` (`spot` is `Spot 1` to
-  `Spot 3`, `grade` is `A`, `B`, `C`, `D` or `F`). The chart switches from the placeholder to
-  stacked bars on the next build. Then rewrite the orange "Placeholder: …" line under it in
-  `poster.html`.
-- **QR codes:** add a link to `QR_CODES` in `build.py`, and in the footer of `poster.html` turn
-  the placeholder box into a `qr code` box like the first one.
+  `Spot 3`, `grade` is `A`, `B`, `C`, `D` or `F`) and rebuild. Then update the orange status line
+  under the chart in `poster.html` (`<p class="pending">`) by hand.
+- **QR codes:** the links are in `QR_CODES` in `build.py`. To swap the video, change the
+  `qr-video.svg` link there and the label under it in the footer of `poster.html`.
 
-## QR code
+## QR codes
 
 `figures/qr-project-page.svg` encodes `https://vertical-cloud-lab.github.io/robot-arms/`, this
 repo's project page: `docs/index.html`, from [issue #96](https://github.com/vertical-cloud-lab/robot-arms/issues/96)
@@ -60,14 +59,20 @@ poster.
 In digital-alloy-lab the code pointed at that repo's own project page (its issue #313). Now that
 the poster lives with the arm, it points at the arm's page, as PR #97 asked.
 
+`figures/qr-video.svg` (labelled "Auger test video") encodes `https://youtu.be/SLOu14lP1x4`:
+[*PiPER auger pick-and-place: autonomous runs vs teleop, 3 Dec 2026*](https://www.youtube.com/watch?v=SLOu14lP1x4),
+a 28 s public highlight on the BYU Vertical Cloud Lab channel, made in
+[PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83) from the first four auger
+runs and Josh's teleop retry. It's a version 3 code at level Q.
+
 ## Changes from the first draft
 
-- The first footer placeholder is now the project-page QR code. The project page has the
-  experiment videos (a gallery of nine at the bottom); the second placeholder is still there for
-  a link to one video.
+- The two footer placeholders are now QR codes: the project page, and the auger test video.
+- The auger chart shows the first 4 trials, and the orange line under it gives their status
+  instead of "Placeholder: 3 spots × 30 trials, results pending".
 - "Sterling G. Baird" stays on one line (the draft broke the line before "Baird").
-- Everything else (text, references, colours, crops, and the placeholders for the acknowledgement,
-  funding and auger results) is as in the draft.
+- Everything else (text, references, colours, crops, and the placeholders for the acknowledgement
+  and funding) is as in the draft.
 
 ## Sources
 
@@ -85,9 +90,7 @@ The reasoning behind each claim, number and reference is in the body of
 
 ## Still to do before printing (from issue #98)
 
-- [ ] Run the auger trials ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)) and fill in `data/auger-trials.csv`
+- [ ] Run the rest of the auger trials ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)): 4 of 90 are in `data/auger-trials.csv`
 - [ ] Confirm the acknowledgement, the funding source and the 99 % target citation
-- [ ] Pick an experiment video for the second QR code and add it (see *Common edits*). The
-  videos no longer need making public: all nine on the project page played without signing in
-  on 4 Dec 2026.
+- [x] Second QR code: the 3 Dec auger highlight (swap it in `build.py` if another video suits better)
 - [ ] Optional: a cleaner front-camera photo, a photo of the camera mounts, author headshots

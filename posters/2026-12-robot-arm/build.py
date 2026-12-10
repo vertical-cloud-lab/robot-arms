@@ -35,7 +35,9 @@ PAGE_W_IN, PAGE_H_IN = 48, 36
 QR_CODES = {
     # This repo's project page: docs/index.html (#96, PR #97), deployed by .github/workflows/pages.yml
     "qr-project-page.svg": "https://vertical-cloud-lab.github.io/robot-arms/",
-    # "qr-video.svg": "https://youtu.be/...",  # once an experiment video is public or unlisted
+    # Highlight of the first auger runs and the teleop retry, 3 Dec 2026 (PR #83), public on the
+    # BYU Vertical Cloud Lab channel. Swap in another video here if you prefer.
+    "qr-video.svg": "https://youtu.be/SLOu14lP1x4",
 }
 
 # Reliability chart. Series model: a run of N independent actions finishes with no human help
