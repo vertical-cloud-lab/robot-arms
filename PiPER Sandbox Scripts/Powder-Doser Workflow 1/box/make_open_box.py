@@ -12,10 +12,10 @@ writes, next to this file:
 - auger_box_open_changes.png: the old box with what was cut away, next to the new one.
 
 It is make_box.py's box with tag 49's end opened up, as marked on Joshua's photo (PR #83,
-2026-12-10). The arm holds the auger by its white part, which lands toward tag 49's end: the
-fingers close at x = +55 mm in the box frame, at every spot in settings.py. To pick the auger
-back up, the finger sleeves come down on both sides of the tube, to 22 mm below its axis. So on
-that end:
+2026-12-10). The arm holds the auger by its white part, 55 mm from its middle, and at every
+spot in settings.py the white end lands toward tag 49's end (box frame +x). To pick the auger
+back up, the finger sleeves come down on both sides of the tube there, to 22 mm below its
+axis, wherever the auger lies in its 5 mm of play either way. So on that end:
 - the walls are gone, from OPEN_FROM_MM (just past the middle) to the end block;
 - the ledge is lowered to the floor;
 - except for a V-cradle against the end block, under the threaded tip. It holds the tube level,

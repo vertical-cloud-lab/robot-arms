@@ -175,9 +175,10 @@ below the tube's axis, so in the box above they would hit the walls and the ledg
 [`box/auger_box_open.stl`](box/auger_box_open.stl) (and [`.step`](box/auger_box_open.step)) is
 that box with tag 49's end opened up, as Joshua marked on a photo of it (PR #83, 2026-12-10):
 
-- **Open at tag 49's end.** The auger's white end lands there at every spot in `settings.py`
-  (the fingers let go 55 mm from the box's middle, toward tag 49). From 20 mm past the middle
-  to the end block there are no walls, and the ledge is down to the floor.
+- **Open at tag 49's end.** The auger's white end lands there at every spot in `settings.py`.
+  The fingers let go 65 mm from the box's middle toward tag 49: 55 mm from the auger's middle,
+  plus `RELEASE_SHIFT_MM`. From 20 mm past the middle to the end block there are no walls, and
+  the ledge is down to the floor.
 - **Tag 37's half is as before.** Its ledge holds the black end. Its walls hold the gear, which
   can't move more than 5 mm sideways, and with it the rest of the auger, so the auger can't roll
   out.
@@ -188,7 +189,7 @@ that box with tag 49's end opened up, as Joshua marked on a photo of it (PR #83,
   above the table), so the tube lies level, as before.
 - **Room for the gripper.** With the fingers open 30 mm wider than the tube, there is 4.9 mm
   under the fingertips. Along the box there are 30 mm to the cradle and 56 mm to the walls,
-  wherever the auger has slid in its ±5 mm.
+  wherever the auger lies in its ±5 mm along the box.
 - **Put tag 49 on the open end.** The box frame's +x points at tag 49, so with the tags swapped
   the arm would put the white end at the walled end. Each end block has its tag's id sunk into
   its top.
