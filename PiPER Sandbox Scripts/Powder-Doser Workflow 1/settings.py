@@ -15,12 +15,17 @@ AUGER_LENGTH_MM = 250.0          # end to end
 AUGER_TUBE_DIAMETER_MM = 25.0    # where the gripper holds it
 AUGER_GEAR_DIAMETER_MM = 46.0    # the widest part, so the auger's "width"
 # Where the gripper holds the auger, measured along it from its middle (+ toward the gear).
-# 0 = the middle. It must land between the holder's two clips and clear of the gear; the
-# finger sleeves are about 28 mm wide.
-# On 2026-12-04 the clips held the auger 90-100 and 180-190 mm from its plain (black) end, and
-# its middle is at 125. Practice 2 at -15 came down slightly over the clip nearer the camera
-# (the one away from the gear), so -10, 5 mm toward the gear (Chris's call).
-GRASP_OFFSET_MM = -10.0
+# 0 = the middle. It must land clear of the holder's clips and the gear; the finger sleeves
+# are about 28 mm wide.
+# Since 2026-12-10 21:46 UTC the auger sits as it will in the powder doser: the gear in the
+# middle between the clips, the white part sticking out past the clip nearer the camera (away
+# from the A1 mini), and the gripper holds it by the white part (Chris). mpzy's still of 21:51
+# UTC puts the black (plain) end 0 mm, the gear 78-88, the clips about 34-44 and 124-134, the
+# white part from about 145, and its thread from about 215 to the tip at 250 (all measured
+# from the black end; the middle is at 125). -55 is 180 from the black end, the middle of the
+# smooth white part: the sleeves stay ~30 mm clear of the clip and ~20 mm clear of the thread.
+# (Until then: -10, between the clips, with the gear just outside them.)
+GRASP_OFFSET_MM = -55.0
 
 # --------------------------------------------------------------------------------------------
 # The holder ("test clamp"): the wood block with the two clips, on wood blocks on the table.
@@ -38,12 +43,15 @@ GRASP_OFFSET_MM = -10.0
 # so that comes from HOLDER_AXIS_HEIGHT_MM. Tag 12's place relative to the auger was measured
 # in mpzy's still of 2026-12-04 01:05 UTC: the outline of the auger's black tube and gear,
 # fitted through the calibrated camera at the measured axis height (find_auger.py). It holds
-# while tag 12 and the clamp stay where they are: if either moves, measure again.
+# while tag 12, the clamp and the auger's place in the clips stay as they are: if any of them
+# moves, measure again. 2026-12-10 21:51 UTC: measured again (find_auger.py on mpzy's still)
+# after the auger moved 56 mm toward the camera, its gear now between the clips. Tag 12 and
+# the clamp were where they were on 4 Dec, within 0.2 mm.
 # --------------------------------------------------------------------------------------------
 HOLDER_AXIS_HEIGHT_MM = 48.0     # the auger's axis above the table: its top measured at 59 mm
                                  # and its bottom at 37 (2026-12-04), so 46.5-49.5
 HOLDER_TAGS = {                  # tag36h11 id: (x, y, z[, turn]) of the tag's centre, mm, deg
-    12: (-12.0, 76.4, -HOLDER_AXIS_HEIGHT_MM, -176.9),  # on the table, beyond the clamp
+    12: (43.6, 76.0, -HOLDER_AXIS_HEIGHT_MM, -176.6),  # on the table, beyond the clamp
 }
 HOLDER_TAG_SIZE_MM = 50.0        # edge of the tag's black square (not the white border)
 # How high the clips' arms reach above the auger's axis: the gripper stays clear of them.
@@ -87,9 +95,10 @@ AUGER_TAG = None                 # e.g. {"id": 205, "size_mm": 20.0, "pos": (-80
 # README for why.
 # This example (layout.png) keeps clear of the A1 mini at the arm's front right, so it uses
 # the table in front of the arm and to its left, the camera's side.
-HOLDER_EXPECTED = (301.2, 177.5, -92.2)  # where the clamp is (2026-12-04): 350 mm out, J1 +30
+HOLDER_EXPECTED = (304.2, 233.4, -92.5)  # the auger's middle in the clamp (2026-12-10 21:51)
 SPOTS = {                        # name: (x, y, yaw) of the box's centre   MEASURE / choose
-    "1": (163.8, 274.4, 88.2),   # where the box is (2026-12-04): 320 mm out at J1 +59, along y
+    "1": (165.9, 274.4, 103.0),  # 320 mm out at J1 +59, turned 15 deg from along y (2026-12-10:
+                                 # with the grasp at the white end, along y needs J6 = 40)
     "2": (141.4, 141.4, 120.0),  # 200 mm out at J1 = 45, 15 deg off across the reach
     "3": (114.7, 163.8, 130.0),  # 200 mm out at J1 = 55, 15 deg off across the reach
 }
@@ -167,7 +176,11 @@ J5_COMFORT_DEG = 65.0            # the tool tips outward when pointing straight 
 # The moves.
 # --------------------------------------------------------------------------------------------
 APPROACH_MM = 70.0               # hover this far above the grasp / release point first
-PULL_MM = 40.0                   # pull the auger straight up this far, slowly, out of the clips
+PULL_MM = 70.0                   # pull the auger straight up this far, slowly, out of the clips.
+                                 # 70 since the grip moved to the white end (2026-12-10): held
+                                 # outside the clips, the near clip lets go first and the auger
+                                 # tips about the far one, which then has to be levered out too.
+                                 # The pull has no spike check, so it covers both (was 40)
 CARRY_CLEARANCE_MM = 50.0        # carried auger's lowest point this far above the clips / box rim
 RELEASE_HEIGHT_MM = 30.0         # auger's lowest point (its gear) this far above the box floor
                                  # when let go: the fingertips stay 3 mm above the box's rim, as
