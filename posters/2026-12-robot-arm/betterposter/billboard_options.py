@@ -20,11 +20,11 @@ OUT = HERE / "billboard-options.png"
 # <strong> = the subject (black weight); class="tw" = the twist (yellow); &nbsp; keeps words together
 OPTIONS = [
     'A <strong class="nw">$3k robot arm</strong>, programmed by&nbsp;AI and guided by&nbsp;cameras, can&nbsp;take&nbsp;over <strong class="tw nw">repetitive lab tasks</strong>',
-    'Self-driving labs don’t need a <strong class="nw">$50k robot arm</strong>: a&nbsp;$3k arm coached by&nbsp;AI can&nbsp;do <strong class="tw">the&nbsp;busywork</strong>',
+    'Self-driving labs don’t need a <strong class="nw">$35k robot arm</strong>: a&nbsp;$3k arm coached by&nbsp;AI can&nbsp;do <strong class="tw">the&nbsp;busywork</strong>',
     'We teach a <strong class="nw">$3k robot arm</strong> lab chores <strong class="tw">in&nbsp;plain words</strong>, and&nbsp;cameras check its&nbsp;work',
-    'A <strong class="nw">$3k robot arm</strong> could do the lab work that self-driving labs <strong class="tw">buy $50k&nbsp;arms&nbsp;for</strong>',
+    'A <strong class="nw">$3k robot arm</strong> could do the lab work that self-driving labs <strong class="tw">buy $35k&nbsp;arms&nbsp;for</strong>',
     'A <strong class="nw">$3k robot arm</strong> could take over repetitive lab tasks, so <strong class="tw">researchers can go&nbsp;home at&nbsp;night</strong>',
-    '<strong>Lab robots don’t have to cost&nbsp;$50k</strong>: with AI and cameras, a&nbsp;$3k&nbsp;arm can&nbsp;learn <strong class="tw">repetitive lab tasks</strong>',
+    '<strong>Lab robots don’t have to cost&nbsp;$35k</strong>: with AI and cameras, a&nbsp;$3k&nbsp;arm can&nbsp;learn <strong class="tw">repetitive lab tasks</strong>',
     'A <strong class="nw">$3k arm</strong>, an AI&nbsp;agent and three&nbsp;cameras: <strong class="tw">a lab assistant any lab can&nbsp;afford</strong>',
     'Our <strong class="nw">$3k robot arm</strong> takes requests in plain English and <strong class="tw">checks its own work</strong> with&nbsp;cameras',
 ]
