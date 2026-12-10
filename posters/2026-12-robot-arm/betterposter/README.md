@@ -42,7 +42,7 @@ board:
 | Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 35 squares of $1,000 for a UR5e, 3 and a sliver for our PiPER |
 | Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price, and a one-line picture credit (all CC BY 4.0) |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
-| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83); until that test has run, its picture is where the test starts and its caption is `[Result to come]` |
+| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83); until that test has run, its picture is a stand-in (the auger in the box after run 7) and its caption is `[Result to come]` |
 | Bottom right | The auger runs so far (PR #83): 4 on 3 Dec, gripped but stopped by the wrist's current limit; 3 on 10 Dec, out of the clips and into the box. What comes next, and why 99 % per step is the target |
 | Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; affiliation, the HIYER line and the arm's loan; the VCL and BYU logos |
 

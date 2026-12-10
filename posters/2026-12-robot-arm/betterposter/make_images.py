@@ -31,7 +31,7 @@ CROPS = {
     # the gripper closed on the auger, 3 Dec 2026 (4 Dec UTC, PR #83)
     "chain-auger.jpg": ("909e075", f"{WF}/session-20261204/diag_closed.jpg", (0, 0, 922, 729), 922),
     # after run 7, 10 Dec 2026 22:48 UTC (PR #83): the auger in the box, the clips empty. The lower
-    # half of mpzy's before/after close-up, below its label. Clay's box-to-clips test starts here.
+    # half of mpzy's before/after close-up, below its label. A stand-in for Clay's box-to-clips test.
     "chain-box.jpg": ("46cd098", f"{WF}/session-20261210/run7/images/run07_before_after.jpg", (0, 580, 908, 1036), 908),
 }
 
