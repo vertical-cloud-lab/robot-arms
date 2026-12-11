@@ -19,6 +19,9 @@ code teleop's follower.py uses), so the arm starts and parks exactly as it does 
   the arm's own collision protection, no feedback) returns ("fault", why). Each move prints
   the highest current and the biggest jump every joint had, and adds them to arm.moves; every
   reading goes to arm.trace (LIMITS.md).
+- relax(warn): cycle_test.py's long runs. The spike, stall and arrival checks and the gap in
+  the arm's feedback then stop only at settings.SPIKE_STOP_A, LAG_STOP_DEG, ARRIVE_STOP_* and
+  FEEDBACK_STOP_S; past the usual limits a move only calls warn(text), once per move.
 """
 import math
 import os
@@ -59,6 +62,22 @@ def jumps(recent):
             for j in range(6)]
 
 
+def describe(key, value):
+    """A relaxed move's warning (Arm.relax), in words."""
+    if key.startswith("spike"):
+        j = int(key[-1]) - 1
+        return (f"J{j + 1}'s current jumped {value:.1f} A (warns at {S.SPIKE_A[j]:g}, "
+                f"stops at {S.SPIKE_STOP_A[j]:g})")
+    if key.startswith("stall"):
+        return (f"{key[-2:]} fell {value:.1f} deg behind its target (warns at {S.LAG_DEG:g}, "
+                f"stops at {S.LAG_STOP_DEG:g})")
+    if key == "late":
+        return (f"{value:.1f} deg from its end 3 s after it should have got there (stops if "
+                f"over {S.ARRIVE_STOP_DEG:g} deg {S.ARRIVE_STOP_S:g} s after)")
+    return (f"no joint feedback for {value:.1f} s (warns at {S.FEEDBACK_WARN_S:g}, stops at "
+            f"{S.FEEDBACK_STOP_S:g})")
+
+
 class Arm:
     def __init__(self, piper):
         self.piper = piper
@@ -73,6 +92,7 @@ class Arm:
         self.widened = False  # J2/J3 firmware limits widened for the landing
         self.enabled = False
         self.moves = []       # per follow(): {step, peak, jump, spike} (A, J1..J6); one_run() clears it
+        self.warn = None      # relax(): called with a warning's text; None = the usual limits stop
         self.trace = []       # every reading of every follow(): [step, t, q x6, target x6, amps x6]
 
     # ---------------------------------------------------------------- reading the arm
@@ -195,6 +215,31 @@ class Arm:
             raise ArmError(f"{label}: {why[1]}")
 
     # ---------------------------------------------------------------- moving
+    def relax(self, warn):
+        """From now on the usual limits only warn (warn(text)) and the STOP ones in settings.py
+        stop (cycle_test.py: run long, stop only in a real emergency)."""
+        self.warn = warn
+        UD.STALE_S = S.FEEDBACK_STOP_S  # (this process only: Up_and_Down.arm_fault reads it)
+
+    def drivers(self):
+        """The motor drivers' report: (hottest motor C, hottest driver C, flags set), or None
+        if the arm doesn't give one. The arm's own over-current, over-temperature and stall
+        protection works from these."""
+        try:
+            low = self.piper.GetArmLowSpdInfoMsgs()
+            motor, driver, flags = [], [], []
+            for i in range(1, 7):
+                m = getattr(low, f"motor_{i}")
+                motor.append(getattr(m, "motor_temp", None))
+                driver.append(getattr(m, "foc_temp", None))
+                flags += [f"J{i} {k}" for k, v in vars(m.foc_status).items()
+                          if v and k != "driver_enable_status"]
+            hot = [t for t in motor if t is not None]
+            hot_d = [t for t in driver if t is not None]
+            return (max(hot) if hot else None, max(hot_d) if hot_d else None, flags)
+        except Exception:  # noqa: BLE001 (a report is only a note)
+            return None
+
     def go(self, goal, label):
         """A joint-space move (all joints start and stop together) to goal."""
         return self.follow([self.joints(), list(goal)], label)
@@ -216,6 +261,14 @@ class Arm:
         peak = [0.0] * 6  # the highest current each joint drew during this move (A)
         jump = [0.0] * 6  # the biggest jump in each joint's current during this move (A)
         recent = deque(maxlen=round(S.SPIKE_WINDOW_S / PERIOD_S) + S.SPIKE_SAMPLES)
+        relaxed = self.warn is not None
+        spike_stop = S.SPIKE_STOP_A if relaxed else S.SPIKE_A
+        lag_stop = S.LAG_STOP_DEG if relaxed else S.LAG_DEG
+        flagged = {}  # relaxed: past a usual limit but not a stop one -> the worst it got
+
+        def flag(key, value):
+            flagged[key] = max(flagged.get(key, value), value)
+
         t0 = time.time()
         try:
             while True:
@@ -229,6 +282,10 @@ class Arm:
                 fault = UD.arm_fault(self.piper)
                 if fault:
                     return "fault", fault
+                if relaxed:
+                    age = time.time() - self.piper.GetArmJointMsgs().time_stamp
+                    if age > S.FEEDBACK_WARN_S:
+                        flag("feedback", age)
                 q = self.joints()
                 amps = UD.currents_a(self.piper)
                 sent = UD.last_target[0]
@@ -237,29 +294,45 @@ class Arm:
                 now = jumps(recent)
                 peak = [max(p, abs(a)) for p, a in zip(peak, amps)]
                 jump = [max(a, b) for a, b in zip(jump, now)]
-                spiked = [] if contact else [j for j in range(6) if now[j] > S.SPIKE_A[j]]
+                spiked = [] if contact else [j for j in range(6) if now[j] > spike_stop[j]]
                 lag = [abs(a - b) for a, b in zip(q, sent)]
                 worst = max(range(6), key=lambda j: lag[j])
                 why = None
                 if spiked:
                     why = "; ".join(f"spike: J{j + 1}'s current jumped {now[j]:.1f} A to "
-                                    f"{amps[j]:+.1f} A (spike check {S.SPIKE_A[j]:g} A)"
+                                    f"{amps[j]:+.1f} A (spike check {spike_stop[j]:g} A)"
                                     for j in spiked)
-                elif lag[worst] > S.LAG_DEG:
+                elif lag[worst] > lag_stop:
                     why = f"stall: J{worst + 1} is {lag[worst]:.1f} deg behind its target"
                 if why:
                     self.hold()
                     return "stuck", f"{label}: {why}, at {UD.fmt(q)}"
-                if t >= duration and max(abs(a - b) for a, b in zip(q, path[-1])) <= 1.0:
+                if relaxed:
+                    for j in range(6):
+                        if not contact and now[j] > S.SPIKE_A[j]:
+                            flag(f"spike J{j + 1}", now[j])
+                    if lag[worst] > S.LAG_DEG:
+                        flag(f"stall J{worst + 1}", lag[worst])
+                off = max(abs(a - b) for a, b in zip(q, path[-1]))
+                if t >= duration and off <= 1.0:
                     return None
                 if t > duration + 3.0:
-                    return "stuck", f"{label}: not within 1 deg of the end 3 s after: {UD.fmt(q)}"
+                    if not relaxed:
+                        return "stuck", f"{label}: not within 1 deg of the end 3 s after: {UD.fmt(q)}"
+                    flag("late", off)
+                    if t > duration + S.ARRIVE_STOP_S:
+                        if off <= S.ARRIVE_STOP_DEG:
+                            return None  # near enough: it carries on (warned)
+                        return "stuck", (f"{label}: not within {S.ARRIVE_STOP_DEG:g} deg of the "
+                                         f"end {S.ARRIVE_STOP_S:g} s after: {UD.fmt(q)}")
         finally:  # however the move ended: the most each joint drew, and its biggest jump
             print(f"  peak current (A, J1-J6) {slashed(peak)}; biggest jump {slashed(jump)}"
-                  + ("" if contact else f", spike check {slashed(S.SPIKE_A, '{:g}')}"),
+                  + ("" if contact else f", spike check {slashed(spike_stop, '{:g}')}"),
                   flush=True)
             self.moves.append({"step": label, "peak": peak, "jump": jump,
-                               "spike": None if contact else list(S.SPIKE_A)})
+                               "spike": None if contact else list(spike_stop)})
+            if flagged:
+                self.warn(f"{label}: " + "; ".join(describe(k, v) for k, v in flagged.items()))
 
     # ---------------------------------------------------------------- the gripper
     def gripper_on(self):

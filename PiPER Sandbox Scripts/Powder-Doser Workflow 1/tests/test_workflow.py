@@ -435,7 +435,9 @@ def test_cycle_test_centre_aims_the_gear_midway_between_the_clips():
 def test_cycle_test_stops_on_a_wide_grip_or_a_hard_push():
     """cycle_test.py stops (backs up and parks) when the fingers close much wider than they did
     on the tube in leg 1, and when a push into the clips needs much more current than the first
-    push did: the two signs, in the first cycle test, that the auger's gear was on a clip."""
+    push did: the two signs, in the first cycle test, that the auger's gear was on a clip. Since
+    2026-12-11 (jss265: run long, stop only in an emergency) the old limits only warn, and the
+    STOP ones in settings.py stop; --strict (CT.STRICT) stops at the old ones."""
     import cycle_test as CT
 
     class FakeArm:
@@ -445,25 +447,175 @@ def test_cycle_test_stops_on_a_wide_grip_or_a_hard_push():
         def gripper_to(self, mm):
             return self.widths.pop(0)
 
-    arm = FakeArm([37.5, 37.9, 57.3])
-    CT.close_on_tube(arm, {})
-    CT.close_on_tube(arm, {})
+    said = []
+    keep = CT.EVENTS
+    CT.EVENTS = lambda text, level="warn": said.append((level, text))
     try:
-        CT.close_on_tube(arm, {})
-        raise AssertionError("57.3 mm after 37.5 on the tube should stop")
-    except CT.Stopped as e:
-        assert e.kind == "grip" and "57.3" in e.why
-    arm.moves = [{"peak": [0.3, 2.4, 1.4, 0.7, 1.0, 0.8]}]  # leg 2's push
-    CT.check_push(arm)
-    for peak in ([0.2, 2.6, 1.4, 0.7, 0.9, 0.7], [0.2, 2.4, 1.4, 0.6, 0.9, 0.7]):  # legs 4, 6
-        arm.moves = [{"peak": peak}]
-        CT.check_push(arm)
-    arm.moves = [{"peak": [0.6, 4.6, 2.2, 1.9, 4.4, 0.4]}]  # leg 8's, onto the clip
+        for strict in (True, False):
+            CT.STRICT = strict
+            said.clear()
+            arm = FakeArm([37.5, 37.9, 47.3, 57.3])
+            CT.close_on_tube(arm, {})
+            CT.close_on_tube(arm, {})
+            if strict:  # 9.8 mm wider: over GRIP_TOLERANCE_MM
+                try:
+                    CT.close_on_tube(arm, {})
+                    raise AssertionError("47.3 mm after 37.5 on the tube should stop (--strict)")
+                except CT.Stopped as e:
+                    assert e.kind == "grip" and "47.3" in e.why
+            else:  # under GRIP_STOP_MM: a warning, and it lifts
+                assert CT.close_on_tube(arm, {}) == 47.3
+                assert said and said[-1][0] == "warn" and "47.3" in said[-1][1], said
+            if not strict:  # 19.8 mm wider (2026-12-10, leg 9): past GRIP_STOP_MM too
+                try:
+                    CT.close_on_tube(arm, {})
+                    raise AssertionError("57.3 mm after 37.5 on the tube should stop")
+                except CT.Stopped as e:
+                    assert e.kind == "grip" and "57.3" in e.why
+            arm.moves = [{"peak": [0.3, 2.4, 1.4, 0.7, 1.0, 0.8]}]  # leg 2's push
+            CT.check_push(arm)
+            for peak in ([0.2, 2.6, 1.4, 0.7, 0.9, 0.7], [0.2, 2.4, 1.4, 0.6, 0.9, 0.7]):
+                arm.moves = [{"peak": peak}]  # legs 4, 6
+                CT.check_push(arm)
+            said.clear()
+            arm.moves = [{"peak": [0.6, 4.6, 2.2, 1.9, 4.4, 0.4]}]  # leg 8's, onto the clip
+            try:
+                CT.check_push(arm)
+                assert not strict, "leg 8's push should stop with --strict"
+                assert said and "J2 4.6" in said[-1][1] and "J5 4.4" in said[-1][1], said
+            except CT.Stopped as e:
+                assert strict and e.kind == "push" and "J2 4.6" in e.why and "J5 4.4" in e.why
+            arm.moves = [{"peak": [0.6, 7.0, 2.2, 1.9, 5.5, 0.4]}]  # far harder: stops either way
+            try:
+                CT.check_push(arm)
+                raise AssertionError("a push 4.6 A over the first should stop")
+            except CT.Stopped as e:
+                assert e.kind == "push" and "J2 7.0" in e.why
+    finally:
+        CT.STRICT, CT.EVENTS = False, keep
+
+
+def test_cycle_test_relaxed_moves_warn_at_the_old_limits_and_stop_at_the_new():
+    """Arm.relax (cycle_test.py's long runs): a current jump past SPIKE_A only warns, one past
+    SPIKE_STOP_A stops; a gap in the arm's feedback warns past FEEDBACK_WARN_S and is a fault
+    past FEEDBACK_STOP_S (Up_and_Down's 0.5 s everywhere else)."""
+    import time
+    import arm as A
+    import auger_test as T
+    cell = sim.SimCell("1")
+    arm = A.connect(True, cell)
+    keep_stale, said = A.UD.STALE_S, []
     try:
-        CT.check_push(arm)
-        raise AssertionError("leg 8's push should stop")
-    except CT.Stopped as e:
-        assert e.kind == "push" and "J2 4.6" in e.why and "J5 4.4" in e.why
+        arm.start()
+        arm.relax(said.append)
+        plan = T.Plan(cell.holder, cell.box, arm.ready)
+        base = cell.piper._currents
+
+        def bumped(extra):
+            t0 = time.time()
+
+            def currents():
+                amps = base()
+                if time.time() - t0 > 1.0:
+                    amps[3] += extra  # J4 steps up, as if something leant on the wrist
+                return amps
+            return currents
+        cell.piper._currents = bumped(1.6)
+        assert arm.follow(plan.to_pick, "above the auger") is None
+        assert said and "J4's current jumped 1.6 A" in said[-1], said
+        cell.piper._currents = base
+        assert arm.go(arm.ready, "back to READY") is None
+        cell.piper._currents = bumped(3.5)
+        result = arm.follow(plan.to_pick, "above the auger")
+        assert result and result[0] == "stuck" and "spike: J4" in result[1], result
+        cell.piper._currents = base
+        assert arm.go(arm.ready, "back to READY") is None
+        said.clear()
+        cell.piper.fault_at = time.time() + 1.0  # the feedback stops 1 s into the move
+        result = arm.follow(plan.to_pick, "above the auger")
+        assert result and result[0] == "fault" and "no joint feedback for 2." in result[1], result
+        assert said and "no joint feedback for" in said[-1], said
+    finally:
+        A.UD.STALE_S = keep_stale
+        cell.piper.close()
+
+
+def test_cycle_test_doesnt_push_an_empty_gripper_into_the_clips():
+    """Fingers that shut on nothing in the box (the auger isn't there: say a pull left it in the
+    clips) only warn, but the leg then doesn't push them down into the clips: it opens above
+    them and rises to where the next leg starts."""
+    from types import SimpleNamespace
+    import cycle_test as CT
+
+    class FakeArm:
+        shut_mm, moves = 34.3, []
+
+        def __init__(self):
+            self.steps = []
+
+        def follow(self, path, label, mm_s=None, contact=False):
+            self.steps.append(label)
+
+        def gripper_to(self, mm):
+            return 34.4
+
+        def gripper_mm(self):
+            return 34.4
+
+        def joints(self):
+            return [0.0] * 6
+
+    q = [[0.0] * 6, [1.0] * 6]
+    plan = SimpleNamespace(**{k: q for k in ("to_box_auger", "down_box_fast", "down_box_slow",
+                                             "lift_box", "lift_box_fast", "swing_back",
+                                             "lower_clips", "push_in", "rise_clips")})
+    said, keep = [], CT.EVENTS
+    CT.EVENTS = lambda text, level="warn": said.append(text)
+    try:
+        arm, leg = FakeArm(), {}
+        CT.leg_in(arm, plan, None, leg)
+        assert "push into the clips" not in arm.steps and arm.steps[-1] == "up from over the clips"
+        assert leg["released_utc"] and any("not pushing" in t for t in said), said
+        assert any("closed on nothing in the box" in t for t in said), said
+    finally:
+        CT.EVENTS = keep
+
+
+def test_cycle_test_video_starts_a_new_file_each_hour_and_after_a_stop():
+    """cycle_test.Video.keep_going, between legs: a new file once the one being written is
+    settings.VIDEO_FILE_HOURS old, or if the recorder stopped; none when the SD card is nearly
+    full (the test finishes at DISK_FLOOR_GB)."""
+    import time
+    import cycle_test as CT
+
+    class Proc:
+        def __init__(self, alive):
+            self.alive = alive
+
+        def poll(self):
+            return None if self.alive else 1
+
+    calls, said, keep = [], [], CT.EVENTS
+    CT.EVENTS = lambda text, level="warn": said.append(text)
+    try:
+        v = CT.Video(tempfile.mkdtemp())
+        v.stop = lambda: calls.append("stop")
+        v.start = lambda: calls.append("start") or True
+        v.proc, v.started = Proc(True), time.time() - 600
+        v.keep_going(10.0)
+        assert calls == []
+        v.started = time.time() - S.VIDEO_FILE_HOURS * 3600 - 1
+        v.keep_going(10.0)
+        assert calls == ["stop", "start"]
+        calls.clear()
+        v.started = time.time() - S.VIDEO_FILE_HOURS * 3600 - 1
+        v.keep_going(S.DISK_FLOOR_GB + 1.0)
+        assert calls == [] and "GB left" in said[-1]
+        v.proc = Proc(False)
+        v.keep_going(10.0)
+        assert calls == ["stop", "start"] and "stopped" in said[-1]
+    finally:
+        CT.EVENTS = keep
 
 
 if __name__ == "__main__":

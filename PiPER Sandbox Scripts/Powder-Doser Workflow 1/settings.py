@@ -262,6 +262,30 @@ SPIKE_SAMPLES = 3                # ... the last 3 readings (60 ms), so one odd r
 # A STALL on any move, the pull included: a joint more than this behind its target, because
 # something stops it (it's pushing as hard as it can) or it can't keep up.
 LAG_DEG = 5.0
+# cycle_test.py runs for hours, largely unsupervised, and stops only in a real emergency (jss265,
+# 2026-12-11). There the limits above, the 1 deg / 3 s arrival check, GRIP_TOLERANCE_MM,
+# PUSH_EXTRA_A and a 0.5 s gap in the arm's feedback only WARN (cycle_test.py's events.csv,
+# which cycle_watch.py posts on the PR). These STOP it. auger_test.py still stops at the ones
+# above, and cycle_test.py --strict does too. What they rest on (LIMITS.md, "The cycle test"):
+SPIKE_STOP_A = (3.0, 3.0, 3.0, 3.0, 3.0, 3.0)  # in the 49 legs of the cycle tests so far, no
+                                 # move but the pull, the push and the lift out of the box jumped
+                                 # more than 0.5 A. The lift's 1.0 A stopped leg 31 (2026-12-11):
+                                 # the wrist letting go of a load of up to 1.7 A it took on as the
+                                 # fingers closed in the box
+LAG_STOP_DEG = 15.0              # no joint has lagged more than 0.43 deg in any cycle test
+ARRIVE_STOP_DEG = 3.0            # a move not within 1 deg of its end 3 s after warns; it stops
+ARRIVE_STOP_S = 10.0             # only if it isn't within this of its end this long after
+GRIP_STOP_MM = 15.0              # the fingers stop this much wider than on the tube in leg 1 (they
+                                 # vary by under 1 mm on it; on the auger jammed on its clip,
+                                 # 2026-12-10 leg 9, they read 19.5 mm wider)
+PUSH_STOP_A = (4.0, 4.0, 4.0, 4.0, 4.0, 4.0)   # a push this much over the session's first push
+                                 # (the push onto a clip, 2026-12-10 leg 8: J5 +3.4, J2 +2.2 A;
+                                 # the pulls of runs 5-7 drew J5 3.3-5.0 A and broke nothing)
+FEEDBACK_WARN_S = 0.5            # a gap in the arm's joint feedback warns ...
+FEEDBACK_STOP_S = 2.0            # ... and stops (Up_and_Down.STALE_S, 0.5 everywhere else)
+DISK_FLOOR_GB = 2.0              # cycle_test.py finishes (and stops the video) below this much
+                                 # free space on the SD card, rather than crash when it's full
+VIDEO_FILE_HOURS = 1.0           # cycle_test.py --video starts a new file this often (~1.4 GB each)
 
 # READY: the pose the arm waits in between runs (raised off its rest, like teleop's READY).
 READY_LIFT_DEG = 20.0            # J2 up and J3 open by this

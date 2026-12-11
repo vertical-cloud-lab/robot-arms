@@ -82,12 +82,29 @@ The auger back and forth, clips → box → clips → …, until someone stops i
 2026-12-10). After every release the arm rises, waits 1 s (`BOX_PAUSE_S`, `CLIPS_PAUSE_S`) and
 goes straight back down for the next pick, at the usual speeds. There's no READY in between, no
 stills and no grades. It looks once at the start to find the clamp, the box and the auger, and
-with `--video` records mpzy's camera for the whole test. It finishes at the end of a leg when
-`/tmp/cycle_test.stop` appears, then goes to READY and parks. A spike, a stall or an arm fault
-stops it at once, as in `auger_test.py`. So do the two signs of a jammed auger: fingers that
-close more than `GRIP_TOLERANCE_MM` wider than on the tube in leg 1, and a push into the clips
-that needs `PUSH_EXTRA_A` more current than the first push. Each leg is a row in `cycles.csv`, with
-every reading in `traces/`. First run: 9 legs, stopped by a comment
+with `--video` records mpzy's camera for the whole test, in a new file each hour. It finishes at
+the end of a leg when `/tmp/cycle_test.stop` appears (or the SD card has under 2 GB free), then
+goes to READY and parks. There is no time limit unless `--max-hours` sets one.
+
+**It stops at once only in an emergency** (jss265, 2026-12-11: run for hours, largely
+unsupervised). Past the limits `auger_test.py` stops at, it only warns, in the log and in
+`events.csv`, which `cycle_watch.py` posts on the PR. `--strict` stops at those limits instead.
+
+| Check | Warns past | Stops past |
+|---|---|---|
+| Spike (any move but the pull and the push) | `SPIKE_A`, 1 A | `SPIKE_STOP_A`, 3 A |
+| Stall (a joint behind its target) | `LAG_DEG`, 5° | `LAG_STOP_DEG`, 15° |
+| A move that doesn't get there | not within 1° 3 s late | not within 3° (`ARRIVE_STOP_DEG`) 10 s late |
+| Fingers wider than on the tube in leg 1 | `GRIP_TOLERANCE_MM`, 6 mm | `GRIP_STOP_MM`, 15 mm (without lifting) |
+| A push harder than the first push | `PUSH_EXTRA_A`, 1.5 A | `PUSH_STOP_A`, 4 A |
+| A gap in the arm's feedback | 0.5 s | `FEEDBACK_STOP_S`, 2 s (a fault) |
+
+A spike, stall, late move, wide grip or hard push past its stop limit backs the arm up and parks
+it. An arm fault (the E-stop, its collision protection, its drivers' own cut-outs, no feedback)
+leaves it holding for a person, as in `auger_test.py`. Fingers that shut on nothing only warn;
+in the box, the leg then opens above the clips instead of pushing the empty fingers into them.
+[`LIMITS.md`](LIMITS.md#the-cycle-test) has why each limit is where it is. Each leg is a row in
+`cycles.csv` (with its warnings and the motors' temperatures), with every reading in `traces/`. First run: 9 legs, stopped by a comment
 ([`session-20261210/cycles/`](session-20261210/cycles/README.md)). In it the auger crept about
 8 mm a cycle toward the camera's clip, because the arm picked it up in the box 7 mm from where
 it let it go, until its gear came down on the clip on the 4th push
@@ -121,9 +138,12 @@ the clips (`edge_mm`), G and how far it was from midway (`gear_mm`, `gear_off_mm
 ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python cycle_test.py --go --video
 ```
 
-From an @claude run, add `--yes --wait-go 900 --heartbeat-s 300`. Then `cycle_watch.py` on the
-runner keeps the heartbeat fresh and touches the stop file when someone comments on the PR. If
-the run goes away, the loop finishes by itself.
+From an @claude run, add `--yes --wait-go 900`, and start it with `setsid nohup` so it outlives the
+SSH session. `cycle_watch.py` on the runner then posts the warnings on the PR and touches the stop
+file when someone comments "stop". The loop doesn't need it: when the run ends, the loop carries
+on until someone stops it at mpzy (`touch /tmp/cycle_test.stop`, or the E-stop) or asks a new
+@claude run to. `--heartbeat-s 300` (with `cycle_watch.py --heartbeat`) makes it finish when the
+run goes away instead.
 
 ## Try it without the arm
 

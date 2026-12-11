@@ -35,18 +35,29 @@ legs the camera looks once (with --video, at the newest frame of the test's own 
     when the gear is midway (Centre, LEARN).
 A leg it can't see (no clear edge) goes back down where the fingers let go, as before.
 
-It finishes at the end of a leg (the auger let go, the arm risen), then goes to READY and parks,
-when any of these happens:
-  - STOP appears (touch /tmp/cycle_test.stop; the @claude run does when someone comments);
-  - with --heartbeat-s, HEARTBEAT is older than that: whoever started it is gone;
-  - --max-hours have passed, or --legs legs are done.
-The arm's own checks still stop it at once (arm.py): a spike where nothing should touch the arm,
-or a stall. Then it opens, goes straight up, back to READY and parks, as auger_test.py does. It
-also stops that way if the fingers close more than GRIP_TOLERANCE_MM wider than they did on the
-tube in leg 1 (and doesn't lift), or a push into the clips needs more than PUSH_EXTRA_A over the
-first push on any joint (the auger's gear on a clip). An arm
-fault (the E-stop, the arm's collision protection) leaves it holding for a person
-(auger_test.recover: /tmp/auger_test.recover backs it up and parks it).
+It runs until a person stops it, for hours if need be (jss265, 2026-12-11: largely unsupervised,
+stopping only in a real emergency). It finishes at the end of a leg (the auger let go, the arm
+risen), then goes to READY and parks, when any of these happens:
+  - STOP appears (touch /tmp/cycle_test.stop; the @claude run does when someone comments "stop");
+  - the SD card has less than settings.DISK_FLOOR_GB free (rather than crash when it's full);
+  - only if asked: --heartbeat-s (HEARTBEAT older than that), --max-hours, --legs.
+It stops at once only in an emergency, at the STOP limits in settings.py. Past the usual limits
+(the ones auger_test.py stops at) it only warns: a line starting WARNING in the log and a row in
+events.csv, which cycle_watch.py posts on the PR. --strict stops at the usual limits instead.
+  - a spike where nothing should touch the arm, a stall, or a move that doesn't get there
+    (arm.py, Arm.relax): warn past SPIKE_A / LAG_DEG / 1 deg 3 s late, stop past SPIKE_STOP_A /
+    LAG_STOP_DEG / ARRIVE_STOP_DEG ARRIVE_STOP_S late. Then it opens, goes straight up, back to
+    READY and parks, as auger_test.py does;
+  - the fingers closing wider than they did on the tube in leg 1: warn past GRIP_TOLERANCE_MM,
+    stop (without lifting) past GRIP_STOP_MM;
+  - a push into the clips needing more current than the session's first push on any joint (the
+    auger's gear on a clip): warn past PUSH_EXTRA_A, stop past PUSH_STOP_A;
+  - a gap in the arm's feedback: warn past FEEDBACK_WARN_S, a fault past FEEDBACK_STOP_S.
+An arm fault (the E-stop, the arm's own collision protection, its drivers' over-current or
+over-temperature cut-out, no feedback) leaves it holding for a person (auger_test.recover:
+/tmp/auger_test.recover backs it up and parks it). Fingers that close on nothing in the box only
+warn, but then it doesn't push the empty gripper down into the clips: it opens above them and
+carries on, so the next leg can try the clips.
 """
 import argparse
 import csv
@@ -54,11 +65,13 @@ import datetime as dt
 import gc
 import math
 import os
+import shutil
 import signal
 import statistics
 import subprocess
 import sys
 import time
+import traceback
 
 import arm as A
 import auger_test as T
@@ -73,13 +86,49 @@ OPEN_GRASP = T.TUBE_READING + S.OPEN_FOR_GRASP_MM
 OPEN_RELEASE = T.TUBE_READING + S.OPEN_FOR_RELEASE_MM
 LEG_FIELDS = ["leg", "cycle", "direction", "start_utc", "released_utc", "end_utc", "seconds",
               "grip_closed_mm", "grip_eased_mm", "grip_after_pull_mm", "grip_before_release_mm",
-              "edge_mm", "gear_mm", "gear_off_mm", "pick_in_box_mm", "a_mm", "look_s", "stopped"]
+              "edge_mm", "gear_mm", "gear_off_mm", "pick_in_box_mm", "a_mm", "look_s",
+              "warnings", "motor_max_c", "driver_max_c", "stopped"]
 FRAME_DELAY_S = 0.6  # after a leg ends, the newest video frame is this much later (the arm is still)
+STRICT = False       # --strict: stop at the usual limits, as before 2026-12-11
 
 
 def utc(t=None):
     t = time.time() if t is None else t
     return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
+class Events:
+    """events.csv: every warning and every stop, with the time and the leg, for cycle_watch.py to
+    post on the PR. Each also goes to the log as a line starting WARNING or STOP."""
+    FIELDS = ["utc", "leg", "level", "text"]
+
+    def __init__(self, path=None):
+        self.path, self.leg, self.count, self.broken = path, 0, 0, False
+
+    def __call__(self, text, level="warn"):
+        print(f"{'WARNING' if level == 'warn' else level.upper()} {utc()} leg {self.leg}: {text}",
+              flush=True)
+        self.count += level == "warn"
+        if not self.path:
+            return
+        try:
+            new = not os.path.exists(self.path)
+            with open(self.path, "a", newline="") as f:
+                w = csv.DictWriter(f, self.FIELDS)
+                if new:
+                    w.writeheader()
+                w.writerow({"utc": utc(), "leg": self.leg, "level": level, "text": text})
+        except OSError as e:  # a full SD card: the log still has it
+            if not self.broken:
+                self.broken = True
+                print(f"  (couldn't write {self.path}: {e})", flush=True)
+
+
+EVENTS = Events()  # main() points it at the session's events.csv
+
+
+def warn(text):
+    EVENTS(text)
 
 
 class Stopped(Exception):
@@ -108,12 +157,22 @@ def close_on_tube(arm, leg):
     if w > T.TUBE_READING + S.GRIP_TOLERANCE_MM:
         raise Stopped("grip", f"the fingers stopped at {w:.1f} mm, much wider than the tube "
                               f"({T.TUBE_READING:.1f}): not pulling")
-    if first is not None and w > first + S.GRIP_TOLERANCE_MM:
+    stop_mm = S.GRIP_TOLERANCE_MM if STRICT else S.GRIP_STOP_MM
+    if first is not None and w > first + stop_mm:
         raise Stopped("grip", f"the fingers stopped at {w:.1f} mm, {w - first:.1f} mm wider than "
                               f"on the tube in leg 1 ({first:.1f}): not lifting")
+    if first is not None and w > first + S.GRIP_TOLERANCE_MM:
+        warn(f"the fingers stopped at {w:.1f} mm, {w - first:.1f} mm wider than on the tube in "
+             f"leg 1 (warns at {S.GRIP_TOLERANCE_MM:g}, stops at {S.GRIP_STOP_MM:g}): lifting anyway")
     if first is None:
         arm.tube_mm = w
     return w
+
+
+def empty(arm, w):
+    """The fingers shut as far as they do on nothing (the same close, made at READY)."""
+    shut = getattr(arm, "shut_mm", None)
+    return shut is not None and w < shut + S.NOTHING_MM
 
 
 def check_push(arm):
@@ -126,11 +185,18 @@ def check_push(arm):
     if first is None:
         arm.push_peak = peak
         return
-    over = [(j + 1, a, b) for j, (a, b) in enumerate(zip(peak, first)) if a - b > S.PUSH_EXTRA_A[j]]
+    stop_a = S.PUSH_EXTRA_A if STRICT else S.PUSH_STOP_A
+    over = [(j + 1, a, b) for j, (a, b) in enumerate(zip(peak, first)) if a - b > stop_a[j]]
     if over:
         raise Stopped("push", "the push into the clips needed " + ", ".join(
             f"J{j} {a:.1f} A (first push {b:.1f})" for j, a, b in over)
             + ": the auger is probably on a clip")
+    hard = [(j + 1, a, b) for j, (a, b) in enumerate(zip(peak, first)) if a - b > S.PUSH_EXTRA_A[j]]
+    if hard:
+        warn("the push into the clips needed " + ", ".join(
+            f"J{j} {a:.1f} A (first push {b:.1f})" for j, a, b in hard)
+            + f" (warns {S.PUSH_EXTRA_A[0]:g} A over the first push, stops {stop_a[0]:g} A over): "
+            "the gear may be on a clip")
 
 
 def leg_out(arm, plan, first, leg):
@@ -144,9 +210,15 @@ def leg_out(arm, plan, first, leg):
         arm.gripper_to(OPEN_GRASP)
     go(arm, plan.down_slow, "down to the auger", S.APPROACH_MM_S)
     w = close_on_tube(arm, leg)
+    if empty(arm, w):
+        warn(f"the fingers closed on nothing in the clips ({w:.1f} mm; shut on nothing "
+             f"{arm.shut_mm:.1f}): is the auger there?")
     leg["grip_eased_mm"] = arm.gripper_to(w + S.EASE_FOR_PULL_MM)
     go(arm, plan.pull, "pull out of the clips", S.PULL_MM_S, contact=True)
-    leg["grip_after_pull_mm"] = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
+    leg["grip_after_pull_mm"] = g = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
+    if empty(arm, g) and not empty(arm, w):
+        warn(f"after the pull the fingers shut on nothing ({g:.1f} mm): the auger may have "
+             "stayed in the clips")
     go(arm, plan.lift, "lift")
     go(arm, plan.swing, "carry to the box")
     go(arm, plan.lower_fast, "lower")
@@ -164,12 +236,24 @@ def leg_in(arm, plan, first_path, leg):
     go(arm, plan.down_box_fast, "down")
     arm.gripper_to(OPEN_GRASP)
     go(arm, plan.down_box_slow, "down to the auger in the box", S.APPROACH_MM_S)
-    close_on_tube(arm, leg)
+    w = close_on_tube(arm, leg)
+    if empty(arm, w):
+        warn(f"the fingers closed on nothing in the box ({w:.1f} mm; shut on nothing "
+             f"{arm.shut_mm:.1f}): is the auger there?")
     go(arm, plan.lift_box, "lift out of the box", S.APPROACH_MM_S)
     go(arm, plan.lift_box_fast, "lift")
     go(arm, plan.swing_back, "carry to the clips")
     go(arm, plan.lower_clips, "lower over the clips")
-    leg["grip_before_release_mm"] = arm.gripper_mm()
+    leg["grip_before_release_mm"] = g = arm.gripper_mm()
+    if empty(arm, g) and not STRICT:
+        # Nothing in the fingers: pushing them down into the clips would only press them on
+        # whatever is there (the auger left behind by a pull). Open here, go up, carry on.
+        warn(f"the gripper is empty over the clips ({g:.1f} mm; shut on nothing "
+             f"{arm.shut_mm:.1f}): not pushing; going on to the clips")
+        arm.gripper_to(OPEN_GRASP)
+        leg["released_utc"] = utc()
+        go(arm, [arm.joints(), plan.rise_clips[-1]], "up from over the clips")
+        return
     go(arm, plan.push_in, "push into the clips", S.PULL_MM_S, contact=True)
     check_push(arm)
     arm.gripper_to(OPEN_GRASP)
@@ -363,10 +447,20 @@ def sim_edge(sim, where):
 
 
 # ---------------------------------------------------------------- the loop
+def free_gb(path):
+    try:
+        return shutil.disk_usage(path).free / 1e9
+    except OSError:
+        return float("inf")
+
+
 def finish_reason(args, legs_done, t_end):
     """Why to finish now, at the end of a leg, or None to carry on."""
     if os.path.exists(STOP):
         return f"{STOP} appeared"
+    free = free_gb(args.results)
+    if free < S.DISK_FLOOR_GB:
+        return f"only {free:.1f} GB left on the SD card (settings.DISK_FLOOR_GB)"
     if args.legs and legs_done >= args.legs:
         return f"{legs_done} legs done (--legs)"
     if time.time() > t_end:
@@ -388,11 +482,12 @@ def heartbeat_age():
 def loop(arm, plan, first_in_path, where, args, out, look):
     """Legs until finish_reason() says stop. where: "clips" or "box", where the auger is now.
     Returns (where the arm is: "clips" or "box", legs done, why it finished)."""
-    t_end = time.time() + args.max_hours * 3600
+    t_end = time.time() + args.max_hours * 3600 if args.max_hours else float("inf")
     n = 0
     while True:
         direction = "out" if where == "clips" else "in"
         leg = {"leg": n + 1, "cycle": n // 2 + 1, "direction": direction, "start_utc": utc()}
+        EVENTS.leg, warned = n + 1, EVENTS.count
         arm.moves.clear()
         arm.trace.clear()
         t0 = time.time()
@@ -415,12 +510,34 @@ def loop(arm, plan, first_in_path, where, args, out, look):
         finally:
             if "end_utc" not in leg:
                 leg["end_utc"], leg["seconds"] = utc(), round(time.time() - t0, 2)
-            write_leg(leg, arm, out)
+            drivers(arm, leg)
+            leg["warnings"] = EVENTS.count - warned
+            try:
+                write_leg(leg, arm, out)
+            except OSError as e:  # e.g. a full SD card: the log still has the leg
+                print(f"  couldn't write the leg's files: {e}", flush=True)
+        if look.video and not look.sim:
+            look.video.keep_going(free_gb(out))  # (a new file each hour; counts toward the pause)
         pause = S.BOX_PAUSE_S if where == "box" else S.CLIPS_PAUSE_S
         time.sleep(max(0.0, t0 + leg["seconds"] + pause - time.time()))  # (writing counts)
         why = finish_reason(args, n, t_end)
         if why:
             return where, n, why
+
+
+def drivers(arm, leg):
+    """The motor drivers' temperatures, into the leg's row; a warning when a driver flag (their
+    over-current, over-temperature or stall protection) comes on."""
+    report = arm.drivers() if hasattr(arm, "drivers") else None
+    if not report:
+        return
+    motor_c, driver_c, flags = report
+    leg["motor_max_c"], leg["driver_max_c"] = motor_c, driver_c
+    new = sorted(set(flags) - set(getattr(arm, "flags_seen", ())))
+    arm.flags_seen = set(flags)
+    if new:
+        warn(f"motor driver flags on: {', '.join(new)} (hottest motor {motor_c} C, driver "
+             f"{driver_c} C)")
 
 
 def write_leg(leg, arm, out):
@@ -464,6 +581,29 @@ class Video:
 
     def __init__(self, folder):
         self.folder, self.proc, self.path = folder, None, None
+        self.started, self.retry_at, self.files = 0.0, 0.0, []
+
+    def keep_going(self, free_gb):
+        """Between legs: a new file every settings.VIDEO_FILE_HOURS (one file of several hours
+        would take hours to copy off mpzy), and start again if the recorder has stopped. The arm
+        waits here (~3 s), so the video misses no move."""
+        alive = self.proc is not None and self.proc.poll() is None
+        if alive and time.time() - self.started < S.VIDEO_FILE_HOURS * 3600:
+            return
+        if free_gb < S.DISK_FLOOR_GB + 1.5:
+            if alive:
+                warn(f"only {free_gb:.1f} GB left on the SD card: no new video file")
+                self.started = time.time()  # (ask again in an hour; the floor finishes the test)
+            return
+        if not alive:
+            if time.time() < self.retry_at:
+                return
+            warn(f"the video recorder stopped (recorder.log): starting a new file")
+        self.stop()
+        if not self.start():
+            self.retry_at = time.time() + 600
+            warn("couldn't start the video again; trying again in 10 min (the camera's look "
+                 "between legs needs it, so meanwhile the fingers go down where they let go)")
 
     def start(self, tries=3):
         os.makedirs(self.folder, exist_ok=True)
@@ -487,6 +627,8 @@ class Video:
             while time.time() - t0 < 8 and self.proc.poll() is None:
                 if os.path.exists(self.path) and os.path.getsize(self.path) > 100_000:
                     print(f"VIDEO recording {self.path} since about {utc(t0)}", flush=True)
+                    self.started = t0
+                    self.files.append(self.path)
                     return True
                 time.sleep(0.25)
             self.stop()
@@ -508,6 +650,8 @@ class Video:
     def stop(self):
         if self.proc is None:
             return
+        if self.proc.poll() is not None:
+            print(f"VIDEO the recorder had exited ({self.proc.returncode})", flush=True)
         if self.proc.poll() is None:
             self.proc.send_signal(signal.SIGINT)
             try:
@@ -564,20 +708,26 @@ def main():
                     help=f"after planning, wait up to S seconds for {GO} before moving")
     ap.add_argument("--heartbeat-s", type=float, default=0.0,
                     help=f"finish if {HEARTBEAT} is older than this (0 = don't watch it)")
-    ap.add_argument("--max-hours", type=float, default=5.0, help="finish after this long")
+    ap.add_argument("--max-hours", type=float, default=0.0,
+                    help="finish after this long (0 = no limit)")
     ap.add_argument("--legs", type=int, default=0, help="finish after this many legs (0 = no limit)")
     ap.add_argument("--no-centre", action="store_true",
                     help="don't use the camera between legs: always go down where the fingers "
                          "let go (the first cycle test)")
+    ap.add_argument("--strict", action="store_true",
+                    help="stop at the usual limits (auger_test.py's), not only in an emergency")
     ap.add_argument("--dry-run", action="store_true", help="simulated arm and camera (sim.py)")
     ap.add_argument("--results", default=os.path.join(HERE, S.RESULTS_DIR, "cycles"))
     ap.add_argument("--can", default="can0")
     args = ap.parse_args()
     args.spot, args.look_once, args.from_box = "1", True, False  # for auger_test's helpers
+    global STRICT
+    STRICT = args.strict
 
     session = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%SZ")
     out = args.results = os.path.join(args.results, session)
     os.makedirs(out, exist_ok=True)
+    EVENTS.path = os.path.join(out, "events.csv")
     for f in (STOP, GO, T.HOLD, T.STOP, T.RECOVER):  # nothing left over from an earlier session
         if os.path.exists(f):
             os.remove(f)
@@ -646,8 +796,21 @@ def main():
         print("(no --video: each look between legs takes a still, ~15 s)", flush=True)
     rc = 1
     try:
-        print(f"START {utc()}: spike check (A, J1-J6) {A.slashed(S.SPIKE_A, '{:g}')} except "
-              f"the pull and the push; stall {S.LAG_DEG:g} deg", flush=True)
+        if STRICT:
+            print(f"START {utc()}: --strict: spike check (A, J1-J6) "
+                  f"{A.slashed(S.SPIKE_A, '{:g}')} except the pull and the push; stall "
+                  f"{S.LAG_DEG:g} deg", flush=True)
+        else:
+            arm.relax(warn)
+            print(f"START {utc()}: warns past / stops past: spike (A, J1-J6, not on the pull or "
+                  f"the push) {A.slashed(S.SPIKE_A, '{:g}')} / {A.slashed(S.SPIKE_STOP_A, '{:g}')}"
+                  f"; stall {S.LAG_DEG:g} / {S.LAG_STOP_DEG:g} deg; arrival 1 deg 3 s late / "
+                  f"{S.ARRIVE_STOP_DEG:g} deg {S.ARRIVE_STOP_S:g} s late; wide grip "
+                  f"{S.GRIP_TOLERANCE_MM:g} / {S.GRIP_STOP_MM:g} mm; push "
+                  f"{S.PUSH_EXTRA_A[0]:g} / {S.PUSH_STOP_A[0]:g} A over the first; feedback gap "
+                  f"{S.FEEDBACK_WARN_S:g} / {S.FEEDBACK_STOP_S:g} s; time limit "
+                  f"{f'{args.max_hours:g} h' if args.max_hours else 'none'}", flush=True)
+        EVENTS("started", "info")
         arm.start()
         arm.shut_mm = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
         print(f"gripper shut on nothing at {arm.shut_mm:.2f} mm", flush=True)
@@ -655,13 +818,24 @@ def main():
         try:
             where, legs, why = loop(arm, plan, first_in, where, args, out, look)
             print(f"FINISHING {utc()}: {why}", flush=True)
+            EVENTS(f"finishing: {why}", "info")
             go(arm, plan.to_ready if where == "box" else plan.back_to_ready, "to READY")
             arm.park()
             rc = 0
-        except Stopped as e:
-            print(f"STOPPED {utc()}: {e.why}", flush=True)
-            if e.kind == "fault":
-                raise A.ArmError(e.why)
+        except A.ArmError:
+            raise
+        except (Stopped, Exception) as e:  # noqa: BLE001
+            if isinstance(e, Stopped):
+                why = e.why
+            else:  # a bug or the unexpected: back up and park as after a snag, not hold
+                traceback.print_exc()
+                why = f"unexpected error: {e!r}"
+            print(f"STOPPED {utc()}: {why}", flush=True)
+            if isinstance(e, Stopped) and e.kind == "fault":
+                EVENTS(f"{why}. The arm holds where it is, motors on, for a person: E-stop, or "
+                       f"touch {T.RECOVER} to back it up and park", "stop")
+                raise A.ArmError(why)
+            EVENTS(f"{why}. Backing up and parking", "stop")
             rec = {}
             if T.back_up(arm, rec):
                 arm.park()
@@ -683,6 +857,8 @@ def main():
         if os.path.exists(os.path.join(out, "cycles.csv")) else 0
     print(f"END {utc()}: {done} legs logged in {os.path.join(out, 'cycles.csv')}; exit {rc}",
           flush=True)
+    EVENTS(f"ended: {done} legs, exit {rc}" + (" (parked)" if rc == 0 else " (NOT parked)"),
+           "info")
     return rc
 
 

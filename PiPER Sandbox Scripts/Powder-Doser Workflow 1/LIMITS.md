@@ -77,6 +77,40 @@ The rise from the rest and the park still use `Up_and_Down.py`'s own checks, sha
 teleop: current limits of 1.5, 3, 4, 1.5, 4.5 and 1.5 A and a 4° lag (see "Starting and
 parking"). Nothing should touch the arm there, and they have never tripped.
 
+## The cycle test
+
+`cycle_test.py` runs for hours, largely unsupervised, and stops only in an emergency (jss265,
+2026-12-11). The checks above only **warn** there: a `WARNING` line in the log and a row in
+`events.csv`, which `cycle_watch.py` posts on the PR. Each has a much wider **stop** limit in
+`settings.py`. `--strict` puts back the stops above. The numbers come from the 49 legs of the
+cycle tests on 2026-12-10 and 2026-12-11 (`session-20261210/cycles/`, `session-20261211/cycles/`).
+
+| Check | Warns past | Stops past | Why there |
+|---|---|---|---|
+| Spike | 1 A | 3 A (`SPIKE_STOP_A`) | Outside the pull, the push and the lift out of the box, no move jumped more than 0.5 A. The lift's 1.0 A stopped leg 31: the wrist letting go of a load (up to 1.7 A) it took on as the fingers closed in the box. 3 A is 3 times the old limit and almost twice that load. |
+| Stall | 5° | 15° (`LAG_STOP_DEG`) | No joint has lagged more than 0.43° in any leg. |
+| Arrival | not within 1°, 3 s late | not within 3°, 10 s late (`ARRIVE_STOP_DEG`, `ARRIVE_STOP_S`) | Has never happened. Between 1° and 3° it carries on. |
+| Wide grip | 6 mm wider than leg 1 | 15 mm (`GRIP_STOP_MM`) | On the tube the fingers vary by under 1 mm. Closed on the auger jammed on its clip (2026-12-10, leg 9), they read 19.5 mm wider, which still stops. |
+| Hard push | 1.5 A over the first push | 4 A (`PUSH_STOP_A`) | The push that came down on a clip (2026-12-10, leg 8) was J5 +3.4 A and J2 +2.2 A: now a warning. The pulls of runs 5–7 drew J5 3.3–5.0 A and broke nothing. |
+| Feedback gap | 0.5 s | 2 s (`FEEDBACK_STOP_S`) | Never seen. A short gap is more likely over hours; a long one is the E-stop or the power. |
+
+Unchanged, and still stops: the arm's own protections (below: the E-stop, its collision
+protection at level 1, its drivers' over-current, over-temperature and stall cut-outs). They
+have never tripped, and they are the last line when the script's limits are this wide. The arm
+then holds for a person. Each leg's row in `cycles.csv` now has the hottest motor and driver,
+and a driver flag coming on is a warning.
+
+Also in the cycle test:
+
+- **No time limit** (`--max-hours 0`) and no heartbeat unless asked (`--heartbeat-s`), so the loop
+  carries on after the @claude run that started it ends.
+- **The SD card:** it finishes cleanly with under 2 GB free (`DISK_FLOOR_GB`), rather than crash
+  with the motors holding. The video takes about 1.4 GB an hour.
+- **Anything unexpected** (a bug) backs the arm up and parks it, as a stop does, rather than
+  leaving it holding.
+- **Fingers that shut on nothing** warn. In the box, the leg then opens above the clips instead of
+  pushing the empty fingers down onto whatever is in them.
+
 ## The arm's own protections (firmware)
 
 These belong to the arm, and the script can't override them. Read them with
