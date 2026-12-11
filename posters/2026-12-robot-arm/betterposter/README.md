@@ -9,27 +9,29 @@ prints at 150 % as a 40 × 30 in board. Where the deck, Doumont and Morrison dis
 own review comments on PR 227 win.
 
 **Sizes in `poster.html` are layout sizes.** The poster is laid out at 48.06 × 36 in and shrunk
-by 5/9 onto the page, so the lab's 30 pt floor and the deck's proportions carry over unchanged.
-Multiply by 5/9 for the size on the 26.7 × 20 in page, or by 5/6 for the size on the 40 × 30 in
-board:
+by 5/9 onto the page, so the deck's proportions carry over unchanged. Multiply by 5/9 for the size
+on the 26.7 × 20 in page, or by 5/6 for the size on the 40 × 30 in board:
 
 | | Layout | Page, 26.7 × 20 in | Board, 40 × 30 in |
 |---|---|---|---|
 | Billboard | 124 pt | 69 pt | 103 pt |
 | Panel headings | 48 pt | 26.7 pt | 40 pt |
-| Body text | 32–36 pt | 17.8–20 pt | 26.7–30 pt |
-| Smallest live text | 30 pt | 16.7 pt | 25 pt |
-| Picture credit | 22 pt | 12.2 pt | 18.3 pt |
+| Price tags, camera names, cost-chart labels | 40–44 pt | 22.2–24.4 pt | 33.3–36.7 pt |
+| Everything else, picture credit included | 38 pt | 21.1 pt | 31.7 pt |
 | QR codes | 2.75 in | 1.53 in | 2.3 in |
 
-**HIYER's template asks for text of "roughly 21 pt font or larger", measured on this
-26.7 × 20 in page.** The template's own text boxes are set in slide points: the box with that rule
-is 21.33 pt and the title 48 pt, which at 150 % are the handout's 32 pt body text and 72 pt title.
-So 21 pt here is about 32 pt on the 40 × 30 in board, and printing larger doesn't change which
-text is under it. Only the billboard, the panel headings, the cost chart's words and prices, the
-mosaic's price tags and the camera names meet it; everything else is 16.7–20 pt (the picture
-credit 12.2 pt). PR #102 has the full list (11 Dec 2026). Setting `MIN_PT = 37.8` in `build.py`
-would make the build fail on every line under 21 pt on the page.
+**Every line meets HIYER's "roughly 21 pt font or larger", measured on this 26.7 × 20 in page**
+(Chris's request on PR #102, 11 Dec 2026). The template's own text boxes are set in slide points:
+the box with that rule is 21.33 pt and the title 48 pt, which at 150 % are the handout's 32 pt body
+text and 72 pt title. So 21 pt here is about 32 pt on the 40 × 30 in board. `build.py` fails on any
+text under 21 pt on the page (37.8 pt in the layout), with no exceptions.
+
+To get there, the small text went up to 38 pt and the words were cut to fit the same boxes. Dropped:
+the dates on the three requests, "two, on the gripper" and "on the right-hand post" under the
+camera names (the lines show where each camera is), the affiliation line (the BYU logo and the
+HIYER line carry it), the run times (71–81 s) and the places in the mosaic captions. The quotes,
+the auger results, the chart's labels, the picture credit and the HIYER line are shorter.
+PR #102 has a table of every change; `SOURCES.md` still has the full quotes and the dates.
 
 ![preview](poster.png)
 
@@ -49,11 +51,11 @@ would make the build fail on every line under 21 pt on the page.
 | Place | Panel |
 |---|---|
 | Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 35 squares of $1,000 for a UR5e, 3 and a sliver for our PiPER |
-| Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price, and a one-line picture credit (all CC BY 4.0) |
+| Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price. Their picture credit (all CC BY 4.0) is one line across the bottom of the top card, at 21 pt like the rest |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
-| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
+| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), shortened with ellipses, each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
 | Bottom right | The auger runs so far (PR #83): 4 on 3 Dec, gripped but stopped by the wrist's current limit; 3 on 10 Dec, out of the clips and into the box. What comes next, and why 99 % per step is the target |
-| Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; affiliation, the HIYER line and the arm's loan; the VCL and BYU logos |
+| Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; the VCL and BYU logos; the HIYER line and the arm's loan |
 
 ## Building
 
@@ -69,8 +71,9 @@ gives each paper's DOI, the figure and the crop box. Each crop was fitted within
 as JPEG at quality 88.
 
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
-(captions, labels and prompt bubbles included), live text is under 30 pt in the layout (16.7 pt on
-the page; the picture credits excepted), or a QR code doesn't scan back to its link from the PDF. The auger-video QR code is the one `../build.py` makes (`../figures/qr-video.svg`).
+(captions, labels and prompt bubbles included), a line of text runs into other text or a picture,
+any text is under 21 pt on the page (37.8 pt in the layout; no exceptions), or a QR code doesn't
+scan back to its link from the PDF. The auger-video QR code is the one `../build.py` makes (`../figures/qr-video.svg`).
 
 The 😎 in Clay's caption comes from the system's colour emoji font, so building needs one: Noto
 Color Emoji on Linux (`sudo apt install fonts-noto-color-emoji`; macOS and Windows have their
@@ -107,7 +110,7 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
       broadcasts
 - [ ] Check the arm prices in the mosaic and the unit chart against a current quote
-- [ ] Decide on HIYER's "roughly 21 pt or larger" (on this page; about 32 pt at 40 × 30 in). Most
-      of the text is 16.7–20 pt, so meeting it means larger text and fewer words (see above)
+- [x] HIYER's "roughly 21 pt or larger" on this page: every line is 21.1 pt or more, and the build
+      checks it (11 Dec, Chris's request)
 - [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is
 - [ ] Scan both QR codes from a print at the final size

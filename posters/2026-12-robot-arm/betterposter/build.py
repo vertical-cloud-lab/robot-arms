@@ -8,9 +8,9 @@ Text, layout and colours live in poster.html; photos are cropped by make_images.
 digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
 26.7 x 20 in; poster.html lays the poster out at 48.06 x 36 in and shrinks it by 5/9 onto it.
 The build fails (exit 1) if an image or the font doesn't load, an emoji doesn't draw in colour,
-text spills out of its box or off the page, live text is smaller than 30 pt in the layout (16.7 pt
-on the page, 25 pt on HIYER's 40 x 30 in board; picture credits excepted), or a QR code doesn't
-scan back to its link.
+text spills out of its box or off the page or runs into other text or a picture, any live text is
+under HIYER's 21 pt on the page (37.8 pt in the layout, 31.5 pt on the 40 x 30 in board; no
+exceptions, picture credits included), or a QR code doesn't scan back to its link.
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ PREVIEW = HERE / "poster.png"
 PAGE_W_IN, PAGE_H_IN = 26.7, 20        # HIYER's slide; their board is this at 150 %, 40 x 30 in
 SCALE = 5 / 9                           # poster.html's layout (48.06 x 36 in) -> the page
 BOARD = 1.5                             # the page -> HIYER's 40 x 30 in board
-MIN_PT = 30                             # smallest live text in the layout, as on powder-doser's poster
-SMALL_OK = (".credit",)                 # picture credits may be smaller
+MIN_PAGE_PT = 21                        # HIYER's template: text "roughly 21 pt font or larger", on this page
+MIN_PT = MIN_PAGE_PT / SCALE            # the same in poster.html's layout: 37.8 pt
 
 # QR codes this folder makes: file in figures/ -> link
 QR_CODES = {
@@ -55,7 +55,7 @@ def qr_codes():
 
 
 CHECK = r"""
-([W, H, MIN_PT, SMALL_OK]) => {
+([W, H, MIN_PT, SCALE]) => {
   const IN = 96, problems = [], page = document.querySelector('.poster-page');
   const pr = page.getBoundingClientRect();
   for (const el of page.querySelectorAll('*')) {
@@ -80,6 +80,34 @@ CHECK = r"""
       if (b.width && b.right > r.right + 2) { problems.push(`"${c.textContent.trim().slice(0, 40)}" sticks out of its box by ${((b.right - r.right) / IN).toFixed(2)} in`); break; }
     }
   }
+  // text must not run into another element's text or picture (cards, the plum column and the
+  // camera lines are drawn under or over things on purpose)
+  const parts = [...page.children].filter(el => !el.matches('.card, .plum, svg.overlay'));
+  const textRects = el => {
+    const out = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      if (!w.currentNode.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(w.currentNode);
+      for (const b of r.getClientRects()) if (b.width && b.height) out.push(b);
+    }
+    return out;
+  };
+  const picRects = el => (el.matches('img, figure, svg, .mosaic') ? [el] : [...el.querySelectorAll('img, figure, svg')])
+    .map(e => e.getBoundingClientRect());
+  const meet = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+  const rects = parts.map(el => ({text: textRects(el), pics: picRects(el)}));
+  parts.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    if (rects[i].text.some(a => a.left < r.left - 2 || a.right > r.right + 2))
+      problems.push(`a line of "${el.textContent.trim().slice(0, 40)}" runs past its box's sides`);
+  });
+  for (let i = 0; i < parts.length; i++)
+    for (let j = 0; j < parts.length; j++) {
+      if (i === j) continue;
+      const other = (j > i ? rects[j].text : []).concat(rects[j].pics);
+      if (rects[i].text.some(a => other.some(b => meet(a, b))))
+        problems.push(`text runs into another element: "${parts[i].textContent.trim().slice(0, 40)}" and "${(parts[j].textContent.trim() || parts[j].getAttribute('alt') || parts[j].tagName).slice(0, 40)}"`);
+    }
   let smallest = 999;
   const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
@@ -88,9 +116,9 @@ CHECK = r"""
     const el = n.parentElement;
     if (el.closest('svg')) continue;
     const pt = parseFloat(getComputedStyle(el).fontSize) * 72 / 96;
-    if (SMALL_OK.some(s => el.closest(s))) continue;
     smallest = Math.min(smallest, pt);
-    if (pt < MIN_PT - 0.01) problems.push(`${pt.toFixed(1)} pt text (layout size): "${n.textContent.trim().slice(0, 40)}"`);
+    if (pt < MIN_PT - 0.01)
+      problems.push(`${(pt * SCALE).toFixed(1)} pt on the page (${pt.toFixed(1)} pt in the layout): "${n.textContent.trim().slice(0, 40)}"`);
   }
   // emoji come from the system's colour emoji font: draw each one and look for its colour (a face is
   // yellow), so a missing font fails here instead of printing an empty box
@@ -139,7 +167,7 @@ def render():
             page.emulate_media(media="print")
             page.goto(f"http://127.0.0.1:{server.server_port}/{HERE.name}/poster.html", wait_until="networkidle")
             page.evaluate("document.fonts.ready.then(() => true)")
-            report = page.evaluate(CHECK, [PAGE_W_IN, PAGE_H_IN, MIN_PT, list(SMALL_OK)])
+            report = page.evaluate(CHECK, [PAGE_W_IN, PAGE_H_IN, MIN_PT, SCALE])
             page.pdf(path=str(PDF), width=f"{PAGE_W_IN}in", height=f"{PAGE_H_IN}in", print_background=True,
                      prefer_css_page_size=True, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
             browser.close()
@@ -195,7 +223,8 @@ def main():
     problems = report["problems"] + finish_pdf(report)
     s = report["smallest"]
     print(f"{PDF.name} ({PAGE_W_IN} x {PAGE_H_IN} in) and {PREVIEW.name} written; smallest live text "
-          f"{s:.1f} pt in the layout = {s * SCALE:.1f} pt on the page = {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
+          f"{s * SCALE:.1f} pt on the page (HIYER's floor: {MIN_PAGE_PT} pt) = {s:.1f} pt in the layout "
+          f"= {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
     if problems:
         print("PROBLEMS:\n  " + "\n  ".join(problems))
         sys.exit(1)

@@ -67,6 +67,11 @@ template itself but keep its slide size.
 handout's body and title sizes. So on a 40 × 30 in board the rule means about 32 pt, and on this
 48 × 36 in poster about 38 pt.
 
+**The #betterposter version (`betterposter/`, on the 26.7 × 20 in slide) meets it:** every line
+is at least 21.1 pt on the page, the picture credit included, and its `build.py` fails on anything
+under 21 pt (Chris's request on PR #102, 11 Dec 2026). The tables in this file are about the
+48 × 36 in first draft in this folder, which wasn't changed.
+
 ## Type sizes at each print size
 
 | Element | 48 × 36 in | 40 × 30 in | Handout asks |
