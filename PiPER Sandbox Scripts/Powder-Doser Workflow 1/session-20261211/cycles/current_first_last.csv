@@ -1,0 +1,55 @@
+move,joint,cycles_1_25_a,sd_1_25_a,cycles_122_146_a,sd_122_146_a,change_a
+over the auger in the box,J1,+0.089,0.043,+0.076,0.054,-0.013
+over the auger in the box,J2,-1.083,0.092,-1.115,0.114,-0.032
+over the auger in the box,J3,-1.214,0.052,-1.200,0.071,+0.014
+over the auger in the box,J4,+0.112,0.006,+0.104,0.005,-0.008
+over the auger in the box,J5,-0.260,0.009,-0.267,0.009,-0.008
+over the auger in the box,J6,+0.067,0.027,+0.059,0.040,-0.007
+down,J1,+0.058,0.097,+0.051,0.089,-0.007
+down,J2,-1.058,0.024,-1.071,0.019,-0.013
+down,J3,-1.040,0.050,-1.058,0.043,-0.019
+down,J4,+0.110,0.005,+0.103,0.003,-0.007
+down,J5,-0.135,0.007,-0.144,0.006,-0.010
+down,J6,+0.083,0.017,+0.080,0.022,-0.003
+down to the auger in the box,J1,+0.051,0.093,+0.044,0.084,-0.007
+down to the auger in the box,J2,-1.236,0.020,-1.245,0.021,-0.009
+down to the auger in the box,J3,-0.881,0.012,-0.889,0.013,-0.009
+down to the auger in the box,J4,+0.112,0.003,+0.103,0.002,-0.009
+down to the auger in the box,J5,-0.067,0.004,-0.073,0.003,-0.006
+down to the auger in the box,J6,+0.050,0.021,+0.042,0.021,-0.008
+lift out of the box,J1,+0.042,0.084,+0.037,0.073,-0.005
+lift out of the box,J2,-1.540,0.050,-1.542,0.056,-0.002
+lift out of the box,J3,-1.015,0.024,-1.011,0.019,+0.003
+lift out of the box,J4,+0.141,0.096,+0.143,0.101,+0.002
+lift out of the box,J5,-0.018,0.135,-0.033,0.145,-0.015
+lift out of the box,J6,+0.031,0.023,+0.019,0.023,-0.012
+lift,J1,+0.039,0.086,+0.036,0.070,-0.003
+lift,J2,-1.388,0.024,-1.398,0.021,-0.010
+lift,J3,-1.016,0.055,-1.039,0.042,-0.022
+lift,J4,+0.078,0.006,+0.070,0.006,-0.007
+lift,J5,-0.112,0.005,-0.120,0.004,-0.008
+lift,J6,-0.040,0.014,-0.039,0.014,+0.001
+carry to the clips,J1,-0.108,0.004,-0.108,0.006,-0.000
+carry to the clips,J2,-1.272,0.011,-1.286,0.010,-0.013
+carry to the clips,J3,-1.266,0.005,-1.268,0.004,-0.002
+carry to the clips,J4,+0.077,0.003,+0.069,0.004,-0.008
+carry to the clips,J5,-0.322,0.005,-0.328,0.004,-0.007
+carry to the clips,J6,+0.016,0.031,+0.009,0.035,-0.007
+lower over the clips,J1,+0.016,0.005,+0.020,0.006,+0.003
+lower over the clips,J2,-1.580,0.007,-1.597,0.006,-0.017
+lower over the clips,J3,-1.060,0.005,-1.068,0.004,-0.007
+lower over the clips,J4,+0.077,0.003,+0.069,0.004,-0.008
+lower over the clips,J5,-0.247,0.007,-0.255,0.005,-0.007
+lower over the clips,J6,+0.086,0.010,+0.081,0.011,-0.006
+push into the clips,J1,-0.048,0.006,-0.040,0.009,+0.008
+push into the clips,J2,-1.657,0.007,-1.653,0.011,+0.004
+push into the clips,J3,-1.048,0.008,-1.063,0.012,-0.015
+push into the clips,J4,-0.216,0.024,-0.207,0.030,+0.009
+push into the clips,J5,-0.273,0.023,-0.375,0.031,-0.102
+push into the clips,J6,-0.301,0.026,-0.324,0.026,-0.023
+rise from the clips,J1,+0.030,0.003,+0.034,0.003,+0.004
+rise from the clips,J2,-2.031,0.006,-2.037,0.006,-0.006
+rise from the clips,J3,-0.881,0.004,-0.887,0.003,-0.005
+rise from the clips,J4,+0.121,0.004,+0.113,0.004,-0.009
+rise from the clips,J5,-0.112,0.006,-0.117,0.005,-0.004
+rise from the clips,J6,-0.025,0.003,-0.028,0.003,-0.003
