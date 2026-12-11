@@ -1,5 +1,13 @@
 # Short of the 10 Dec 2026 auger tests
 
+**[youtube.com/watch?v=2_wo0vxc-cA](https://www.youtube.com/watch?v=2_wo0vxc-cA)**: 62 s, vertical (a Short),
+public on the BYU Vertical Cloud Lab channel, built from commit `acd4c6f`. It isn't in the
+[6DOF AgileX PiPER](https://www.youtube.com/playlist?list=PLU7JKPBvtT1Y) playlist: this repo's upload-only token
+can't add to playlists (YouTube answered 403, insufficient scopes). Add it in YouTube Studio, or with
+`@claude-youtube` in byu-vcl.
+
+![Test 1 starts; test 1 stops with the gear on the clip; test 2 at 63x; test 2 stops itself](preview.jpg)
+
 A 62 s vertical Short (1080×1920, 30 fps) summarizing the day, most of it cycle test 2 (31 legs). Times
 on screen are MST (UTC−7), as in the lab.
 
