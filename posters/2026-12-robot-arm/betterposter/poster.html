@@ -117,6 +117,12 @@ img { display: block; }
                                     background: var(--fail); transform: translate(-50%, -50%) rotate(45deg); }
 .sq.fail::after { transform: translate(-50%, -50%) rotate(-45deg); }
 .sq.half { background: linear-gradient(90deg, var(--ok) 50%, #fff 50%); border: 0.06in solid var(--ok); }
+/* the loop: one small square per move, paired into round trips */
+.streak { display: flex; align-items: center; gap: 0.14in; }
+.streak .pair { display: flex; gap: 0.04in; }
+.sq.sm { width: 0.3in; height: 0.3in; border-radius: 0.05in; }
+.sq.sm.fail { border-width: 0.045in; background: var(--fail); }   /* filled, so the stop shows at this size */
+.sq.sm.fail::before, .sq.sm.fail::after { width: 0.25in; height: 0.045in; background: #fff; }
 .ladder .lead { font-size: 38pt; line-height: 1.2; }
 .ladder .rung { display: grid; grid-template-columns: 1.85in 1fr; align-items: center; column-gap: 0.2in; margin-top: 0.38in; }
 .ladder .p { font-size: 38pt; font-weight: 700; text-align: right; line-height: 1; }
@@ -211,7 +217,7 @@ img { display: block; }
 <figure class="out" style="left:27.27in;top:26.45in;width:4.85in;height:2.9in"><img src="images/chain-clips.jpg" alt="The auger back in the clips, gear between them, pushed in by the arm, with the empty box behind"><figcaption>Done, first try <span class="emoji">😎</span></figcaption></figure>
 
 <!-- ===================== BOTTOM RIGHT ===================== -->
-<div class="hd" style="left:33.32in;top:16.95in;width:13.33in"><span>Now the arm moves the auger every time,</span><br><b>but 3 runs can’t show the 99 in 100</b><br><span class="q">that a night of unattended runs needs</span></div>
+<div class="hd" style="left:33.32in;top:16.95in;width:13.33in"><span>The arm moved the auger 30 times in a row,</span><br><b>but 30 can’t show the 99 in 100</b><br><span class="q">that a night of unattended runs needs</span></div>
 <div class="card" style="left:33.32in;top:19.85in;width:13.33in;height:9.75in"></div>
 <div style="left:33.7in;top:20.25in;width:5.45in">
   <p class="trial"><b>Auger</b>, 3 December</p>
@@ -220,13 +226,24 @@ img { display: block; }
   <p class="trial" style="margin-top:0.5in"><b>Auger</b>, 10 December</p>
   <div class="squares" style="margin-top:0.2in"><span class="sq ok" title="run 5: A"></span><span class="sq ok" title="run 6: A"></span><span class="sq ok" title="run 7: A"></span></div>
   <p class="trial" style="margin-top:0.2in">new current check:<br>3 of 3 into the box</p>
-  <p class="trial" style="margin-top:0.5in"><b>Next:</b> 30 runs in a row,<br>then a loop until it fails</p>
 </div>
 <div class="ladder" style="left:39.45in;top:20.25in;width:6.89in">
   <p class="lead">Chance a 50-step run<br>finishes with no help</p>
   <p class="lead" style="margin-top:0.12in;color:#555">if each step works this often:</p>
   <div class="rung"><p class="p">95%</p><div class="bar"><i style="width:8%"></i><span style="left:calc(8% + 0.15in)">8%</span></div></div><div class="rung"><p class="p">98%</p><div class="bar"><i style="width:36%"></i><span style="left:calc(36% + 0.15in)">36%</span></div></div><div class="rung target"><p class="p">99%</p><div class="bar"><i style="width:61%"></i><span style="left:calc(61% + 0.15in)">61%</span></div></div><div class="rung"><p class="p">99.9%</p><div class="bar"><i style="width:95%"></i><span style="right:calc(5% + 0.15in);color:#fff">95%</span></div></div>
   <p class="lead" style="margin-top:0.3in">Our target: <b>99%</b> per step</p>
+</div>
+<!-- The cycles-until-failure loop, second try: 10 Dec 2026, 6:03-6:23 pm MT (11 Dec 01:03-01:23 UTC),
+     PR #83, df471f9. One square per move of the auger, paired into round trips (box -> clips,
+     clips -> box); the 31st move stopped itself when the spike check caught a load on the wrist. -->
+<div style="left:33.7in;top:28.0in;width:12.64in">
+  <p class="trial"><b>Loop</b>: 15 round trips in 20 min, then it stopped itself</p>
+  <div class="streak" style="margin-top:0.15in">
+    <span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span>
+    <span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span>
+    <span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span><span class="pair"><span class="sq sm ok"></span><span class="sq sm ok"></span></span>
+    <span class="sq sm fail" title="move 31: stopped itself"></span>
+  </div>
 </div>
 
 <!-- ===================== FOOTER ===================== -->

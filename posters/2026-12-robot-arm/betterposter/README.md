@@ -54,7 +54,7 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 | Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price. Their picture credit (all CC BY 4.0) is one line across the bottom of the top card, at 21 pt like the rest |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
 | Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), shortened with ellipses, each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
-| Bottom right | The auger runs so far (PR #83): 4 on 3 Dec, gripped but stopped by the wrist's current limit; 3 on 10 Dec, out of the clips and into the box. What comes next, and why 99 % per step is the target |
+| Bottom right | The auger runs so far (PR #83): 4 on 3 Dec, gripped but stopped by the wrist's current limit; 3 on 10 Dec, out of the clips and into the box. Across the bottom, the cycles-until-failure loop that evening: 15 round trips (30 moves) in 20 min, then it stopped itself, drawn as one small square per move. Beside them, why 99 % per step is the target, and the heading: 30 in a row can't show it yet |
 | Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; the VCL and BYU logos; the HIYER line and the arm's loan |
 
 ## Building
@@ -103,8 +103,14 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
       different photo, replace that person's file with a square one
 - [x] Clay's box-to-clips test (PR #83): mpzy's after still (`images/chain-clips.jpg`), captioned
       "Done, first try 😎" at Chris's request (11 Dec)
-- [ ] Bottom right: add the 30-run results and the loop test as they come in (the squares are one
-      per run; `sq ok`, `sq half` and `sq fail` are full, partial and failed)
+- [x] Bottom right: the loop test's second try, 15 round trips in 20 min before it stopped itself
+      (PR #83), at Clay's request (11 Dec). It took the place of "Next: 30 runs in a row, then a
+      loop until it fails", and the heading's "3 runs" became 30 moves
+- [ ] Bottom right: update the loop if a longer run beats 30 moves. Its strip is one `sq sm`
+      square per move, two to a `pair` (a round trip), `ok` or `fail`; the card has room for
+      about 15 pairs in one row, so a longer run needs a second row or smaller squares. The
+      bigger squares above are one per run: `sq ok`, `sq half` and `sq fail` are full, partial
+      and failed
 - [ ] Confirm the loan acknowledgement (in brackets) and whether a funding line is needed
 - [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
