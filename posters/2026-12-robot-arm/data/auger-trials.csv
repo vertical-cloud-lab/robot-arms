@@ -1,0 +1,5 @@
+spot,trial,grade,date,notes
+Spot 1,1,C,2026-12-03,"Sleeves around the tube but loose; script let go (PR #83, session-20261204)"
+Spot 1,2,C,2026-12-03,"Clamped; script misread the grip as empty and let go without lifting"
+Spot 1,3,C,2026-12-03,"Clamped; pull stopped as it began: J5 drew 4.8 A, over the script's 4.5 A limit"
+Spot 1,4,C,2026-12-03,"Same as trial 3, at 4.6 A"

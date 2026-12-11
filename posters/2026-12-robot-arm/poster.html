@@ -1,0 +1,325 @@
+<!doctype html>
+<!--
+  ME EN 497 HIYER poster, 15 Dec 2026: PiPER robot arm (vertical-cloud-lab/robot-arms).
+  48 x 36 in, landscape. Rebuilt from the first draft attached to
+  https://github.com/vertical-cloud-lab/robot-arms/issues/98 (first filed as digital-alloy-lab#311)
+
+  Edit this file for text, layout and colours; edit build.py for the charts and QR links.
+  Build with `python build.py` (see README.md). Sizes are in inches (layout) and points (type),
+  so a number here is the size it prints at.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A $3k robot arm, programmed by AI and guided by a camera, can take over repetitive lab tasks</title>
+<style>
+/* Static Inter (not the variable font): Chrome embeds static fonts in the PDF as TrueType, which
+   print shops expect, but turns a variable font into Type 3 glyphs. For another weight, add its
+   file from the Inter release (extras/woff-hinted/) and a rule here. */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; src: url("fonts/Inter-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: italic; font-weight: 400; src: url("fonts/Inter-Italic.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; src: url("fonts/Inter-Bold.woff2") format("woff2"); }
+
+@page { size: 48in 36in; margin: 0; }
+
+:root {
+  /* colours, sampled from the first draft */
+  --page-bg: #eff0f4;
+  --banner-bg: #1e2128;
+  --card-bg: #ffffff;
+  --ink: #1f1f1f;            /* headings and bold text */
+  --text: #4a4a4a;           /* body text */
+  --muted: #5f5f5f;          /* captions and notes */
+  --fine: #3d3d3d;           /* acknowledgements and references */
+  --accent: #1a64bd;         /* section labels and key numbers */
+  --title-accent: #f5cf7a;
+  --subtitle: #c9cdd6;
+  --quote-bg: #f4f5f9;
+  --target-bg: #fdf2dc;
+  --target-accent: #b5530a;
+  --step-bg: #e7effc;        --step-ink: #0f4a96;
+  --step-last-bg: #fde6d8;   --step-last-ink: #9a3a0a;
+  --arrow: #8a8a8a;
+  --ok: #257ddf;             --fail: #f37230;
+  --placeholder: #c3410d;
+  --rule: #eff0f4;
+  --cam-front: #dc3c3e;      --cam-right: #1f9d54;      --cam-wrist: #6a4ce2;
+
+  /* page geometry */
+  --margin-x: 1.248in;
+  --banner-h: 5.7in;
+  --cards-top: 6.532in;
+  --cards-bottom: 32.016in;  /* measured from the top of the page */
+  --col-gap: 1.04in;
+  --side-col: 11.46in;       /* the middle column takes the rest */
+  --card-radius: 0.31in;
+  --card-pad-top: 0.758in;
+  --card-pad-bottom: 0.742in;
+  --card-pad-x: 0.672in;
+  --card-pad-x-wide: 0.756in;
+  --box-radius: 0.2in;
+
+  /* type scale */
+  --fs-title: 90pt;
+  --fs-subtitle: 42pt;
+  --fs-kicker: 30pt;
+  --fs-h2: 54.6pt;
+  --fs-h3: 42.7pt;
+  --fs-h4: 36.5pt;
+  --fs-body: 33pt;
+  --fs-caption: 30pt;
+  --fs-small: 25.5pt;
+  --fs-refs: 19.5pt;
+  --fs-authors: 47.8pt;
+  --fs-affil: 33pt;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 48in; height: 36in; }
+body {
+  position: relative; overflow: hidden;
+  background: var(--page-bg); color: var(--text);
+  font-family: "Inter", sans-serif; font-optical-sizing: none;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+strong, b { color: var(--ink); font-weight: 700; }
+
+/* ---------- banner ---------- */
+.banner {
+  position: absolute; top: 0; left: 0; right: 0; height: var(--banner-h);
+  background: var(--banner-bg); padding: 1.0in 1.462in 0;
+}
+.banner h1 { font-size: var(--fs-title); font-weight: 700; line-height: 1.1; letter-spacing: -0.007em; color: #fff; }
+.banner h1 .accent { color: var(--title-accent); }
+.banner .subtitle { margin-top: 0.32in; font-size: var(--fs-subtitle); line-height: 1.3; color: var(--subtitle); }
+
+/* ---------- three cards ---------- */
+.columns {
+  position: absolute; top: var(--cards-top); left: var(--margin-x); right: var(--margin-x);
+  height: calc(var(--cards-bottom) - var(--cards-top));
+  display: grid; grid-template-columns: var(--side-col) 1fr var(--side-col); column-gap: var(--col-gap);
+}
+.card {
+  background: var(--card-bg); border-radius: var(--card-radius);
+  padding: var(--card-pad-top) var(--card-pad-x) var(--card-pad-bottom);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.card.wide { padding-left: var(--card-pad-x-wide); padding-right: var(--card-pad-x-wide); }
+.kicker { font-size: var(--fs-kicker); font-weight: 700; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.card h2 { margin-top: 0.417in; font-size: var(--fs-h2); font-weight: 700; line-height: 1.12; color: var(--ink); }
+.card h3 { font-size: var(--fs-h3); font-weight: 700; line-height: 1.2; color: var(--ink); }
+.card h4 { font-size: var(--fs-h4); font-weight: 700; line-height: 1.2; color: var(--ink); }
+.num { color: var(--accent); }
+
+/* left card: the problem */
+.lead { margin-top: 0.45in; font-size: var(--fs-body); line-height: 1.35; }
+#problem h3 { margin-top: 0.399in; }
+.quote { margin-top: 0.412in; padding: 0.328in 0.41in 0.326in; background: var(--quote-bg); border-radius: var(--box-radius); }
+.quote p { font-size: var(--fs-body); font-style: italic; line-height: 1.3; color: var(--ink); }
+.quote footer { margin-top: 0.152in; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
+.reliability { margin-top: 0.444in; }
+.reliability img { display: block; width: 10.12in; height: 6.25in; }
+.note { margin-top: 0.359in; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
+.stat { margin-top: 0.411in; font-size: 36.5pt; font-weight: 700; line-height: 1.245; color: var(--ink); }
+.target { margin-top: 0.398in; padding: 0.373in 0.5in 0.385in; background: var(--target-bg); border-radius: var(--box-radius); }
+.target .head { font-size: 42.55pt; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.target .head .num { color: var(--target-accent); }
+.target p:last-child { margin-top: 0.091in; font-size: 28.5pt; line-height: 1.28; }
+
+/* middle card: the approach */
+.plan { margin-top: 0.407in; }
+.plan img {
+  display: block; width: 12.752in; height: 8.384in; margin: 0 auto;
+  object-fit: cover; object-view-box: inset(7.32% 3.84% 40.5% 3.99%);  /* just the 3D view of the render */
+}
+.plan figcaption { max-width: 17.6in; margin: 0.158in auto 0; text-align: center; font-size: var(--fs-caption); line-height: 1.28; }
+#approach h4.sees { margin-top: 0.429in; }
+.cameras { margin-top: 0.409in; display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 0.412in; }
+.cam img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.15in; }
+.cam .name { margin-top: 0.162in; display: flex; align-items: center; gap: 0.166in; font-size: 30pt; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.cam .name::before { content: ""; flex: none; width: 0.272in; height: 0.272in; border-radius: 0.05in; background: var(--swatch); }
+.cam .spec { margin-top: 0.144in; padding-left: 0.434in; font-size: 25.5pt; line-height: 1.33; color: var(--muted); }
+#approach h4.flow { margin-top: 0.922in; }
+.steps { margin-top: 0.201in; display: flex; align-items: center; }
+.step {
+  flex: 1 1 0; height: 1.412in; display: flex; align-items: center; gap: 0.2in;
+  padding: 0 0.25in 0 0.288in; border-radius: 0.25in; background: var(--step-bg);
+  font-size: 26.2pt; font-weight: 700; line-height: 1.24; color: var(--step-ink);
+}
+.step .n {
+  flex: none; width: 0.58in; height: 0.58in; border-radius: 50%; display: grid; place-items: center;
+  background: var(--step-ink); color: #fff; font-size: 25pt; line-height: 1;
+}
+.step.last { background: var(--step-last-bg); color: var(--step-last-ink); }
+.step.last .n { background: var(--step-last-ink); }
+.arrow { flex: none; width: 0.776in; margin-top: 0.124in; padding-left: 0.032in; display: flex; justify-content: center; }
+.arrow svg { width: 0.34in; height: 0.16in; fill: none; stroke: var(--arrow); stroke-width: 2.8; }
+
+/* right card: the experiments */
+.grasps { margin-top: 1.197in; display: grid; grid-template-columns: repeat(10, 0.944in); column-gap: 0.044in; justify-content: center; }
+.sq { height: 0.944in; border-radius: 0.12in; display: grid; place-items: center; }
+.sq.ok { background: var(--ok); }
+.sq.fail { border: 0.07in solid var(--fail); background: #fff; }
+.sq.fail svg { width: 72%; height: 72%; fill: none; stroke: var(--fail); stroke-width: 2.4; stroke-linecap: round; }
+.grasps .cap { margin-top: 0.254in; text-align: center; }
+.grasps .cap.ok { grid-column: 1 / span 6; font-size: 27.8pt; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.grasps .cap.fail { grid-column: 7 / span 4; font-size: 23.85pt; line-height: 1.34; color: var(--muted); }
+.tape { margin-top: 1.129in; font-size: 27.05pt; line-height: 1.3; color: var(--muted); }
+.rule { margin-top: 0.402in; height: 0.044in; border: 0; background: var(--rule); }
+#experiments h3 { margin-top: 0.402in; font-size: 45.65pt; line-height: 1.155; }
+.trials { margin-top: 4.455in; }   /* empty space kept from the draft: room for a photo of the auger swap */
+.trials img { display: block; width: 10.12in; height: 4.9in; }
+.pending { margin-top: 0.444in; font-size: 27pt; font-weight: 700; line-height: 1.3; color: var(--placeholder); }
+
+/* ---------- footer ---------- */
+.footer { position: absolute; top: 32.6in; left: 1.252in; right: var(--margin-x); height: 2.75in; display: flex; align-items: center; }
+.qr { flex: none; width: 2.496in; height: 2.496in; border-radius: 0.15in; }
+.qr + .qr { margin-left: 0.42in; }
+.qr.code { background: #fff; padding: 0.16in 0.25in 0.1in; display: flex; flex-direction: column; align-items: center; }
+.qr.code img { display: block; width: 1.99in; height: 1.99in; }
+.qr.code span { margin-top: 0.05in; font-size: 15pt; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.qr.placeholder {
+  border: 0.05in dashed #a6a6a6; display: grid; place-items: center; padding: 0.2in;
+  text-align: center; font-size: 19.5pt; font-weight: 700; line-height: 1.24; color: #6b6b6b;
+}
+.authors { flex: none; width: 18.588in; margin-left: 0.836in; }
+.authors .names { font-size: var(--fs-authors); font-weight: 700; line-height: 1.2; color: var(--ink); }
+.authors .affil { margin-top: 0.097in; font-size: var(--fs-affil); line-height: 1.3; color: var(--muted); }
+.fineprint { flex: none; width: 19.79in; margin: 0 0 0.032in auto; font-size: var(--fs-refs); line-height: 1.3; color: var(--fine); }
+.fineprint p + p { margin-top: 0.1in; }
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <h1>A $3k robot arm, programmed by AI and guided by a camera,<br>
+    <span class="accent">can take over repetitive lab tasks</span></h1>
+  <p class="subtitle">Testing a low-cost 6-axis arm (AgileX PiPER) in BYU’s Vertical Cloud Lab</p>
+</header>
+
+<main class="columns">
+
+  <!-- ===================== LEFT: THE PROBLEM ===================== -->
+  <section class="card" id="problem">
+    <p class="kicker">The problem</p>
+    <h2>Labs want robots to do the busywork</h2>
+    <p class="lead">Self-driving labs run experiments around the clock, but someone still moves parts between
+      machines. Commercial alternatives cost 3× to 300× more than our arm [1, 2].</p>
+
+    <h3>“It worked once” isn’t enough</h3>
+    <blockquote class="quote">
+      <p>“You need an extremely low failure rate per operation to have any chance of running for extended periods.”</p>
+      <footer>Andrew Cooper, on Liverpool’s robot chemist: ~6,500 operations in 8 days [3, 4]</footer>
+    </blockquote>
+
+    <!-- figures/reliability.svg is drawn by build.py (N_ACTIONS and HIGHLIGHTS) -->
+    <figure class="reliability">
+      <img src="figures/reliability.svg" alt="Share of 50-action runs that finish with no human help against the success rate of each action: 95% gives 8%, 98% gives 36%, 99% gives 61%, 99.9% gives 95%">
+    </figure>
+    <p class="note">Series reliability model: chance a run finishes untouched = (action success)<sup>50</sup>,
+      assuming independent actions [7]</p>
+
+    <p class="stat"><span class="num">71%</span> of self-driving-lab studies report no data on precision [5]</p>
+
+    <div class="target">
+      <p class="head">The lab’s target: <span class="num">99%</span> per action</p>
+      <p>At 99%, an overnight run is more likely than not to finish on its own [6]</p>
+    </div>
+  </section>
+
+  <!-- ===================== MIDDLE: OUR APPROACH ===================== -->
+  <section class="card wide" id="approach">
+    <p class="kicker">Our approach</p>
+    <h2>A camera-guided workspace where AI directs every move</h2>
+
+    <figure class="plan">
+      <img src="images/enclosure-camera-plan.png" alt="3D render of the enclosure with the field of view of the front, right and top cameras shaded">
+      <figcaption><strong>Camera placement plan:</strong> overlapping views cover the whole table, so every part
+        the arm reaches is seen from more than one angle</figcaption>
+    </figure>
+
+    <h4 class="sees">What each camera sees</h4>
+    <div class="cameras">
+      <figure class="cam" style="--swatch: var(--cam-front)">
+        <img src="images/front-camera.jpg" alt="Front camera view of the PiPER cell" style="object-view-box: inset(6.73% 15.05% 0.25% 15.04%)">
+        <p class="name">Front camera</p>
+        <p class="spec">Camera Module 3 Wide · Raspberry Pi 5</p>
+      </figure>
+      <figure class="cam" style="--swatch: var(--cam-right)">
+        <img src="images/back-right-camera.jpg" alt="Back-right camera view of the PiPER cell" style="object-view-box: inset(9.33% 0% 0.98% 32.65%)">
+        <p class="name">Back-right camera</p>
+        <p class="spec">Camera Module 3 Wide · Raspberry Pi 5</p>
+      </figure>
+      <figure class="cam" style="--swatch: var(--cam-wrist)">
+        <img src="images/wrist-camera.jpg" alt="Wrist camera view of a part rack" style="object-view-box: inset(9.14% 15.9% 0% 15.78%)">
+        <p class="name">Wrist camera</p>
+        <p class="spec">Camera Module 3 Wide + HQ Camera · Raspberry Pi 5 on the wrist</p>
+      </figure>
+    </div>
+
+    <h4 class="flow">Task workflow</h4>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><span>Task given to Claude</span></div>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 34 16"><path d="M0 8H32.5M26.5 2.5L32 8L26.5 13.5"/></svg></span>
+      <div class="step"><span class="n">2</span><span>AI generates code</span></div>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 34 16"><path d="M0 8H32.5M26.5 2.5L32 8L26.5 13.5"/></svg></span>
+      <div class="step"><span class="n">3</span><span>Camera locates tags</span></div>
+      <span class="arrow" aria-hidden="true"><svg viewBox="0 0 34 16"><path d="M0 8H32.5M26.5 2.5L32 8L26.5 13.5"/></svg></span>
+      <div class="step last"><span class="n">4</span><span>Arm executes task</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== RIGHT: OUR EXPERIMENTS ===================== -->
+  <section class="card" id="experiments">
+    <p class="kicker">Our experiments</p>
+    <h2>First real grasps: <span class="num">6 of 10</span> worked</h2>
+
+    <!-- one square per grasp: class "ok" or "fail" -->
+    <div class="grasps">
+      <span class="sq ok"></span><span class="sq ok"></span><span class="sq ok"></span>
+      <span class="sq ok"></span><span class="sq ok"></span><span class="sq ok"></span>
+      <span class="sq fail" title="missed"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></span>
+      <span class="sq fail" title="missed"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></span>
+      <span class="sq fail" title="slipped"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></span>
+      <span class="sq fail" title="dropped"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></svg></span>
+      <p class="cap ok">6 grasps succeeded</p>
+      <p class="cap fail">2&nbsp;missed, 1&nbsp;slipped, 1&nbsp;dropped</p>
+    </div>
+    <p class="tape">Picking up a tape roll, October 2026</p>
+
+    <hr class="rule">
+    <h3>Now: swapping powder-doser augers</h3>
+
+    <!-- figures/auger-trials.svg is drawn by build.py from data/auger-trials.csv -->
+    <figure class="trials">
+      <img src="figures/auger-trials.svg" alt="Auger trials by spot and grade: 4 of 90 so far, all grade C">
+    </figure>
+    <p class="pending">First 4 of 90 trials (3 Dec): all C. The arm found and gripped the auger every time, but a current limit on the wrist stopped each pull. 86 trials to go.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <!-- QR images are drawn by build.py (QR_CODES) -->
+  <div class="qr code"><img src="figures/qr-project-page.svg" alt="QR code: project page"><span>Project page</span></div>
+  <div class="qr code"><img src="figures/qr-video.svg" alt="QR code: auger test video"><span>Auger test video</span></div>
+
+  <div class="authors">
+    <p class="names">Josh Spiesman, Chris Policky, Clay Blodgett, Sterling&nbsp;G.&nbsp;Baird</p>
+    <p class="affil">Department of Mechanical Engineering, Brigham Young University</p>
+  </div>
+
+  <div class="fineprint">
+    <p><b>Acknowledgements.</b> [Dr. Taylor Sparks], University of Utah, for loaning the PiPER arm. Funding: [FUNDING SOURCE].</p>
+    <p><b>References.</b>
+      [1] AgileX PiPER ($3,150) and UFactory xArm 6 ($11,150) quote, Sep. 2025, github.com/borysgroup/aurora-cloud-infra/issues/4.
+      [2] G. Tom et al., “Self-driving laboratories for chemistry and materials science,” <i>Chem. Rev.</i>, vol. 124, no. 16, pp. 9633–9732, 2024 (~$1M special-purpose SDL hardware).
+      [3] B. Burger et al., “A mobile robotic chemist,” <i>Nature</i>, vol. 583, pp. 237–241, 2020.
+      [4] “Your new labmate does 700 reactions in eight days – and it’s a robot,” <i>Chemistry World</i>, 2020.
+      [5] A. A. Volk and M. Abolhasani, “Performance metrics to unleash the power of self-driving labs in chemistry and materials science,” <i>Nat. Commun.</i>, vol. 15, 2024.
+      [6] PiPER reliability pre-registration (draft v2), Nov. 2026, github.com/vertical-cloud-lab/robot-arms/issues/21.
+      [7] NIST/SEMATECH <i>e-Handbook of Statistical Methods</i>, §8.1.8.2, “Series model.”</p>
+  </div>
+</footer>
+
+</body>
+</html>
