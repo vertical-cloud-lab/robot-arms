@@ -74,6 +74,26 @@ the clips are empty. `AUGER_IN_BOX_MM` is where the auger lies in the box. First
 ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python auger_test.py --spot 1 --runs 1 --go --from-box
 ```
 
+## Cycles until failure (`cycle_test.py`)
+
+The auger back and forth, clips → box → clips → …, until someone stops it (Clayton,
+2026-12-10). After every release the arm rises, waits 1 s (`BOX_PAUSE_S`, `CLIPS_PAUSE_S`) and
+goes straight back down for the next pick, at the usual speeds. There's no READY in between, no
+stills and no grades. It looks once at the start to find the clamp, the box and the auger, and
+with `--video` records mpzy's camera for the whole test. It finishes at the end of a leg when
+`/tmp/cycle_test.stop` appears, then goes to READY and parks. A spike, a stall or an arm fault
+stops it at once, as in `auger_test.py`. Each leg is a row in `cycles.csv`, with every reading in
+`traces/`. First run: 9 legs, stopped by a comment
+([`session-20261210/cycles/`](session-20261210/cycles/README.md)).
+
+```bash
+~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python cycle_test.py --go --video
+```
+
+From an @claude run, add `--yes --wait-go 900 --heartbeat-s 300`. Then `cycle_watch.py` on the
+runner keeps the heartbeat fresh and touches the stop file when someone comments on the PR. If
+the run goes away, the loop finishes by itself.
+
 ## Try it without the arm
 
 On any computer, with Python 3.9 or newer:
@@ -93,6 +113,7 @@ python tests/test_workflow.py                                  # the tests, ~5 m
 |---|---|
 | [`settings.py`](settings.py) | **Every number**: the auger, the tag IDs and where they sit, the gripper, J1's range, J6's window, the keep-out boxes, speeds, the spike check, the camera. Edit this, not the scripts. |
 | [`auger_test.py`](auger_test.py) | **The test.** Look, plan, pick, place, grade and log, for `--runs` runs at one `--spot`. Read-only without `--go`. |
+| [`cycle_test.py`](cycle_test.py) | **Cycles until failure**: the auger clips → box → clips until stopped, with video. [`cycle_watch.py`](cycle_watch.py) is the @claude run's side (the heartbeat, and stopping on a PR comment). |
 | [`LIMITS.md`](LIMITS.md) | **Every limit on the arm**: the spike and stall checks, joint ranges, the gripper, the arm's own protections. What stopped runs 1–4, what teleop drew, and how to tune the spike check. |
 | [`arm_limits.py`](arm_limits.py) | Reads the arm's own limits and protections (collision levels, firmware angle, speed and acceleration limits, driver flags). Read-only. |
 | [`plot_trace.py`](plot_trace.py) | Plots one run's joint currents from `results/traces/` with the spike check's band. |

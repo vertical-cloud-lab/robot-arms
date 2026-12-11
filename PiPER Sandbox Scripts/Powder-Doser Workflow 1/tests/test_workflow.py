@@ -340,6 +340,27 @@ def test_no_auger_is_D_stuck_is_C_no_box_is_F():
         assert [r["grade"] for r in rows] == [want], (extra, [(r["grade"], r["why"]) for r in rows])
 
 
+
+def test_cycle_test_alternates_and_finishes_at_the_end_of_a_leg():
+    """cycle_test.py: clips -> box -> clips -> box with no READY in between, then (--legs) to
+    READY and parked; and from the box, finishing when the heartbeat it watches is stale."""
+    for extra, want in ((("--legs", "3"), ["out", "in", "out"]),
+                        (("--start", "box", "--heartbeat-s", "30"), ["in"])):
+        if os.path.exists("/tmp/cycle_test.heartbeat"):  # a real session's: not this test's
+            os.remove("/tmp/cycle_test.heartbeat")
+        d = tempfile.mkdtemp()
+        p = subprocess.run([sys.executable, os.path.join(WF, "cycle_test.py"), "--dry-run",
+                            "--go", "--yes", "--results", d, *extra],
+                           capture_output=True, text=True, timeout=900)
+        assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
+        (session_dir,) = os.listdir(d)
+        with open(os.path.join(d, session_dir, "cycles.csv"), newline="") as f:
+            rows = list(csv.DictReader(f))
+        assert [r["direction"] for r in rows] == want, rows
+        assert all(r["released_utc"] and not r["stopped"] for r in rows), rows
+        assert "to READY" not in p.stdout.split("FINISHING")[0].split("LEG 1")[1]
+        assert "firmware limits back to J2 >= 0" in p.stdout
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(globals().items()):

@@ -1,0 +1,205 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-10T23:54:01Z
+arm talking 2.9 s after the relay switched on
+arm joints (deg): [  -0.48,   -1.87,    1.73,   -0.51,   23.35,  -52.35]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python cycle_test.py --go --yes --video --wait-go 900 --heartbeat-s 300 --max-hours 4.5  (output also in /home/vcl/arm_power_runs/20261210-235406.339Z.log)
+session 20261210-235407Z: tags seen [12, 37, 39, 44, 45, 46, 47, 48, 49]
+  holder: x 304.2, y 233.3, z 48.0 mm, yaw 267.5 deg (tags [12], fit 2.13 px)
+  box:    x 169.4, y 221.6, z 2.0 mm, yaw 109.7 deg (tags [37, 49], fit 1.88 px)
+plan OK:
+  grasp   TCP (296, 279, 48) mm, J1 43.3, J5 65.0, J6 20.0
+  release TCP (141, 270, 54) mm, J1 62.4, J5 58.6, J6 16.9
+  carried 142 mm up (TCP)
+  pick in the box TCP (144, 263, 28) mm, J1 61.4, J5 52.6, J6 16.0; then pushed into the clips at the grasp
+the auger is in the clips: the first leg is OUT (clips -> box)
+waiting up to 15 min for /tmp/cycle_test.go (/tmp/cycle_test.stop = quit)
+VIDEO recording /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261210-235407Z/video/20261210T235549Z.ts since about 2026-12-10T23:55:49.298Z
+START 2026-12-10T23:55:50.799Z: spike check (A, J1-J6) 1/1/1/1/1/1 except the pull and the push; stall 5 deg
+enabled in 0.07 s; rising to READY
+level the wrist: [  -0.48,   -1.87,    1.73,   -0.51,    5.14,  -52.35] over 2.4 s
+  reached in 2.5 s: [  -0.48,   -1.95,    1.80,   -0.51,    5.25,  -52.35]
+up off the rest: [  -0.48,   20.00,  -20.00,   -0.51,    5.00,  -52.35] over 2.9 s
+  reached in 2.9 s: [  -0.48,   19.92,  -19.92,   -0.51,    5.02,  -52.35]
+READY: [  -0.48,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.48,   19.92,  -19.92,    0.00,    5.02,  -52.12]
+gripper shut on nothing at 36.20 mm
+LEG 1 out (clips -> box) 2026-12-10T23:55:59.260Z
+above the auger: 357 mm, 11.2 s
+  peak current (A, J1-J6) 0.4/1.8/1.7/0.3/1.8/0.5; biggest jump 0.2/0.3/0.2/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+down: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.1/1.8/1.0/0.2/0.5/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.8/0.3/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.1/0.4/0.1; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 156 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.5/0.3; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.2/0.4/0.1; biggest jump 0.0/0.3/0.0/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.4/0.2/0.3/0.2; biggest jump 0.0/0.3/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 2 in (box -> clips) 2026-12-10T23:56:52.651Z
+over the auger in the box: 7 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.4/1.1/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.5/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.6/1.4/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.5/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.4/1.4/0.7/1.0/0.8; biggest jump 0.1/1.3/0.6/0.2/0.7/0.3
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.0/2.4/1.1/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 3 out (clips -> box) 2026-12-10T23:57:29.613Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.8/0.4/0.1/0.2/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.0/0.0/0.1, spike check 1/1/1/1/1/1
+carry to the box: 156 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.6/0.3; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.0/0.2/0.3/0.2; biggest jump 0.0/0.3/0.0/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.4/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/1.7/1.4/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 4 in (box -> clips) 2026-12-10T23:58:09.345Z
+over the auger in the box: 7 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.4/1.1/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.4/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.3/0.2/0.8/0.2; biggest jump 0.3/0.7/0.4/0.2/0.6/0.2, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/1.7/1.5/0.2/0.5/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.2, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.6/1.4/0.7/0.9/0.7; biggest jump 0.2/1.3/0.6/0.3/0.6/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 5 out (clips -> box) 2026-12-10T23:58:46.327Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.3; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.3/0.3/0.4/0.3; biggest jump 0.3/0.7/0.3/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.4/0.1; biggest jump 0.0/0.4/0.3/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 156 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/2.0/1.3/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.0/0.2/0.3/0.1; biggest jump 0.0/0.3/0.0/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 6 in (box -> clips) 2026-12-10T23:59:26.079Z
+over the auger in the box: 7 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.4/1.2/0.2/0.4/0.3; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.4/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.3/1.8/1.3/0.3/0.8/0.2; biggest jump 0.4/0.6/0.4/0.3/0.5/0.2, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.4/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.5/0.2; biggest jump 0.1/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/2.0/1.4/0.2/0.5/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.4/1.4/0.6/0.9/0.7; biggest jump 0.2/1.2/0.6/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.0/2.4/1.1/0.2/0.4/0.2; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 7 out (clips -> box) 2026-12-11T00:00:03.041Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.9/1.3/0.3/0.4/0.4; biggest jump 0.3/0.6/0.4/0.1/0.2/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.5/0.1; biggest jump 0.0/0.2/0.3/0.1/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 156 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.6/0.3; biggest jump 0.2/0.3/0.3/0.1/0.2/0.2, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.1/0.1/0.3/0.2; biggest jump 0.0/0.3/0.0/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.4/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+LEG 8 in (box -> clips) 2026-12-11T00:00:42.804Z
+over the auger in the box: 7 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.4/1.1/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.4/0.3/0.7/0.1; biggest jump 0.3/0.7/0.4/0.3/0.5/0.2, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.5/0.2; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/2.0/1.4/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.6/4.6/2.2/1.9/4.4/0.4; biggest jump 0.1/0.7/0.4/0.2/0.5/0.1
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.3/0.1; biggest jump 0.0/0.2/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+LEG 9 out (clips -> box) 2026-12-11T00:01:19.765Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.1/2.5/1.2/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 156 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/2.0/1.1/0.2/0.5/0.3; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.0/0.2/0.3/0.1; biggest jump 0.0/0.3/0.0/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+FINISHING 2026-12-11T00:02:00.117Z: /tmp/cycle_test.stop appeared
+to READY: 359 mm, 11.3 s
+  peak current (A, J1-J6) 0.4/1.4/1.3/0.3/2.1/0.5; biggest jump 0.2/0.2/0.3/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+down to home: [  -0.48,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.40,    0.00,    0.00,    0.00,    5.05,  -51.98]
+land on the rest: [  -0.48,   -1.47,    1.33,    0.00,    5.14,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.40,   -1.45,    1.30,    0.00,    5.17,  -51.98]
+lower the gripper: J5 from 5.17 toward 23.85 at 4 deg/s until it rests (J5 holding -1.86 A now)
+  stopped at J5 = 23.84: reached J5 = 23.84 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.53, J3 +0.77, J4 -0.50, J5 -0.08, J6 -0.37
+firmware limits back to J2 >= 0, J3 <= 0
+VIDEO stopped 2026-12-11T00:02:25.361Z: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261210-235407Z/video/20261210T235549Z.ts (155 MB)
+END 2026-12-11T00:02:25.362Z: 9 legs logged in /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261210-235407Z/cycles.csv; exit 0
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.40,   -1.97,    2.07,   -0.50,   23.76,  -52.35]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.40,   -1.97,    2.07,   -0.50,   23.76,  -52.35] all motors disabled
+relay OFF at 2026-12-11T00:02:30Z
+arm silent 1.5 s after the relay switched off: power is off
+can0 down
