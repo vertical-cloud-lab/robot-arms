@@ -246,9 +246,10 @@ PULL_MM_S = 8.0                  # pulling out of the clips, and pushing back in
 JOINT_DEG_S = 15.0               # peak joint speed (all moves)
 MAX_JOINT_DEG_S2 = 360.0         # arm.follow() takes longer over a move whose stream would ask a
                                  # joint for more acceleration than this: teleop's follower's limit
-                                 # (--max-deg-s2), so the arm stays where it has been. No move at
-                                 # 1x-2x comes near it (<= ~310 deg/s2, at corners of the path out
-                                 # of the box); 3x would ask ~660 there for one 20 ms step
+                                 # (--max-deg-s2), so the arm stays where it has been. 1x never
+                                 # reaches it (<= ~290 deg/s2, the rise from the box). On 2026-12-11
+                                 # it stretched that rise at 1.5x, 2x and 3x (asked ~530, ~520, ~920)
+                                 # and the lower into the box at 3x (session-20261211/speed/)
 SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
 # cycle_test.py --speeds "1.5:2,2:2,3:2" (jss265, 2026-12-11): 2 cycles at 1.5x the speeds above,
 # then 2 at 2x, then 2 at 3x, then it finishes and parks. A factor multiplies MOVE_MM_S,

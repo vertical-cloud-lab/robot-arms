@@ -52,7 +52,9 @@ At 1×, both are session 3's 146 cycles. At the other speeds they come from 2 cy
 | 2× | 1.4 → 2.0 s | 528°/s² |
 | 3× | 0.9 → 2.3 s | 918°/s² |
 
-At 3× it also stretched the lower into the box, from 1.8 to 1.9 s (364°/s²). At 1× the same bend asks for about 350°/s² (536 × 1.8 / 2.77), just under the cap, so session 3's moves are unchanged.
+At 3× it also stretched the lower into the box, from 1.8 to 1.9 s (364°/s²).
+
+**1× is unchanged.** At 1× the rise from the box asks for 287°/s², and 289 on session 3's cell, both under the cap. [`cap_check.py`](cap_check.py) → [`cap_check.txt`](cap_check.txt) works this out. It rebuilds the plan from the holder and box in the log, and it gets the same stretched moves as the run did. A rough scaling had put the 1× figure near 350. That was too high, because how much a bend asks for depends on where the 20 ms steps fall around it.
 
 **Why the round trip shrank less than the factor:**
 - the gripper, the 1 s pauses and the camera's look between legs don't speed up;
@@ -119,6 +121,7 @@ How each row is worked out:
 - **Where the 661 comes from:** at 3× it's asked for at a bend in the path, on the rise from the box and the lift out of it. That's more than teleop's follower allows this arm (360°/s²).
 - **The fix:** `arm.follow()` now takes longer over any move that would ask a joint for more than `settings.MAX_JOINT_DEG_S2` = 360°/s².
 - **What the fix changes:** at 3× it stretches those two moves, adding about 1 s a cycle (23 s moving). It changes nothing at 1×, 1.5× or 2×.
+  *That held for the simulated cell only.* On the real cell, the cap also stretched the rise from the box at 1.5× and 2×. See [the run](#the-run-records-in-run).
 
 **3. The simulated arm** (`cycle_test.py --dry-run --speeds "1.5:2,2:2,3:2"`): all 12 legs ran, with no warnings or stops, then it parked.
 - **Box → clips and clips → box:** 25 and 28 s at 1.5×, 20 and 22 s at 2×, 15 and 17 s at 3×.
