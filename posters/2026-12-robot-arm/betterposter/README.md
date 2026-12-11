@@ -18,7 +18,7 @@ on the 26.7 × 20 in page, or by 5/6 for the size on the 40 × 30 in board:
 | Panel headings | 48 pt | 26.7 pt | 40 pt |
 | Price tags, camera names, cost-chart labels | 40–44 pt | 22.2–24.4 pt | 33.3–36.7 pt |
 | Everything else, picture credit included | 38 pt | 21.1 pt | 31.7 pt |
-| QR codes | 2.75 in | 1.53 in | 2.3 in |
+| QR codes: live stream, project page | 2.75 in, 4.1 in | 1.53 in, 2.28 in | 2.3 in, 3.4 in |
 
 **Every line meets HIYER's "roughly 21 pt font or larger", measured on this 26.7 × 20 in page**
 (Chris's request on PR #102, 11 Dec 2026). The template's own text boxes are set in slide points:
@@ -41,7 +41,8 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 | [`poster.png`](poster.png) | Preview, 2400 px wide |
 | [`poster.html`](poster.html) | The source: all text, layout and colours, sizes in inches and points |
 | [`build.py`](build.py) | Makes the live-stream QR code, renders the PDF in headless Chrome, checks it |
-| [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history |
+| [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history, and draws the tape pick as a motion trail from the project page's clip |
+| [`sidebar_options.py`](sidebar_options.py), [`sidebar-options.png`](sidebar-options.png) | Four ideas for the bottom of the plum column, rendered in the poster at their real size (option 1 is on it) |
 | [`twin/render_front.py`](twin/render_front.py) | Renders the digital twin from the front camera's fitted pose (`images/cell-twin.jpg`) |
 | [`twin/compare.jpg`](twin/compare.jpg) | The real frame and the render side by side, blended, and the twin's edges on the photo |
 | [`SOURCES.md`](SOURCES.md) | Where every word, number and picture comes from (the poster carries no references) |
@@ -50,18 +51,19 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 
 | Place | Panel |
 |---|---|
-| Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 35 squares of $1,000 for a UR5e, 3 and a sliver for our PiPER |
-| Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price. Their picture credit (all CC BY 4.0) is one line across the bottom of the top card, at 21 pt like the rest |
+| Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a schematic of a day after the tridoser poster's (Sterling, 11 Dec): each powder in the doser has its own auger; one dose an hour of powder A or B, with a swap between, stops after work by hand and keeps going overnight with the arm. It replaced a unit chart of what one arm costs. Other ideas for this space: [`sidebar-options.png`](sidebar-options.png) |
+| Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our arm lifting a print off the printer (teleoperated, 14 Nov), each tagged with its arm's price. Their picture credit (all CC BY 4.0) is one line across the bottom of the top card, at 21 pt like the rest |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
-| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), shortened with ellipses, each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
-| Bottom right | Only the cycles-until-failure loop of 10 Dec (PR #83), at Clay's request (11 Dec): 30 moves of the auger in a row, 15 round trips box → clips → box, drawn as one square per move, two to a round trip, five round trips a row, with the 31st (the safety stop) as an orange ✕. Under it, the clamp after round trips 1, 8 and 15, and a line on the camera keeping every push within 4.5 mm of the target. The heading puts the success in bold and "a first step toward running all night" in grey |
-| Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; the VCL and BYU logos; the HIYER line and the arm's loan |
+| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Josh's is his issue's title, "PiPER to pick up the tape", and its picture a motion trail: the arm carrying the roll it found by camera round its base, at eight moments on one picture (`make_images.py`). Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
+| Bottom right | Only the cycles-until-failure loop of 10 Dec (PR #83), at Clay's request (11 Dec): 30 moves of the auger in a row, 15 round trips box → clips → box, drawn as one square per move, two to a round trip, five round trips a row, with the 31st (the safety stop) as an orange ✕. Under it, the clamp after round trips 1, 8 and 15, and a line on what the arm did with the auger (out of a box, into clips like the doser's, back) and the 4.5 mm. The heading puts the success in bold and "a first step toward running all night" in grey |
+| Footer | A QR code to the project page (which has the videos), 4.1 in in the layout; the four authors with their GitHub profile photos; "Credit: HIYER, BYU Mech Eng" and "Robot on loan: Dr. Taylor Sparks, UofU" in grey, left of the VCL and BYU logos (Sterling, 11 Dec) |
 
 ## Building
 
 ```bash
 pip install -r ../requirements.txt && playwright install chromium
-python make_images.py      # images/cell-real.jpg, mosaic-piper.jpg and the chain photos (needs git)
+python make_images.py      # images/cell-real.jpg, mosaic-piper.jpg and the chain photos (needs git, and imageio-ffmpeg)
+python sidebar_options.py  # sidebar-options.png: other ideas for the bottom of the plum column
 python build.py            # figures/qr-livestream.svg, poster.pdf, poster.png, checks
 ```
 
@@ -73,7 +75,7 @@ as JPEG at quality 88.
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
 (captions, labels and prompt bubbles included), a line of text runs into other text or a picture,
 any text is under 21 pt on the page (37.8 pt in the layout; no exceptions), or a QR code doesn't
-scan back to its link from the PDF. The auger-video QR code is the one `../build.py` makes (`../figures/qr-video.svg`).
+scan back to its link from the PDF. The project-page QR code is the one `../build.py` makes (`../figures/qr-project-page.svg`).
 
 The 😎 in Clay's caption comes from the system's colour emoji font, so building needs one: Noto
 Color Emoji on Linux (`sudo apt install fonts-noto-color-emoji`; macOS and Windows have their
@@ -114,11 +116,13 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
       a new row fits only by making the squares or the photos smaller. Change the heading's 30 and
       20 minutes, the "15 round trips" beside the streak, and the trip photos (`make_images.py`)
       to match
-- [ ] Confirm the loan acknowledgement (in brackets) and whether a funding line is needed
+- [x] Credits: "Credit: HIYER, BYU Mech Eng" and "Robot on loan: Dr. Taylor Sparks, UofU", Sterling's wording (11 Dec); the brackets are gone
+- [ ] Pick the bottom of the plum column: the overnight auger swaps, or another idea in `sidebar-options.png`
+- [ ] Whether a funding line is needed
 - [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
       broadcasts
-- [ ] Check the arm prices in the mosaic and the unit chart against a current quote
+- [ ] Check the arm prices in the mosaic against a current quote
 - [x] HIYER's "roughly 21 pt or larger" on this page: every line is 21.1 pt or more, and the build
       checks it (11 Dec, Chris's request)
 - [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is
