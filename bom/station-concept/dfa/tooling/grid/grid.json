@@ -1,0 +1,185 @@
+{
+ "grid-tile-4x4": {
+  "size_mm": [
+   168.0,
+   168.0,
+   7.65
+  ],
+  "volume_cm3": 99.49
+ },
+ "nest-on-grid-3x4": {
+  "size_mm": [
+   125.8,
+   167.8,
+   23.75
+  ],
+  "volume_cm3": 222.41
+ },
+ "clip_rack-on-grid-2x3": {
+  "size_mm": [
+   83.8,
+   125.8,
+   27.75
+  ],
+  "volume_cm3": 112.11
+ },
+ "datum-bin-1x1": {
+  "size_mm": [
+   41.8,
+   41.8,
+   19.75
+  ],
+  "volume_cm3": 22.58
+ },
+ "grid": {
+  "pitch_mm": 42.0,
+  "socket_depth_mm": 4.65,
+  "foot_height_mm": 4.75,
+  "foot_width_mm": 41.8,
+  "tile_thickness_mm": 7.65,
+  "magnets": "6.5 x 2.4 mm pockets for 6 x 2 mm magnets, 13.0 mm each way from a cell's centre",
+  "wood_screws": "4 mm (#8) countersunk, in the corner cells and the middle cell of each tile",
+  "dowel_pins": "2 x 12 mm, in 2.1 mm holes 6.0 mm deep, two per shared edge",
+  "fixture_height_added_mm": 10.75
+ },
+ "layout": {
+  "origin (m)": [
+   0.015,
+   0.0
+  ],
+  "pitch (m)": 0.042,
+  "tiles": [
+   [
+    -0.153,
+    -0.504
+   ],
+   [
+    -0.153,
+    -0.336
+   ],
+   [
+    0.015,
+    -0.504
+   ],
+   [
+    0.015,
+    -0.336
+   ],
+   [
+    0.183,
+    -0.504
+   ],
+   [
+    0.183,
+    -0.336
+   ],
+   [
+    0.183,
+    -0.168
+   ],
+   [
+    0.183,
+    0.0
+   ],
+   [
+    0.351,
+    -0.168
+   ],
+   [
+    0.351,
+    0.0
+   ]
+  ],
+  "fixtures": [
+   {
+    "name": "nest",
+    "layout constant": "NEST",
+    "cells": [
+     3,
+     4
+    ],
+    "designed": true,
+    "model centre (m)": [
+     0.33,
+     0.0
+    ],
+    "on the grid (m)": [
+     0.33,
+     0.0
+    ],
+    "moved (mm)": 0.0,
+    "model footprint (m)": [
+     0.12,
+     0.16
+    ]
+   },
+   {
+    "name": "clip rack",
+    "layout constant": "CLIP_RACK",
+    "cells": [
+     2,
+     3
+    ],
+    "designed": true,
+    "model centre (m)": [
+     0.31,
+     -0.145
+    ],
+    "on the grid (m)": [
+     0.309,
+     -0.147
+    ],
+    "moved (mm)": 2.2,
+    "model footprint (m)": [
+     0.048,
+     0.094
+    ]
+   },
+   {
+    "name": "print tray",
+    "layout constant": "TRAY",
+    "cells": [
+     8,
+     5
+    ],
+    "designed": false,
+    "model centre (m)": [
+     0.18,
+     -0.3
+    ],
+    "on the grid (m)": [
+     0.183,
+     -0.315
+    ],
+    "moved (mm)": 15.3,
+    "model footprint (m)": [
+     0.33,
+     0.18
+    ]
+   },
+   {
+    "name": "motor bin",
+    "layout constant": "MOTOR_BIN",
+    "cells": [
+     3,
+     5
+    ],
+    "designed": false,
+    "model centre (m)": [
+     -0.07,
+     -0.33
+    ],
+    "on the grid (m)": [
+     -0.09,
+     -0.315
+    ],
+    "moved (mm)": 25.0,
+    "model footprint (m)": [
+     0.09,
+     0.18
+    ]
+   }
+  ],
+  "tile count": 10
+ }
+}

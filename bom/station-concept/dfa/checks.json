@@ -1,0 +1,52 @@
+{
+ "motor vs changed plate (mm3)": 0.0,
+ "motor vs clip (mm3)": 0.0,
+ "clip vs changed plate (mm3)": 0.0,
+ "pinion vs changed plate (mm3)": 0.0,
+ "clip vs auger tube and 44T gear (mm3)": 0.0,
+ "rails vs auger tube (mm3)": 0.0,
+ "rails vs rear C-clip foot, estimated from its holes (mm3)": 0.0,
+ "motor's way in from above, changed plate (mm3)": {
+  "body": 0.0,
+  "lead exit": 0.0,
+  "boss": 0.0,
+  "shaft": 0.0,
+  "pinion": 0.0
+ },
+ "motor's way in from above, original plate (mm3)": {
+  "body": 0.0,
+  "lead exit": 0.0,
+  "boss": 303.61,
+  "shaft": 215.86,
+  "pinion": 0.0
+ },
+ "pinion's way down vs tap-collar base, 60 x 18 x 21 estimate (mm3)": 0.0,
+ "pinion to tap-collar base, along y (mm)": 2.0,
+ "tongue over the motor, clip pressed home (mm)": 0.1,
+ "motor lift before the tongue stops it, clip at the top of its barbs' play (mm)": 0.3,
+ "clip's play toward the motor, legs to the channels' closed ends (mm)": 0.1,
+ "the lead-ins' reach, toward the pinion and the motor (mm; geometry only: clip_press.py maps where the let-go works)": [
+  -0.8,
+  1.1
+ ],
+ "the lead-ins' reach sideways, toward either leg (mm; geometry only)": 1.1,
+ "tongue past the slot's lead-in at the wall's top, each side (mm)": 1.95,
+ "motor's play along its axis, wall to stop (mm)": 0.7,
+ "boss engagement left at full play (mm)": 0.8,
+ "auger tube to clip's inner leg (mm)": 1.6,
+ "volume, original plate (cm3)": 91.69,
+ "volume, changed plate (cm3)": 98.5,
+ "volume, clip (cm3)": 4.04,
+ "clip legs": {
+  "leg length, thickness, width (mm)": [
+   14.0,
+   1.2,
+   4.9
+  ],
+  "spread per leg (mm)": 0.6,
+  "force to spread each leg, PETG (N)": 1.2,
+  "peak strain in the leg (%)": 0.65
+ },
+ "plastic added to the plate, solid (cm3)": 6.81,
+ "volume, wall test print (cm3)": 23.08
+}
