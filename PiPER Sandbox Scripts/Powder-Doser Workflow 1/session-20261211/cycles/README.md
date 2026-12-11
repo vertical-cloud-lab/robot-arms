@@ -7,7 +7,9 @@ again and count cycles until failure; they comment to stop it. He was at the E-s
 
 `cycle_test.py` ran on mpzy by itself; `cycle_watch.py`, on the @claude run, kept its heartbeat
 fresh and watched the PR. Session 1 is the first try, which I stopped after 9 legs; session 2 is
-the test.
+the test. Session 3 is the long run that followed: its checks warn at their old limits and stop
+only far past them, and it ran 146 full cycles in 3 h 8 min until it was asked to stop
+([below](#session-3-the-long-run-146-full-cycles-until-asked-to-stop)).
 
 ![Where the gear sat after each push](gear.png)
 
@@ -142,6 +144,84 @@ closed and lifting, open after the stop, and going straight up without it.*
   2–3 mm toward the far clip. That's well inside the
   clips' 35 mm. Reading the tip after each push would let `cycle_test.py` learn A properly.
 
+## Session 3, the long run: 146 full cycles until asked to stop
+
+jss265 on PR #83 ([01:54 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/83#issuecomment-7607023042)): keep the stops for a real
+emergency, post warnings to the PR instead, and let it run unsupervised for well over an hour.
+[`aa227df`](https://github.com/vertical-cloud-lab/robot-arms/commit/aa227df) made the old limits warnings and put the stops far past them
+(the table and the reasons are in [`LIMITS.md`](../../LIMITS.md#the-cycle-test)). It also dropped
+the heartbeat, time and leg limits, finishes cleanly under 2 GB free, and starts a new video file
+every hour. `cycle_watch.py` posted each warning to the PR and touched the stop file for a comment
+saying "stop".
+
+![Session 3, cycle by cycle](long.png)
+
+*Session 3 ([`plot_long.py`](plot_long.py)). Top: the gear after each push, from the white tip
+in the video. Middle: the hottest motor and driver in each cycle. Bottom: J5's biggest current
+jump on each lift out of the box, against the 1 A warning and the 3 A stop.*
+
+| Time (UTC) | What |
+|---|---|
+| 02:32:02 | jss265's go: "Looks great. Go for it." |
+| 02:32:22 | Relay on. `arm_power.py run -- cycle_test.py --go --yes --video --wait-go 900`, started with `setsid nohup` so that it would outlive the @claude job. |
+| 02:32 | The still: the auger in the box, the clips empty. The clamp from tag 12, the box from both its tags, 37 and 49 (fit 1.85 px). The edge in the box at +28.0 mm, so the first pick 7.5 mm from where the fingers let go. Plan OK ([`session3/plan.jpg`](session3/plan.jpg)). |
+| 02:33:09 | Go, after I checked the still; video from 02:33:10.3. |
+| 02:33:20 | Leg 1 (box → clips). |
+| 02:46:53 | Warning, leg 21: J5 jumped 1.1 A on the lift out of the box. The same warning came at legs 43 (03:01, 1.0 A), 161 (04:17, 1.0 A) and 253 (05:16, 1.1 A). |
+| 03:33:14 | The video moved to a new file between legs 92 and 93. It did so again at 04:33:33 and 05:33:53. |
+| 05:41:30 | jss265: ["Stop the run! Great job!"](https://github.com/vertical-cloud-lab/robot-arms/pull/83#issuecomment-7611246134). `cycle_watch.py` touched the stop file a second later. |
+| 05:41:38 | Leg 292 (clips → box) finished with the auger in the box. Then to READY, and parked. |
+| 05:42:04 | Video stopped. |
+| 05:42:08 | Relay off, `can0` down. |
+
+- **292 legs, 146 full cycles, 3 h 8 min, and nothing stopped it.** Every pick, push, pull and
+  drop went through. Legs took 38.6–39.0 s out and 35.7–36.3 s in (leg 1, from READY, 47.7 s),
+  with 1.1–1.2 s between them (up to 4.9 s at a file switch). A cycle took 76.9 s, start to
+  start. The camera's look took 0.5–2.4 s.
+- **The gear stayed between the clips.** After 145 of the 146 pushes it sat −0.2 to +4.0 mm
+  from midway (median +2.8; the clips leave about 35 mm on each side). The other, push 89
+  (leg 177), put it 7.0 mm toward the camera's clip. After the drop before it (leg 176) the
+  camera saw no clear edge in the box, its only miss in 146 looks, so the fingers went down where
+  they had let go. The next push put the gear back at +3.0 mm.
+- **Nothing drifted.** The fingers closed on the tube in the clips at 44.3–44.9 mm all run
+  (44.8 in leg 1). The picks in the box stayed between 1.5 mm short of and 13 mm past where the
+  fingers let go. The leg times didn't change.
+- **The temperatures levelled off.** The hottest motor went from 24 to 39 °C and the hottest
+  driver from 28 to 40 °C. Both were within 1 °C of that by about 03:55 (cycle 60), and they
+  stayed there.
+- **The only warnings were the wrist on the lift out of the box**, 4 of 146 lifts at 1.0–1.14 A,
+  against a 3 A stop. Every other move the spike check watches (all but the push and the pull)
+  jumped 0.51 A at most. No push needed more than 0.57 A over the first (warns at 1.5 A), and no
+  grip was more than 1.0 mm wider than in leg 1 (warns at 6 mm).
+
+![Pushes 88, 89 and 90: the white tip in the clips](session3/images/push88-90_tip.jpg)
+
+*Legs 175, 177 and 179, 0.6 s after each push, with the white tip `measure_gear.py` found in
+magenta. In push 89 (middle) the auger sits about 10 mm further toward the camera.*
+
+### What loads the wrist: an auger that stayed where it was dropped
+
+Session 2 tied the loaded lifts to picks within 1 mm of where the fingers let go
+([above](#why-leg-31-stopped)). Session 3 narrows that down:
+
+- **30 of the 146 lifts started with the wrist loaded.** On those, J5 jumped 0.64–1.14 A on the
+  lift out of the box, against at most 0.28 A on the other 116. The 4 warnings were 4 of the 30,
+  and 15 came in each half of the run.
+- **All 30 followed a drop where the auger stayed put.** After each drop the edge in the box
+  shows how far the auger moved from where the fingers let it go. Before those 30 lifts it had
+  moved −1.4 to +2.1 mm (edge at 19.2–22.8 mm), so the fingers went back down within 2 mm of
+  where they let go. After the other 114 drops it had moved 2.3–13.1 mm toward tag 49, and none
+  of those lifts was loaded.
+- **It's the auger, not where the fingers go.** In leg 177 the fingers went down exactly where
+  they let go, because the camera missed the edge. That auger had moved, and the lift was calm.
+- **In all 30 the fingers closed 0.4–1.0 mm wider:** 45.3–45.8 mm, against 44.3–44.9 mm on the
+  other 116. So an auger that stays put sits differently, perhaps against the box's ledge or a
+  wall, and something gives way during the lift.
+- **What to change:** nothing urgent, since the biggest was 1.14 A against the 3 A stop. To find
+  what holds it, drop the auger, then close the fingers where they let go with the arm off and
+  someone watching the fingers and the box's walls ([session 2's first
+  suggestion](#what-to-change)).
+
 ## How the gear was measured
 
 [`measure_gear.py`](measure_gear.py) takes the frame 0.6 s after each leg ended, as
@@ -168,6 +248,11 @@ before publishing):
   160 MB, from 00:55:00.8 UTC.
 - Session 2: `~/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261211-010211Z/video/20261211T010254Z.ts`,
   491 MB, from 01:02:54.6 UTC.
+- Session 3: four files in `~/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261211-023228Z/video/`:
+  `20261211T023310Z.ts` (1,422 MB, from 02:33:10.3 UTC), `20261211T033315Z.ts` (1,433 MB, from
+  03:33:15.8), `20261211T043334Z.ts` (1,434 MB, from 04:33:34.5) and `20261211T053354Z.ts`
+  (194 MB, from 05:33:54.0 to 05:42:04). Each switch came between legs and lost about 1 s. The
+  last second or so of each file has no frames.
 
 ## Files
 
@@ -183,3 +268,12 @@ For each session, in `session1/` and `session2/`:
 - `traces/`: every reading of every move, about 50 a second.
 - `run_log.txt`: `arm_power.py run`'s output, without the video decoder's warnings.
 - `plan.jpg`: the still before the first leg, with the plan drawn on it.
+
+`session3/` has the same, except:
+
+- `traces.tar.xz` in place of `traces/` (59 MB unpacked: `tar -xJf traces.tar.xz`).
+- `events.csv`: every warning and stop, and the start and end, with the time and the leg.
+- `gear.csv` comes from [`measure_gear_session3.py`](measure_gear_session3.py), which runs
+  `measure_gear.py` once per video file. Legs 92, 186 and 280, the drops just before a file
+  switch, have no row.
+- `images/push88-90_tip.jpg`: the white tip after pushes 88–90.
