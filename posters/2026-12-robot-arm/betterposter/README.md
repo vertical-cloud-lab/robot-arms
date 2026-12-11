@@ -35,9 +35,9 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 
 ![preview](poster.png)
 
-### Two posters: A and B
+### Three posters: A, B and C
 
-On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are two (PR #102).
+On 11 Dec 2026 Chris asked for a comparison poster beside this one, and then for a third (PR #102).
 **A** is `poster.html`, as it was. **B** is `poster-b.html`, which differs in six places:
 
 - the billboard says "A robot arm could…", without "$3k";
@@ -53,6 +53,21 @@ On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are
 - the plum column ends on a surprise and delight (Sterling, 11 Dec): a neon **OPEN 24 HRS** sign
   with the arm drawn in tubes, like the schematic's icon. Below.
 
+**C** is `poster-c.html`: poster B with two changes, at Chris's request (11 Dec, 06:17 UTC).
+
+- The billboard has "$3k" back: "A **$3k robot arm** could take over…", as on A.
+- The bottom right is the long cycle test, PR #83's session 3. The panel is PR #83's mockup
+  (`poster-20261211/mockup.py`, `b9afa01`). It replaces everything poster B had there: the 30-move
+  streak, the trip photos and the auger line. The panel has:
+  - the heading "On its own for 3 hours, the arm **moved the auger 292 times in a row,** and kept
+    going until we stopped it";
+  - three numbers: 146 round trips, 0 failures, 77 s per round trip;
+  - the motor current through a round trip, all 146 overlaid, with each step's average
+    (`figures/round-trip-current.svg`, from PR #83's `current_chart.py`);
+  - one line: "The **auger** is our doser's printed screw. Pushing in and pulling out took the most
+    current. 145 of 146 pushes landed **within 4 mm** of the target." Its first sentence keeps what
+    an auger is, since C's plum column (B's) doesn't say.
+
 ### Surprise and delight
 
 Morrison's #betterposter gen-2 talk ([13:25](https://www.youtube.com/watch?v=SYk29tnxASs&t=805s))
@@ -64,11 +79,11 @@ pathogen poster whose bullet points became little pathogens. The lab's
 seductive-details effect), so the fun has to carry the finding. Its poster skill adds: draw your own,
 because film stills and stock characters are someone else's.
 
-Poster B's delight is the night column's last word: the lab's own neon sign, **OPEN 24 HRS**,
+Poster B's delight (and C's) is the night column's last word: the lab's own neon sign, **OPEN 24 HRS**,
 with the arm in it. It sits in the space under the overnight schematic that had been empty plum,
 and it says the billboard's payoff (the lab keeps going while people sleep) in a form nobody expects
 on a research poster. Like the schematic above it, it's a picture of the idea, not a result: the
-arm has run 20 minutes on its own. The glow comes out of Chrome as a 300 dpi image under vector
+longest the arm has run on its own is 3 hours (poster C's bottom right). The glow comes out of Chrome as a 300 dpi image under vector
 tubes and letters, and `OPEN` (120 pt in the layout) stays smaller than the billboard (124 pt).
 
 [`delight-options.png`](delight-options.png) renders it and four alternatives in the poster at
@@ -84,10 +99,11 @@ their real size (`python delight_options.py`; every line is 21.1 pt or more on t
 
 ![The neon sign and four alternatives](delight-options.png)
 
-`python build.py` builds and checks both, and sets their previews side by side in
-[`comparison.png`](comparison.png). `SOURCES.md` has a section for what is new in B.
+`python build.py` builds and checks all three. It sets their previews side by side in
+[`comparison.png`](comparison.png), and B and C in [`comparison-b-c.png`](comparison-b-c.png).
+`SOURCES.md` has a section each for what is new in B and in C.
 
-![A and B side by side](comparison.png)
+![A, B and C side by side](comparison.png)
 
 | File | What it is |
 |---|---|
@@ -95,8 +111,10 @@ their real size (`python delight_options.py`; every line is 21.1 pt or more on t
 | [`poster.png`](poster.png) | Preview, 2400 px wide |
 | [`poster.html`](poster.html) | The source: all text, layout and colours, sizes in inches and points |
 | [`poster-b.pdf`](poster-b.pdf), [`poster-b.png`](poster-b.png), [`poster-b.html`](poster-b.html) | Poster B, the comparison poster (11 Dec): its PDF, preview and source |
-| [`comparison.png`](comparison.png) | A and B side by side |
-| [`build.py`](build.py) | Makes the live-stream QR code, renders both posters' PDFs in headless Chrome, checks them, and makes `comparison.png` |
+| [`poster-c.pdf`](poster-c.pdf), [`poster-c.png`](poster-c.png), [`poster-c.html`](poster-c.html) | Poster C, the second comparison poster (11 Dec): B with "$3k" and the long cycle test |
+| [`figures/round-trip-current.svg`](figures/round-trip-current.svg) | Poster C's chart: the motor current through a round trip of the long cycle test, from PR #83 (`b9afa01`) |
+| [`comparison.png`](comparison.png), [`comparison-b-c.png`](comparison-b-c.png) | A, B and C side by side; B and C side by side |
+| [`build.py`](build.py) | Makes the live-stream QR code, renders the three posters' PDFs in headless Chrome, checks them, and makes the comparison sheets |
 | [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history, and draws the tape pick as a motion trail from the project page's clip |
 | [`sidebar_options.py`](sidebar_options.py), [`sidebar-options.png`](sidebar-options.png) | Four ideas for the bottom of the plum column, rendered in the poster at their real size (option 1 is on it) |
 | [`delight_options.py`](delight_options.py), [`delight-options.png`](delight-options.png) | Poster B's surprise and delight (the neon sign) and four alternatives, rendered in poster B at their real size |
@@ -122,7 +140,7 @@ pip install -r ../requirements.txt && playwright install chromium
 python make_images.py      # the photos in images/, both ghost pictures and the motion trail (needs git, and imageio-ffmpeg)
 python sidebar_options.py  # sidebar-options.png: other ideas for the bottom of the plum column
 python delight_options.py  # delight-options.png: poster B's neon sign and four other delights
-python build.py            # figures/qr-livestream.svg, poster(-b).pdf, poster(-b).png, comparison.png, checks
+python build.py            # figures/qr-livestream.svg, poster(-b,-c).pdf and .png, comparison(-b-c).png, checks
 ```
 
 The two simulation stills (`images/sim-unload.jpg`, `images/sim-assemble.jpg`) are clean renders, with no labels or overlays, from the twin (PR #77) and the prototyping cell (PR #95). The scripts in `sim/` re-render them from those branches (each script's docstring has the `git archive` step), and `SOURCES.md` gives the commits and crops.
@@ -166,15 +184,16 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [x] Bottom right: only the loop, at Clay's request (11 Dec). The 3 Dec and earlier 10 Dec auger
       runs and the 99 % chart are out; the heading's bold line is now the 30 moves, and the way
       still to go is the grey line. `SOURCES.md` keeps what was taken out
-- [ ] Bottom right: update the loop if a longer run beats 30 moves. The streak (`.streak`) is one
-      `sq` square per move, two to a `pair` (a round trip), five pairs to a `row`, `ok` or `fail`;
-      a new row fits only by making the squares or the photos smaller. Change the heading's 30 and
-      20 minutes, the "15 round trips" beside the streak, and the trip photos (`make_images.py`)
-      to match
+- [ ] Bottom right of A and B: a longer run has now beaten the loop's 30 moves. The long cycle
+      test made 292 (PR #83, session 3), and poster C shows it in a new panel in place of the streak.
+      To keep the streak on A or B instead: it (`.streak`) is one `sq` square per move, two to a
+      `pair` (a round trip), five pairs to a `row`, `ok` or `fail`; a new row fits only by making
+      the squares or the photos smaller. Change the heading's 30 and 20 minutes, the "15 round
+      trips" beside the streak, and the trip photos (`make_images.py`) to match
 - [x] Credits: "Credit: HIYER, BYU Mech Eng" and "Robot on loan: Dr. Taylor Sparks, UofU", Sterling's wording (11 Dec); the brackets are gone
-- [ ] Pick poster A or B (`comparison.png`), or a mix. B has the overnight prints in the plum column,
+- [ ] Pick poster A, B or C (`comparison.png`), or a mix. B has the overnight prints in the plum column,
       A the overnight auger swaps; `sidebar-options.png` has two more ideas
-- [ ] The surprise and delight: B ends the plum column on a neon OPEN 24 HRS sign (Sterling, 11 Dec);
+- [ ] The surprise and delight: B and C end the plum column on a neon OPEN 24 HRS sign (Sterling, 11 Dec);
       `delight-options.png` has four alternatives. A has none yet; the sign would fit under its
       auger-swaps schematic too
 - [ ] Whether a funding line is needed
@@ -184,7 +203,7 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [x] Top left: our own workflows (prototyping and assembly, auger swaps, other lab tasks) in place of
       the price-tagged mosaic, with the ghost picture of the print taken off the printer and two
       simulation stills (Sterling, 11 Dec)
-- [ ] The billboard: A still opens with "$3k robot arm"; B says "A robot arm could…" (Chris, 11 Dec)
+- [ ] The billboard: A and C open with "$3k robot arm" (C at Chris's request, 11 Dec); B says "A robot arm could…" (Chris, 11 Dec)
 - [x] HIYER's "roughly 21 pt or larger" on this page: every line is 21.1 pt or more, and the build
       checks it (11 Dec, Chris's request)
 - [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is
