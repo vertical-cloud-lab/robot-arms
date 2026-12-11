@@ -16,7 +16,11 @@ one picture:
 - the print taken off the printer as a ghost picture: the carry solid, with the grip on the plate
   before it and the drop into the box after it as ghosts. The arm spends half that clip at the
   printer, so there is no clean background to subtract; a ghost goes only where its frame differs
-  from the solid one and is the darker of the two (the arm is black, the cell behind it light).
+  from the solid one and is the darker of the two (the arm is black, the cell behind it light);
+- the same three moments for poster-b.html, easier to read (Chris's request on PR #102, 11 Dec
+  2026): each moment's arm is cut out against a clean plate of the cell without it (the printer from
+  the frames where the arm is over the box, the box from those where it is at the printer), over that
+  plate lightened, and cropped closer so the arm is bigger.
 """
 from __future__ import annotations
 
@@ -68,6 +72,15 @@ GHOSTS = {
     "ghost-print-removal.jpg": ("b8fde2d", "docs/static/videos/print_removal.mp4", 14.7, (10.5, 16.5),
                                 ((14, 14, 548, 58), (880, 382, 1280, 720)), (190, 0, 1150, 420), 960),
 }
+# the clearer ghost picture of poster-b.html: output name -> (commit, path, the solid moment and the
+# ghosts' in s, the clean plate (the printer's frames from, to in s; the box's from, to; the x where one
+# hands over to the other), crop box, output width). The same clip and moments as GHOSTS's.
+STROBES = {
+    "ghost-print-removal-b.jpg": ("b8fde2d", "docs/static/videos/print_removal.mp4", 14.7, (10.5, 16.5),
+                                  ((15.0, 16.4), (4.0, 10.0), 600), (280, 0, 1100, 460), 820),
+}
+# the clip's caption and leader-arm inset, burned into every frame of print_removal.mp4
+CAPTION, INSET = (14, 14, 548, 58), (880, 382, 1280, 720)
 # motion trails: output name -> (commit, path, times in the video in s, crop box, output width)
 TRAILS = {
     # Josh's tape pick, test 2 run 4, 16 Oct 2026 (#19, #20), from the project page's clip (3x speed): the
@@ -78,14 +91,15 @@ TRAILS = {
 }
 
 
-def video_frames(path, fps=None, at=None):
-    """Frames of a video as RGB arrays: every 1/fps s, or one at time `at`."""
+def video_frames(path, fps=None, at=None, span=None):
+    """Frames of a video as RGB arrays: every 1/fps s (of the clip, or of span = (from, to) in s), or
+    one at time `at`."""
     import imageio_ffmpeg
     import numpy as np
 
     out = ["-vf", f"fps={fps}"] if fps else ["-frames:v", "1"]
-    gen = imageio_ffmpeg.read_frames(str(path), input_params=["-ss", f"{at}"] if at is not None else [],
-                                     output_params=out)
+    inp = ["-ss", f"{at}"] if at is not None else ["-ss", f"{span[0]}", "-t", f"{span[1] - span[0]}"] if span else []
+    gen = imageio_ffmpeg.read_frames(str(path), input_params=inp, output_params=out)
     w, h = next(gen)["size"]
     return [np.frombuffer(f, np.uint8).reshape(h, w, 3) for f in gen]
 
@@ -140,6 +154,47 @@ def ghost_picture(solid, ghosts, burned=(), opacity=0.75):
     return cv2.inpaint(out, hole, 9, cv2.INPAINT_TELEA) if burned else out
 
 
+def strobe_picture(v, solid, ghosts, plates, fade=0.3, opacity=0.75, thr=40):
+    """The arm at each moment cut out against a clean plate of the cell, over that plate lightened by
+    `fade`: the ghosts at `opacity`, the solid moment last and whole. The plate is the median of the
+    frames where the arm is away from each side, joined at x = plates[2]; the caption and the inset
+    are filled in (the inset's top from the box front just above it)."""
+    import cv2
+    import numpy as np
+
+    (l0, l1), (r0, r1), seam = plates
+    left = np.median(np.stack(video_frames(v, fps=10, span=(l0, l1))), axis=0)
+    right = np.median(np.stack(video_frames(v, fps=5, span=(r0, r1))), axis=0)
+    w = np.clip((np.arange(left.shape[1], dtype=np.float32) - seam) / 80, 0, 1)[None, :, None]
+    plate = left * (1 - w) + right * w
+    x0, y0, x1, y1 = INSET
+    rows, feather = 80, 12                           # the box front just above the inset, carried down
+    fill = plate.copy()
+    fill[y0 - feather:y0 + rows, x0 - feather:x1] = np.median(plate[y0 - 40:y0 - 14, x0 - feather:x1], axis=0)[None]
+    hole = np.zeros(plate.shape[:2], np.uint8)
+    hole[CAPTION[1]:CAPTION[3], CAPTION[0]:CAPTION[2]] = 255
+    hole[y0 + rows:y1, x0:x1] = 255
+    ys = np.clip((np.arange(plate.shape[0], dtype=np.float32) - (y0 - feather)) / (feather - 2), 0, 1)[:, None]
+    xs = np.clip((np.arange(plate.shape[1], dtype=np.float32) - (x0 - feather)) / (feather - 2), 0, 1)[None, :]
+    wgt = (ys * xs)[..., None]
+    clean = plate * (1 - wgt) + fill * wgt
+    clean = cv2.inpaint(np.clip(clean, 0, 255).astype(np.uint8), hole, 9, cv2.INPAINT_TELEA).astype(np.float32)
+    ref = cv2.GaussianBlur(plate.astype(np.float32), (0, 0), 1.5)
+    out = clean * (1 - fade) + 255 * fade
+    for t, a in [(g, opacity) for g in ghosts] + [(solid, 1.0)]:
+        f = video_frames(v, at=t)[0].astype(np.float32)
+        m = (np.linalg.norm(cv2.GaussianBlur(f, (0, 0), 1.5) - ref, axis=2) > thr).astype(np.uint8)
+        m[y0:, x0:] = 0
+        m[CAPTION[1]:CAPTION[3], CAPTION[0]:CAPTION[2]] = 0
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
+        cnt, lab, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+        keep = np.isin(lab, [j for j in range(1, cnt) if stats[j, cv2.CC_STAT_AREA] > 800]).astype(np.float32)
+        k = cv2.GaussianBlur(cv2.dilate(keep, np.ones((3, 3), np.uint8)), (0, 0), 2)[..., None] * a
+        out = out * (1 - k) + f * k
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def from_videos(root):
     import tempfile
 
@@ -158,6 +213,10 @@ def from_videos(root):
             frames = [video_frames(v, at=t)[0] for t in (solid, *ghosts)]
             im = Image.fromarray(ghost_picture(frames[0], frames[1:], burned)).crop(box)
             save(im, name, width, f"{commit}:{path}, solid at {solid} s, ghosts at {', '.join(map(str, ghosts))} s, {box}")
+        for name, (commit, path, solid, ghosts, plates, box, width) in STROBES.items():
+            im = Image.fromarray(strobe_picture(video(commit, path), solid, ghosts, plates)).crop(box)
+            save(im, name, width, f"{commit}:{path}, solid at {solid} s, ghosts at {', '.join(map(str, ghosts))} s, "
+                 f"on a clean plate, {box}")
         for name, (commit, path, times, box, width) in TRAILS.items():
             v = video(commit, path)
             bg = np.median(np.stack(video_frames(v, fps=3)), axis=0).astype(np.uint8)

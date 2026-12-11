@@ -35,12 +35,35 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 
 ![preview](poster.png)
 
+### Two posters: A and B
+
+On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are two (PR #102).
+**A** is `poster.html`, as it was. **B** is `poster-b.html`, which differs in five places:
+
+- the billboard says "A robot arm could…", without "$3k";
+- the plum column's schematic is the overnight prints (option 2 of `sidebar-options.png`), not the
+  auger swaps;
+- the top left drops the simulated unload. The print taken off the printer is bigger and easier to
+  read: each moment's arm is cut out against a clean picture of the cell, the cell is lightened, and a
+  dashed line follows the print from the plate to the box (`images/ghost-print-removal-b.jpg`). A
+  "Next:" line leads to the simulated assembly;
+- the top right drops the wrist and back cameras' feeds. The cell and its twin are stacked and bigger,
+  beside a bigger live-stream QR code;
+- the bottom right's last line says what the auger is, since the plum column no longer does.
+
+`python build.py` builds and checks both, and sets their previews side by side in
+[`comparison.png`](comparison.png). `SOURCES.md` has a section for what is new in B.
+
+![A and B side by side](comparison.png)
+
 | File | What it is |
 |---|---|
-| [`poster.pdf`](poster.pdf) | The poster, 26.7 × 20 in, for the printer |
+| [`poster.pdf`](poster.pdf) | Poster A, 26.7 × 20 in, for the printer |
 | [`poster.png`](poster.png) | Preview, 2400 px wide |
 | [`poster.html`](poster.html) | The source: all text, layout and colours, sizes in inches and points |
-| [`build.py`](build.py) | Makes the live-stream QR code, renders the PDF in headless Chrome, checks it |
+| [`poster-b.pdf`](poster-b.pdf), [`poster-b.png`](poster-b.png), [`poster-b.html`](poster-b.html) | Poster B, the comparison poster (11 Dec): its PDF, preview and source |
+| [`comparison.png`](comparison.png) | A and B side by side |
+| [`build.py`](build.py) | Makes the live-stream QR code, renders both posters' PDFs in headless Chrome, checks them, and makes `comparison.png` |
 | [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history, and draws the tape pick as a motion trail from the project page's clip |
 | [`sidebar_options.py`](sidebar_options.py), [`sidebar-options.png`](sidebar-options.png) | Four ideas for the bottom of the plum column, rendered in the poster at their real size (option 1 is on it) |
 | [`twin/render_front.py`](twin/render_front.py) | Renders the digital twin from the front camera's fitted pose (`images/cell-twin.jpg`) |
@@ -62,9 +85,9 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 
 ```bash
 pip install -r ../requirements.txt && playwright install chromium
-python make_images.py      # the photos in images/, the ghost picture and the motion trail (needs git, and imageio-ffmpeg)
+python make_images.py      # the photos in images/, both ghost pictures and the motion trail (needs git, and imageio-ffmpeg)
 python sidebar_options.py  # sidebar-options.png: other ideas for the bottom of the plum column
-python build.py            # figures/qr-livestream.svg, poster.pdf, poster.png, checks
+python build.py            # figures/qr-livestream.svg, poster(-b).pdf, poster(-b).png, comparison.png, checks
 ```
 
 The two simulation stills (`images/sim-unload.jpg`, `images/sim-assemble.jpg`) are clean renders, with no labels or overlays, from the twin (PR #77) and the prototyping cell (PR #95). The scripts in `sim/` re-render them from those branches (each script's docstring has the `git archive` step), and `SOURCES.md` gives the commits and crops.
@@ -114,7 +137,8 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
       20 minutes, the "15 round trips" beside the streak, and the trip photos (`make_images.py`)
       to match
 - [x] Credits: "Credit: HIYER, BYU Mech Eng" and "Robot on loan: Dr. Taylor Sparks, UofU", Sterling's wording (11 Dec); the brackets are gone
-- [ ] Pick the bottom of the plum column: the overnight auger swaps, or another idea in `sidebar-options.png`
+- [ ] Pick poster A or B (`comparison.png`), or a mix. B has the overnight prints in the plum column,
+      A the overnight auger swaps; `sidebar-options.png` has two more ideas
 - [ ] Whether a funding line is needed
 - [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
@@ -122,8 +146,7 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [x] Top left: our own workflows (prototyping and assembly, auger swaps, other lab tasks) in place of
       the price-tagged mosaic, with the ghost picture of the print taken off the printer and two
       simulation stills (Sterling, 11 Dec)
-- [ ] The billboard still opens with "$3k robot arm" (Chris's pick). With the price out of the
-      panels, decide whether to keep it
+- [ ] The billboard: A still opens with "$3k robot arm"; B says "A robot arm could…" (Chris, 11 Dec)
 - [x] HIYER's "roughly 21 pt or larger" on this page: every line is 21.1 pt or more, and the build
       checks it (11 Dec, Chris's request)
 - [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is

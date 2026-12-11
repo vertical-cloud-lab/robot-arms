@@ -2,7 +2,11 @@
 """Build the #betterposter version of the robot-arm poster: QR code, PDF, preview and checks.
 
     pip install -r ../requirements.txt
-    python build.py              # figures/qr-livestream.svg, poster.pdf, poster.png, checks
+    python build.py              # figures/qr-livestream.svg, both posters' PDF and preview, comparison.png, checks
+
+There are two posters (PR #102, 11 Dec 2026): poster.html (A) and poster-b.html (B), the comparison
+poster Chris asked for. Each builds to its own PDF and preview (poster.pdf / poster.png,
+poster-b.pdf / poster-b.png), with the same checks, and comparison.png sets the two side by side.
 
 Text, layout and colours live in poster.html; photos are cropped by make_images.py and the
 digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
@@ -23,8 +27,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # served over HTTP, so ../fonts and ../images resolve
 FIGURES = HERE / "figures"
-PDF = HERE / "poster.pdf"
-PREVIEW = HERE / "poster.png"
+POSTERS = {"poster.html": "A: poster.html", "poster-b.html": "B: poster-b.html, with Chris’s edits"}   # source -> its title in comparison.png
+COMPARISON = HERE / "comparison.png"
 PAGE_W_IN, PAGE_H_IN = 26.7, 20        # HIYER's slide; their board is this at 150 %, 40 x 30 in
 SCALE = 5 / 9                           # poster.html's layout (48.06 x 36 in) -> the page
 BOARD = 1.5                             # the page -> HIYER's 40 x 30 in board
@@ -152,7 +156,7 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def render():
+def render(html, pdf):
     from playwright.sync_api import sync_playwright
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Quiet, directory=str(ROOT)))
@@ -166,10 +170,10 @@ def render():
             page.on("requestfailed", lambda r: errors.append(f"failed to load {r.url}"))
             page.on("response", lambda r: r.status >= 400 and errors.append(f"HTTP {r.status} for {r.url}"))
             page.emulate_media(media="print")
-            page.goto(f"http://127.0.0.1:{server.server_port}/{HERE.name}/poster.html", wait_until="networkidle")
+            page.goto(f"http://127.0.0.1:{server.server_port}/{HERE.name}/{html}", wait_until="networkidle")
             page.evaluate("document.fonts.ready.then(() => true)")
             report = page.evaluate(CHECK, [PAGE_W_IN, PAGE_H_IN, MIN_PT, SCALE])
-            page.pdf(path=str(PDF), width=f"{PAGE_W_IN}in", height=f"{PAGE_H_IN}in", print_background=True,
+            page.pdf(path=str(pdf), width=f"{PAGE_W_IN}in", height=f"{PAGE_H_IN}in", print_background=True,
                      prefer_css_page_size=True, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
             browser.close()
     finally:
@@ -178,7 +182,7 @@ def render():
     return report
 
 
-def finish_pdf(report):
+def finish_pdf(report, PDF, PREVIEW):
     """Drop Chrome's timestamps (so an unchanged poster rebuilds byte for byte), write the
     preview, and scan every QR code back out of the PDF."""
     import cv2
@@ -218,14 +222,42 @@ def finish_pdf(report):
     return problems
 
 
+def comparison(previews):
+    """The posters' previews side by side, each under its name, for choosing between them."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    ims = [Image.open(p).convert("RGB") for _, p in previews]
+    w, h = 1600, round(ims[0].height * 1600 / ims[0].width)
+    pad, head = 40, 90
+    sheet = Image.new("RGB", (len(ims) * (w + pad) + pad, h + head + pad), "white")
+    d = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype(str(ROOT / "fonts" / "PosterSans-Bold.woff2"), 48)
+    except OSError:
+        font = ImageFont.load_default()
+    for k, ((title, _), im) in enumerate(zip(previews, ims)):
+        x = pad + k * (w + pad)
+        d.text((x, 22), title, fill="black", font=font)
+        sheet.paste(im.resize((w, h), Image.LANCZOS), (x, head))
+        d.rectangle((x - 1, head - 1, x + w, head + h), outline="#999999", width=2)
+    sheet.save(COMPARISON, optimize=True)
+    print(f"{COMPARISON.name} written")
+
+
 def main():
     qr_codes()
-    report = render()
-    problems = report["problems"] + finish_pdf(report)
-    s = report["smallest"]
-    print(f"{PDF.name} ({PAGE_W_IN} x {PAGE_H_IN} in) and {PREVIEW.name} written; smallest live text "
-          f"{s * SCALE:.1f} pt on the page (HIYER's floor: {MIN_PAGE_PT} pt) = {s:.1f} pt in the layout "
-          f"= {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
+    problems, previews = [], []
+    for html, name in POSTERS.items():
+        pdf, preview = HERE / Path(html).with_suffix(".pdf").name, HERE / Path(html).with_suffix(".png").name
+        report = render(html, pdf)
+        found = report["problems"] + finish_pdf(report, pdf, preview)
+        problems += [f"{html}: {p}" for p in found]
+        s = report["smallest"]
+        print(f"{pdf.name} ({PAGE_W_IN} x {PAGE_H_IN} in) and {preview.name} written; smallest live text "
+              f"{s * SCALE:.1f} pt on the page (HIYER's floor: {MIN_PAGE_PT} pt) = {s:.1f} pt in the layout "
+              f"= {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
+        previews.append((name, preview))
+    comparison(previews)
     if problems:
         print("PROBLEMS:\n  " + "\n  ".join(problems))
         sys.exit(1)
