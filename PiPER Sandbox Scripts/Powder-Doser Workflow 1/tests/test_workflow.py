@@ -142,9 +142,9 @@ def test_every_spot_has_a_safe_plan():
 
 def test_release_shift_moves_the_auger_toward_tag_49():
     """RELEASE_SHIFT_MM moves where the auger is let go along the box toward tag 49 (the box's
-    +x) and leaves the grasp alone. Landing like the real one (sim.LANDS_TOWARD_GEAR_MM toward
-    its black end), the auger then lies inside the box; without the shift its black end lands
-    on tag 37's end block, as in run 6."""
+    +x) and leaves the grasp alone. Held like the real one (sim.SEATED_TOWARD_GEAR_MM nearer
+    its white end than GRASP_OFFSET_MM) and landing where it's let go, the auger then lies
+    inside the box; without the shift its black end lands on tag 37's end block, as in run 6."""
     import layout
     shift = S.RELEASE_SHIFT_MM
     try:
@@ -157,7 +157,7 @@ def test_release_shift_moves_the_auger_toward_tag_49():
     def ends(plan, box):
         """Where the auger's two ends land, mm along the box from its middle."""
         d = plan.auger_axis(plan.lower_slow[-1])  # toward the gear (black) end
-        mid = K.add(plan.release, d, -S.GRASP_OFFSET_MM + sim.LANDS_TOWARD_GEAR_MM)
+        mid = K.add(plan.release, d, -S.GRASP_OFFSET_MM + sim.SEATED_TOWARD_GEAR_MM)
         return [K.dot([K.add(mid, d, e * S.AUGER_LENGTH_MM / 2)[i] - box.to_arm((0, 0, 0))[i]
                        for i in range(3)], box.axis()) for e in (1, -1)]
 
@@ -360,6 +360,72 @@ def test_cycle_test_alternates_and_finishes_at_the_end_of_a_leg():
         assert all(r["released_utc"] and not r["stopped"] for r in rows), rows
         assert "to READY" not in p.stdout.split("FINISHING")[0].split("LEG 1")[1]
         assert "firmware limits back to J2 >= 0" in p.stdout
+
+
+def test_cycle_test_picks_up_where_it_let_go_so_the_auger_doesnt_creep():
+    """The first cycle test (2026-12-10): the fingers went down for the auger in the box 7 mm
+    toward tag 37 of where they had let go of it, so every cycle the grip moved 7 mm along the
+    auger, and it crept ~8 mm a cycle toward the camera's clip until its gear came down on it on
+    the 4th push. Now they go down where they let go, along the box, at every spot. And in the
+    simulator, which leaves the auger wherever along the clips it was pushed in, two round trips
+    close on the tube every time, at the same reading."""
+    import auger_test as T
+    import layout
+    holder, plans = layout.plan_all()
+    ready = K.UD.level([0.0, S.READY_LIFT_DEG, -S.READY_LIFT_DEG, S.J4_DEG, 24.0, S.PARK_J6_DEG])
+    for spot, (plan, box) in plans.items():
+        if isinstance(plan, str):
+            continue
+        back = T.Plan(holder, box, ready, back=True)
+        moved = [a - b for a, b in zip(back.box_grasp, back.release)]
+        assert abs(K.dot(moved, box.axis())) < 0.5, (spot, moved)
+    d = tempfile.mkdtemp()
+    p = subprocess.run([sys.executable, os.path.join(WF, "cycle_test.py"), "--dry-run", "--go",
+                        "--yes", "--results", d, "--legs", "4"],
+                       capture_output=True, text=True, timeout=1800)
+    assert p.returncode == 0, p.stdout[-2000:] + p.stderr[-2000:]
+    (session_dir,) = os.listdir(d)
+    with open(os.path.join(d, session_dir, "cycles.csv"), newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert [r["direction"] for r in rows] == ["out", "in"] * 2, rows
+    assert all(not r["stopped"] for r in rows), rows
+    closed = [float(r["grip_closed_mm"]) for r in rows]
+    assert max(closed) - min(closed) < 0.5, closed
+
+
+def test_cycle_test_stops_on_a_wide_grip_or_a_hard_push():
+    """cycle_test.py stops (backs up and parks) when the fingers close much wider than they did
+    on the tube in leg 1, and when a push into the clips needs much more current than the first
+    push did: the two signs, in the first cycle test, that the auger's gear was on a clip."""
+    import cycle_test as CT
+
+    class FakeArm:
+        def __init__(self, widths):
+            self.widths, self.moves = list(widths), []
+
+        def gripper_to(self, mm):
+            return self.widths.pop(0)
+
+    arm = FakeArm([37.5, 37.9, 57.3])
+    CT.close_on_tube(arm, {})
+    CT.close_on_tube(arm, {})
+    try:
+        CT.close_on_tube(arm, {})
+        raise AssertionError("57.3 mm after 37.5 on the tube should stop")
+    except CT.Stopped as e:
+        assert e.kind == "grip" and "57.3" in e.why
+    arm.moves = [{"peak": [0.3, 2.4, 1.4, 0.7, 1.0, 0.8]}]  # leg 2's push
+    CT.check_push(arm)
+    for peak in ([0.2, 2.6, 1.4, 0.7, 0.9, 0.7], [0.2, 2.4, 1.4, 0.6, 0.9, 0.7]):  # legs 4, 6
+        arm.moves = [{"peak": peak}]
+        CT.check_push(arm)
+    arm.moves = [{"peak": [0.6, 4.6, 2.2, 1.9, 4.4, 0.4]}]  # leg 8's, onto the clip
+    try:
+        CT.check_push(arm)
+        raise AssertionError("leg 8's push should stop")
+    except CT.Stopped as e:
+        assert e.kind == "push" and "J2 4.6" in e.why and "J5 4.4" in e.why
+
 
 if __name__ == "__main__":
     failed = 0

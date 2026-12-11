@@ -31,7 +31,9 @@ when any of these happens:
   - --max-hours have passed, or --legs legs are done.
 The arm's own checks still stop it at once (arm.py): a spike where nothing should touch the arm,
 or a stall. Then it opens, goes straight up, back to READY and parks, as auger_test.py does. It
-also stops if the fingers close on something much wider than the tube, and doesn't pull. An arm
+also stops that way if the fingers close more than GRIP_TOLERANCE_MM wider than they did on the
+tube in leg 1 (and doesn't lift), or a push into the clips needs more than PUSH_EXTRA_A over the
+first push on any joint (the auger's gear on a clip). An arm
 fault (the E-stop, the arm's collision protection) leaves it holding for a person
 (auger_test.recover: /tmp/auger_test.recover backs it up and parks it).
 """
@@ -82,13 +84,39 @@ def go(arm, path, label, mm_s=S.MOVE_MM_S, contact=False):
 
 
 def close_on_tube(arm, leg):
-    """Close on the tube. Fingers that stop much wider than it closed on something else (the
-    clamp, the box): stop rather than pull."""
+    """Close on the tube. Fingers that stop much wider than they did on the tube at the start
+    of the session closed on something else, or on an auger that isn't lying where it should
+    (leg 9 of the first cycle test: 57.3 mm, against 37.4-37.9 on the tube): stop rather than
+    pull. (TUBE_READING, the reading the settings expect, is 70.6; the sleeves hold the tube in
+    a recess and read ~37.5, so that check alone let leg 9 through.)"""
     leg["grip_closed_mm"] = w = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
+    first = getattr(arm, "tube_mm", None)
     if w > T.TUBE_READING + S.GRIP_TOLERANCE_MM:
         raise Stopped("grip", f"the fingers stopped at {w:.1f} mm, much wider than the tube "
                               f"({T.TUBE_READING:.1f}): not pulling")
+    if first is not None and w > first + S.GRIP_TOLERANCE_MM:
+        raise Stopped("grip", f"the fingers stopped at {w:.1f} mm, {w - first:.1f} mm wider than "
+                              f"on the tube in leg 1 ({first:.1f}): not lifting")
+    if first is None:
+        arm.tube_mm = w
     return w
+
+
+def check_push(arm):
+    """The push into the clips: a joint that needed more than settings.PUSH_EXTRA_A over the
+    session's first push means the auger came down on something, most likely its gear on a clip
+    (leg 8 of the first cycle test: J2 4.6 A and J5 4.4 A, against 2.4 and 1.0 on the first
+    push). Stop: back up and park, rather than leave it crooked and try to pull it out again."""
+    peak = arm.moves[-1]["peak"]
+    first = getattr(arm, "push_peak", None)
+    if first is None:
+        arm.push_peak = peak
+        return
+    over = [(j + 1, a, b) for j, (a, b) in enumerate(zip(peak, first)) if a - b > S.PUSH_EXTRA_A[j]]
+    if over:
+        raise Stopped("push", "the push into the clips needed " + ", ".join(
+            f"J{j} {a:.1f} A (first push {b:.1f})" for j, a, b in over)
+            + ": the auger is probably on a clip")
 
 
 def leg_out(arm, plan, first, leg):
@@ -129,6 +157,7 @@ def leg_in(arm, plan, first_path, leg):
     go(arm, plan.lower_clips, "lower over the clips")
     leg["grip_before_release_mm"] = arm.gripper_mm()
     go(arm, plan.push_in, "push into the clips", S.PULL_MM_S, contact=True)
+    check_push(arm)
     arm.gripper_to(OPEN_GRASP)
     leg["released_utc"] = utc()
     go(arm, plan.rise_clips, "rise from the clips")

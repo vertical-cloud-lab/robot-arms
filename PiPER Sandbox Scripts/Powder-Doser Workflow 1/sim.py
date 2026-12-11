@@ -22,11 +22,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "Arm Control"))
 from fake_piper import FakePiper  # noqa: E402
 
 TUBE_READING = S.GRIPPER_CLOSED_READING_MM + S.AUGER_TUBE_DIAMETER_MM
-# The real auger lands about this far toward its gear (black) end of where the plan lets it go.
-# Let go over the box's middle in run 6 (2026-12-10), its black end landed on the box's end
-# block (Chris), and settings.RELEASE_SHIFT_MM makes up for it. The simulated auger lands the
-# same way, so --dry-run and the tests behave like the real arm.
-LANDS_TOWARD_GEAR_MM = 10.0
+# Where the real auger sits in the clips: about this far toward its gear (black) end of where
+# settings.py puts it, so the fingers hold it this much nearer its white end than GRASP_OFFSET_MM.
+# Let go over the box's middle in run 6 (2026-12-10), its black end landed on tag 37's end block
+# (Chris), and settings.RELEASE_SHIFT_MM makes up for it. It lands where it's let go: the first
+# cycle test (session-20261210/cycles/drift/) measured that to about 2 mm. (Until then the
+# simulator moved it 10 mm toward its gear as it landed, LANDS_TOWARD_GEAR_MM.)
+SEATED_TOWARD_GEAR_MM = 10.0
+# How far along the clips the auger can sit and still go into them: its gear (10 mm thick) sits
+# between the two clips with about this much room each way (the cycle test's 4th push, ~30 mm off,
+# came down on the clip nearer the camera; its 3rd, ~23 mm off, went in).
+CLIP_ROOM_MM = 25.0
 
 
 class SimCell:
@@ -42,13 +48,15 @@ class SimCell:
         self.holder = V.Found(h[0], h[1], holder_z, h[2], [], 0.0)
         b = box if box is not None else S.SPOTS.get(spot)
         self.box = None if b is False or b is None else V.Found(b[0], b[1], box_z, b[2], [], 0.0)
-        self.auger = auger          # "holder", "held", "box", "dropped" or "missing"
+        self.auger = auger          # "holder", "held", "box", "dropped", "jammed" or "missing"
         self.auger_pose = None      # (middle, axis toward the gear end) once out of the holder
-        if auger == "box":          # lying in the box as settings.AUGER_IN_BOX_MM says
-            self.auger_pose = (self.box.to_arm((S.AUGER_IN_BOX_MM, 0.0, S.BOX_LEDGE_MM
+        if auger == "box":          # lying where the arm would have let it go
+            self.auger_pose = (self.box.to_arm((S.RELEASE_SHIFT_MM - SEATED_TOWARD_GEAR_MM, 0.0,
+                                                S.BOX_LEDGE_MM
                                                 + S.AUGER_TUBE_DIAMETER_MM / 2)),
                                [-v for v in self.box.axis()])
         self.held = None            # (axis, middle) in the flange frame while held
+        self.seat = SEATED_TOWARD_GEAR_MM  # in the clips: its middle along them, toward the gear
         self.stuck = stuck
         self.camera = V.Camera.nominal(scale)
         self.cal_tag = cal_tag      # show calibrate.py's card on the gripper
@@ -73,6 +81,7 @@ class SimCell:
         """What the operator does between runs: the auger back in its holder, the box empty."""
         if self.auger != "missing":
             self.auger, self.auger_pose, self.held = "holder", None, None
+            self.seat = SEATED_TOWARD_GEAR_MM
 
     # ---------------------------------------------------------------- the camera
     def tags(self):
@@ -114,7 +123,7 @@ class SimCell:
     def auger_now(self):
         """(middle, unit axis toward the gear end) of the auger, arm frame."""
         if self.auger == "holder":
-            return self.holder.to_arm((0, 0, 0)), self.holder.axis()
+            return self.holder.to_arm((self.seat, 0, 0)), self.holder.axis()
         if self.auger == "held":
             R, p = K.tool(self.piper_joints())
             axis, mid = self.held
@@ -159,12 +168,17 @@ class SimCell:
         if self.from_holder and K.tcp(self.piper_joints())[2] < self.grab_z + 5:
             self.auger = "holder"
             return
-        # Pushed back down into the clips (the return): in them if it's lined up with them
-        if math.dist(mid, self.holder.to_arm((0, 0, 0))) < 8.0 \
+        # Pushed back down into the clips (the return): in them if it's lined up with them and
+        # its gear is between them. It stays where along them it was pushed in: nothing centres it.
+        rel = [a - b for a, b in zip(mid, self.holder.to_arm((0, 0, 0)))]
+        along = K.dot(rel, self.holder.axis())
+        if math.dist(rel, [along * a for a in self.holder.axis()]) < 8.0 \
                 and K.dot(axis, self.holder.axis()) > 0.99:
-            self.auger, self.auger_pose = "holder", None
+            if abs(along - SEATED_TOWARD_GEAR_MM) <= CLIP_ROOM_MM:
+                self.auger, self.auger_pose, self.seat = "holder", None, along
+            else:  # its gear came down on a clip: it's left crooked on top of them, out of reach
+                self.auger, self.auger_pose = "jammed", (mid, axis)
             return
-        mid = [m + LANDS_TOWARD_GEAR_MM * a for m, a in zip(mid, axis)]
         ok = False
         if self.box is not None:
             c, s = math.cos(math.radians(self.box.yaw)), math.sin(math.radians(self.box.yaw))

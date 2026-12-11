@@ -205,16 +205,28 @@ RELEASE_SHIFT_MM = 10.0          # the auger's middle is let go this far from th
                                  # lies toward tag 37. Let go over the box's middle in run 6
                                  # (2026-12-10), the auger landed with its black end on tag 37's
                                  # end block instead of in the box; Chris: 1 cm toward tag 49
-# Back to the clips (--back-to-clips, --from-box): where the auger lies in the box after it's
-# dropped there, as how far its middle is from the box's middle along the box toward tag 49.
-# Run 7's after still (2026-12-10) puts it at about +3: let go at +10, it lands ~10 mm back
-# toward tag 37. It's picked up by the white part GRASP_OFFSET_MM from its middle, with the TCP
+# Back to the clips (--back-to-clips, --from-box, cycle_test.py): where the fingers go down for
+# the auger lying in the box, as how far its middle is from the box's middle along the box
+# toward tag 49. It's picked up by the white part GRASP_OFFSET_MM from its middle, with the TCP
 # where the tube's axis would be lying level on the ledges: tag 49's end of the box is cut down,
 # so the white end lies lower, and the closing fingers lift it level into their recess.
-AUGER_IN_BOX_MM = 3.0
+# = RELEASE_SHIFT_MM: straight back down where the fingers let it go. The first cycle test
+# (2026-12-10, session-20261210/cycles/drift/) showed the auger lands where it's let go, to
+# about 2 mm. Until then this was +3 (from run 7's after still), so every pick in the box went
+# down 7 mm toward tag 37 of where the auger was, the grip moved 7 mm toward its black end,
+# and the auger crept ~8 mm a cycle toward tag 49 in the box and toward the camera's clip in
+# the clamp, until its gear came down on that clip on the 4th push. Anything but "where it was
+# let go" adds up the same way every cycle. For --from-box, lay the auger where the arm would
+# have: let go at RELEASE_SHIFT_MM, it lay with both ends clear of the end blocks.
+AUGER_IN_BOX_MM = RELEASE_SHIFT_MM
 BOX_PAUSE_S = 1.0                # after dropping it in the box, wait this long before picking it up
 CLIPS_PAUSE_S = 1.0              # cycle_test.py: after pushing it into the clips and rising, wait this
                                  # long before going back down for it
+# cycle_test.py stops (backs up and parks) when a push into the clips needs more than this much
+# current (A, J1..J6) over the session's first push on any joint: the auger's gear on a clip.
+# First cycle test (2026-12-10): pushes 1-3 were within 0.2 A of each other; the 4th, onto the
+# clip, was +2.2 A on J2 and +3.4 A on J5.
+PUSH_EXTRA_A = (1.5, 1.5, 1.5, 1.5, 1.5, 1.5)
 MOVE_MM_S = 50.0                 # straight-line moves
 APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to the release
 PULL_MM_S = 8.0                  # pulling out of the clips, and pushing back into them

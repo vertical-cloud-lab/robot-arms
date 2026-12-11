@@ -67,7 +67,9 @@ the clips. `--back-to-clips` makes each run a round trip: clips → box, `BOX_PA
 back. The push is the pull backwards: fast with the spike check to 38 mm above the clips, then
 8 mm/s with no spike check to where the pick closes on the tube. Before anything moves, the
 clamp's own tags (`HOLDER_CLIP_TAGS`, 40 and 41) say which way round it is: they show only when
-the clips are empty. `AUGER_IN_BOX_MM` is where the auger lies in the box. First run on the arm,
+the clips are empty. `AUGER_IN_BOX_MM` is where the fingers go down for the auger in the box:
+where they let go of it (`RELEASE_SHIFT_MM`), since it lands where it's let go. For `--from-box`,
+lay it where a drop leaves it, both ends clear of the end blocks. First run on the arm,
 2026-12-10: **A** ([`session-20261210/back-to-clips/`](session-20261210/back-to-clips/README.md)).
 
 ```bash
@@ -82,9 +84,15 @@ goes straight back down for the next pick, at the usual speeds. There's no READY
 stills and no grades. It looks once at the start to find the clamp, the box and the auger, and
 with `--video` records mpzy's camera for the whole test. It finishes at the end of a leg when
 `/tmp/cycle_test.stop` appears, then goes to READY and parks. A spike, a stall or an arm fault
-stops it at once, as in `auger_test.py`. Each leg is a row in `cycles.csv`, with every reading in
-`traces/`. First run: 9 legs, stopped by a comment
-([`session-20261210/cycles/`](session-20261210/cycles/README.md)).
+stops it at once, as in `auger_test.py`. So do the two signs of a jammed auger: fingers that
+close more than `GRIP_TOLERANCE_MM` wider than on the tube in leg 1, and a push into the clips
+that needs `PUSH_EXTRA_A` more current than the first push. Each leg is a row in `cycles.csv`, with
+every reading in `traces/`. First run: 9 legs, stopped by a comment
+([`session-20261210/cycles/`](session-20261210/cycles/README.md)). In it the auger crept about
+8 mm a cycle toward the camera's clip, because the arm picked it up in the box 7 mm from where
+it let it go, until its gear came down on the clip on the 4th push
+([`drift/`](session-20261210/cycles/drift/README.md)). Since then `AUGER_IN_BOX_MM` is
+`RELEASE_SHIFT_MM`: the fingers go back down where they let go.
 
 ```bash
 ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python cycle_test.py --go --video
