@@ -67,7 +67,7 @@ python sidebar_options.py  # sidebar-options.png: other ideas for the bottom of 
 python build.py            # figures/qr-livestream.svg, poster.pdf, poster.png, checks
 ```
 
-The two simulation stills (`images/sim-unload.jpg`, `images/sim-assemble.jpg`) are renders from the twin (PR #77) and the prototyping cell (PR #95); `SOURCES.md` says how each was made.
+The two simulation stills (`images/sim-unload.jpg`, `images/sim-assemble.jpg`) are clean renders, with no labels or overlays, from the twin (PR #77) and the prototyping cell (PR #95). The scripts in `sim/` re-render them from those branches (each script's docstring has the `git archive` step), and `SOURCES.md` gives the commits and crops.
 
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
 (captions, labels and prompt bubbles included), a line of text runs into other text or a picture,
