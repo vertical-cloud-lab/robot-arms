@@ -1,6 +1,6 @@
 # Short of the long cycle test (session 3, 10 Dec 2026)
 
-**Video:** VIDEO_LINK. It's 58 s and vertical (a Short), public on the BYU Vertical Cloud Lab
+**Video:** [youtube.com/watch?v=mh68Wfz1ZEA](https://www.youtube.com/watch?v=mh68Wfz1ZEA), built from commit `e209e56`. It's 58 s and vertical (a Short), public on the BYU Vertical Cloud Lab
 channel. It isn't in the [6DOF AgileX PiPER](https://www.youtube.com/playlist?list=PLU7JKPBvtT1Y)
 playlist, because this repo's YouTube token can only upload and read. Someone has to add it in
 YouTube Studio, or with `@claude-youtube` in byu-vcl.
