@@ -67,18 +67,12 @@ img { display: block; }
 .hd b { font-weight: 700; }
 .q { color: var(--grey); }
 
-/* ---------- top left: self-driving labs and what their arms cost ---------- */
-.mosaic { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 0.22in; }
-.tile { position: relative; overflow: hidden; border-radius: 0.12in; background: #eee; }
-.tile img { width: 100%; height: 100%; object-fit: cover; }
-.tile .tag { position: absolute; left: 0.14in; top: 0.14in; background: #fff; border-radius: 0.1in;
-             padding: 0.04in 0.16in 0.06in; font-size: 44pt; line-height: 1.1; font-weight: 900; }
-.tile .who { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92);
-             padding: 0.05in 0.14in 0.08in; font-size: 38pt; line-height: 1.12; white-space: nowrap; }
-.tile .who b { font-weight: 700; }
-.tile.ours { outline: 0.12in solid var(--yellow); outline-offset: -0.12in; }
-.tile.ours .tag { background: var(--yellow); }
-.credit { font-size: 38pt; line-height: 1.2; color: #555; white-space: nowrap; }
+/* ---------- top left: our own workflows, the print taken off the printer and the twin ---------- */
+/* numbered moments on the ghost picture: a yellow disc (our arm's colour) and a word */
+.step { position: absolute; display: flex; align-items: center; gap: 0.14in; background: rgba(0,0,0,0.72); color: #fff;
+        border-radius: 0.5in; padding: 0.06in 0.26in 0.08in 0.08in; font-size: 38pt; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.step i { font-style: normal; font-weight: 900; color: #000; background: var(--yellow); border-radius: 50%;
+          width: 0.62in; height: 0.62in; display: flex; align-items: center; justify-content: center; }
 
 /* ---------- top right: the cell, its twin and its cameras ---------- */
 .shot { overflow: hidden; border-radius: 0.1in; }
@@ -158,35 +152,39 @@ img { display: block; }
 <!-- ===================== TOP CARD: TWO PANELS ===================== -->
 <div class="card" style="left:19.15in;top:1.5in;width:27.5in;height:15.0in"></div>
 
-<!-- top left: the problem -->
-<div class="hd" style="left:19.52in;top:1.95in;width:11.2in"><span>Self-driving labs move samples</span><br><b>with arms that cost $25k to $200k,</b><br><span class="q">8 to 60 times what ours cost</span></div>
-<div class="mosaic" style="left:19.52in;top:5.05in;width:11.2in;height:9.85in">
-  <figure class="tile"><img src="images/mosaic-alab.jpg" alt="A-Lab at Berkeley: a UR5e arm at the X-ray diffractometer"><span class="tag">2 × $35k</span><figcaption class="who"><b>A-Lab</b>: two UR5e</figcaption></figure>
-  <figure class="tile"><img src="images/mosaic-liverpool.jpg" alt="Liverpool's KUKA mobile robot chemist reaching into an instrument" style="object-position:50% 40%"><span class="tag">$65–200k</span><figcaption class="who"><b>Liverpool</b>: KUKA</figcaption></figure>
-  <figure class="tile"><img src="images/mosaic-ada.jpg" alt="Ada at UBC: a UR5e arm between a thin-film robot and an XRF microscope"><span class="tag">$35k +</span><figcaption class="who"><b>Ada</b>: UR5e + N9</figcaption></figure>
-  <figure class="tile"><img src="images/mosaic-polybot.jpg" alt="Polybot at Argonne: a UR5e arm beside a Chemspeed synthesis platform" style="object-position:50% 30%"><span class="tag">$35k</span><figcaption class="who"><b>Polybot</b>: UR5e</figcaption></figure>
-  <figure class="tile"><img src="images/mosaic-argonne-rpl.jpg" alt="Argonne's Rapid Prototyping Lab: a PreciseFlex 400 arm on a rail among liquid handlers"><span class="tag">~$25k</span><figcaption class="who"><b>Argonne RPL</b>: PF400</figcaption></figure>
-  <figure class="tile ours"><img src="images/mosaic-piper.jpg" alt="Our AgileX PiPER arm in the BYU cell, beside the auger clamp"><span class="tag">$3k</span><figcaption class="who"><b>Ours</b>: AgileX PiPER</figcaption></figure>
-</div>
-<!-- the mosaic's picture credit, at 21 pt like everything else, so it takes the top card's full width -->
-<p class="credit" style="left:19.52in;top:15.4in;width:26.87in">Photos, cropped: Szymanski 2023 (M. Sargent, Berkeley Lab), Dai 2024, MacLeod 2022, Vescovi 2023. CC BY 4.0.</p>
+<!-- top left: what the arm is for. Not its price (low-cost arms in self-driving labs are already in
+     the literature) but our own workflows (Sterling, PR #102, 11 Dec): prototyping and assembly,
+     auger swaps (the bottom panels) and other lab tasks. -->
+<div class="hd" style="left:19.52in;top:1.95in;width:11.2in"><span>Our own workflows need an arm:</span><br><b>prototyping and assembly,</b><br><span class="q">auger swaps and other lab tasks</span></div>
+<!-- Josh's teleoperated print removal, 14 Nov 2026, three moments of the project page's clip in one
+     frame (make_images.py): the gripper on the plate and the drop into the box are ghosts, the carry
+     is solid. Each number sits under its moment. -->
+<figure class="shot" style="left:19.52in;top:5.05in;width:11.2in;height:4.9in"><img src="images/ghost-print-removal.jpg" alt="Three moments in one frame: a faint arm reaching into the 3-D printer and gripping a flat black print on its plate, the arm solid as it carries the print toward a cardboard box, and a faint arm opening its fingers over the box as the print falls in"><span class="label">Real arm, steered by hand</span>
+  <span class="step" style="left:0.12in;top:3.3in"><i>1</i>grip</span>
+  <span class="step" style="left:5.55in;top:3.55in"><i>2</i>carry</span>
+  <span class="step" style="left:8.3in;top:3.55in"><i>3</i>drop</span>
+</figure>
+<!-- the same jobs done by the arm on its own, so far only in simulation: the twin clearing the
+     printer's plate (PR #77) and the prototyping cell assembling a powder doser's motor plate (PR #95) -->
+<figure class="shot" style="left:19.52in;top:10.3in;width:5.45in;height:5.6in"><img src="images/sim-unload.jpg" alt="Simulation: the digital twin of the PiPER lifting a printed figure off the printer's plate, beside the shelf and the pink box"><span class="label">Simulated: unload</span></figure>
+<figure class="shot" style="left:25.27in;top:10.3in;width:5.45in;height:5.6in"><img src="images/sim-assemble.jpg" alt="Simulation: the PiPER setting a small stepper motor onto a printed plate held in a nest, among bins of parts"><span class="label">Simulated: assemble</span></figure>
 
 <!-- top right: our cell -->
-<div class="hd" style="left:31.31in;top:1.95in;width:15.08in"><span>We built a work cell around a $3k arm</span><br><b>with three cameras and a digital twin</b><br><span class="q">so new moves can be tried in simulation</span></div>
+<div class="hd" style="left:31.31in;top:1.95in;width:15.08in"><span>We built a work cell around the arm</span><br><b>with three cameras and a digital twin</b><br><span class="q">so new moves can be tried in simulation</span></div>
 <figure class="shot" style="left:31.31in;top:5.05in;width:7.35in;height:4.725in"><img src="images/cell-real.jpg" alt="The real work cell seen by the front camera: the PiPER arm parked at the back, a 3D printer at the left, the auger clamp and tray on the table"><span class="label">Real cell, front camera</span></figure>
 <figure class="shot" style="left:39.04in;top:5.05in;width:7.35in;height:4.725in"><img src="images/cell-twin.jpg" alt="The same cell in the MuJoCo digital twin, rendered from the front camera's pose"><span class="label">Simulated twin, same camera</span></figure>
 <!-- camera feeds, joined to their cameras by lines (overlay below) -->
-<figure class="feed" style="left:31.31in;top:10.8in;width:4.79in;height:3.59in"><img src="../images/wrist-camera.jpg" alt="What the wrist camera sees: the part rack in front of the gripper" style="object-view-box: inset(9.14% 15.9% 0% 15.78%)"></figure>
-<p class="cam" style="left:31.31in;top:14.49in;width:4.79in">Wrist cameras</p>
-<figure class="feed" style="left:36.67in;top:10.8in;width:4.79in;height:3.59in"><img src="../images/back-right-camera.jpg" alt="What the back camera sees: the arm and printer from the back right" style="object-view-box: inset(9.33% 0% 0.98% 32.65%)"></figure>
-<p class="cam" style="left:36.67in;top:14.49in;width:4.79in">Back camera</p>
-<div class="live" style="left:41.85in;top:10.8in;width:4.54in">
-  <img class="qr" src="figures/qr-livestream.svg" alt="QR code: the front camera's live stream playlist on YouTube" style="width:2.75in;height:2.75in">
+<figure class="feed" style="left:31.31in;top:11.25in;width:4.79in;height:4.04in"><img src="../images/wrist-camera.jpg" alt="What the wrist camera sees: the part rack in front of the gripper" style="object-view-box: inset(9.14% 15.9% 0% 15.78%)"></figure>
+<p class="cam" style="left:31.31in;top:15.39in;width:4.79in">Wrist cameras</p>
+<figure class="feed" style="left:36.67in;top:11.25in;width:4.79in;height:4.04in"><img src="../images/back-right-camera.jpg" alt="What the back camera sees: the arm and printer from the back right" style="object-view-box: inset(9.33% 0% 0.98% 32.65%)"></figure>
+<p class="cam" style="left:36.67in;top:15.39in;width:4.79in">Back camera</p>
+<div class="live" style="left:41.85in;top:11.25in;width:4.54in">
+  <img class="qr" src="figures/qr-livestream.svg" alt="QR code: the front camera's live stream playlist on YouTube" style="width:3.2in;height:3.2in">
   <p class="cam" style="margin-top:0.12in">Scan to watch the<br>front camera live</p>
 </div>
-<svg class="overlay" style="left:31.31in;top:5.05in;width:15.08in;height:5.75in" viewBox="0 0 15.08 5.75" aria-hidden="true">
-  <!-- wrist cameras: the camera board by the J6 flange --><path d="M3.014 2.097V5.75" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M3.014 2.097V5.75" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="3.014" cy="2.097" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="3.014" cy="2.097" r="0.045" fill="#222"/>
-  <!-- back camera: on the right-hand post --><path d="M6.933 0.474V5.75" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M6.933 0.474V5.75" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="6.933" cy="0.474" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="6.933" cy="0.474" r="0.045" fill="#222"/>
+<svg class="overlay" style="left:31.31in;top:5.05in;width:15.08in;height:6.2in" viewBox="0 0 15.08 6.2" aria-hidden="true">
+  <!-- wrist cameras: the camera board by the J6 flange --><path d="M3.014 2.097V6.2" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M3.014 2.097V6.2" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="3.014" cy="2.097" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="3.014" cy="2.097" r="0.045" fill="#222"/>
+  <!-- back camera: on the right-hand post --><path d="M6.933 0.474V6.2" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M6.933 0.474V6.2" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="6.933" cy="0.474" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="6.933" cy="0.474" r="0.045" fill="#222"/>
 </svg>
 
 <!-- ===================== BOTTOM LEFT ===================== -->

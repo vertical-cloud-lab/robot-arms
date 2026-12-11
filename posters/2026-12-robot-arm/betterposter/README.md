@@ -16,7 +16,7 @@ on the 26.7 × 20 in page, or by 5/6 for the size on the 40 × 30 in board:
 |---|---|---|---|
 | Billboard | 124 pt | 69 pt | 103 pt |
 | Panel headings | 48 pt | 26.7 pt | 40 pt |
-| Price tags, camera names, cost-chart labels | 40–44 pt | 22.2–24.4 pt | 33.3–36.7 pt |
+| Camera names | 40 pt | 22.2 pt | 33.3 pt |
 | Everything else, picture credit included | 38 pt | 21.1 pt | 31.7 pt |
 | QR codes: live stream, project page | 2.75 in, 4.1 in | 1.53 in, 2.28 in | 2.3 in, 3.4 in |
 
@@ -52,7 +52,7 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 | Place | Panel |
 |---|---|
 | Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a schematic of a day after the tridoser poster's (Sterling, 11 Dec): each powder in the doser has its own auger; one dose an hour of powder A or B, with a swap between, stops after work by hand and keeps going overnight with the arm. It replaced a unit chart of what one arm costs. Other ideas for this space: [`sidebar-options.png`](sidebar-options.png) |
-| Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our arm lifting a print off the printer (teleoperated, 14 Nov), each tagged with its arm's price. Their picture credit (all CC BY 4.0) is one line across the bottom of the top card, at 21 pt like the rest |
+| Top left | What the arm is for: our own workflows, prototyping and assembly first, then auger swaps and other lab tasks (Sterling, 11 Dec: low-cost arms for self-driving labs are already in the literature, so the arm's price isn't the point). A ghost picture of Josh taking a print off the printer with the arm steered by hand (14 Nov): the grip on the plate and the drop into the box faint, the carry solid, numbered 1 to 3. Under it, the same two jobs done by the arm on its own in simulation: the twin clearing the printer's plate (PR #77) and the prototyping cell assembling a doser part (PR #95). Until 11 Dec this panel was a mosaic of five published self-driving labs and our cell, each photo tagged with its arm's price |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
 | Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Josh's is his issue's title, "PiPER to pick up the tape", and its picture a motion trail: the arm carrying the roll it found by camera round its base, at eight moments on one picture (`make_images.py`). Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
 | Bottom right | Only the cycles-until-failure loop of 10 Dec (PR #83), at Clay's request (11 Dec): 30 moves of the auger in a row, 15 round trips box → clips → box, drawn as one square per move, two to a round trip, five round trips a row, with the 31st (the safety stop) as an orange ✕. Under it, the clamp after round trips 1, 8 and 15, and a line on what the arm did with the auger (out of a box, into clips like the doser's, back) and the 4.5 mm. The heading puts the success in bold and "a first step toward running all night" in grey |
@@ -62,15 +62,12 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 
 ```bash
 pip install -r ../requirements.txt && playwright install chromium
-python make_images.py      # images/cell-real.jpg, mosaic-piper.jpg and the chain photos (needs git, and imageio-ffmpeg)
+python make_images.py      # the photos in images/, the ghost picture and the motion trail (needs git, and imageio-ffmpeg)
 python sidebar_options.py  # sidebar-options.png: other ideas for the bottom of the plum column
 python build.py            # figures/qr-livestream.svg, poster.pdf, poster.png, checks
 ```
 
-The mosaic tiles (`images/mosaic-*.jpg`, except `mosaic-piper.jpg`, which `make_images.py` makes)
-are crops of figures in open-access papers. The source figures aren't in this repo: `SOURCES.md`
-gives each paper's DOI, the figure and the crop box. Each crop was fitted within 1400 px and saved
-as JPEG at quality 88.
+The two simulation stills (`images/sim-unload.jpg`, `images/sim-assemble.jpg`) are renders from the twin (PR #77) and the prototyping cell (PR #95); `SOURCES.md` says how each was made.
 
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
 (captions, labels and prompt bubbles included), a line of text runs into other text or a picture,
@@ -122,7 +119,11 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
       broadcasts
-- [ ] Check the arm prices in the mosaic against a current quote
+- [x] Top left: our own workflows (prototyping and assembly, auger swaps, other lab tasks) in place of
+      the price-tagged mosaic, with the ghost picture of the print taken off the printer and two
+      simulation stills (Sterling, 11 Dec)
+- [ ] The billboard still opens with "$3k robot arm" (Chris's pick). With the price out of the
+      panels, decide whether to keep it
 - [x] HIYER's "roughly 21 pt or larger" on this page: every line is 21.1 pt or more, and the build
       checks it (11 Dec, Chris's request)
 - [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is

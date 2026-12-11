@@ -93,7 +93,7 @@ CHECK = r"""
     }
     return out;
   };
-  const picRects = el => (el.matches('img, figure, svg, .mosaic') ? [el] : [...el.querySelectorAll('img, figure, svg')])
+  const picRects = el => (el.matches('img, figure, svg') ? [el] : [...el.querySelectorAll('img, figure, svg')])
     .map(e => e.getBoundingClientRect());
   const meet = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
   const rects = parts.map(el => ({text: textRects(el), pics: picRects(el)}));

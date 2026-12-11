@@ -8,10 +8,15 @@ so the crops can be made again exactly. SOURCES.md says what each picture shows.
 commits are on PR #83's branch, so fetch it first: `git fetch origin claude/issue-82-20261123-2331`.
 
 Two pictures come from the project page's videos instead (docs/static/videos/ on main, needs
-`pip install imageio-ffmpeg`): a still of our arm for the mosaic, and the tape pick drawn as a
-motion trail, the way sports photos show a move: the arm at several moments on one picture, the
-earlier ones faint and the last one solid, over the camera's empty background (the median of the
-whole clip, which the moving arm doesn't reach most of the time).
+`pip install imageio-ffmpeg`), each showing a move the way sports photos do, several moments on
+one picture:
+- the tape pick as a motion trail: the arm at eight moments, the earlier ones faint and the last
+  one solid, over the camera's empty background (the median of the whole clip, which the moving arm
+  doesn't reach most of the time);
+- the print taken off the printer as a ghost picture: the carry solid, with the grip on the plate
+  before it and the drop into the box after it as ghosts. The arm spends half that clip at the
+  printer, so there is no clean background to subtract; a ghost goes only where its frame differs
+  from the solid one and is the darker of the two (the arm is black, the cell behind it light).
 """
 from __future__ import annotations
 
@@ -52,12 +57,16 @@ CROPS = {
 }
 
 
-# stills from a video: output name -> (commit, path, time in the video in s, crop box, output width)
-STILLS = {
-    # our arm for the mosaic's last tile (Sterling asked for a better crop, 11 Dec): the PiPER lifting a
-    # print off the A1 mini in the cell, driven from the SO-101 leader arm (14 Nov 2026, #59), from the
-    # project page's clip of it. The crop keeps clear of the clip's label and its inset of the leader arm
-    "mosaic-piper.jpg": ("b8fde2d", "docs/static/videos/print_removal.mp4", 13.0, (130, 58, 880, 487), 1400),
+# ghost pictures: output name -> (commit, path, the solid moment and the ghosts' in s, boxes burned
+# into the clip to fill from their surroundings, crop box, output width)
+GHOSTS = {
+    # Josh taking a print off the A1 mini with the PiPER, steered from the SO-101 leader arm (posted
+    # 14 Nov 2026, PR #73), from the project page's clip of it (youtu.be/iP7FLfve1CI) for the top-left
+    # panel (Sterling, 11 Dec): carrying it (14.7 s) solid; gripping it on the plate (10.5 s) and
+    # dropping it into the box (16.5 s, the print falling) as ghosts. The clip's caption sits on bare
+    # canvas and the crop clips the top of its leader-arm inset, so both are filled in
+    "ghost-print-removal.jpg": ("b8fde2d", "docs/static/videos/print_removal.mp4", 14.7, (10.5, 16.5),
+                                ((14, 14, 548, 58), (880, 382, 1280, 720)), (190, 0, 1150, 420), 960),
 }
 # motion trails: output name -> (commit, path, times in the video in s, crop box, output width)
 TRAILS = {
@@ -101,6 +110,36 @@ def motion_trail(frames, bg, thr=38, faint=0.45, feather=5):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def ghost_picture(solid, ghosts, burned=(), opacity=0.75):
+    """Lay each ghost frame over the solid one where the ghost has the arm and the solid one has the
+    cell behind it: where the two differ and the ghost's is the darker. Then fill `burned` boxes
+    (text or insets burned into the clip) from their surroundings."""
+    import cv2
+    import numpy as np
+
+    def lum(im):
+        return im @ np.array([0.299, 0.587, 0.114], np.float32)    # RGB
+
+    base = solid.astype(np.float32)
+    b = cv2.GaussianBlur(base, (0, 0), 2)
+    out = base.copy()
+    for fr in ghosts:
+        f = fr.astype(np.float32)
+        g = cv2.GaussianBlur(f, (0, 0), 2)
+        m = ((np.linalg.norm(g - b, axis=2) > 38) & (lum(b) - lum(g) > 18)).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+        cnt, lab, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+        keep = np.isin(lab, [j for j in range(1, cnt) if stats[j, cv2.CC_STAT_AREA] > 1500]).astype(np.uint8)
+        a = cv2.GaussianBlur(cv2.dilate(keep, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 3) * opacity
+        out = out * (1 - a[..., None]) + f * a[..., None]
+    out = np.clip(out, 0, 255).astype(np.uint8)
+    hole = np.zeros(out.shape[:2], np.uint8)
+    for x0, y0, x1, y1 in burned:
+        hole[y0:y1, x0:x1] = 255
+    return cv2.inpaint(out, hole, 9, cv2.INPAINT_TELEA) if burned else out
+
+
 def from_videos(root):
     import tempfile
 
@@ -114,9 +153,11 @@ def from_videos(root):
                                              capture_output=True).stdout)
             return v
 
-        for name, (commit, path, t, box, width) in STILLS.items():
-            im = Image.fromarray(video_frames(video(commit, path), at=t)[0]).crop(box)
-            save(im, name, width, f"{commit}:{path} at {t} s {box}")
+        for name, (commit, path, solid, ghosts, burned, box, width) in GHOSTS.items():
+            v = video(commit, path)
+            frames = [video_frames(v, at=t)[0] for t in (solid, *ghosts)]
+            im = Image.fromarray(ghost_picture(frames[0], frames[1:], burned)).crop(box)
+            save(im, name, width, f"{commit}:{path}, solid at {solid} s, ghosts at {', '.join(map(str, ghosts))} s, {box}")
         for name, (commit, path, times, box, width) in TRAILS.items():
             v = video(commit, path)
             bg = np.median(np.stack(video_frames(v, fps=3)), axis=0).astype(np.uint8)
