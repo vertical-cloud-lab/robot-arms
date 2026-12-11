@@ -17,7 +17,8 @@ settings.GEAR_TARGET_MM), the edge along the box (box x, + toward tag 49). The h
 are found once, from the first frame after a drop that shows them, and must not move.
 
 Writes gear.csv into the session folder and prints the table. With --crops, also saves the
-part of each frame around the clamp and the box.
+part of each frame around the clamp and the box, with what was read marked across the auger:
+the tip in magenta and the gear's middle in orange (in the clips), the edge in red (in the box).
 """
 import argparse
 import csv
@@ -37,6 +38,12 @@ import vision as V  # noqa: E402
 VIDEO_WIDTH = 1920
 FRAME_DELAY_S = 0.6
 TIP_TO_GEAR_MM = S.AUGER_LENGTH_MM - 83.0  # the gear's middle is 83 mm from the black end
+
+
+def mark(image, camera, obj, x, z, colour, half=12.0):
+    """A line across the auger at x along obj (holder or box), z above its frame."""
+    ends = camera.project([obj.to_arm((x, y, z)) for y in (-half, half)])
+    cv2.line(image, *[tuple(int(round(c)) for c in p) for p in ends], colour, 2, cv2.LINE_AA)
 
 
 def frame_at(cap, seconds):
@@ -66,24 +73,32 @@ def main():
         end = dt.datetime.fromisoformat(leg["end_utc"].replace("Z", "+00:00"))
         return frame_at(cap, (end - t0).total_seconds() + FRAME_DELAY_S)
 
+    # The holder and the box from the first frame after a drop that shows all their tags, or
+    # failing that, the most (the auger in the box can hide tag 37; their heights are known).
     holder = box = None
+    n_holder = n_box = 0
     for leg in legs:
         if leg["direction"] != "out":
             continue
         image = at(leg)
         det = V.detect(image) if image is not None else {}
-        if box is None and all(t in det for t in S.BOX_TAGS):
-            box = V.locate(det, S.BOX_TAGS, S.BOX_TAG_SIZE_MM, camera, S.BOX_FLOOR_MM)
-        if holder is None and all(t in det for t in S.HOLDER_TAGS):
-            holder = V.locate(det, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM, camera,
-                              S.HOLDER_AXIS_HEIGHT_MM)
-        if holder and box:
+        seen_box = sum(t in det for t in S.BOX_TAGS)
+        seen_holder = sum(t in det for t in S.HOLDER_TAGS)
+        if seen_box > n_box:
+            box, n_box = V.locate(det, S.BOX_TAGS, S.BOX_TAG_SIZE_MM, camera, S.BOX_FLOOR_MM), seen_box
+        if seen_holder > n_holder:
+            holder, n_holder = V.locate(det, S.HOLDER_TAGS, S.HOLDER_TAG_SIZE_MM, camera,
+                                        S.HOLDER_AXIS_HEIGHT_MM), seen_holder
+        if n_holder == len(S.HOLDER_TAGS) and n_box == len(S.BOX_TAGS):
             break
-    print(f"holder: {holder}\nbox:    {box}")
+    print(f"holder: {holder} ({n_holder} tags)\nbox:    {box} ({n_box} tags)")
     if args.crops:
         os.makedirs(args.crops, exist_ok=True)
     rows, top = [], S.AUGER_TUBE_DIAMETER_MM - 1.0
     for leg in legs:
+        if leg.get("stopped"):  # it stopped during this leg, so there was no push or drop
+            print(f"leg {leg['leg']:>3} ({leg['direction']:>3}): stopped ({leg['stopped'][:60]})")
+            continue
         image = at(leg)
         if image is None:
             continue
@@ -96,10 +111,17 @@ def main():
             row.update(gear_mm=f"{gear:.1f}", gear_off_mm=f"{gear - S.GEAR_TARGET_MM:+.1f}",
                        sharpness=f"{sharp:.1f}")
             text = f"gear {gear - S.GEAR_TARGET_MM:+5.1f} mm from midway"
-        elif box is not None:  # in the box: the black/white edge
+            if args.crops:
+                mark(image, camera, holder, x, top - S.AUGER_TUBE_DIAMETER_MM / 2, (255, 0, 255))
+                mark(image, camera, holder, gear, top, (0, 165, 255), 16.0)
+        elif box is None:
+            text = "the box wasn't found"
+        else:  # in the box: the black/white edge
             x, sharp = V.edge_along(image, camera, box, S.BOX_LEDGE_MM + top, -20.0, 80.0)
             row.update(box_edge_mm=f"{x:.1f}" if sharp > 3 else "", sharpness=f"{sharp:.1f}")
             text = f"edge in the box {x:+5.1f} mm" if sharp > 3 else "no clear edge in the box"
+            if args.crops and sharp > 3:
+                mark(image, camera, box, x, S.BOX_LEDGE_MM + top, (0, 0, 255))
         rows.append(row)
         print(f"leg {leg['leg']:>3} ({leg['direction']:>3}): {text}")
         if args.crops:
