@@ -4,11 +4,13 @@
     pip install -r ../requirements.txt
     python build.py              # figures/qr-livestream.svg, the posters' PDFs and previews, the comparisons, checks
 
-There are three posters (PR #102, 11 Dec 2026): poster.html (A); poster-b.html (B), the comparison
-poster Chris asked for; and poster-c.html (C), B with "$3k" back in the billboard and the long cycle
-test (PR #83's session 3) in the bottom right, his second comparison. Each builds to its own PDF and
-preview (poster.pdf / poster.png, poster-b.pdf / poster-b.png, poster-c.pdf / poster-c.png), with the
-same checks. comparison.png sets all three side by side, and comparison-b-c.png B and C.
+There are four posters (PR #102, 11 Dec 2026): poster.html (A); poster-b.html (B), the comparison
+poster Chris asked for; poster-c.html (C), B with "$3k" back in the billboard and the long cycle
+test (PR #83's session 3) in the bottom right, his second comparison; and poster-d.html (D), C with
+three photos of one round trip in place of the motor-current chart and the print removal without its
+dashed line, his third. Each builds to its own PDF and preview (poster.pdf / poster.png,
+poster-b.pdf / poster-b.png and so on), with the same checks. comparison.png sets all four side by
+side, comparison-b-c.png B and C, and comparison-c-d.png C and D.
 
 Text, layout and colours live in poster.html; photos are cropped by make_images.py and the
 digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
@@ -32,10 +34,12 @@ FIGURES = HERE / "figures"
 # source -> its title on the comparison sheets
 POSTERS = {"poster.html": "A: poster.html",
            "poster-b.html": "B: poster-b.html, with Chris’s edits",
-           "poster-c.html": "C: poster-c.html, B with “$3k” and the 3-hour run"}
+           "poster-c.html": "C: poster-c.html, B with “$3k” and the 3-hour run",
+           "poster-d.html": "D: poster-d.html, C with three photos for the chart"}
 # comparison sheet -> the posters on it, left to right
-COMPARISONS = {"comparison.png": ["poster.html", "poster-b.html", "poster-c.html"],
-               "comparison-b-c.png": ["poster-b.html", "poster-c.html"]}
+COMPARISONS = {"comparison.png": ["poster.html", "poster-b.html", "poster-c.html", "poster-d.html"],
+               "comparison-b-c.png": ["poster-b.html", "poster-c.html"],
+               "comparison-c-d.png": ["poster-c.html", "poster-d.html"]}
 PAGE_W_IN, PAGE_H_IN = 26.7, 20        # HIYER's slide; their board is this at 150 %, 40 x 30 in
 SCALE = 5 / 9                           # poster.html's layout (48.06 x 36 in) -> the page
 BOARD = 1.5                             # the page -> HIYER's 40 x 30 in board

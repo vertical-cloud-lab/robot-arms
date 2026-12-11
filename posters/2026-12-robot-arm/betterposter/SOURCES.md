@@ -65,6 +65,21 @@ poster B, with the same sources.
 | "The **auger** is our doser’s printed screw. Pushing in and pulling out took the most current. 145 of 146 pushes landed **within 4 mm** of the target." | The mockup's two last lines, together. The first sentence is from its poster-B version. Poster C's plum column is B's, which doesn't say what an auger is, and Sterling asked for that (poster B's last row above). The rest is from its poster-A version, the line in Chris's picture. "The most current": push in 3.6 A and pull out 3.4 A on average, against 2.5–3.0 A for the other steps (`phase_currents.csv`). "Within 4 mm": `gear.csv`, the gear −0.2 to +4.0 mm from midway between the clips after 145 of the 146 pushes, with about 35 mm to each clip. Push 89 was −7.0 mm, after the camera's only missed look in the box (leg 176), and the next push was back at +3.0 mm |
 | Plum column, at the foot: the neon sign | As on poster B. The longest the arm has run on its own is now the 3 hours in the bottom right; it has taken a print off the printer only when steered by hand |
 
+## Poster D (`poster-d.html`)
+
+Chris's third comparison poster on PR #102 ([11 Dec 2026, 06:30 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/102#issuecomment-7612211815)):
+"Replace the graph of the current changing to be 3 pictures of different parts of the workflow. one of the
+arm with the auger in the clamp, one of the arm holding the auger in the air and one more of the arm picking
+up the auger from the box. Just put those in and have the sentence like you do in poster c. Also for the top
+left picture … get rid of the dotted arrow showing the workflow and just have the numbers with one word
+descriptions like it was before." Everything not listed here is the same as poster C, with the same sources.
+
+| On poster D | Source |
+|---|---|
+| Bottom right: three photos, "**1** pick", "**2** carry" and "**3** push in", in place of C's chart and its title | Frames of the long cycle test (session 3, PR #83) from the front camera's recording, which stays on mpzy (1920 × 1080, 15 fps, not blurred; no one is in these frames): session 3's second file, `20261211T033315Z.ts`, which starts at 03:33:15.8 UTC ([write-up, "The videos"](https://github.com/vertical-cloud-lab/robot-arms/blob/ca80dff/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/session-20261211/cycles/README.md#the-videos), `ca80dff`). All three are from round trip 61, leg 121 (box → clips), 03:51:13.6–03:51:49.3 UTC on 11 Dec (8:51 pm MT, 10 Dec) by `cycles.csv`, a leg like the rest: 35.7 s, no warning, the gear +3.0 mm from midway after the push (`gear.csv`). The frames are 1086.0 s (pick: the fingers closed on the auger in the box, during "down to the auger in the box"), 1093.0 s (carry: the auger lifted out of the box, in the air) and 1108.0 s (push in: the auger pushed into the clips, still in the fingers) into the file, by the stream's own timestamps, all cropped to the same 760 × 811 px (`long_run_stills.py`). The steps' words are the chart's names for them ("pick", "carry", "push in"); the numbers are the order the arm does them in, which is the reverse of the order Chris listed them. The 30 MB of the video they come from were copied from mpzy read-only (nothing was written there), with nothing else running on the Pi but its live stream |
+| "**146** round trips", "**0** failures", "**77 s** per round trip" and the line under the photos | Poster C's, word for word (Chris: "have the sentence like you do in poster c"). The line's "Pushing in and pulling out took the most current" was about C's chart, which D doesn't have; it is still true (`phase_currents.csv`, poster C's last row) |
+| Top left: the print taken off the printer, numbered "1 grip", "2 carry", "3 drop", without the dashed line | Chris on PR #102 (11 Dec, 06:30 UTC), above. The picture and the three labels are poster B's and C's (`images/ghost-print-removal-b.jpg`); only the dashed line from the plate to the box, drawn over it in `poster-c.html`, is gone. Poster A numbers its own, smaller picture the same way |
+
 ## Pictures
 
 | File | Shows | Source |
