@@ -1,0 +1,6 @@
+step,moves,round_trips,seconds,total_a,total_min_a,total_max_a,j1_a,j2_a,j3_a,j4_a,j5_a,j6_a
+pick,over the auger in the box; down; down to the auger in the box,146,7.4,2.51,2.37,2.63,+0.05,-1.20,-0.94,+0.11,-0.10,+0.05
+carry,lift out of the box; lift; carry to the clips; lower over the clips,146,13.5,3.00,2.93,3.18,-0.02,-1.44,-1.11,+0.09,-0.16,+0.02
+push in,push into the clips; rise from the clips,146,9.8,3.59,3.48,3.75,-0.03,-1.74,-1.01,-0.13,-0.27,-0.24
+pull out,down to the auger; pull out of the clips; lift,146,20.1,3.39,3.37,3.42,+0.04,-2.04,-1.03,+0.09,-0.10,-0.01
+"carry, drop",carry to the box; lower; lower into the box; rise from the box,146,13.7,2.75,2.74,2.77,+0.02,-1.37,-1.00,+0.08,-0.16,+0.01
