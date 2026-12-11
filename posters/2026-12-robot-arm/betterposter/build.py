@@ -39,7 +39,8 @@ QR_CODES = {
 }
 # QR codes the poster borrows from ../build.py: path relative to poster.html -> link
 BORROWED_QR = {
-    "../figures/qr-video.svg": "https://youtu.be/SLOu14lP1x4",
+    # the project page, which has the videos (Sterling, 11 Dec 2026)
+    "../figures/qr-project-page.svg": "https://vertical-cloud-lab.github.io/robot-arms/",
 }
 
 
