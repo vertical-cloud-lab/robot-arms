@@ -1,0 +1,5 @@
+utc,leg,level,text
+2026-12-11T02:33:11.751Z,0,info,started
+2026-12-11T02:46:53.114Z,21,warn,"lift out of the box: J5's current jumped 1.1 A (warns at 1, stops at 3)"
+2026-12-11T03:01:09.941Z,43,warn,"lift out of the box: J5's current jumped 1.0 A (warns at 1, stops at 3)"
+2026-12-11T04:17:10.693Z,161,warn,"lift out of the box: J5's current jumped 1.0 A (warns at 1, stops at 3)"
