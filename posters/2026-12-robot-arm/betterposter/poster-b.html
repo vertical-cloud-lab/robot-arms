@@ -1,11 +1,13 @@
 <!doctype html>
 <!--
   Poster B: the comparison poster Chris asked for on PR #102 (11 Dec 2026), beside poster.html (A),
-  which stays as it was. B differs from A in five places: the billboard without "$3k"; the plum
+  which stays as it was. B differs from A in six places: the billboard without "$3k"; the plum
   column's schematic is the overnight prints (option 2 of sidebar-options.png) in place of the auger
   swaps; the top left drops the simulated unload and shows the print taken off the printer bigger and
-  easier to read (make_images.py's STROBES); the top right drops the wrist and back cameras' feeds; and,
-  with the auger no longer explained in the plum column, the bottom right's last line says what it is.
+  easier to read (make_images.py's STROBES); the top right drops the wrist and back cameras' feeds;
+  with the auger no longer explained in the plum column, the bottom right's last line says what it is;
+  and the plum column ends on a surprise and delight, a neon OPEN 24 HRS sign with the arm drawn in
+  tubes (Sterling, 11 Dec; delight-options.png has the alternatives).
 
   The robot-arm poster in the #betterposter layout (vertical-cloud-lab/robot-arms#98, PR #102):
   the lab's better-poster deck (plum billboard column, 2 x 2 panels, people strip), as
@@ -67,6 +69,10 @@ img { display: block; }
 .night.row.r { text-align: right; }
 .night.row .tw { color: var(--yellow); }
 .night.in { color: rgba(255,255,255,0.78); }
+/* the surprise and delight (Sterling, PR #102, 11 Dec): a neon sign at the foot of the night column.
+   The tubes are a white-hot core in a yellow glow, the arm's colour; the arm is the schematic's icon. */
+.neon p { position: absolute; margin: 0; color: #fffaf0; line-height: 1; white-space: nowrap; font-weight: 400;
+          text-shadow: 0 0 0.03in #fff, 0 0 0.1in var(--yellow), 0 0 0.26in #f6c35a, 0 0 0.6in rgba(246,195,90,0.7); }
 
 /* ---------- cards and headings ---------- */
 .card { background: #fff; box-shadow: 0.0884in 0.0884in 0.7917in rgba(0,0,0,0.10); }
@@ -156,6 +162,37 @@ img { display: block; }
 <p class="night row" style="left:1.3in;top:25.75in;width:7in">With the arm</p>
 <p class="night row r" style="left:7.3in;top:25.75in;width:9in"><span class="tw">keeps going overnight</span></p>
 <p class="night" style="left:7.900in;top:27.0in;width:5.6in">the night shift</p>
+
+<!-- Surprise and delight (Sterling, PR #102, 11 Dec 2026, after Morrison's #betterposter gen 2, 13:25):
+     the night column ends on the lab's own neon sign, OPEN 24 HRS, with the arm drawn in tubes. It carries
+     the billboard (the lab keeps going while people sleep) rather than decorating it, and like the
+     schematic above it is a picture of the idea, not a result: the arm has run 20 minutes on its own.
+     delight-options.png has the alternatives. -->
+<div class="neon" style="left:3.425in;top:30.55in;width:10.75in;height:4.3in">
+  <svg style="position:absolute;left:0;top:0;width:10.75in;height:4.3in;overflow:visible" viewBox="0 0 12.5 5.0" aria-hidden="true">
+    <defs>
+      <filter id="glow-wide" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.22"/></filter>
+      <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.07"/></filter>
+      <g id="tubes" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="0.45" y="0.45" width="11.6" height="4.1" rx="0.75"/>
+        <g transform="translate(0.25 0)">
+          <path d="M0.95 3.98H2.75M1.2 3.98L1.36 3.4H2.34L2.5 3.98"/>
+          <circle cx="1.85" cy="3.12" r="0.2"/>
+          <path d="M1.92 2.93L2.42 1.42"/>
+          <circle cx="2.5" cy="1.2" r="0.23"/>
+          <path d="M2.72 1.27L4.08 1.62"/>
+          <circle cx="4.2" cy="1.68" r="0.13"/>
+          <path d="M4.22 1.81L4.25 2.52M3.97 2.52H4.53M3.99 2.52V3.04M4.51 2.52V3.04"/>
+        </g>
+      </g>
+    </defs>
+    <use href="#tubes" stroke="#f6c35a" stroke-width="0.34" filter="url(#glow-wide)" opacity="0.75"/>
+    <use href="#tubes" stroke="var(--yellow)" stroke-width="0.17" filter="url(#glow)"/>
+    <use href="#tubes" stroke="#fffaf0" stroke-width="0.075"/>
+  </svg>
+  <p style="left:4.687in;top:0.71in;font-size:120pt;letter-spacing:0.06em">OPEN</p>
+  <p style="left:4.73in;top:2.352in;font-size:77.5pt;letter-spacing:0.215em">24 HRS</p>
+</div>
 
 
 <!-- ===================== TOP CARD: TWO PANELS ===================== -->

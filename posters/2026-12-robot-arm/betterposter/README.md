@@ -38,7 +38,7 @@ PR #102 has a table of every change; `SOURCES.md` still has the full quotes and 
 ### Two posters: A and B
 
 On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are two (PR #102).
-**A** is `poster.html`, as it was. **B** is `poster-b.html`, which differs in five places:
+**A** is `poster.html`, as it was. **B** is `poster-b.html`, which differs in six places:
 
 - the billboard says "A robot arm could…", without "$3k";
 - the plum column's schematic is the overnight prints (option 2 of `sidebar-options.png`), not the
@@ -49,7 +49,40 @@ On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are
   "Next:" line leads to the simulated assembly;
 - the top right drops the wrist and back cameras' feeds. The cell and its twin are stacked and bigger,
   beside a bigger live-stream QR code;
-- the bottom right's last line says what the auger is, since the plum column no longer does.
+- the bottom right's last line says what the auger is, since the plum column no longer does;
+- the plum column ends on a surprise and delight (Sterling, 11 Dec): a neon **OPEN 24 HRS** sign
+  with the arm drawn in tubes, like the schematic's icon. Below.
+
+### Surprise and delight
+
+Morrison's #betterposter gen-2 talk ([13:25](https://www.youtube.com/watch?v=SYk29tnxASs&t=805s))
+calls it "the most fun user experience rule of all": make the poster "unexpectedly rewarding in
+some way". His examples are SpongeBob searching on a poster about searching sea sponges, and a
+pathogen poster whose bullet points became little pathogens. The lab's
+[`principles.md`](https://github.com/vertical-cloud-lab/byu-vcl/blob/67f9a34/presentations-and-posters/principles.md)
+(byu-vcl PR 495) sets the limit: interesting but irrelevant additions lower learning (the
+seductive-details effect), so the fun has to carry the finding. Its poster skill adds: draw your own,
+because film stills and stock characters are someone else's.
+
+Poster B's delight is the night column's last word: the lab's own neon sign, **OPEN 24 HRS**,
+with the arm in it. It sits in the space under the overnight schematic that had been empty plum,
+and it says the billboard's payoff (the lab keeps going while people sleep) in a form nobody expects
+on a research poster. Like the schematic above it, it's a picture of the idea, not a result: the
+arm has run 20 minutes on its own. The glow comes out of Chrome as a 300 dpi image under vector
+tubes and letters, and `OPEN` (120 pt in the layout) stays smaller than the billboard (124 pt).
+
+[`delight-options.png`](delight-options.png) renders it and four alternatives in the poster at
+their real size (`python delight_options.py`; every line is 21.1 pt or more on the page):
+
+1. The neon sign (on poster B).
+2. A shop sign: "Sorry, we're **CLOSED**", and under it "The arm isn't."
+3. The arm in the people row, its headshot cropped from the front camera's photo, named "**PiPER**,
+   night shift".
+4. The live stream's QR code asks: "We're at this poster. Who's minding the lab? Scan to watch live".
+   Better still if the arm runs a loop during the session.
+5. The loop's 30 marks drawn as little augers, after Morrison's pathogen bullets.
+
+![The neon sign and four alternatives](delight-options.png)
 
 `python build.py` builds and checks both, and sets their previews side by side in
 [`comparison.png`](comparison.png). `SOURCES.md` has a section for what is new in B.
@@ -66,6 +99,7 @@ On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are
 | [`build.py`](build.py) | Makes the live-stream QR code, renders both posters' PDFs in headless Chrome, checks them, and makes `comparison.png` |
 | [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history, and draws the tape pick as a motion trail from the project page's clip |
 | [`sidebar_options.py`](sidebar_options.py), [`sidebar-options.png`](sidebar-options.png) | Four ideas for the bottom of the plum column, rendered in the poster at their real size (option 1 is on it) |
+| [`delight_options.py`](delight_options.py), [`delight-options.png`](delight-options.png) | Poster B's surprise and delight (the neon sign) and four alternatives, rendered in poster B at their real size |
 | [`twin/render_front.py`](twin/render_front.py) | Renders the digital twin from the front camera's fitted pose (`images/cell-twin.jpg`) |
 | [`twin/compare.jpg`](twin/compare.jpg) | The real frame and the render side by side, blended, and the twin's edges on the photo |
 | [`SOURCES.md`](SOURCES.md) | Where every word, number and picture comes from (the poster carries no references) |
@@ -87,6 +121,7 @@ On 11 Dec 2026 Chris asked for a comparison poster beside this one, so there are
 pip install -r ../requirements.txt && playwright install chromium
 python make_images.py      # the photos in images/, both ghost pictures and the motion trail (needs git, and imageio-ffmpeg)
 python sidebar_options.py  # sidebar-options.png: other ideas for the bottom of the plum column
+python delight_options.py  # delight-options.png: poster B's neon sign and four other delights
 python build.py            # figures/qr-livestream.svg, poster(-b).pdf, poster(-b).png, comparison.png, checks
 ```
 
@@ -139,6 +174,9 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [x] Credits: "Credit: HIYER, BYU Mech Eng" and "Robot on loan: Dr. Taylor Sparks, UofU", Sterling's wording (11 Dec); the brackets are gone
 - [ ] Pick poster A or B (`comparison.png`), or a mix. B has the overnight prints in the plum column,
       A the overnight auger swaps; `sidebar-options.png` has two more ideas
+- [ ] The surprise and delight: B ends the plum column on a neon OPEN 24 HRS sign (Sterling, 11 Dec);
+      `delight-options.png` has four alternatives. A has none yet; the sign would fit under its
+      auger-swaps schematic too
 - [ ] Whether a funding line is needed
 - [ ] Check the front camera is still streaming on the day. On 10 Dec it was: the playlist's latest
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
