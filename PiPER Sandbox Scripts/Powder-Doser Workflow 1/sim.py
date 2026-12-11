@@ -30,9 +30,10 @@ TUBE_READING = S.GRIPPER_CLOSED_READING_MM + S.AUGER_TUBE_DIAMETER_MM
 # simulator moved it 10 mm toward its gear as it landed, LANDS_TOWARD_GEAR_MM.)
 SEATED_TOWARD_GEAR_MM = 10.0
 # How far along the clips the auger can sit and still go into them: its gear (10 mm thick) sits
-# between the two clips with about this much room each way (the cycle test's 4th push, ~30 mm off,
-# came down on the clip nearer the camera; its 3rd, ~23 mm off, went in).
-CLIP_ROOM_MM = 25.0
+# between the two clips with about 35 mm to each (mpzy's still, 2026-12-10 21:51 UTC). In the
+# first cycle test the 3rd push, 25 mm off where it started, went in; the 4th, ~36 mm off, came
+# down on the clip nearer the camera.
+CLIP_ROOM_MM = 30.0
 
 
 class SimCell:

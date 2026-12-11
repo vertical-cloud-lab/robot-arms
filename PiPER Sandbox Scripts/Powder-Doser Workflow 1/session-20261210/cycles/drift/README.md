@@ -55,7 +55,9 @@ In the box, + is toward tag 49; in the clips, − is toward the camera (the auge
 - **So each pick in the box gripped the auger 7 mm nearer its black end.** The clamp and the box
   are always at the same place, so the auger itself moved 7 mm toward its white end: toward the
   camera in the clips, toward tag 49 in the box. Nothing in the loop pushes it back, so it adds
-  up: about 23 mm after 3 cycles, and on the 4th push the gear met the clip.
+  up. The gear has about 35 mm to each clip (mpzy's still of 21:51 UTC: gear 78–88 mm from the
+  black end, clips at 34–44 and 124–134). Push 3 went in 25 mm toward the camera from where the
+  auger started; push 4, about 36 mm, came down on the clip.
 - **What's left, about 1 mm a cycle, is too small to pin on anything from this video:** a slip in
   the fingers during the pull, the push, or the measurement (the clamp is found from one tag).
 
@@ -78,4 +80,4 @@ the black end than in drop 1, and its white tip lands on tag 49's end block.*
     (leg 8: J2 +2.2 A, J5 +3.4 A; pushes 2 and 3 were within 0.2 A of push 1).
 - **The simulator** now leaves the auger wherever along the clips it was pushed in (it used to snap
   it back to the middle, which hid any creep), lets it land where it's let go, and holds it the
-  10 mm off that `RELEASE_SHIFT_MM` makes up for. A push more than 25 mm off leaves it jammed on a clip.
+  10 mm off that `RELEASE_SHIFT_MM` makes up for. A push more than 30 mm off leaves it jammed on a clip.
