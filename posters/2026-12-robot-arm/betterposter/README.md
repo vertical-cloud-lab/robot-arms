@@ -24,7 +24,15 @@ on the 26.7 × 20 in page, or by 5/6 for the size on the 40 × 30 in board:
 (Chris's request on PR #102, 11 Dec 2026). The template's own text boxes are set in slide points:
 the box with that rule is 21.33 pt and the title 48 pt, which at 150 % are the handout's 32 pt body
 text and 72 pt title. So 21 pt here is about 32 pt on the 40 × 30 in board. `build.py` fails on any
-text under 21 pt on the page (37.8 pt in the layout), with no exceptions.
+text under 21 pt on the page (37.8 pt in the layout), with no exceptions. It measures twice: in the
+browser, and again in each finished PDF, span by span, as it will print.
+
+Neither check can see lettering inside a picture. On poster D the only such lettering under 21 pt is
+in the BYU logo: "BRIGHAM YOUNG" is about 17 pt and "UNIVERSITY" about 13 pt (from their capital
+height on the page). It is BYU's logo as supplied, so it is left as it is; the VCL logo's lettering
+is about 26 pt. Poster D's copy of Clay's photo (`images/chain-clips-d.jpg`) has the tag numbers
+the camera wrote on it painted out, because they were about 9 pt; A, B and C still have them. The
+rest is lettering on things in the photos (the printer, stickers on the arm).
 
 To get there, the small text went up to 38 pt and the words were cut to fit the same boxes. Dropped:
 the dates on the three requests, "two, on the gripper" and "on the right-hand post" under the
@@ -80,6 +88,16 @@ On 11 Dec 2026 Chris asked for a comparison poster beside this one, and then for
 - The print taken off the printer (top left) has no dashed line: only the numbers with one word
   each, "1 grip", "2 carry" and "3 drop", as on poster A. The picture is B's and C's.
 
+Chris then asked for D as the print file ([11 Dec, 06:53 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/102#issuecomment-7612653174)):
+`poster-d.pdf` is one page of exactly 26.7 × 20 in, and every piece of text in it is 21.1 pt or more,
+measured in the PDF itself. For that, D also differs from C in two small ways:
+
+- Clay's photo is `images/chain-clips-d.jpg`: the same still without the tag numbers the camera wrote
+  on it (37, 49 and 12, about 9 pt on the page). The green outlines stay (`make_images.py`'s
+  `NO_TAG_NUMBERS`).
+- "3 drop" is 0.25 in further left (in the layout), inside its picture. On B and C its end runs
+  0.06 in past the picture's right edge and is cut off.
+
 ### Surprise and delight
 
 Morrison's #betterposter gen-2 talk ([13:25](https://www.youtube.com/watch?v=SYk29tnxASs&t=805s))
@@ -126,11 +144,11 @@ and D.
 | [`poster-b.pdf`](poster-b.pdf), [`poster-b.png`](poster-b.png), [`poster-b.html`](poster-b.html) | Poster B, the comparison poster (11 Dec): its PDF, preview and source |
 | [`poster-c.pdf`](poster-c.pdf), [`poster-c.png`](poster-c.png), [`poster-c.html`](poster-c.html) | Poster C, the second comparison poster (11 Dec): B with "$3k" and the long cycle test |
 | [`figures/round-trip-current.svg`](figures/round-trip-current.svg) | Poster C's chart: the motor current through a round trip of the long cycle test, from PR #83 (`b9afa01`) |
-| [`poster-d.pdf`](poster-d.pdf), [`poster-d.png`](poster-d.png), [`poster-d.html`](poster-d.html) | Poster D, the third comparison poster (11 Dec): C with three photos of a round trip for the chart, and the print removal without its dashed line |
+| [`poster-d.pdf`](poster-d.pdf), [`poster-d.png`](poster-d.png), [`poster-d.html`](poster-d.html) | Poster D, the third comparison poster (11 Dec): C with three photos of a round trip for the chart, and the print removal without its dashed line. `poster-d.pdf` is the print file Chris asked for: 26.7 × 20 in, all text 21.1 pt or more |
 | [`long_run_stills.py`](long_run_stills.py) | Poster D's three photos (`images/long-run-*.jpg`): frames of the long cycle test's round trip 61, from the front camera's recording on mpzy |
 | [`comparison.png`](comparison.png), [`comparison-b-c.png`](comparison-b-c.png), [`comparison-c-d.png`](comparison-c-d.png) | A, B, C and D side by side; B and C; C and D |
 | [`build.py`](build.py) | Makes the live-stream QR code, renders the four posters' PDFs in headless Chrome, checks them, and makes the comparison sheets |
-| [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history, and draws the tape pick as a motion trail from the project page's clip |
+| [`make_images.py`](make_images.py) | Crops the photos in `images/` from files already in this repo's history (and poster D's copy of Clay's photo without the tag numbers), and draws the tape pick as a motion trail from the project page's clip |
 | [`sidebar_options.py`](sidebar_options.py), [`sidebar-options.png`](sidebar-options.png) | Four ideas for the bottom of the plum column, rendered in the poster at their real size (option 1 is on it) |
 | [`delight_options.py`](delight_options.py), [`delight-options.png`](delight-options.png) | Poster B's surprise and delight (the neon sign) and four alternatives, rendered in poster B at their real size |
 | [`twin/render_front.py`](twin/render_front.py) | Renders the digital twin from the front camera's fitted pose (`images/cell-twin.jpg`) |
@@ -163,8 +181,11 @@ The two simulation stills (`images/sim-unload.jpg`, `images/sim-assemble.jpg`) a
 
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
 (captions, labels and prompt bubbles included), a line of text runs into other text or a picture,
-any text is under 21 pt on the page (37.8 pt in the layout; no exceptions), or a QR code doesn't
-scan back to its link from the PDF. The project-page QR code is the one `../build.py` makes (`../figures/qr-project-page.svg`).
+any text is under 21 pt on the page (37.8 pt in the layout; no exceptions), a PDF isn't exactly one
+26.7 × 20 in page or has text under 21 pt in it, or a QR code doesn't scan back to its link from the
+PDF. Chrome rounds a PDF's paper to whole millimetres (26.7 in comes out 678 mm, 26.693 in), so
+`build.py` sets each page to exactly 26.7 × 20 in afterwards; the 0.007 in that adds is white margin
+on the right. The project-page QR code is the one `../build.py` makes (`../figures/qr-project-page.svg`).
 
 The 😎 in Clay's caption comes from the system's colour emoji font, so building needs one: Noto
 Color Emoji on Linux (`sudo apt install fonts-noto-color-emoji`; macOS and Windows have their
@@ -223,5 +244,8 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [ ] The billboard: A, C and D open with "$3k robot arm" (C at Chris's request, 11 Dec); B says "A robot arm could…" (Chris, 11 Dec)
 - [x] HIYER's "roughly 21 pt or larger" on this page: every line is 21.1 pt or more, and the build
       checks it (11 Dec, Chris's request)
+- [x] Poster D as the print file (Chris, 11 Dec): `poster-d.pdf`, exactly 26.7 × 20 in, every piece of
+      text 21.1 pt or more in the PDF, and Clay's photo without the camera's tag numbers. Only the BYU
+      logo's lettering is smaller (about 13–17 pt), as BYU supplies the logo
 - [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is
 - [ ] Scan both QR codes from a print at the final size

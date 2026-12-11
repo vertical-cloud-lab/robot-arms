@@ -59,6 +59,14 @@ CROPS = {
     "loop-trip15.jpg": ("df471f9", f"{WF}/session-20261211/cycles/images/session2_pushes.jpg",
                         (1250, 382, 1580, 700), 330),
 }
+# poster-d.html's copies of CROPS pictures without the tag numbers the camera drew on them (Chris on
+# PR #102, 11 Dec 2026: every piece of text on poster D at 21 pt or more; these came out about 9 pt on
+# the page). The green outlines stay: they show the camera checking the clips. Output name -> (the
+# CROPS entry it copies, boxes around each number in the crop's pixels, clear of the outlines)
+NO_TAG_NUMBERS = {
+    # tags 37 and 49 on the box, 12 on the table
+    "chain-clips-d.jpg": ("chain-clips.jpg", ((112, 1, 142, 22), (383, 67, 415, 88), (58, 130, 88, 151))),
+}
 
 
 # ghost pictures: output name -> (commit, path, the solid moment and the ghosts' in s, boxes burned
@@ -225,6 +233,20 @@ def from_videos(root):
             save(im, name, width, f"{commit}:{path}, {len(times)} frames from {times[0]} to {times[-1]} s, {box}")
 
 
+def no_tag_numbers(im, boxes):
+    """Paint out the green numbers the tag detector wrote on a picture: in each box, the green strokes
+    and a pixel or two round them (their anti-aliasing and JPEG halo), filled from their surroundings."""
+    import cv2
+    import numpy as np
+
+    a = np.asarray(im).astype(np.int16)
+    green = (a[..., 1] - np.maximum(a[..., 0], a[..., 2]) > 25).astype(np.uint8)
+    hole = np.zeros(green.shape, np.uint8)
+    for x0, y0, x1, y1 in boxes:
+        hole[y0:y1, x0:x1] = cv2.dilate(green[y0:y1, x0:x1], np.ones((5, 5), np.uint8))
+    return Image.fromarray(cv2.inpaint(np.asarray(im), hole * 255, 4, cv2.INPAINT_TELEA))
+
+
 def save(im, name, width, what):
     if im.width > width:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
@@ -236,10 +258,13 @@ def main():
     OUT.mkdir(exist_ok=True)
     root = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=HERE, check=True,
                           capture_output=True, text=True).stdout.strip()
+    crops = {}
     for name, (commit, path, box, width) in CROPS.items():
         data = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, check=True, capture_output=True).stdout
-        im = Image.open(io.BytesIO(data)).convert("RGB").crop(box)
+        crops[name] = im = Image.open(io.BytesIO(data)).convert("RGB").crop(box)
         save(im, name, width, f"{commit}:{path} {box}")
+    for name, (src, boxes) in NO_TAG_NUMBERS.items():
+        save(no_tag_numbers(crops[src], boxes), name, CROPS[src][3], f"{src}'s crop, tag numbers painted out")
     from_videos(root)
 
 

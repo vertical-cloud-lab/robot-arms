@@ -15,10 +15,16 @@ side, comparison-b-c.png B and C, and comparison-c-d.png C and D.
 Text, layout and colours live in poster.html; photos are cropped by make_images.py and the
 digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
 26.7 x 20 in; poster.html lays the poster out at 48.06 x 36 in and shrinks it by 5/9 onto it.
+Chrome rounds a PDF's paper to whole millimetres (26.7 in = 678.18 mm comes out 678 mm, 26.693 in),
+so the build sets each PDF's page to exactly 26.7 x 20 in afterwards; the 0.007 in that adds on the
+right is the poster's white margin.
 The build fails (exit 1) if an image or the font doesn't load, an emoji doesn't draw in colour,
 text spills out of its box or off the page or runs into other text or a picture, any live text is
 under HIYER's 21 pt on the page (37.8 pt in the layout, 31.5 pt on the 40 x 30 in board; no
-exceptions, picture credits included), or a QR code doesn't scan back to its link.
+exceptions, picture credits included), a PDF isn't exactly one 26.7 x 20 in page or has any text
+under 21 pt (measured again in the PDF itself, as printed), or a QR code doesn't scan back to its
+link. Lettering inside photos and logos is part of the picture, so neither check can see it: see
+README.md for what there is.
 """
 from __future__ import annotations
 
@@ -194,8 +200,9 @@ def render(html, pdf):
 
 
 def finish_pdf(report, PDF, PREVIEW):
-    """Drop Chrome's timestamps (so an unchanged poster rebuilds byte for byte), write the
-    preview, and scan every QR code back out of the PDF."""
+    """Drop Chrome's timestamps (so an unchanged poster rebuilds byte for byte), set the page to
+    exactly 26.7 x 20 in, write the preview, measure the PDF's text and scan every QR code back out
+    of it. Returns the problems found and the PDF's smallest text in points on the page."""
     import cv2
     import numpy as np
     import pymupdf
@@ -204,6 +211,9 @@ def finish_pdf(report, PDF, PREVIEW):
     meta = doc.metadata
     meta.update(creationDate="", modDate="", creator="poster.html, rendered by build.py in headless Chrome")
     doc.set_metadata(meta)
+    # Chrome's page is 678 x 508 mm (26.693 x 20 in); the poster's top left stays where it is
+    for page in doc:
+        page.set_mediabox(pymupdf.Rect(0, 0, PAGE_W_IN * 72, PAGE_H_IN * 72))
     tmp = PDF.with_name(PDF.stem + ".tmp.pdf")
     doc.save(tmp, garbage=1, deflate=True, no_new_id=True)
     doc.close()
@@ -213,8 +223,16 @@ def finish_pdf(report, PDF, PREVIEW):
     doc = pymupdf.open(PDF)
     page = doc[0]
     w, h = page.rect.width / 72, page.rect.height / 72
-    if doc.page_count != 1 or abs(w - PAGE_W_IN) > 0.01 or abs(h - PAGE_H_IN) > 0.01:
-        problems.append(f"{PDF.name}: {doc.page_count} page(s), {w:.2f} x {h:.2f} in")
+    if doc.page_count != 1 or abs(w - PAGE_W_IN) > 0.001 or abs(h - PAGE_H_IN) > 0.001:
+        problems.append(f"{PDF.name}: {doc.page_count} page(s), {w:.3f} x {h:.3f} in")
+    # the text again, as the PDF has it: each span's size on the page, whatever scaled it there
+    spans = [(s["size"], s["text"].strip()) for b in page.get_text("dict")["blocks"] if b["type"] == 0
+             for line in b["lines"] for s in line["spans"] if s["text"].strip()]
+    for size, text in spans:
+        if size < MIN_PAGE_PT - 0.01:
+            problems.append(f"{PDF.name}: text at {size:.2f} pt in the PDF: {text[:40]!r}")
+    if not spans:
+        problems.append(f"{PDF.name}: no text found in the PDF")
     zoom = 2400 / page.rect.width                                  # 2400 px wide
     page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).save(PREVIEW)
     links = {f"figures/{k}": v for k, v in QR_CODES.items()} | BORROWED_QR
@@ -230,7 +248,7 @@ def finish_pdf(report, PDF, PREVIEW):
             problems.append(f"QR code {qr['src']} scans as {text!r}, expected {want!r}")
         else:
             print(f"  QR code {qr['src']} ({qr['w'] * 2.54:.1f} cm) scans as {text}")
-    return problems
+    return problems, min((s for s, _ in spans), default=0)
 
 
 def comparison(previews, out):
@@ -261,12 +279,12 @@ def main():
     for html, name in POSTERS.items():
         pdf, preview = HERE / Path(html).with_suffix(".pdf").name, HERE / Path(html).with_suffix(".png").name
         report = render(html, pdf)
-        found = report["problems"] + finish_pdf(report, pdf, preview)
-        problems += [f"{html}: {p}" for p in found]
+        found, in_pdf = finish_pdf(report, pdf, preview)
+        problems += [f"{html}: {p}" for p in report["problems"] + found]
         s = report["smallest"]
         print(f"{pdf.name} ({PAGE_W_IN} x {PAGE_H_IN} in) and {preview.name} written; smallest live text "
               f"{s * SCALE:.1f} pt on the page (HIYER's floor: {MIN_PAGE_PT} pt) = {s:.1f} pt in the layout "
-              f"= {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
+              f"= {s * SCALE * BOARD:.1f} pt at 40 x 30 in; smallest text in the PDF {in_pdf:.2f} pt")
         previews[html] = (name, preview)
     for out, htmls in COMPARISONS.items():
         comparison([previews[h] for h in htmls], HERE / out)
