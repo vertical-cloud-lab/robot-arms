@@ -618,6 +618,33 @@ def test_cycle_test_video_starts_a_new_file_each_hour_and_after_a_stop():
         CT.EVENTS = keep
 
 
+def test_cycle_test_speeds_scale_the_legs_only():
+    """cycle_test.py --speeds (jss265, 2026-12-11): "1.5:2,2:2,3:2" is 2 cycles at each factor,
+    12 legs; each factor multiplies the four speeds, the arm's own cap goes up only over 2x, and
+    set_speed(1) puts every one back as settings.py has it."""
+    import cycle_test as CT
+    blocks = CT.parse_speeds("1.5:2,2:2,3:2")
+    assert blocks == [(1.5, 2), (2.0, 2), (3.0, 2)]
+    assert [CT.speed_for(blocks, c) for c in range(1, 8)] == [1.5, 1.5, 2.0, 2.0, 3.0, 3.0, None]
+    assert CT.speed_for([], 99) == 1.0
+    for bad in ("4:2", "0.1:2", "2:0", "x"):
+        try:
+            CT.parse_speeds(bad)
+            raise AssertionError(f"{bad!r} was accepted")
+        except ValueError:
+            pass
+    base = (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT)
+    try:
+        CT.set_speed(2.0)
+        assert (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S) == \
+            tuple(2 * v for v in base[:4]) and S.SPEED_PERCENT == base[4]
+        CT.set_speed(3.0)
+        assert S.MOVE_MM_S == 3 * base[0] and S.SPEED_PERCENT == S.SPEED_PERCENT_FAST
+    finally:
+        CT.set_speed(1.0)
+    assert (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT) == base
+
+
 if __name__ == "__main__":
     failed = 0
     for name, fn in sorted(globals().items()):

@@ -24,6 +24,14 @@ The legs, at the speeds in settings.py:
 No READY in between, no stills saved, no grades. The gripper's readings and each move's currents
 are only written down (cycles.csv, moves.csv, traces/) for whoever goes through the video later.
 
+Faster cycles (jss265, 2026-12-11): --speeds "1.5:2,2:2,3:2" runs 2 cycles at 1.5x the speeds in
+settings.py, then 2 at 2x, then 2 at 3x, then finishes and parks (a cycle: box -> clips -> box, or
+the other way round, from wherever the auger starts). The factor multiplies MOVE_MM_S,
+APPROACH_MM_S, PULL_MM_S and JOINT_DEG_S for the legs only (set_speed): the rise to READY, the
+park and any back-up after a stop go at 1x, and the gripper, the pauses and the camera's look
+between legs don't change. Over a factor of 2 the arm's own speed cap goes from SPEED_PERCENT to
+SPEED_PERCENT_FAST. Each leg's factor is in cycles.csv's "speed" column.
+
 Keeping the gear between the clips (Clayton, 2026-12-11; --no-centre turns it off). The first
 cycle test's auger walked ~8 mm a cycle until its gear came down on the camera's clip. So between
 legs the camera looks once (with --video, at the newest frame of the test's own recording, ~1 s):
@@ -84,7 +92,7 @@ GO = "/tmp/cycle_test.go"                # --wait-go: start moving
 HEARTBEAT = "/tmp/cycle_test.heartbeat"  # --heartbeat-s: touched by whoever is watching
 OPEN_GRASP = T.TUBE_READING + S.OPEN_FOR_GRASP_MM
 OPEN_RELEASE = T.TUBE_READING + S.OPEN_FOR_RELEASE_MM
-LEG_FIELDS = ["leg", "cycle", "direction", "start_utc", "released_utc", "end_utc", "seconds",
+LEG_FIELDS = ["leg", "cycle", "direction", "speed", "start_utc", "released_utc", "end_utc", "seconds",
               "grip_closed_mm", "grip_eased_mm", "grip_after_pull_mm", "grip_before_release_mm",
               "edge_mm", "gear_mm", "gear_off_mm", "pick_in_box_mm", "a_mm", "look_s",
               "warnings", "motor_max_c", "driver_max_c", "stopped"]
@@ -139,9 +147,45 @@ class Stopped(Exception):
         self.kind, self.why = kind, why  # kind: "stuck", "fault" or "grip"
 
 
+# ---------------------------------------------------------------- how fast
+BASE = (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT)
+
+
+def set_speed(k):
+    """Every move from now on k times as fast as settings.py's speeds (1 = as set). The moves
+    read these settings each time they start, so the next move already goes at k."""
+    S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S = (v * k for v in BASE[:4])
+    S.SPEED_PERCENT = BASE[4] if k <= 2 else max(BASE[4], S.SPEED_PERCENT_FAST)
+
+
+def parse_speeds(text):
+    """--speeds "1.5:2,2:2,3:2" -> [(1.5, 2), (2.0, 2), (3.0, 2)]: (factor, cycles) in order."""
+    blocks = []
+    for part in text.split(","):
+        factor, _, cycles = part.partition(":")
+        k, n = float(factor), int(cycles or 1)
+        if not 0.25 <= k <= S.SPEED_FACTOR_MAX or n < 1:
+            raise ValueError(f"{part!r}: the factor must be 0.25-{S.SPEED_FACTOR_MAX:g} "
+                             "(settings.SPEED_FACTOR_MAX) and the cycles at least 1")
+        blocks.append((k, n))
+    return blocks
+
+
+def speed_for(blocks, cycle):
+    """The factor for this cycle (1, 2, ...) of the session: 1 with no --speeds, None once the
+    blocks are all done."""
+    if not blocks:
+        return 1.0
+    for k, n in blocks:
+        if cycle <= n:
+            return k
+        cycle -= n
+    return None
+
+
 # ---------------------------------------------------------------- the two legs
-def go(arm, path, label, mm_s=S.MOVE_MM_S, contact=False):
-    result = arm.follow(path, label, mm_s, contact)
+def go(arm, path, label, mm_s=None, contact=False):
+    result = arm.follow(path, label, S.MOVE_MM_S if mm_s is None else mm_s, contact)
     if result:
         raise Stopped(*result)
 
@@ -486,13 +530,16 @@ def loop(arm, plan, first_in_path, where, args, out, look):
     n = 0
     while True:
         direction = "out" if where == "clips" else "in"
-        leg = {"leg": n + 1, "cycle": n // 2 + 1, "direction": direction, "start_utc": utc()}
+        k = speed_for(args.speeds, n // 2 + 1)
+        set_speed(k)
+        leg = {"leg": n + 1, "cycle": n // 2 + 1, "direction": direction, "speed": k,
+               "start_utc": utc()}
         EVENTS.leg, warned = n + 1, EVENTS.count
         arm.moves.clear()
         arm.trace.clear()
         t0 = time.time()
         print(f"LEG {n + 1} {direction} ({'clips -> box' if direction == 'out' else 'box -> clips'})"
-              f" {leg['start_utc']}", flush=True)
+              f" {leg['start_utc']}" + (f" at {k:g}x" if args.speeds else ""), flush=True)
         try:
             try:
                 if direction == "out":
@@ -711,6 +758,9 @@ def main():
     ap.add_argument("--max-hours", type=float, default=0.0,
                     help="finish after this long (0 = no limit)")
     ap.add_argument("--legs", type=int, default=0, help="finish after this many legs (0 = no limit)")
+    ap.add_argument("--speeds", default="",
+                    help='faster cycles, e.g. "1.5:2,2:2,3:2": 2 cycles at 1.5x the speeds in '
+                         "settings.py, 2 at 2x, 2 at 3x, then finish (sets --legs)")
     ap.add_argument("--no-centre", action="store_true",
                     help="don't use the camera between legs: always go down where the fingers "
                          "let go (the first cycle test)")
@@ -721,6 +771,12 @@ def main():
     ap.add_argument("--can", default="can0")
     args = ap.parse_args()
     args.spot, args.look_once, args.from_box = "1", True, False  # for auger_test's helpers
+    try:
+        args.speeds = parse_speeds(args.speeds) if args.speeds else []
+    except ValueError as e:
+        ap.error(f"--speeds {e}")
+    if args.speeds:
+        args.legs = 2 * sum(n for _, n in args.speeds)
     global STRICT
     STRICT = args.strict
 
@@ -811,6 +867,12 @@ def main():
                   f"{S.FEEDBACK_WARN_S:g} / {S.FEEDBACK_STOP_S:g} s; time limit "
                   f"{f'{args.max_hours:g} h' if args.max_hours else 'none'}", flush=True)
         EVENTS("started", "info")
+        if args.speeds:
+            print("SPEEDS " + ", then ".join(
+                f"{n} cycle{'s' * (n > 1)} at {k:g}x ({S.MOVE_MM_S * k:g}/{S.APPROACH_MM_S * k:g}/"
+                f"{S.PULL_MM_S * k:g} mm/s, {S.JOINT_DEG_S * k:g} deg/s, arm cap "
+                f"{BASE[4] if k <= 2 else max(BASE[4], S.SPEED_PERCENT_FAST)}%)"
+                for k, n in args.speeds) + f": {args.legs} legs", flush=True)
         arm.start()
         arm.shut_mm = arm.gripper_to(S.GRIP_CLOSE_TO_MM)
         print(f"gripper shut on nothing at {arm.shut_mm:.2f} mm", flush=True)
@@ -819,12 +881,14 @@ def main():
             where, legs, why = loop(arm, plan, first_in, where, args, out, look)
             print(f"FINISHING {utc()}: {why}", flush=True)
             EVENTS(f"finishing: {why}", "info")
+            set_speed(1.0)  # to READY and the park at the usual speeds
             go(arm, plan.to_ready if where == "box" else plan.back_to_ready, "to READY")
             arm.park()
             rc = 0
         except A.ArmError:
             raise
         except (Stopped, Exception) as e:  # noqa: BLE001
+            set_speed(1.0)  # back up and park at the usual speeds
             if isinstance(e, Stopped):
                 why = e.why
             else:  # a bug or the unexpected: back up and park as after a snag, not hold
@@ -843,9 +907,11 @@ def main():
             else:
                 raise A.ArmError(rec.get("why", "couldn't back up"))
     except A.ArmError as e:
+        set_speed(1.0)
         print(f"STOPPED {utc()}: {e}", flush=True)
         rc = T.recover(arm, args)
     except KeyboardInterrupt:
+        set_speed(1.0)
         print("Ctrl-C", flush=True)
         rc = T.recover(arm, args)
     finally:

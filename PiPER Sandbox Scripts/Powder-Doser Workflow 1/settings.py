@@ -244,7 +244,23 @@ MOVE_MM_S = 50.0                 # straight-line moves
 APPROACH_MM_S = 20.0             # the last APPROACH_MM down to the grasp and to the release
 PULL_MM_S = 8.0                  # pulling out of the clips, and pushing back into them
 JOINT_DEG_S = 15.0               # peak joint speed (all moves)
+MAX_JOINT_DEG_S2 = 360.0         # arm.follow() takes longer over a move whose stream would ask a
+                                 # joint for more acceleration than this: teleop's follower's limit
+                                 # (--max-deg-s2), so the arm stays where it has been. No move at
+                                 # 1x-2x comes near it (<= ~310 deg/s2, at corners of the path out
+                                 # of the box); 3x would ask ~660 there for one 20 ms step
 SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
+# cycle_test.py --speeds "1.5:2,2:2,3:2" (jss265, 2026-12-11): 2 cycles at 1.5x the speeds above,
+# then 2 at 2x, then 2 at 3x, then it finishes and parks. A factor multiplies MOVE_MM_S,
+# APPROACH_MM_S, PULL_MM_S and JOINT_DEG_S in the legs only: the rise to READY, the park and any
+# back-up after a stop stay at 1x, and the gripper, the pauses and the camera's look don't change.
+# Session 3's 292 legs at 1x (session-20261211/speed/README.md): the fastest joint target was
+# 10.2 deg/s and the TCP 52 mm/s, so 3x asks for ~31 deg/s and ~155 mm/s. The arm is rated
+# 180-225 deg/s, teleop's follower lets it go 45 deg/s, and SPEED_PERCENT 25 caps it at ~44
+# deg/s (Up_and_Down.py: 20 was ~35 deg/s in #15).
+SPEED_FACTOR_MAX = 3.0           # --speeds refuses anything faster
+SPEED_PERCENT_FAST = 30          # SPEED_PERCENT for factors over 2: ~52 deg/s, so the arm's own
+                                 # cap stays well above the 31 deg/s 3x asks for
 # Watching the currents (LIMITS.md). This script sets NO current limit: how hard a joint may
 # push is up to the arm itself (its motor drivers, and its collision protection, which was at
 # level 1 on every joint on 2026-12-10). Chris, 2026-12-10: the arm's limits, not the script's.

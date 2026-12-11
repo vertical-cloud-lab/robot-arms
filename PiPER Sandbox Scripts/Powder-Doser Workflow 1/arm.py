@@ -62,6 +62,24 @@ def jumps(recent):
             for j in range(6)]
 
 
+def along(path, s):
+    """follow()'s target at s (0 = the path's start, 1 = its end): straight between its points."""
+    n = len(path) - 1
+    i = min(int(s * n), n - 1)
+    f = s * n - i
+    return [a + f * (b - a) for a, b in zip(path[i], path[i + 1])]
+
+
+def peak_accel(path, duration):
+    """The most acceleration (deg/s^2) follow()'s 50 Hz stream asks of any joint, taking path in
+    duration s. A path's bends (where its points change direction in joint space) ask for more
+    than the smooth start and stop do, and that grows with the speed."""
+    q = [along(path, 0.5 - 0.5 * math.cos(math.pi * min(k * PERIOD_S / duration, 1.0)))
+         for k in range(int(duration / PERIOD_S) + 3)]
+    return max((abs(a - 2 * b + c) / PERIOD_S ** 2 for p0, p1, p2 in zip(q, q[1:], q[2:])
+                for a, b, c in zip(p0, p1, p2)), default=0.0)
+
+
 def describe(key, value):
     """A relaxed move's warning (Arm.relax), in words."""
     if key.startswith("spike"):
@@ -247,16 +265,21 @@ class Arm:
     def follow(self, path, label, mm_s=S.MOVE_MM_S, contact=False):
         """Stream the arm along path (a list of joint angles, a few mm apart) with a smooth
         start and stop. The time it takes comes from the TCP's path length at mm_s and the
-        joints' travel at settings.JOINT_DEG_S, whichever is slower. contact: True for a move
+        joints' travel at settings.JOINT_DEG_S, whichever is slower, and longer if the stream
+        would ask a joint for more than settings.MAX_JOINT_DEG_S2. contact: True for a move
         meant to push on something (the pull out of the clips): its currents aren't watched
         for spikes, so each joint pushes as hard as the arm itself allows. Returns None once
         there, else ("stuck", why) or ("fault", why); after a snag the arm holds where it is."""
-        n = len(path) - 1
         length = sum(math.dist(K.tcp(a), K.tcp(b)) for a, b in zip(path, path[1:]))
         travel = max(sum(abs(b[j] - a[j]) for a, b in zip(path, path[1:])) for j in range(6))
         mean_s = max(length / mm_s, travel / S.JOINT_DEG_S, 0.3)
         duration = math.pi / 2 * mean_s  # the raised cosine peaks at pi/2 x the mean speed
-        print(f"{label}: {length:.0f} mm, {duration:.1f} s"
+        accel, slower = peak_accel(path, duration), ""
+        if accel > S.MAX_JOINT_DEG_S2:  # a bend in the path, taken fast: take it slower
+            slower = (f" (not {duration:.1f} s: that asks a joint for {accel:.0f} deg/s2, "
+                      f"over {S.MAX_JOINT_DEG_S2:g})")
+            duration *= accel / S.MAX_JOINT_DEG_S2  # (a bend's grows with the speed)
+        print(f"{label}: {length:.0f} mm, {duration:.1f} s" + slower
               + (" (contact expected: no spike check)" if contact else ""), flush=True)
         peak = [0.0] * 6  # the highest current each joint drew during this move (A)
         jump = [0.0] * 6  # the biggest jump in each joint's current during this move (A)
@@ -274,9 +297,7 @@ class Arm:
             while True:
                 t = time.time() - t0
                 s = 0.5 - 0.5 * math.cos(math.pi * min(t / duration, 1.0))
-                i = min(int(s * n), n - 1)
-                f = s * n - i
-                target = [a + f * (b - a) for a, b in zip(path[i], path[i + 1])]
+                target = along(path, s)
                 UD.send(self.piper, target, S.SPEED_PERCENT)
                 time.sleep(PERIOD_S)
                 fault = UD.arm_fault(self.piper)
