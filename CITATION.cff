@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "Robot Arms: a low-cost arm cell for a self-driving lab, built in the open by students and AI agents"
+authors:
+  - family-names: "Spiesman"
+    given-names: "Josh"
+    affiliation: "Brigham Young University"
+  - family-names: "Policky"
+    given-names: "Chris"
+    affiliation: "Brigham Young University"
+  - family-names: "Blodgett"
+    given-names: "Clay"
+    affiliation: "Brigham Young University"
+  - family-names: "Baird"
+    given-names: "Sterling G."
+    affiliation: "Brigham Young University"
+    orcid: "https://orcid.org/0000-0002-4491-6876"
+abstract: "A low-cost robot arm cell, built in the open by students and AI agents to rehearse the hands-on jobs of a self-driving lab."
+repository-code: "https://github.com/vertical-cloud-lab/robot-arms"
+url: "https://vertical-cloud-lab.github.io/robot-arms/"
+license: MIT
