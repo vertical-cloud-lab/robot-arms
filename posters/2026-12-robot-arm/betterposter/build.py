@@ -2,11 +2,13 @@
 """Build the #betterposter version of the robot-arm poster: QR code, PDF, preview and checks.
 
     pip install -r ../requirements.txt
-    python build.py              # figures/qr-livestream.svg, both posters' PDF and preview, comparison.png, checks
+    python build.py              # figures/qr-livestream.svg, the posters' PDFs and previews, the comparisons, checks
 
-There are two posters (PR #102, 11 Dec 2026): poster.html (A) and poster-b.html (B), the comparison
-poster Chris asked for. Each builds to its own PDF and preview (poster.pdf / poster.png,
-poster-b.pdf / poster-b.png), with the same checks, and comparison.png sets the two side by side.
+There are three posters (PR #102, 11 Dec 2026): poster.html (A); poster-b.html (B), the comparison
+poster Chris asked for; and poster-c.html (C), B with "$3k" back in the billboard and the long cycle
+test (PR #83's session 3) in the bottom right, his second comparison. Each builds to its own PDF and
+preview (poster.pdf / poster.png, poster-b.pdf / poster-b.png, poster-c.pdf / poster-c.png), with the
+same checks. comparison.png sets all three side by side, and comparison-b-c.png B and C.
 
 Text, layout and colours live in poster.html; photos are cropped by make_images.py and the
 digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
@@ -27,8 +29,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent                      # served over HTTP, so ../fonts and ../images resolve
 FIGURES = HERE / "figures"
-POSTERS = {"poster.html": "A: poster.html", "poster-b.html": "B: poster-b.html, with Chris’s edits"}   # source -> its title in comparison.png
-COMPARISON = HERE / "comparison.png"
+# source -> its title on the comparison sheets
+POSTERS = {"poster.html": "A: poster.html",
+           "poster-b.html": "B: poster-b.html, with Chris’s edits",
+           "poster-c.html": "C: poster-c.html, B with “$3k” and the 3-hour run"}
+# comparison sheet -> the posters on it, left to right
+COMPARISONS = {"comparison.png": ["poster.html", "poster-b.html", "poster-c.html"],
+               "comparison-b-c.png": ["poster-b.html", "poster-c.html"]}
 PAGE_W_IN, PAGE_H_IN = 26.7, 20        # HIYER's slide; their board is this at 150 %, 40 x 30 in
 SCALE = 5 / 9                           # poster.html's layout (48.06 x 36 in) -> the page
 BOARD = 1.5                             # the page -> HIYER's 40 x 30 in board
@@ -222,7 +229,7 @@ def finish_pdf(report, PDF, PREVIEW):
     return problems
 
 
-def comparison(previews):
+def comparison(previews, out):
     """The posters' previews side by side, each under its name, for choosing between them."""
     from PIL import Image, ImageDraw, ImageFont
 
@@ -240,13 +247,13 @@ def comparison(previews):
         d.text((x, 22), title, fill="black", font=font)
         sheet.paste(im.resize((w, h), Image.LANCZOS), (x, head))
         d.rectangle((x - 1, head - 1, x + w, head + h), outline="#999999", width=2)
-    sheet.save(COMPARISON, optimize=True)
-    print(f"{COMPARISON.name} written")
+    sheet.save(out, optimize=True)
+    print(f"{out.name} written")
 
 
 def main():
     qr_codes()
-    problems, previews = [], []
+    problems, previews = [], {}
     for html, name in POSTERS.items():
         pdf, preview = HERE / Path(html).with_suffix(".pdf").name, HERE / Path(html).with_suffix(".png").name
         report = render(html, pdf)
@@ -256,8 +263,9 @@ def main():
         print(f"{pdf.name} ({PAGE_W_IN} x {PAGE_H_IN} in) and {preview.name} written; smallest live text "
               f"{s * SCALE:.1f} pt on the page (HIYER's floor: {MIN_PAGE_PT} pt) = {s:.1f} pt in the layout "
               f"= {s * SCALE * BOARD:.1f} pt at 40 x 30 in")
-        previews.append((name, preview))
-    comparison(previews)
+        previews[html] = (name, preview)
+    for out, htmls in COMPARISONS.items():
+        comparison([previews[h] for h in htmls], HERE / out)
     if problems:
         print("PROBLEMS:\n  " + "\n  ".join(problems))
         sys.exit(1)
