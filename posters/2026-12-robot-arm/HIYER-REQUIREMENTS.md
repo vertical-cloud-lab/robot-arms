@@ -58,8 +58,14 @@ The handout isn't copied into this repo. The checklist is summarised here.
 
 The template adds three rules the handout doesn't: title in **Title Case** (this title is in
 sentence case), **one short sentence per section** with the section name in bold, and text of
-**at least about 21 pt** at print size. Sterling's advice in the 4 Dec review was to drop the
+"roughly **21 pt** font or larger". Sterling's advice in the 4 Dec review was to drop the
 template itself but keep its slide size.
+
+**The template's 21 pt is measured on its 26.7 × 20 in slide, not at print size** (checked on
+11 Dec 2026, PR #102). Its own text boxes are set in slide points: the box that gives the rule is
+21.33 pt, and the title box ("roughly 48 pt") is 48 pt. At 150 % those are 32 pt and 72 pt, the
+handout's body and title sizes. So on a 40 × 30 in board the rule means about 32 pt, and on this
+48 × 36 in poster about 38 pt.
 
 ## Type sizes at each print size
 
@@ -69,5 +75,5 @@ template itself but keep its slide size.
 | Section headings | 54.6 pt | 45.5 pt | ~44 pt |
 | Body | 33 pt | 27.5 pt | ~32 pt |
 | Captions | 30 pt | 25 pt | — |
-| Smallest labels (specs, notes) | 25.5 pt | 21.3 pt | template: ≥ ~21 pt |
+| Smallest labels (specs, notes) | 25.5 pt | 21.3 pt | template: ≥ ~21 pt on the 26.7 × 20 in slide, ≈ 32 pt at 40 × 30 in |
 | References | 19.5 pt | 16.3 pt | may be smaller |

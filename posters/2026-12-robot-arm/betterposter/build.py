@@ -7,9 +7,10 @@
 Text, layout and colours live in poster.html; photos are cropped by make_images.py and the
 digital-twin render comes from twin/render_front.py (see README.md). The page is HIYER's slide,
 26.7 x 20 in; poster.html lays the poster out at 48.06 x 36 in and shrinks it by 5/9 onto it.
-The build fails (exit 1) if an image or the font doesn't load, text spills out of its box or off
-the page, live text is smaller than 30 pt in the layout (16.7 pt on the page, 25 pt on HIYER's
-40 x 30 in board; picture credits excepted), or a QR code doesn't scan back to its link.
+The build fails (exit 1) if an image or the font doesn't load, an emoji doesn't draw in colour,
+text spills out of its box or off the page, live text is smaller than 30 pt in the layout (16.7 pt
+on the page, 25 pt on HIYER's 40 x 30 in board; picture credits excepted), or a QR code doesn't
+scan back to its link.
 """
 from __future__ import annotations
 
@@ -90,6 +91,19 @@ CHECK = r"""
     if (SMALL_OK.some(s => el.closest(s))) continue;
     smallest = Math.min(smallest, pt);
     if (pt < MIN_PT - 0.01) problems.push(`${pt.toFixed(1)} pt text (layout size): "${n.textContent.trim().slice(0, 40)}"`);
+  }
+  // emoji come from the system's colour emoji font: draw each one and look for its colour (a face is
+  // yellow), so a missing font fails here instead of printing an empty box
+  for (const el of page.querySelectorAll('.emoji')) {
+    const cs = getComputedStyle(el), c = document.createElement('canvas'), ctx = c.getContext('2d');
+    c.width = c.height = 160;
+    ctx.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+    ctx.textBaseline = 'top';
+    ctx.fillText(el.textContent.trim(), 10, 10);
+    const d = ctx.getImageData(0, 0, 160, 160).data;
+    let coloured = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128 && d[i] - d[i + 2] > 80) coloured++;
+    if (coloured < 200) problems.push(`emoji "${el.textContent.trim()}" did not draw in colour: install a colour emoji font (Noto Color Emoji on Linux)`);
   }
   for (const img of document.images)
     if (!img.complete || !img.naturalWidth) problems.push(`image did not load: ${img.getAttribute('src')}`);

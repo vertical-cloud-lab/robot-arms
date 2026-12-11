@@ -4,7 +4,8 @@
     python make_images.py        # writes images/*.jpg next to this file
 
 Every source is a file at a fixed commit of vertical-cloud-lab/robot-arms, read with `git show`,
-so the crops can be made again exactly. SOURCES.md says what each picture shows.
+so the crops can be made again exactly. SOURCES.md says what each picture shows. Most of those
+commits are on PR #83's branch, so fetch it first: `git fetch origin claude/issue-82-20261123-2331`.
 """
 from __future__ import annotations
 
@@ -30,9 +31,11 @@ CROPS = {
     "mosaic-piper.jpg": ("909e075", f"{WF}/session-20261204/fits/cell_0105utc.jpg", (1660, 640, 3160, 1490), 1400),
     # the gripper closed on the auger, 3 Dec 2026 (4 Dec UTC, PR #83)
     "chain-auger.jpg": ("909e075", f"{WF}/session-20261204/diag_closed.jpg", (0, 0, 922, 729), 922),
-    # after run 7, 10 Dec 2026 22:48 UTC (PR #83): the auger in the box, the clips empty. The lower
-    # half of mpzy's before/after close-up, below its label. A stand-in for Clay's box-to-clips test.
-    "chain-box.jpg": ("46cd098", f"{WF}/session-20261210/run7/images/run07_before_after.jpg", (0, 580, 908, 1036), 908),
+    # Clay's box-to-clips test, 10 Dec 2026 23:27 UTC (PR #83): the auger back in the clips, pushed in
+    # by the arm on its first try, the box empty behind it. mpzy's after still, around the clamp and
+    # the box; the green outlines and numbers are the camera's tag detections
+    "chain-clips.jpg": ("273902b", f"{WF}/session-20261210/back-to-clips/images/spot1_run01_after.jpg",
+                        (590, 528, 1030, 796), 440),
 }
 
 

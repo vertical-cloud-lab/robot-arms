@@ -103,6 +103,8 @@ img { display: block; }
 .out img { width: 100%; height: 100%; object-fit: cover; }
 .out figcaption { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92); font-size: 30pt;
                   white-space: nowrap; font-weight: 700; line-height: 1.2; padding: 0.05in 0.14in 0.08in; }
+/* emoji come from the system's colour emoji font; build.py checks that one drew in colour */
+.emoji { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: 400; }
 
 /* ---------- bottom right: how often it works ---------- */
 .trial { font-size: 36pt; line-height: 1.2; }
@@ -202,11 +204,11 @@ img { display: block; }
 <div class="prompt" style="left:19.49in;top:23.3in;width:7.08in;height:2.9in"><p class="who">Chris <span>· 3 Dec 2026</span></p><p>“I have the calibration card ready and I am waiting for you to <mark>grab it with the arm.</mark>”</p></div>
 <svg style="left:26.62in;top:24.56in;width:0.77in;height:0.385in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <figure class="out" style="left:27.43in;top:23.3in;width:4.69in;height:2.9in"><img src="images/chain-calibration.jpg" alt="The arm holding a calibration card in front of the front camera, its joints traced in yellow"><figcaption>Camera calibrated</figcaption></figure>
-<!-- Clay's request, 10 Dec (PR #83). Until his test has run, the picture is a stand-in (after
-     run 7: the auger in the box, the clips empty); swap in the test's own still and caption. -->
+<!-- Clay's request, 10 Dec (PR #83), and what the arm did: back in the clips on its first try,
+     23:27 UTC (mpzy's after still). The caption's wording is Chris's, 11 Dec (PR #102). -->
 <div class="prompt" style="left:19.49in;top:26.45in;width:7.08in;height:2.9in"><p class="who">Clay <span>· 10 Dec 2026</span></p><p>“…<mark>pick it up from the box and put it in the clips.</mark> … it is off by about a&nbsp;centimeter…”</p></div>
 <svg style="left:26.62in;top:27.71in;width:0.77in;height:0.385in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<figure class="out" style="left:27.43in;top:26.45in;width:4.69in;height:2.9in"><img src="images/chain-box.jpg" alt="The auger lying in its box after run 7, with the empty clips beside it"><figcaption>[Result to come]</figcaption></figure>
+<figure class="out" style="left:27.43in;top:26.45in;width:4.69in;height:2.9in"><img src="images/chain-clips.jpg" alt="The auger back in the clips, gear between them, pushed in by the arm, with the empty box behind"><figcaption>Done, first try <span class="emoji">😎</span></figcaption></figure>
 
 <!-- ===================== BOTTOM RIGHT ===================== -->
 <div class="hd" style="left:33.32in;top:16.95in;width:13.33in"><span>Now the arm moves the auger every time,</span><br><b>but 3 runs can’t show the 99 in 100</b><br><span class="q">that a night of unattended runs needs</span></div>

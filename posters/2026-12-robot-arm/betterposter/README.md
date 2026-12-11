@@ -22,6 +22,15 @@ board:
 | Picture credit | 22 pt | 12.2 pt | 18.3 pt |
 | QR codes | 2.75 in | 1.53 in | 2.3 in |
 
+**HIYER's template asks for text of "roughly 21 pt font or larger", measured on this
+26.7 × 20 in page.** The template's own text boxes are set in slide points: the box with that rule
+is 21.33 pt and the title 48 pt, which at 150 % are the handout's 32 pt body text and 72 pt title.
+So 21 pt here is about 32 pt on the 40 × 30 in board, and printing larger doesn't change which
+text is under it. Only the billboard, the panel headings, the cost chart's words and prices, the
+mosaic's price tags and the camera names meet it; everything else is 16.7–20 pt (the picture
+credit 12.2 pt). PR #102 has the full list (11 Dec 2026). Setting `MIN_PT = 37.8` in `build.py`
+would make the build fail on every line under 21 pt on the page.
+
 ![preview](poster.png)
 
 | File | What it is |
@@ -42,7 +51,7 @@ board:
 | Plum column | The billboard (one sentence, the subject in black weight, the twist in yellow), and under it a unit chart of what one arm costs: 35 squares of $1,000 for a UR5e, 3 and a sliver for our PiPER |
 | Top left | Six photos: five published self-driving labs that move samples with robot arms (A-Lab, Liverpool, Ada, Polybot, Argonne's RPL) and our cell, each tagged with its arm's price, and a one-line picture credit (all CC BY 4.0) |
 | Top right | The cell as the front camera sees it, beside the digital twin rendered from the same fitted camera; the wrist and back cameras' feeds below, each joined to its camera by a line; a QR code to the front camera's live stream |
-| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83); until that test has run, its picture is a stand-in (the auger in the box after run 7) and its caption is `[Result to come]` |
+| Bottom left | Three real requests to the agent, in the students' words (Josh, Chris and Clay), each with what the arm did. Clay's is his box-to-clips request of 10 Dec (PR #83), and the arm did it on its first try: the auger back in the clips, "Done, first try 😎" (Chris's wording) |
 | Bottom right | The auger runs so far (PR #83): 4 on 3 Dec, gripped but stopped by the wrist's current limit; 3 on 10 Dec, out of the clips and into the box. What comes next, and why 99 % per step is the target |
 | Footer | QR code to the auger test video with the project page's address; the four authors with their GitHub profile photos; affiliation, the HIYER line and the arm's loan; the VCL and BYU logos |
 
@@ -62,6 +71,10 @@ as JPEG at quality 88.
 `build.py` fails if an image or the font doesn't load, text spills out of its box or off the page
 (captions, labels and prompt bubbles included), live text is under 30 pt in the layout (16.7 pt on
 the page; the picture credits excepted), or a QR code doesn't scan back to its link from the PDF. The auger-video QR code is the one `../build.py` makes (`../figures/qr-video.svg`).
+
+The 😎 in Clay's caption comes from the system's colour emoji font, so building needs one: Noto
+Color Emoji on Linux (`sudo apt install fonts-noto-color-emoji`; macOS and Windows have their
+own, which draw it differently). `build.py` fails if the emoji doesn't draw in colour.
 
 **The twin render** (`images/cell-twin.jpg`) needs MuJoCo with EGL or OSMesa:
 
@@ -85,8 +98,8 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
 - [x] Billboard: option 5 of the eight in `billboard-options.png`, Chris's pick (10 Dec)
 - [x] Headshots: each author's GitHub profile photo, in `images/heads/` (10 Dec). To use a
       different photo, replace that person's file with a square one
-- [ ] Clay's box-to-clips test (PR #83): put a still of what the arm did in `images/`, point the
-      third `<figure class="out">` at it, and replace `[Result to come]` with what happened
+- [x] Clay's box-to-clips test (PR #83): mpzy's after still (`images/chain-clips.jpg`), captioned
+      "Done, first try 😎" at Chris's request (11 Dec)
 - [ ] Bottom right: add the 30-run results and the loop test as they come in (the squares are one
       per run; `sq ok`, `sq half` and `sq fail` are full, partial and failed)
 - [ ] Confirm the loan acknowledgement (in brackets) and whether a funding line is needed
@@ -94,7 +107,7 @@ twin's small block, and cables, the Pi, curtains and loose tags are left out.
       broadcast had been live since 20 Nov. If it has stopped, the QR code opens a playlist of past
       broadcasts
 - [ ] Check the arm prices in the mosaic and the unit chart against a current quote
-- [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is. At
-      40 × 30 in the smallest text is 25 pt; at 26.7 × 20 in it is 16.7 pt, under the template's
-      "at least about 21 pt" (`../HIYER-REQUIREMENTS.md`)
+- [ ] Decide on HIYER's "roughly 21 pt or larger" (on this page; about 32 pt at 40 × 30 in). Most
+      of the text is 16.7–20 pt, so meeting it means larger text and fewer words (see above)
+- [ ] Ask HIYER whether they print the 26.7 × 20 in slide at 150 % (40 × 30 in) or as it is
 - [ ] Scan both QR codes from a print at the final size

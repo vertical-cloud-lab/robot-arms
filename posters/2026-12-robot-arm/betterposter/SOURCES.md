@@ -20,7 +20,7 @@ unless marked UTC.
 | Josh's request | [#19](https://github.com/vertical-cloud-lab/robot-arms/issues/19), opened 9 Oct 2026, shortened with ellipses: "use the PiPER's camera to see the tape. … Do you feel confident that you could control the arm to move and pick it ?" |
 | Chris's first request | [PR #83, 3 Dec 2026 23:40 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/83): "I have the calibration card ready and I am waiting for you to grab it with the arm." |
 | Clay's request | [PR #83, 10 Dec 2026 22:54 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/83) (3:54 pm), shortened with ellipses: "run a test now where you pick it up from the box and put it in the clips. … it was a little bit too far/ not centered in the direction of the E-stop edge of the table (it is off by about a centimeter) in both cases so watch out for that and adjust as needed." It replaced Chris's request of 3 Dec ("…start a workflow of moving the auger from the clamps to the box"), at Chris's request on PR #102 |
-| "[Result to come]" | Clay's test hadn't run when this version was built. Replace it with what happened |
+| "Done, first try 😎" | Clay's test, 10 Dec 2026 23:25–23:27 UTC ([PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83)): the arm picked the auger up out of the box and pushed it into the clips, graded A, 74 s ([`results.csv`](https://github.com/vertical-cloud-lab/robot-arms/blob/273902b/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/session-20261210/back-to-clips/results.csv)). It was the first box-to-clips run. The wording is Chris's on PR #102 (11 Dec 2026): "say that it completed the task on the first try with a cool sunglasses face emoji", shortened to fit the caption on one line |
 | "two, on the gripper" | The gripper mount carries an HQ Camera and a Camera Module 3 Wide on a Pi 5 (#4, PR #10) |
 | "on the right-hand post" | The back camera (eufi), back-right post (#40, #61) |
 | Live-stream QR code | [*PiPER arm front cam Livestreams Playlist*](https://www.youtube.com/playlist?list=PLEplFHLNPMWo) on BYU VCL Hardware Streams (#61). Each broadcast gets a new link; the playlist keeps one. Checked over the YouTube Data API on 10 Dec 2026: public, 4 broadcasts, the latest ([`h5TJ0nLUljU`](https://www.youtube.com/watch?v=h5TJ0nLUljU)) live since 20 Nov 2026 15:28 UTC |
@@ -37,7 +37,7 @@ unless marked UTC.
 | `images/chain-tape.jpg` | The arm over the tape roll, test 2, run 4, 16 Oct 2026 | `a84f477` `docs/static/images/tape_pick.jpg` (from [`M5MEyZLKfgI`](https://youtu.be/M5MEyZLKfgI)), cropped clear of the clip's labels |
 | `images/chain-calibration.jpg` | The arm holding the calibration card before the front camera, 3 Dec 2026 | `909e075` `…/calibration-20261203/validate_poses.jpg`, first of four panels |
 | `images/chain-auger.jpg` | The gripper closed on the auger, 3 Dec 2026. No longer on the poster | `909e075` `…/session-20261204/diag_closed.jpg` |
-| `images/chain-box.jpg` | After run 7, 10 Dec 2026 22:48 UTC: the auger in the box, the clips empty. A stand-in until Clay's test has its own still | `46cd098` `…/session-20261210/run7/images/run07_before_after.jpg`, box (0, 580, 908, 1036), below the still's label (`make_images.py`) |
+| `images/chain-clips.jpg` | Clay's test, 10 Dec 2026 23:27 UTC: the auger back in the clips, gear between them, pushed in by the arm; the box empty behind it. The green outlines and numbers are the camera's tag detections | `273902b` `…/session-20261210/back-to-clips/images/spot1_run01_after.jpg` (mpzy, 1600 × 900), box (590, 528, 1030, 796) (`make_images.py`) |
 | `images/heads/*.jpg` | The authors: Josh (`jss265`), Chris (`chris-policky`), Clay (`claytonblodgett`) and Sterling (`sgbaird`) | Each one's GitHub profile photo, `https://github.com/<login>.png`, 460 × 460, downloaded 10 Dec 2026 at Chris's request on PR #102 |
 | `../images/wrist-camera.jpg`, `../images/back-right-camera.jpg` | The wrist and back cameras' feeds | The first draft's camera row, cropped as it cropped them |
 | `images/mosaic-alab.jpg` | A-Lab, Berkeley: a UR5e at the X-ray diffractometer | Szymanski, N. J. et al. *Nature* 624, 86–91 (2023), [doi:10.1038/s41586-023-06734-w](https://doi.org/10.1038/s41586-023-06734-w), Fig. 1, photo 3, box (1579, 751, 2144, 1103) of the 2151 × 1123 figure. Photo M. Sargent, Berkeley Lab. CC BY 4.0, cropped |
@@ -48,6 +48,7 @@ unless marked UTC.
 | `images/mosaic-piper.jpg` | Ours: the PiPER in the cell | `909e075` `…/session-20261204/fits/cell_0105utc.jpg`, box (1660, 640, 3160, 1490) (`make_images.py`) |
 | `../images/vcl_logo.png`, `../images/byu_logo.png` | Logos | powder-doser `5cf268a` `docs/poster/multi-doser/landscape-c/assets/` |
 | `../fonts/PosterSans-*.woff2` | Lato 2.015, renamed as its licence requires (`../fonts/OFL-PosterSans.txt`) | powder-doser `5cf268a` `docs/poster/multi-doser/fonts/` |
+| 😎 in Clay's caption | The system's colour emoji font, not a file here: Noto Color Emoji (SIL Open Font License 1.1) on the Linux runner that built `poster.pdf` | `.emoji` in `poster.html` |
 
 ## Arm prices
 
