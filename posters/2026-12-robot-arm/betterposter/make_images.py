@@ -36,6 +36,17 @@ CROPS = {
     # the box; the green outlines and numbers are the camera's tag detections
     "chain-clips.jpg": ("273902b", f"{WF}/session-20261210/back-to-clips/images/spot1_run01_after.jpg",
                         (590, 528, 1030, 796), 440),
+    # the cycles-until-failure loop, second try, session 2, 10 Dec 2026 6:03-6:23 pm MT (11 Dec UTC,
+    # PR #83): the clamp right after the pushes of round trips 1, 8 and 15 (legs 1, 15 and 29), from
+    # the record's six-frame sheet (560 x 350 a frame), around the clamp, the auger and the box, below
+    # each frame's own label. The magenta and orange ticks are measure_gear.py's: the auger's white
+    # tip, and where that puts the gear
+    "loop-trip01.jpg": ("df471f9", f"{WF}/session-20261211/cycles/images/session2_pushes.jpg",
+                        (130, 32, 460, 350), 330),
+    "loop-trip08.jpg": ("df471f9", f"{WF}/session-20261211/cycles/images/session2_pushes.jpg",
+                        (1250, 32, 1580, 350), 330),
+    "loop-trip15.jpg": ("df471f9", f"{WF}/session-20261211/cycles/images/session2_pushes.jpg",
+                        (1250, 382, 1580, 700), 330),
 }
 
 
