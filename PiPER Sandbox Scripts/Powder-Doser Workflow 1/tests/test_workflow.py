@@ -391,11 +391,11 @@ def test_cycle_test_picks_up_where_it_let_go_so_the_auger_doesnt_creep():
     assert all(not r["stopped"] for r in rows), rows
     closed = [float(r["grip_closed_mm"]) for r in rows]
     assert max(closed) - min(closed) < 0.5, closed
-    # The camera (here, the simulation) centres the gear: the simulator starts it 11 mm toward
-    # the far clip, and its arm puts it 10 mm off where the real arm does (A 17 against 6.7), so
-    # the 1st push misses by ~10 mm and, A learned from it, the 2nd lands midway.
+    # The camera (here, the simulation) holds the gear in one place: the simulator starts it 11 mm
+    # toward the far clip, and its arm puts it ~10 mm off where the real arm does (A 17 against
+    # 6.7, which isn't learned), so both pushes put it ~10 mm off midway, but in the same place.
     gear = [float(r["gear_off_mm"]) for r in rows if r["direction"] == "in"]
-    assert abs(gear[-1]) <= 1.0, gear
+    assert abs(gear[1] - gear[0]) <= 1.0 and abs(gear[0] - 10.5) <= 2.0, gear
     assert all(r["edge_mm"] for r in rows), rows
 
 
@@ -410,9 +410,17 @@ def test_cycle_test_centre_aims_the_gear_midway_between_the_clips():
     c = CT.Centre()
     n = CT.Centre.nominal()
     assert abs(n - (S.RELEASE_SHIFT_MM - S.GRASP_OFFSET_MM)) < 1e-9
-    for e, clips_edge in ((32.2, -37.8), (39.5, -47.8), (49.0, -57.0)):
-        c.box_edge, c.pick = e, 3.0 - S.GRASP_OFFSET_MM
-        c.learn(clips_edge + S.EDGE_TO_GEAR_MM)
+    pushes = ((32.2, -37.8), (39.5, -47.8), (49.0, -57.0))
+    c.box_edge, c.pick = 32.2, 3.0 - S.GRASP_OFFSET_MM
+    c.learn(-37.8 + S.EDGE_TO_GEAR_MM)  # LEARN is off: the gripper hides the edge in the clips
+    assert c.seen == [] and c.a() == CT.A_PRIOR_MM
+    CT.LEARN = True
+    try:
+        for e, clips_edge in pushes:
+            c.box_edge, c.pick = e, 3.0 - S.GRASP_OFFSET_MM
+            c.learn(clips_edge + S.EDGE_TO_GEAR_MM)
+    finally:
+        CT.LEARN = False
     assert [round(a, 1) for a in c.seen] == [8.4, 5.7, 6.0], c.seen
     p = c.pick_for(32.2)  # drop 1's edge
     assert abs((c.a() - 32.2 + p) - S.GEAR_TARGET_MM) <= 0.25, p

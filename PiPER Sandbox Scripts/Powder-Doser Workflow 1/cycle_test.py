@@ -31,8 +31,8 @@ legs the camera looks once (with --video, at the newest frame of the test's own 
     down for it wherever along the box puts the gear GEAR_TARGET_MM along the clips (midway
     between them, over tag 40) once it's pushed in: at most CENTRE_MAX_SHIFT_MM from where
     they let go;
-  - after each push, it finds where the gear went, and learns from it how far the arm's pick and
-    push put the gear from where they aimed (Centre).
+  - after each push, it reads the clips too, but only logs it: the gripper above hides the edge
+    when the gear is midway (Centre, LEARN).
 A leg it can't see (no clear edge) goes back down where the fingers let go, as before.
 
 It finishes at the end of a leg (the auger let go, the arm risen), then goes to READY and parks,
@@ -184,8 +184,15 @@ def leg_in(arm, plan, first_path, leg):
 # black/white edge lay in the box before it (box x, toward tag 49); P: where the fingers closed on
 # it in the box (box x of the TCP). Its pushes 1-3 gave A = 8.4, 5.7 and 6.0. settings.py's own
 # numbers give 17: the arm puts the auger ~10 mm nearer the camera than it aims, as runs 6 and 7
-# also found. Each push measures A again, and the median of this session's so far is used.
+# also found.
+# A is NOT learned from this session's pushes (LEARN): with the gear midway, the gripper hovering
+# above the clips hides the auger's black/white edge from the camera, so the reading after a push
+# lands on the clip or the gripper instead (2026-12-11 00:55-01:01: legs 2-8 read 37.2, 21.5,
+# 37.5 ... mm, while the frames show the edge under the gripper). Learning from those took A from
+# 6.7 to -6.0 in 4 pushes. The readings are still logged (edge_mm, gear_mm, gear_off_mm).
+# In the first cycle test the gear sat 10-35 mm nearer the camera, and the edge was in view.
 A_PRIOR_MM = 6.7
+LEARN = False
 
 
 class Centre:
@@ -216,8 +223,8 @@ class Centre:
         return self.pick
 
     def learn(self, gear):
-        """The push that just ended put the gear at gear (None: not seen)."""
-        if gear is None or self.box_edge is None or self.pick is None:
+        """The push that just ended put the gear at gear (None: not seen). Only with LEARN."""
+        if not LEARN or gear is None or self.box_edge is None or self.pick is None:
             return
         a = gear + self.box_edge - self.pick
         if abs(a - A_PRIOR_MM) < 20.0:  # else a bad reading, most likely
@@ -307,8 +314,8 @@ class Look:
             leg["gear_mm"] = gear
             leg["gear_off_mm"] = None if gear is None else gear - S.GEAR_TARGET_MM
             print("  camera: " + ("no clear edge in the clips" if gear is None else
-                  f"the gear is at {gear:.1f} mm along the clips, {gear - S.GEAR_TARGET_MM:+.1f} "
-                  f"from midway (A now {self.centre.a():.1f})"), flush=True)
+                  f"in the clips it read the gear at {gear:.1f} mm ({gear - S.GEAR_TARGET_MM:+.1f}"
+                  f" from midway), but the gripper above hides the edge: not used"), flush=True)
         else:
             pick = self.centre.pick_for(edge)
             self.plan_in = self.plan_for(pick)

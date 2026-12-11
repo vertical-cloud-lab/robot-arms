@@ -27,6 +27,8 @@ import time
 import urllib.error
 import urllib.request
 
+import settings as S
+
 WF = "~/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1"
 STATE = "/tmp/cyc/watch_state.json"
 
@@ -97,10 +99,13 @@ def main():
     status_cmd = ('touch /tmp/cycle_test.heartbeat; '
                   'pgrep -f "[c]ycle_test.py" >/dev/null && echo RUNNING || echo ENDED; '
                   f'[ -f "{csv_path}" ] && tail -n +2 "{csv_path}" | wc -l || echo 0; '
-                  f'[ -f "{csv_path}" ] && tail -n 1 "{csv_path}" | cut -d, -f1-7; true')
+                  f'[ -f "{csv_path}" ] && tail -n 1 "{csv_path}" | cut -d, -f1-7 || echo; '
+                  # cycle_test.py's camera: where the fingers went down in the box (leg:mm)
+                  f'[ -f "{csv_path}" ] && awk -F, \'NR>1 && $3=="in" && $15!="" {{print $1":"$15}}\' '
+                  f'"{csv_path}" | tail -n 8 | tr "\\n" " "; true')
     t_end = time.time() + args.minutes * 60
     last_poll = last_reviews = last_update = last_print = 0.0
-    running, legs, last_leg = True, 0, ""
+    running, legs, last_leg, gears = True, 0, "", []
     while True:
         t = time.time()
         try:
@@ -110,6 +115,7 @@ def main():
                 running = lines[0] == "RUNNING"
                 legs = int(lines[1]) if len(lines) > 1 and lines[1].isdigit() else legs
                 last_leg = lines[2] if len(lines) > 2 else last_leg
+                gears = lines[3].split() if len(lines) > 3 else gears
             else:
                 print(f"{stamp()} ssh exit {rc}", flush=True)
         except subprocess.TimeoutExpired:
@@ -145,6 +151,13 @@ def main():
             else:
                 status = (f"**Running:** {legs} legs done ({legs // 2} full round trips), "
                           f"checked {stamp()} UTC.")
+            if gears:  # cycle_test.py's camera
+                n = S.AUGER_IN_BOX_MM - S.GRASP_OFFSET_MM
+                status += ("\n\nThe camera's correction: where the fingers went down for the "
+                           "auger in the box, mm from where they let go of it (+ toward tag 49), "
+                           "so the push lands the gear midway between the clips: " + ", ".join(
+                               f"leg {g.split(':')[0]} {float(g.split(':')[1]) - n:+.1f}"
+                               for g in gears if g.count(":") == 1) + ".")
             try:
                 body = open(args.template).read().replace("{status}", status)
                 gh(f"/repos/{args.repo}/issues/comments/{args.comment_id}", "PATCH",
