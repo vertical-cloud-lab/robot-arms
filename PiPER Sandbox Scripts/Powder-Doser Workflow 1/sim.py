@@ -34,6 +34,10 @@ SEATED_TOWARD_GEAR_MM = 10.0
 # first cycle test the 3rd push, 25 mm off where it started, went in; the 4th, ~36 mm off, came
 # down on the clip nearer the camera.
 CLIP_ROOM_MM = 30.0
+# Where the auger's gear is: this far from its middle toward its black (gear) end (CAD: 78-88 mm
+# from the black end). Its black/white edge is settings.EDGE_TO_GEAR_MM from it toward the white
+# end; cycle_test.py's --dry-run reads that edge from here, as the rendered image has no auger.
+GEAR_U_MM = 42.0
 
 
 class SimCell:

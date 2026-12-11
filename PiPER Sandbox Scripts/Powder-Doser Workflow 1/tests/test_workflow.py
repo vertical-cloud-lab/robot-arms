@@ -391,6 +391,37 @@ def test_cycle_test_picks_up_where_it_let_go_so_the_auger_doesnt_creep():
     assert all(not r["stopped"] for r in rows), rows
     closed = [float(r["grip_closed_mm"]) for r in rows]
     assert max(closed) - min(closed) < 0.5, closed
+    # The camera (here, the simulation) centres the gear: the simulator starts it 11 mm toward
+    # the far clip, and its arm puts it 10 mm off where the real arm does (A 17 against 6.7), so
+    # the 1st push misses by ~10 mm and, A learned from it, the 2nd lands midway.
+    gear = [float(r["gear_off_mm"]) for r in rows if r["direction"] == "in"]
+    assert abs(gear[-1]) <= 1.0, gear
+    assert all(r["edge_mm"] for r in rows), rows
+
+
+def test_cycle_test_centre_aims_the_gear_midway_between_the_clips():
+    """cycle_test.Centre, with the first cycle test's numbers (session-20261210/cycles/drift/):
+    the edge in the box E before pushes 1-3, the pick P (AUGER_IN_BOX_MM was 3 then) and the
+    gear after them G (its edge in the clips + EDGE_TO_GEAR_MM) give A = G + E - P of 8.4, 5.7
+    and 6.0. The pick it then chooses puts the gear at GEAR_TARGET_MM by G = A - E + P, moves
+    at most CENTRE_MAX_SHIFT_MM, and with --no-centre (or no edge seen) stays where the fingers
+    let go."""
+    import cycle_test as CT
+    c = CT.Centre()
+    n = CT.Centre.nominal()
+    assert abs(n - (S.RELEASE_SHIFT_MM - S.GRASP_OFFSET_MM)) < 1e-9
+    for e, clips_edge in ((32.2, -37.8), (39.5, -47.8), (49.0, -57.0)):
+        c.box_edge, c.pick = e, 3.0 - S.GRASP_OFFSET_MM
+        c.learn(clips_edge + S.EDGE_TO_GEAR_MM)
+    assert [round(a, 1) for a in c.seen] == [8.4, 5.7, 6.0], c.seen
+    p = c.pick_for(32.2)  # drop 1's edge
+    assert abs((c.a() - 32.2 + p) - S.GEAR_TARGET_MM) <= 0.25, p
+    assert c.pick_for(32.2 + 40.0) == n + S.CENTRE_MAX_SHIFT_MM
+    assert c.pick_for(None) == n
+    c.learn(150.0)  # a bad reading isn't learned
+    assert len(c.seen) == 3
+    off = CT.Centre(on=False)
+    assert off.pick_for(32.2) == n
 
 
 def test_cycle_test_stops_on_a_wide_grip_or_a_hard_push():

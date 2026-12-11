@@ -94,6 +94,23 @@ it let it go, until its gear came down on the clip on the 4th push
 ([`drift/`](session-20261210/cycles/drift/README.md)). Since then `AUGER_IN_BOX_MM` is
 `RELEASE_SHIFT_MM`: the fingers go back down where they let go.
 
+**The camera keeps the gear between the clips** (Clayton, 2026-12-11; `--no-centre` turns it off).
+Between legs it reads the newest frame of the test's own video (about a second) and finds the
+auger's black/white edge, the way `drift/measure_drift.py` did:
+
+- **After each drop**, the edge in the box, E. The fingers then go down for the auger wherever
+  along the box puts its gear at `GEAR_TARGET_MM` along the clips once it's pushed in: midway
+  between them, over tag 40. They move at most `CENTRE_MAX_SHIFT_MM` (15) from where they let go.
+- **After each push**, where the gear went, G: the edge in the clips plus `EDGE_TO_GEAR_MM`.
+
+What ties them together, push by push, is `G = A − E + P`, with P where the fingers closed in the
+box. The first cycle test's three good pushes give A = 8.4, 5.7 and 6.0 mm. `settings.py`'s
+geometry alone gives 17: the arm puts the auger about 10 mm nearer the camera than it aims, as runs
+6 and 7 also found. A starts at 6.7, and each push measures it again; the session's median is
+used. A leg with no clear edge goes back down where the fingers let go. `cycles.csv` has E or the
+edge in the clips (`edge_mm`), G and how far it was from midway (`gear_mm`, `gear_off_mm`), P
+(`pick_in_box_mm`), A (`a_mm`) and how long the look took (`look_s`).
+
 ```bash
 ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python cycle_test.py --go --video
 ```

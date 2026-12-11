@@ -234,6 +234,26 @@ def locate(detections, tags, size_mm, camera, z=None):
     return Found(float(p[0]), float(p[1]), float(p[2]), math.degrees(p[3]), seen, fit)
 
 
+def edge_along(image, camera, obj, z, lo, hi, falling=False):
+    """Where the auger's black/white edge (the black tube meeting its white part) is along
+    obj's x axis, between lo and hi (mm): the steepest rise in brightness (fall, if falling)
+    along five lines 1 mm apart on the tube's top, at height z in obj's frame. Returns
+    (place in mm, how sharp: under ~3 = no clear edge). From the first cycle test's drift
+    analysis (session-20261210/cycles/drift/measure_drift.py); about 1 mm per camera pixel
+    there in the 1920 px video."""
+    gray = cv2.GaussianBlur(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY), (3, 3), 0).astype(np.float32)
+    xs = np.arange(lo, hi, 0.25)
+    rows = []
+    for y in (-2.0, -1.0, 0.0, 1.0, 2.0):
+        uv = camera.project([obj.to_arm((x, y, z)) for x in xs])
+        rows.append(cv2.remap(gray, np.array([[u for u, _ in uv]], np.float32),
+                              np.array([[v for _, v in uv]], np.float32), cv2.INTER_LINEAR)[0])
+    brightness = np.convolve(np.median(rows, axis=0), np.ones(9) / 9, mode="same")
+    slope = np.gradient(brightness) * (-1 if falling else 1)
+    i = int(np.argmax(slope[8:-8])) + 8
+    return float(xs[i]), float(slope[i])
+
+
 # ---------------------------------------------------------------- pictures for people
 def annotate(image, detections, camera, marks=(), path=None, width=1600):
     """A copy of image, scaled to width, with the tags outlined and labelled and each mark

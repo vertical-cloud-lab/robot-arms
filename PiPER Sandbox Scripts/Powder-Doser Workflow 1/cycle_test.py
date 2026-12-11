@@ -21,8 +21,19 @@ The legs, at the speeds in settings.py:
   IN  (box -> clips): over the auger in the box, down, close, lift it out, carry it over the
       clips, push it down into them (slowly, no spike check), let go, rise, wait
       settings.CLIPS_PAUSE_S.
-No READY in between, no stills, no grades. The gripper's readings and each move's currents are
-only written down (cycles.csv, moves.csv, traces/) for whoever goes through the video later.
+No READY in between, no stills saved, no grades. The gripper's readings and each move's currents
+are only written down (cycles.csv, moves.csv, traces/) for whoever goes through the video later.
+
+Keeping the gear between the clips (Clayton, 2026-12-11; --no-centre turns it off). The first
+cycle test's auger walked ~8 mm a cycle until its gear came down on the camera's clip. So between
+legs the camera looks once (with --video, at the newest frame of the test's own recording, ~1 s):
+  - after each drop, it finds the auger's black/white edge in the box, and the fingers then go
+    down for it wherever along the box puts the gear GEAR_TARGET_MM along the clips (midway
+    between them, over tag 40) once it's pushed in: at most CENTRE_MAX_SHIFT_MM from where
+    they let go;
+  - after each push, it finds where the gear went, and learns from it how far the arm's pick and
+    push put the gear from where they aimed (Centre).
+A leg it can't see (no clear edge) goes back down where the fingers let go, as before.
 
 It finishes at the end of a leg (the auger let go, the arm risen), then goes to READY and parks,
 when any of these happens:
@@ -41,8 +52,10 @@ import argparse
 import csv
 import datetime as dt
 import gc
+import math
 import os
 import signal
+import statistics
 import subprocess
 import sys
 import time
@@ -60,7 +73,8 @@ OPEN_GRASP = T.TUBE_READING + S.OPEN_FOR_GRASP_MM
 OPEN_RELEASE = T.TUBE_READING + S.OPEN_FOR_RELEASE_MM
 LEG_FIELDS = ["leg", "cycle", "direction", "start_utc", "released_utc", "end_utc", "seconds",
               "grip_closed_mm", "grip_eased_mm", "grip_after_pull_mm", "grip_before_release_mm",
-              "stopped"]
+              "edge_mm", "gear_mm", "gear_off_mm", "pick_in_box_mm", "a_mm", "look_s", "stopped"]
+FRAME_DELAY_S = 0.6  # after a leg ends, the newest video frame is this much later (the arm is still)
 
 
 def utc(t=None):
@@ -163,6 +177,184 @@ def leg_in(arm, plan, first_path, leg):
     go(arm, plan.rise_clips, "rise from the clips")
 
 
+# ---------------------------------------------------------------- keeping the gear centred
+# The first cycle test (2026-12-10, session-20261210/cycles/drift/) fits, push by push:
+#   G = A - E + P
+# G: where the gear sat along the clips after a push (holder x, toward the far clip); E: where the
+# black/white edge lay in the box before it (box x, toward tag 49); P: where the fingers closed on
+# it in the box (box x of the TCP). Its pushes 1-3 gave A = 8.4, 5.7 and 6.0. settings.py's own
+# numbers give 17: the arm puts the auger ~10 mm nearer the camera than it aims, as runs 6 and 7
+# also found. Each push measures A again, and the median of this session's so far is used.
+A_PRIOR_MM = 6.7
+
+
+class Centre:
+    """Where the fingers close on the auger in the box, so the push puts its gear at
+    settings.GEAR_TARGET_MM along the clips."""
+
+    def __init__(self, on=True):
+        self.on, self.seen = on, []
+        self.box_edge = None          # E, from the last drop
+        self.pick = self.nominal()    # P, for the next (or the last) push
+
+    def a(self):
+        return statistics.median(self.seen) if self.seen else A_PRIOR_MM
+
+    @staticmethod
+    def nominal():
+        """Where the fingers let go of it (where they went down for it before)."""
+        return S.AUGER_IN_BOX_MM - S.GRASP_OFFSET_MM
+
+    def pick_for(self, edge):
+        """P for the next push, from E (None: not seen)."""
+        self.box_edge, n = edge, self.nominal()
+        if not self.on or edge is None:
+            self.pick = n
+        else:
+            p = round(2.0 * (S.GEAR_TARGET_MM - self.a() + edge)) / 2.0  # to 0.5 mm: plans repeat
+            self.pick = min(max(p, n - S.CENTRE_MAX_SHIFT_MM), n + S.CENTRE_MAX_SHIFT_MM)
+        return self.pick
+
+    def learn(self, gear):
+        """The push that just ended put the gear at gear (None: not seen)."""
+        if gear is None or self.box_edge is None or self.pick is None:
+            return
+        a = gear + self.box_edge - self.pick
+        if abs(a - A_PRIOR_MM) < 20.0:  # else a bad reading, most likely
+            self.seen.append(a)
+
+
+def tail_frame(path, nbytes=1_600_000):
+    """The newest whole frame of a recording still being written (an MPEG-TS file): its last
+    nbytes (~4 s at 1080p, so at least one keyframe), decoded. ~1 s on mpzy. None if it can't."""
+    import cv2
+    tmp = "/tmp/cycle_test_tail.ts"
+    try:
+        size = os.path.getsize(path)
+        with open(path, "rb") as f:
+            f.seek(max(0, size - nbytes))
+            data = f.read()
+        i = 0  # the first whole 188-byte TS packet
+        while i + 376 < len(data) and not data[i] == data[i + 188] == data[i + 376] == 0x47:
+            i += 1
+        with open(tmp, "wb") as f:
+            f.write(data[i:])
+        cap, frames = cv2.VideoCapture(tmp), [None, None]
+        while True:
+            ok, image = cap.read()
+            if not ok:
+                break
+            frames = [frames[1], image]
+        cap.release()
+        return frames[0] if frames[0] is not None else frames[1]  # (the last may be cut short)
+    except Exception as e:  # noqa: BLE001 (a missed look only means a nominal pick)
+        print(f"  camera: no frame ({e})", flush=True)
+        return None
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+class Look:
+    """The camera between legs, and the plan the next box -> clips leg follows."""
+
+    def __init__(self, holder, box, ready, plan, camera, sim, on):
+        self.holder, self.box, self.ready, self.plan, self.sim = holder, box, ready, plan, sim
+        self.camera = camera
+        self.video_camera = camera.scaled(Video.SIZE[0] / S.CAMERA_SIZE[0])
+        self.video = None
+        self.centre = Centre(on)
+        self.plan_in = plan   # for the next box -> clips leg
+        self.on = on
+        self.plans = {}       # pick -> plan: a plan takes 1-3 s to work out
+
+    def edge(self, where, image=None, camera=None):
+        """The auger's black/white edge: box x in the box, holder x in the clips. None if not
+        seen. image: a still already taken; else the newest video frame."""
+        if self.sim:
+            return sim_edge(self.sim, where)
+        if image is None:
+            if not (self.video and self.video.proc is not None and self.video.proc.poll() is None):
+                return None
+            image, camera = tail_frame(self.video.path), self.video_camera
+            if image is None:
+                return None
+        top = S.AUGER_TUBE_DIAMETER_MM - 1.0
+        if where == "box":
+            x, sharp = V.edge_along(image, camera, self.box, S.BOX_LEDGE_MM + top, -20.0, 80.0)
+        else:
+            x, sharp = V.edge_along(image, camera, self.holder, top - S.AUGER_TUBE_DIAMETER_MM / 2,
+                                    -70.0, 20.0, falling=True)
+        return x if sharp > 3.0 else None
+
+    def after(self, where, leg, t_end, image=None, camera=None):
+        """A leg just left the auger in where ("box" or "clips"): look, note it in leg, and for
+        the box, choose where the fingers go down for it next."""
+        if not self.on:
+            return
+        if image is None and not self.sim:
+            time.sleep(max(0.0, t_end + FRAME_DELAY_S - time.time()))
+        t = time.time()
+        try:
+            edge = self.edge(where, image, camera)
+        except Exception as e:  # noqa: BLE001
+            print(f"  camera: couldn't measure ({e})", flush=True)
+            edge = None
+        leg["edge_mm"] = edge
+        if where == "clips":
+            gear = None if edge is None else edge + S.EDGE_TO_GEAR_MM
+            self.centre.learn(gear)
+            leg["gear_mm"] = gear
+            leg["gear_off_mm"] = None if gear is None else gear - S.GEAR_TARGET_MM
+            print("  camera: " + ("no clear edge in the clips" if gear is None else
+                  f"the gear is at {gear:.1f} mm along the clips, {gear - S.GEAR_TARGET_MM:+.1f} "
+                  f"from midway (A now {self.centre.a():.1f})"), flush=True)
+        else:
+            pick = self.centre.pick_for(edge)
+            self.plan_in = self.plan_for(pick)
+            print("  camera: " + ("no clear edge in the box" if edge is None else
+                  f"the edge is at {edge:+.1f} mm in the box") + f": the fingers go down at "
+                  f"{pick:.1f} mm ({pick - Centre.nominal():+.1f} from where they let go)",
+                  flush=True)
+        leg["pick_in_box_mm"], leg["a_mm"] = self.centre.pick, self.centre.a()
+        leg["look_s"] = time.time() - t
+
+    def plan_for(self, pick, from_box=False):
+        """auger_test's plan with the fingers closing on the auger in the box at pick (box x of
+        the TCP); the base plan (where they let go) if that isn't safe."""
+        if abs(pick - Centre.nominal()) < 0.05 and not from_box:
+            return self.plan
+        if (pick, from_box) in self.plans:
+            return self.plans[pick, from_box]
+        keep = S.AUGER_IN_BOX_MM
+        S.AUGER_IN_BOX_MM = pick + S.GRASP_OFFSET_MM
+        try:
+            p = T.Plan(self.holder, self.box, self.ready, back=not from_box, from_box=from_box)
+            if not from_box:
+                same_pose(p.to_box_auger[0], self.plan.rise[-1], "the shifted pick")
+            self.plans[pick, from_box] = p
+            return p
+        except T.PlanError as e:
+            print(f"  NOT shifting the pick in the box ({e}): where they let go", flush=True)
+            self.centre.pick = Centre.nominal()
+            return self.plan
+        finally:
+            S.AUGER_IN_BOX_MM = keep
+
+
+def sim_edge(sim, where):
+    """--dry-run: the simulated auger's black/white edge, from where the simulation has it."""
+    import sim as simulation
+    u_edge = simulation.GEAR_U_MM - S.EDGE_TO_GEAR_MM  # from its middle toward its gear end
+    if where == "clips" and sim.auger == "holder":
+        return sim.seat + u_edge
+    if where == "box" and sim.auger == "box":
+        mid, _ = sim.auger_pose
+        c, s = math.cos(math.radians(sim.box.yaw)), math.sin(math.radians(sim.box.yaw))
+        return c * (mid[0] - sim.box.x) + s * (mid[1] - sim.box.y) - u_edge  # gear end at -x
+    return None
+
+
 # ---------------------------------------------------------------- the loop
 def finish_reason(args, legs_done, t_end):
     """Why to finish now, at the end of a leg, or None to carry on."""
@@ -186,7 +378,7 @@ def heartbeat_age():
         return float("inf")
 
 
-def loop(arm, plan, first_in_path, where, args, out):
+def loop(arm, plan, first_in_path, where, args, out, look):
     """Legs until finish_reason() says stop. where: "clips" or "box", where the auger is now.
     Returns (where the arm is: "clips" or "box", legs done, why it finished)."""
     t_end = time.time() + args.max_hours * 3600
@@ -200,18 +392,23 @@ def loop(arm, plan, first_in_path, where, args, out):
         print(f"LEG {n + 1} {direction} ({'clips -> box' if direction == 'out' else 'box -> clips'})"
               f" {leg['start_utc']}", flush=True)
         try:
-            if direction == "out":
-                leg_out(arm, plan, n == 0, leg)
-            else:
-                leg_in(arm, plan, first_in_path if n == 0 else None, leg)
-        except Stopped as e:
-            leg["stopped"] = f"{e.kind}: {e.why}"
-            raise
-        finally:
+            try:
+                if direction == "out":
+                    leg_out(arm, plan, n == 0, leg)
+                else:
+                    leg["pick_in_box_mm"] = look.centre.pick
+                    leg_in(arm, look.plan_in, first_in_path if n == 0 else None, leg)
+            except Stopped as e:
+                leg["stopped"] = f"{e.kind}: {e.why}"
+                raise
             leg["end_utc"], leg["seconds"] = utc(), round(time.time() - t0, 2)
+            n += 1
+            where = "box" if direction == "out" else "clips"
+            look.after(where, leg, t0 + leg["seconds"])  # (counts toward the pause)
+        finally:
+            if "end_utc" not in leg:
+                leg["end_utc"], leg["seconds"] = utc(), round(time.time() - t0, 2)
             write_leg(leg, arm, out)
-        n += 1
-        where = "box" if direction == "out" else "clips"
         pause = S.BOX_PAUSE_S if where == "box" else S.CLIPS_PAUSE_S
         time.sleep(max(0.0, t0 + leg["seconds"] + pause - time.time()))  # (writing counts)
         why = finish_reason(args, n, t_end)
@@ -362,6 +559,9 @@ def main():
                     help=f"finish if {HEARTBEAT} is older than this (0 = don't watch it)")
     ap.add_argument("--max-hours", type=float, default=5.0, help="finish after this long")
     ap.add_argument("--legs", type=int, default=0, help="finish after this many legs (0 = no limit)")
+    ap.add_argument("--no-centre", action="store_true",
+                    help="don't use the camera between legs: always go down where the fingers "
+                         "let go (the first cycle test)")
     ap.add_argument("--dry-run", action="store_true", help="simulated arm and camera (sim.py)")
     ap.add_argument("--results", default=os.path.join(HERE, S.RESULTS_DIR, "cycles"))
     ap.add_argument("--can", default="can0")
@@ -395,14 +595,24 @@ def main():
     where = where_is_the_auger(det, args, sim)
     try:
         plan = T.Plan(holder, box, ready, back=True)
-        first_in = T.Plan(holder, box, ready, from_box=True).to_box_auger
         same_pose(plan.rise_clips[-1], plan.down_slow[0], "up from the clips, then down again")
-        same_pose(first_in[-1], plan.down_box_fast[0], "READY to over the box")
+    except T.PlanError as e:
+        print(f"NOT STARTING: no safe plan: {e}", flush=True)
+        return 0
+    look = Look(holder, box, ready, plan, eyes.camera, sim, not args.no_centre)
+    first = {}  # the auger where it lies now, from this still
+    look.after(where, first, time.time(), image=image, camera=eyes.camera)
+    if where == "clips" and first.get("gear_mm") is not None:
+        print(f"  (the auger as it was put in: gear {first['gear_off_mm']:+.1f} mm from midway)",
+              flush=True)
+    try:
+        first_in = look.plan_for(look.centre.pick, from_box=True).to_box_auger
+        same_pose(first_in[-1], look.plan_in.down_box_fast[0], "READY to over the box")
     except T.PlanError as e:
         print(f"NOT STARTING: no safe plan: {e}", flush=True)
         return 0
     marks = [("grasp", plan.grasp, (0, 0, 255)), ("release", plan.release, (255, 0, 0)),
-             ("pick in box", plan.box_grasp, (0, 200, 255))]
+             ("pick in box", look.plan_in.box_grasp, (0, 200, 255))]
     V.annotate(image, det, eyes.camera, marks, os.path.join(out, "plan.jpg"))
     del image
     gc.collect()
@@ -424,6 +634,9 @@ def main():
     if video and not video.start():
         print("NOT STARTING: couldn't start the video (recorder.log)", flush=True)
         return 0
+    look.video = video
+    if look.on and not sim and not video:
+        print("(no --video: each look between legs takes a still, ~15 s)", flush=True)
     rc = 1
     try:
         print(f"START {utc()}: spike check (A, J1-J6) {A.slashed(S.SPIKE_A, '{:g}')} except "
@@ -433,7 +646,7 @@ def main():
         print(f"gripper shut on nothing at {arm.shut_mm:.2f} mm", flush=True)
         legs, why = 0, None
         try:
-            where, legs, why = loop(arm, plan, first_in, where, args, out)
+            where, legs, why = loop(arm, plan, first_in, where, args, out, look)
             print(f"FINISHING {utc()}: {why}", flush=True)
             go(arm, plan.to_ready if where == "box" else plan.back_to_ready, "to READY")
             arm.park()

@@ -219,6 +219,19 @@ RELEASE_SHIFT_MM = 10.0          # the auger's middle is let go this far from th
 # let go" adds up the same way every cycle. For --from-box, lay the auger where the arm would
 # have: let go at RELEASE_SHIFT_MM, it lay with both ends clear of the end blocks.
 AUGER_IN_BOX_MM = RELEASE_SHIFT_MM
+# cycle_test.py keeps the auger's gear between the clips with mpzy's camera (Clayton, 2026-12-11:
+# the first cycle test's auger walked until its gear came down on the camera's clip). After each
+# drop it reads where the auger's black/white edge lies in the box, and picks the auger up there
+# so the push puts the gear GEAR_TARGET_MM along the clips; after each push it reads where the
+# gear went, and learns how far the arm's pick-and-push puts it from where it aimed.
+GEAR_TARGET_MM = 41.0            # holder x of the gear's middle: midway between the clips (34-44
+                                 # and 124-134 mm from the black end in mpzy's still of 21:51 UTC),
+                                 # over tag 40. Tag 40's centre seems ~5 mm toward the far clip
+                                 # (46-48, if the clamp's board is 18-20 mm thick)
+EDGE_TO_GEAR_MM = 62.0           # the gear's middle (83 mm from the black end) to the black/white
+                                 # edge (145), along the auger (21:51 UTC still)
+CENTRE_MAX_SHIFT_MM = 15.0       # the pick in the box moves at most this far from where the
+                                 # fingers let go (the gear has ~35 mm to each clip)
 BOX_PAUSE_S = 1.0                # after dropping it in the box, wait this long before picking it up
 CLIPS_PAUSE_S = 1.0              # cycle_test.py: after pushing it into the clips and rising, wait this
                                  # long before going back down for it
