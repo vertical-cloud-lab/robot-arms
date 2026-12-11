@@ -101,14 +101,20 @@ auger's black/white edge, the way `drift/measure_drift.py` did:
 - **After each drop**, the edge in the box, E. The fingers then go down for the auger wherever
   along the box puts its gear at `GEAR_TARGET_MM` along the clips once it's pushed in: midway
   between them, over tag 40. They move at most `CENTRE_MAX_SHIFT_MM` (15) from where they let go.
-- **After each push**, where the gear went, G: the edge in the clips plus `EDGE_TO_GEAR_MM`.
+- **After each push**, it tries to read where the gear went, G: the edge in the clips plus
+  `EDGE_TO_GEAR_MM`. That reading is logged but not used. With the gear midway, the gripper
+  hovering above the clips hides the edge, and what it finds instead is the edge of a black
+  finger in front of the white tube.
 
 What ties them together, push by push, is `G = A − E + P`, with P where the fingers closed in the
 box. The first cycle test's three good pushes give A = 8.4, 5.7 and 6.0 mm. `settings.py`'s
 geometry alone gives 17: the arm puts the auger about 10 mm nearer the camera than it aims, as runs
-6 and 7 also found. A starts at 6.7, and each push measures it again; the session's median is
-used. A leg with no clear edge goes back down where the fingers let go. `cycles.csv` has E or the
-edge in the clips (`edge_mm`), G and how far it was from midway (`gear_mm`, `gear_off_mm`), P
+6 and 7 also found. A is fixed at their mean, 6.7 (`A_PRIOR_MM` in `cycle_test.py`). Learning it
+from the clips reading (`LEARN = True`) walked the gear 11 mm off in four pushes on 2026-12-11,
+so it stays off. The auger's white tip can be read with the gripper above, and
+`session-20261211/cycles/measure_gear.py` reads it from the video afterwards. A leg with no
+clear edge in the box goes back down where the fingers let go. `cycles.csv` has E or the edge in
+the clips (`edge_mm`), G and how far it was from midway (`gear_mm`, `gear_off_mm`), P
 (`pick_in_box_mm`), A (`a_mm`) and how long the look took (`look_s`).
 
 ```bash
