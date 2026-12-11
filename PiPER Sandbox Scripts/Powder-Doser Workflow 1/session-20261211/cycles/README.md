@@ -222,6 +222,48 @@ Session 2 tied the loaded lifts to picks within 1 mm of where the fingers let go
   someone watching the fingers and the box's walls ([session 2's first
   suggestion](#what-to-change)).
 
+### Temperatures, and the current in the first and last 25 cycles
+
+jss265 on PR #83 ([06:25 UTC](https://github.com/vertical-cloud-lab/robot-arms/pull/83#issuecomment-7612121629)): the motor temperature through the run, and each motor's average
+current through the box → clips leg, the first 25 cycles against the last 25.
+[`plot_temp_current.py`](plot_temp_current.py) draws both from `session3/`.
+
+![Session 3: the hottest motor and driver after each leg](motor_temp.png)
+
+*The hottest motor (dots) and the hottest driver (grey line), read just after each leg. The arm
+reports every motor's temperature, but `cycle_test.py` kept only the hottest of each, in whole
+°C, so which motor it was isn't known. The shaded spans are the cycles compared below.*
+
+- **They rose fast, then levelled off.** The hottest motor went from 24 °C to 34 °C in the first
+  25 cycles (33 min), and the hottest driver from 28 to 36 °C. From about 1.5 h on, both stayed
+  within about 1 °C of where they ended: the driver at 39–40 °C, and the motor as below.
+- **The motor reading swings every cycle:** 38–39 °C after each clips → box leg (with the 14 s
+  pull) and 36–38 °C after each box → clips leg, in the last 25 cycles. A motor that heats in the
+  pull and cools a little in the next leg would do that.
+
+![Session 3: each joint's current through the box → clips leg, cycles 1–25 against 122–146](current_first_last.png)
+
+*Each joint's current through the box → clips leg (pick in the box, carry, push into the clips),
+the mean of 25 legs each: cycles 1–25 (blue) and 122–146 (orange). Each move is stretched to its
+median duration so the legs line up; the grey gaps are the gripper closing and opening, which
+aren't traced. Leg 1's first move, from READY, is left out. Every move's numbers, with the spread
+across the 25 legs, are in [`current_first_last.csv`](current_first_last.csv).*
+
+- **Three hours later, with the hottest motor about 7 °C warmer on average (24–34 °C, then
+  36–39 °C), the leg draws the same current.** Summed over the six joints, the mean |current|
+  went from 3.07 to 3.09 A. Apart from J5 in the push, every joint's mean in every move changed by
+  0.032 A or less.
+- **The one clear change is J5 in the push into the clips.** Its mean went from −0.27 A to −0.38 A
+  (the spread from leg to leg is 0.02–0.03 A), and its lowest point in each push from −0.91 A to
+  −1.11 A on average: the wrist works harder against the clips before the tube snaps in. It grew
+  steadily through the run (−0.27, −0.29, −0.31, −0.33, −0.34 and −0.38 A in blocks of about 25
+  cycles), including after the temperatures had nearly levelled off. The snap itself, J2's
+  sudden drop, came only 0.08 s later (5.76 s into the push, then 5.84 s), about half a
+  millimetre further down. J4 and J6 shift a little in the same part of the push. Why isn't clear
+  from the currents. It's far from the push warning, 1.5 A over the first push.
+- **The bump at the start of the lift out of the box** (J4 up to +0.45 A, J5 down to −0.5 A) is
+  the loaded lifts above: 7 of the first 25 legs and 8 of the last 25.
+
 ## How the gear was measured
 
 [`measure_gear.py`](measure_gear.py) takes the frame 0.6 s after each leg ended, as
