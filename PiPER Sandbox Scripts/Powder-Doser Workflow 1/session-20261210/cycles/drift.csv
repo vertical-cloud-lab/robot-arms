@@ -1,0 +1,10 @@
+leg,after,auger_in,edge_mm,sharpness
+1,out,box,32.2,7.2
+2,in,clips,-37.8,6.0
+3,out,box,39.5,7.8
+4,in,clips,-47.8,6.7
+5,out,box,49.0,7.8
+6,in,clips,-57.0,7.0
+7,out,box,55.0,8.0
+8,in,clips,-67.8,7.4
+9,out,box,,0.7

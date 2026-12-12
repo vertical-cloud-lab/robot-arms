@@ -1,0 +1,49 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-04T01:50:49Z
+arm talking 2.8 s after the relay switched on
+arm joints (deg): [  -0.41,   -1.87,    1.64,   -0.43,   23.82,  -52.34]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python auger_test.py --spot 1 --runs 29 --go --yes --reset-s 15  (output also in /home/vcl/arm_power_runs/20261204-015054.458Z.log)
+session 20261204-015055Z: spot 1, runs 2 to 30
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.09 s; rising to READY
+level the wrist: [  -0.41,   -1.87,    1.64,   -0.43,    5.23,  -52.34] over 2.5 s
+  reached in 2.5 s: [  -0.41,   -1.96,    1.65,   -0.43,    5.33,  -52.34]
+up off the rest: [  -0.41,   20.00,  -20.00,   -0.43,    5.00,  -52.34] over 2.9 s
+  reached in 2.9 s: [  -0.41,   19.97,  -19.95,   -0.43,    5.03,  -52.34]
+READY: [  -0.41,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.41,   19.97,  -19.95,    0.00,    5.03,  -52.12]
+gripper shut on nothing at 43.00 mm
+---- run 2 (spot 1)
+above the auger: 273 mm, 8.6 s
+down: 24 mm, 0.8 s
+down to the auger: 70 mm, 5.5 s
+gripper closed at 41.70 mm (shut on nothing: 43.00)
+straight up: 70 mm, 2.2 s
+back to READY: 272 mm, 8.5 s
+run 2: suggested D (the gripper closed on nothing (41.7 mm): no auger where it was seen).
+  Enter = D, or type A/B/C/D/F and an optional note: (--yes)
+run 2: D  (the gripper closed on nothing (41.7 mm): no auger where it was seen), 45 s
+reset: auger back in its holder, box empty, stand clear (15 s)
+holding at READY until /tmp/auger_test.hold is removed
+STOP file: finishing
+down to home: [  -0.41,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.37,    0.00,    0.00,    0.00,    5.00,  -51.96]
+land on the rest: [  -0.41,   -1.47,    1.24,    0.00,    5.23,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.37,   -1.47,    1.16,    0.00,    5.21,  -51.96]
+lower the gripper: J5 from 5.21 toward 24.32 at 4 deg/s until it rests (J5 holding -1.76 A now)
+  stopped at J5 = 24.29: reached J5 = 24.29 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.57, J3 +0.95, J4 -0.41, J5 +0.04, J6 -0.26
+firmware limits back to J2 >= 0, J3 <= 0
+results: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/results.csv (python report.py)
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.37,   -2.04,    2.11,   -0.41,   24.33,  -52.22]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.37,   -2.04,    2.11,   -0.41,   24.33,  -52.22] all motors disabled
+relay OFF at 2026-12-04T01:55:50Z
+arm silent 2.0 s after the relay switched off: power is off
+can0 down

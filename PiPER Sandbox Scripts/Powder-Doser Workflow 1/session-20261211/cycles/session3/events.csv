@@ -1,0 +1,8 @@
+utc,leg,level,text
+2026-12-11T02:33:11.751Z,0,info,started
+2026-12-11T02:46:53.114Z,21,warn,"lift out of the box: J5's current jumped 1.1 A (warns at 1, stops at 3)"
+2026-12-11T03:01:09.941Z,43,warn,"lift out of the box: J5's current jumped 1.0 A (warns at 1, stops at 3)"
+2026-12-11T04:17:10.693Z,161,warn,"lift out of the box: J5's current jumped 1.0 A (warns at 1, stops at 3)"
+2026-12-11T05:16:08.083Z,253,warn,"lift out of the box: J5's current jumped 1.1 A (warns at 1, stops at 3)"
+2026-12-11T05:41:38.934Z,292,info,finishing: /tmp/cycle_test.stop appeared
+2026-12-11T05:42:03.961Z,292,info,"ended: 292 legs, exit 0 (parked)"

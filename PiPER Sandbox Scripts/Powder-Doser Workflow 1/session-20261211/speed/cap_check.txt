@@ -1,0 +1,29 @@
+run/run_log.txt: holder 304.2, 233.4, yaw 267.5; box 171.6, 219.1, yaw 107.1
+  1x    lift                   24 mm  0.75 s    30 deg/s2
+  1x    carry to the box      152 mm  4.77 s     5 deg/s2
+  1x    lower                  18 mm  0.56 s    51 deg/s2
+  1x    lower into the box     70 mm  5.50 s   164 deg/s2
+  1x    rise from the box      88 mm  2.76 s   287 deg/s2
+  1.5x  lift                   24 mm  0.50 s    66 deg/s2
+  1.5x  carry to the box      152 mm  3.18 s    11 deg/s2
+  1.5x  lower                  18 mm  0.47 s    72 deg/s2
+  1.5x  lower into the box     70 mm  3.67 s   164 deg/s2
+  1.5x  rise from the box      88 mm  1.84 s   531 deg/s2  over 360: 2.72 s
+  2x    lift                   24 mm  0.47 s    75 deg/s2
+  2x    carry to the box      152 mm  2.39 s    19 deg/s2
+  2x    lower                  18 mm  0.47 s    72 deg/s2
+  2x    lower into the box     70 mm  2.75 s   186 deg/s2
+  2x    rise from the box      88 mm  1.38 s   522 deg/s2  over 360: 2.00 s
+  3x    lift                   24 mm  0.47 s    75 deg/s2
+  3x    carry to the box      152 mm  1.59 s    43 deg/s2
+  3x    lower                  18 mm  0.47 s    72 deg/s2
+  3x    lower into the box     70 mm  1.83 s   361 deg/s2  over 360: 1.84 s
+  3x    rise from the box      88 mm  0.92 s   920 deg/s2  over 360: 2.35 s
+
+../cycles/session3/run_log.txt: holder 304.2, 233.4, yaw 267.5; box 171.7, 219.1, yaw 107.1
+  1x    lift                   24 mm  0.75 s    30 deg/s2
+  1x    carry to the box      152 mm  4.77 s     5 deg/s2
+  1x    lower                  18 mm  0.56 s    51 deg/s2
+  1x    lower into the box     70 mm  5.50 s   166 deg/s2
+  1x    rise from the box      88 mm  2.76 s   289 deg/s2
+

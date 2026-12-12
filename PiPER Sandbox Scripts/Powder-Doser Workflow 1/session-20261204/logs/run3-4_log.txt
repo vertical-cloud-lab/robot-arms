@@ -1,0 +1,62 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-04T01:58:33Z
+arm talking 2.8 s after the relay switched on
+arm joints (deg): [  -0.40,   -1.87,    1.64,   -0.43,   23.83,  -52.28]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python auger_test.py --spot 1 --runs 28 --go --yes --reset-s 15  (output also in /home/vcl/arm_power_runs/20261204-015838.408Z.log)
+session 20261204-015839Z: spot 1, runs 3 to 30
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.13 s; rising to READY
+level the wrist: [  -0.40,   -1.87,    1.64,   -0.43,    5.22,  -52.28] over 2.5 s
+  reached in 2.5 s: [  -0.40,   -1.91,    1.74,   -0.43,    5.26,  -52.28]
+up off the rest: [  -0.40,   20.00,  -20.00,   -0.43,    5.00,  -52.28] over 2.9 s
+  reached in 2.9 s: [  -0.40,   19.91,  -19.96,   -0.43,    5.03,  -52.28]
+READY: [  -0.40,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.40,   19.91,  -19.96,    0.00,    5.03,  -52.05]
+gripper shut on nothing at 34.70 mm
+---- run 3 (spot 1)
+above the auger: 273 mm, 8.6 s
+down: 24 mm, 0.8 s
+down to the auger: 70 mm, 5.5 s
+gripper closed at 36.10 mm (shut on nothing: 34.70)
+pull out of the clips: 40 mm, 7.9 s
+straight up: 70 mm, 2.2 s
+back to READY: 271 mm, 8.5 s
+run 3: suggested C (pulling out of the clips: pull out of the clips: J5 drew -4.8 A (limit 4.5), at [  31.80,  108.04,  -74.47,    0.00,   61.90,    8.36]).
+  Enter = C, or type A/B/C/D/F and an optional note: (--yes)
+run 3: C  (pulling out of the clips: pull out of the clips: J5 drew -4.8 A (limit 4.5), at [  31.80,  108.04,  -74.47,    0.00,   61.90,    8.36]), 46 s
+reset: auger back in its holder, box empty, stand clear (15 s)
+---- run 4 (spot 1)
+above the auger: 273 mm, 8.6 s
+down: 24 mm, 0.8 s
+down to the auger: 70 mm, 5.5 s
+gripper closed at 36.10 mm (shut on nothing: 34.70)
+pull out of the clips: 40 mm, 7.9 s
+straight up: 70 mm, 2.2 s
+back to READY: 271 mm, 8.5 s
+run 4: suggested C (pulling out of the clips: pull out of the clips: J5 drew -4.6 A (limit 4.5), at [  31.80,  108.04,  -74.56,    0.00,   61.88,    8.43]).
+  Enter = C, or type A/B/C/D/F and an optional note: (--yes)
+run 4: C  (pulling out of the clips: pull out of the clips: J5 drew -4.6 A (limit 4.5), at [  31.80,  108.04,  -74.56,    0.00,   61.88,    8.43]), 45 s
+reset: auger back in its holder, box empty, stand clear (15 s)
+holding at READY until /tmp/auger_test.hold is removed
+STOP file: finishing
+down to home: [  -0.40,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.36,    0.00,    0.00,    0.00,    4.98,  -52.01]
+land on the rest: [  -0.40,   -1.47,    1.24,    0.00,    5.22,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.36,   -1.41,    1.21,    0.00,    5.20,  -52.01]
+lower the gripper: J5 from 5.20 toward 24.33 at 4 deg/s until it rests (J5 holding -1.79 A now)
+  stopped at J5 = 24.30: reached J5 = 24.30 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.63, J3 +0.88, J4 -0.46, J5 +0.04, J6 -0.28
+firmware limits back to J2 >= 0, J3 <= 0
+results: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/results.csv (python report.py)
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.36,   -2.04,    2.09,   -0.46,   24.35,  -52.30]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.36,   -2.04,    2.09,   -0.46,   24.35,  -52.30] all motors disabled
+relay OFF at 2026-12-04T02:16:38Z
+arm silent 2.0 s after the relay switched off: power is off
+can0 down

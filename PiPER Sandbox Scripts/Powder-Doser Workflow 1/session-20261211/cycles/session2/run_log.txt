@@ -1,0 +1,602 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-11T01:02:05Z
+arm talking 2.9 s after the relay switched on
+arm joints (deg): [  -0.40,   -1.87,    1.65,   -0.35,   23.38,  -52.35]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python cycle_test.py --go --yes --video --wait-go 900 --heartbeat-s 300 --max-hours 4.5  (output also in /home/vcl/arm_power_runs/20261211-010210.578Z.log)
+session 20261211-010211Z: tags seen [12, 39, 41, 44, 45, 46, 47, 48, 49]
+  holder: x 304.3, y 233.3, z 48.0 mm, yaw 267.6 deg (tags [12], fit 2.15 px)
+  box:    x 168.4, y 218.1, z 2.0 mm, yaw 105.8 deg (tags [49], fit 2.01 px)
+  camera: the edge is at +21.8 mm in the box: the fingers go down at 56.0 mm (+1.0 from where they let go)
+plan OK:
+  grasp   TCP (296, 279, 48) mm, J1 43.3, J5 65.0, J6 20.0
+  release TCP (144, 268, 54) mm, J1 61.8, J5 58.6, J6 20.3
+  carried 142 mm up (TCP)
+  pick in the box TCP (144, 268, 28) mm, J1 61.8, J5 52.9, J6 20.3; then pushed into the clips at the grasp
+the auger is in the box: the first leg is IN (box -> clips)
+waiting up to 15 min for /tmp/cycle_test.go (/tmp/cycle_test.stop = quit)
+VIDEO recording /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261211-010211Z/video/20261211T010254Z.ts since about 2026-12-11T01:02:54.617Z
+START 2026-12-11T01:02:56.118Z: spike check (A, J1-J6) 1/1/1/1/1/1 except the pull and the push; stall 5 deg
+enabled in 0.06 s; rising to READY
+level the wrist: [  -0.40,   -1.87,    1.65,   -0.35,    5.22,  -52.35] over 2.4 s
+  reached in 2.5 s: [  -0.40,   -1.94,    1.66,   -0.35,    5.22,  -52.35]
+up off the rest: [  -0.40,   20.00,  -20.00,   -0.35,    5.00,  -52.35] over 2.9 s
+  reached in 2.9 s: [  -0.40,   19.98,  -19.93,   -0.35,    5.00,  -52.35]
+READY: [  -0.40,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.40,   19.98,  -19.93,    0.00,    5.00,  -52.03]
+gripper shut on nothing at 34.30 mm
+LEG 1 in (box -> clips) 2026-12-11T01:03:05.025Z
+over the auger in the box: 357 mm, 11.2 s
+  peak current (A, J1-J6) 0.4/1.2/1.7/0.2/1.9/0.5; biggest jump 0.2/0.3/0.3/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.4/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.5/1.3/0.2/0.4/0.3; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.6/1.4/0.2/0.4/0.2; biggest jump 0.0/0.2/0.2/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.5/0.1; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.1/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.6/1.4/0.9/1.0/0.9; biggest jump 0.2/1.5/0.7/0.2/0.8/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.3/0.1; biggest jump 0.0/0.2/0.2/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 23.2 mm (-17.8 from midway), but the gripper above hides the edge: not used
+LEG 2 out (clips -> box) 2026-12-11T01:03:54.171Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.8/0.3/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.1/0.4/0.1; biggest jump 0.0/0.2/0.3/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.6/0.2; biggest jump 0.1/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.0/0.2/0.3/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +32.2 mm in the box: the fingers go down at 66.5 mm (+11.5 from where they let go)
+LEG 3 in (box -> clips) 2026-12-11T01:04:35.909Z
+over the auger in the box: 12 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.2/1.4/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.3/0.2/0.4/0.3; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.6/1.2/0.2/0.4/0.3; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 157 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.5/0.2; biggest jump 0.2/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.1/0.4/0.3; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.5/1.4/0.7/0.9/0.7; biggest jump 0.1/1.3/0.6/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.5/1.1/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 34.2 mm (-6.8 from midway), but the gripper above hides the edge: not used
+LEG 4 out (clips -> box) 2026-12-11T01:05:13.026Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.7/1.3/0.2/0.4/0.2; biggest jump 0.3/0.7/0.4/0.1/0.4/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.5/0.2; biggest jump 0.2/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.1/0.3/0.2; biggest jump 0.0/0.1/0.0/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.4/0.2; biggest jump 0.0/0.4/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +25.2 mm in the box: the fingers go down at 59.5 mm (+4.5 from where they let go)
+LEG 5 in (box -> clips) 2026-12-11T01:05:54.502Z
+over the auger in the box: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.3/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.1/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.6/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.6/1.4/0.8/0.8/0.7; biggest jump 0.2/1.5/0.6/0.4/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 29.0 mm (-12.0 from midway), but the gripper above hides the edge: not used
+LEG 6 out (clips -> box) 2026-12-11T01:06:31.776Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.7/0.5/0.1/0.2/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.5/0.1; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.1/1.2/0.2/0.6/0.3; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.1/0.3/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+  camera: no clear edge in the box: the fingers go down at 55.0 mm (+0.0 from where they let go)
+LEG 7 in (box -> clips) 2026-12-11T01:07:11.762Z
+over the auger in the box: 0 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.2/1.2/0.2/0.4/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.3/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.8/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.6/1.2/0.1/0.3/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.1/0.5/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.4/0.7/1.0/0.7; biggest jump 0.2/1.6/0.6/0.4/0.8/0.3
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.4/0.1; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 34.0 mm (-7.0 from midway), but the gripper above hides the edge: not used
+LEG 8 out (clips -> box) 2026-12-11T01:07:48.958Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.4/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.5/0.2; biggest jump 0.4/0.9/0.4/0.1/0.2/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.5/0.2; biggest jump 0.1/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.0/1.3/1.0/0.2/0.4/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.2/0.3/0.3; biggest jump 0.0/0.3/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +24.5 mm in the box: the fingers go down at 59.0 mm (+4.0 from where they let go)
+LEG 9 in (box -> clips) 2026-12-11T01:08:30.432Z
+over the auger in the box: 4 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.2/1.4/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.4/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.5/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.4/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.7/1.3/0.1/0.4/0.2; biggest jump 0.0/0.3/0.2/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/1.8/1.5/0.2/0.6/0.2; biggest jump 0.2/0.2/0.3/0.1/0.2/0.2, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.6/1.4/0.8/0.9/0.7; biggest jump 0.2/1.5/0.6/0.4/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.3/0.1; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 30.8 mm (-10.2 from midway), but the gripper above hides the edge: not used
+LEG 10 out (clips -> box) 2026-12-11T01:09:07.626Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.8/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.1/0.4/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/2.1/1.2/0.2/0.5/0.2; biggest jump 0.2/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.1/0.3/0.2; biggest jump 0.0/0.1/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.6/1.3/0.2/0.2/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +24.8 mm in the box: the fingers go down at 59.0 mm (+4.0 from where they let go)
+LEG 11 in (box -> clips) 2026-12-11T01:09:47.585Z
+over the auger in the box: 4 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.2/1.4/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.3/1.2/0.2/0.3/0.3; biggest jump 0.1/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.5/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.6/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.6/1.4/0.7/0.9/0.7; biggest jump 0.1/1.4/0.6/0.3/0.7/0.3
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.4/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 37.2 mm (-3.8 from midway), but the gripper above hides the edge: not used
+LEG 12 out (clips -> box) 2026-12-11T01:10:24.641Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.3/0.4/0.2; biggest jump 0.3/0.9/0.3/0.2/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.1/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/2.0/1.1/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.2/0.3/0.2; biggest jump 0.0/0.1/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.6/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +20.0 mm in the box: the fingers go down at 54.5 mm (-0.5 from where they let go)
+LEG 13 in (box -> clips) 2026-12-11T01:11:06.149Z
+over the auger in the box: 0 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.1/0.2/0.3/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.3/0.3; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.7/1.4/1.4/1.6/0.2; biggest jump 0.0/0.3/0.3/0.5/0.7/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.5/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.2/0.5/0.2; biggest jump 0.0/0.2/0.2/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.6/1.4/0.8/0.9/0.8; biggest jump 0.1/1.4/0.6/0.3/0.8/0.3
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 25.8 mm (-15.2 from midway), but the gripper above hides the edge: not used
+LEG 14 out (clips -> box) 2026-12-11T01:11:43.215Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.8/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/2.0/1.1/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.1/0.1/0.3/0.2; biggest jump 0.0/0.1/0.0/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.6/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.2/0.2/0.3/0.3; biggest jump 0.0/0.2/0.3/0.1/0.2/0.2, spike check 1/1/1/1/1/1
+  camera: the edge is at +24.0 mm in the box: the fingers go down at 58.5 mm (+3.5 from where they let go)
+LEG 15 in (box -> clips) 2026-12-11T01:12:24.781Z
+over the auger in the box: 4 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.1/1.4/0.2/0.4/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.4/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.2/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.2/0.2, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.7/1.4/0.7/1.0/0.8; biggest jump 0.2/1.5/0.6/0.2/0.8/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 25.5 mm (-15.5 from midway), but the gripper above hides the edge: not used
+LEG 16 out (clips -> box) 2026-12-11T01:13:02.067Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.9/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.3/0.2/0.4/0.1; biggest jump 0.0/0.1/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/2.0/1.2/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.0/0.1/0.4/0.2; biggest jump 0.0/0.2/0.0/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.3/0.3; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +20.8 mm in the box: the fingers go down at 55.0 mm (+0.0 from where they let go)
+LEG 17 in (box -> clips) 2026-12-11T01:13:42.067Z
+over the auger in the box: 0 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.1/1.1/0.2/0.3/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.3/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.8/1.3/1.4/1.6/0.2; biggest jump 0.0/0.3/0.3/0.5/0.7/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.6/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.2, spike check 1/1/1/1/1/1
+carry to the clips: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.5/0.1; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.5/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.6/1.4/0.7/0.9/0.8; biggest jump 0.1/1.4/0.7/0.2/0.8/0.3
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.0/2.4/1.0/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 23.2 mm (-17.8 from midway), but the gripper above hides the edge: not used
+LEG 18 out (clips -> box) 2026-12-11T01:14:19.141Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.3/0.3/0.2; biggest jump 0.3/0.8/0.4/0.1/0.2/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/2.0/1.2/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.1/0.3/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +23.5 mm in the box: the fingers go down at 58.0 mm (+3.0 from where they let go)
+LEG 19 in (box -> clips) 2026-12-11T01:15:00.563Z
+over the auger in the box: 3 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.2/1.4/0.2/0.3/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.6/0.2; biggest jump 0.2/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.6/1.4/0.7/0.9/0.7; biggest jump 0.2/1.5/0.6/0.3/0.8/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 21.8 mm (-19.2 from midway), but the gripper above hides the edge: not used
+LEG 20 out (clips -> box) 2026-12-11T01:15:37.771Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.3/0.4/0.2; biggest jump 0.3/0.8/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.3/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.0/0.1/0.0, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.5/0.2; biggest jump 0.1/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.2/0.3/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.2/0.2; biggest jump 0.0/0.3/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +25.2 mm in the box: the fingers go down at 59.5 mm (+4.5 from where they let go)
+LEG 21 in (box -> clips) 2026-12-11T01:16:17.719Z
+over the auger in the box: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.3/1.4/0.2/0.3/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.1/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.0, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.1/0.2/0.0, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.7/1.2/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.5/0.1; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.1/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.6/1.4/0.8/1.0/0.7; biggest jump 0.2/1.4/0.6/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.4/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 24.5 mm (-16.5 from midway), but the gripper above hides the edge: not used
+LEG 22 out (clips -> box) 2026-12-11T01:16:54.799Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.4/0.9/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.1/0.2/0.6/0.3; biggest jump 0.2/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.0/0.2/0.3/0.2; biggest jump 0.0/0.2/0.0/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.2/0.4/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +25.0 mm in the box: the fingers go down at 59.5 mm (+4.5 from where they let go)
+LEG 23 in (box -> clips) 2026-12-11T01:17:34.651Z
+over the auger in the box: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.3/1.4/0.2/0.3/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.3/1.1/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.2/0.3/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.1/1.7/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/1.9/1.4/0.2/0.5/0.2; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.5/1.4/0.6/0.9/0.7; biggest jump 0.2/1.4/0.6/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 31.0 mm (-10.0 from midway), but the gripper above hides the edge: not used
+LEG 24 out (clips -> box) 2026-12-11T01:18:11.811Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/2.1/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.3/0.9/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.1/0.4/0.1; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/2.0/1.2/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.0/1.2/1.1/0.1/0.3/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.3/0.3; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +24.5 mm in the box: the fingers go down at 59.0 mm (+4.0 from where they let go)
+LEG 25 in (box -> clips) 2026-12-11T01:18:51.712Z
+over the auger in the box: 4 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.2/1.4/0.2/0.3/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.4/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.5/1.2/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.4/0.2/0.3/0.1; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.6/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 155 mm, 4.9 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.5/0.2; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.5/1.4/0.7/0.9/0.7; biggest jump 0.2/1.3/0.7/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.4/1.1/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 37.2 mm (-3.8 from midway), but the gripper above hides the edge: not used
+LEG 26 out (clips -> box) 2026-12-11T01:19:28.796Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.1/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.4/0.9/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.5/0.1; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.5/0.2; biggest jump 0.2/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.4/1.0/0.2/0.3/0.2; biggest jump 0.0/0.1/0.0/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.2/0.2/0.3; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.4/0.3; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: no clear edge in the box: the fingers go down at 55.0 mm (+0.0 from where they let go)
+LEG 27 in (box -> clips) 2026-12-11T01:20:08.684Z
+over the auger in the box: 0 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.2/1.1/0.2/0.4/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.3/1.2/0.2/0.3/0.3; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.0/1.6/1.2/0.2/0.3/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.3/1.8/1.5/0.2/0.6/0.1; biggest jump 0.2/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.4/1.4/0.7/0.9/0.7; biggest jump 0.2/1.4/0.6/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.0/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 23.2 mm (-17.8 from midway), but the gripper above hides the edge: not used
+LEG 28 out (clips -> box) 2026-12-11T01:20:45.931Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.4/0.4/0.2; biggest jump 0.3/0.7/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.1/1.2/0.2/0.6/0.2; biggest jump 0.2/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.3/1.1/0.2/0.4/0.2; biggest jump 0.0/0.1/0.1/0.0/0.0/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.3/0.3/0.3; biggest jump 0.0/0.3/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +31.5 mm in the box: the fingers go down at 66.0 mm (+11.0 from where they let go)
+LEG 29 in (box -> clips) 2026-12-11T01:21:27.544Z
+over the auger in the box: 11 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.4/0.2; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.4/1.2/0.2/0.4/0.3; biggest jump 0.0/0.3/0.1/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.6/1.2/0.2/0.4/0.3; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.8/1.3/0.2/0.3/0.3; biggest jump 0.1/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+lift: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.7/1.3/0.2/0.4/0.1; biggest jump 0.1/0.3/0.2/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the clips: 157 mm, 4.9 s
+  peak current (A, J1-J6) 0.4/1.8/1.5/0.2/0.6/0.2; biggest jump 0.2/0.3/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower over the clips: 55 mm, 1.7 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+push into the clips: 39 mm, 7.6 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.5/1.4/0.7/0.9/0.8; biggest jump 0.2/1.4/0.6/0.3/0.7/0.2
+rise from the clips: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/2.3/1.1/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: in the clips it read the gear at 33.8 mm (-7.2 from midway), but the gripper above hides the edge: not used
+LEG 30 out (clips -> box) 2026-12-11T01:22:04.677Z
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+pull out of the clips: 70 mm, 13.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.8/1.3/0.2/0.4/0.2; biggest jump 0.4/0.9/0.4/0.1/0.3/0.1
+lift: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.0/2.1/1.2/0.1/0.5/0.1; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+carry to the box: 154 mm, 4.8 s
+  peak current (A, J1-J6) 0.4/2.0/1.2/0.2/0.5/0.2; biggest jump 0.2/0.2/0.2/0.1/0.1/0.1, spike check 1/1/1/1/1/1
+lower: 18 mm, 0.6 s
+  peak current (A, J1-J6) 0.1/1.2/1.0/0.2/0.3/0.2; biggest jump 0.0/0.1/0.1/0.0/0.0/0.1, spike check 1/1/1/1/1/1
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.0/1.4/1.3/0.2/0.3/0.2; biggest jump 0.0/0.2/0.4/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+rise from the box: 88 mm, 2.8 s
+  peak current (A, J1-J6) 0.0/1.7/1.3/0.2/0.3/0.2; biggest jump 0.0/0.4/0.3/0.1/0.2/0.1, spike check 1/1/1/1/1/1
+  camera: the edge is at +21.5 mm in the box: the fingers go down at 56.0 mm (+1.0 from where they let go)
+LEG 31 in (box -> clips) 2026-12-11T01:22:44.511Z
+over the auger in the box: 1 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.2/1.4/0.2/0.3/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down: 43 mm, 1.4 s
+  peak current (A, J1-J6) 0.2/1.3/1.4/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.0/0.1/0.1, spike check 1/1/1/1/1/1
+down to the auger in the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.5/1.3/0.2/0.3/0.3; biggest jump 0.0/0.2/0.4/0.1/0.3/0.0, spike check 1/1/1/1/1/1
+lift out of the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/1.7/1.3/1.4/1.7/0.1; biggest jump 0.0/0.3/0.2/1.0/1.0/0.1, spike check 1/1/1/1/1/1
+STOPPED 2026-12-11T01:22:56.469Z: lift out of the box: spike: J4's current jumped 1.0 A to -0.2 A (spike check 1 A); spike: J5's current jumped 1.0 A to +0.3 A (spike check 1 A), at [  61.90,  100.27,  -59.84,    0.33,   54.39,   20.51]
+straight up: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.2/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.4/0.1/0.3/0.1, spike check 1/1/1/1/1/1
+back to READY: 345 mm, 10.8 s
+  peak current (A, J1-J6) 0.4/1.6/1.4/0.3/2.3/0.4; biggest jump 0.2/0.3/0.2/0.1/0.3/0.2, spike check 1/1/1/1/1/1
+down to home: [  -0.40,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.34,    0.00,    0.00,    0.00,    4.99,  -51.91]
+land on the rest: [  -0.40,   -1.47,    1.25,    0.00,    5.22,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.34,   -1.44,    1.17,    0.00,    5.20,  -51.91]
+lower the gripper: J5 from 5.20 toward 23.88 at 4 deg/s until it rests (J5 holding -1.75 A now)
+  stopped at J5 = 23.81: reached J5 = 23.81 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.56, J3 +0.92, J4 -0.46, J5 +0.05, J6 -0.43
+firmware limits back to J2 >= 0, J3 <= 0
+VIDEO stopped 2026-12-11T01:23:24.810Z: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261211-010211Z/video/20261211T010254Z.ts (491 MB)
+END 2026-12-11T01:23:24.810Z: 31 legs logged in /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261211-010211Z/cycles.csv; exit 0
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.34,   -2.00,    2.09,   -0.46,   23.92,  -52.35]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.34,   -2.00,    2.09,   -0.46,   23.92,  -52.35] all motors disabled
+relay OFF at 2026-12-11T01:23:29Z
+arm silent 1.5 s after the relay switched off: power is off
+can0 down

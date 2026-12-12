@@ -1,0 +1,96 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-04T00:00:52Z
+arm talking 3.0 s after the relay switched on
+arm joints (deg): [  -0.47,   -1.87,    1.65,   -1.10,   23.59,  -52.34]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python calibrate.py --go --yes --remote 10  (output also in /home/vcl/arm_power_runs/20261204-000057.024Z.log)
+20 calibration poses, the card's lowest point 45 mm up at the lowest
+Holder and box off the table, workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.06 s; rising to READY
+level the wrist: [  -0.47,   -1.87,    1.65,   -1.10,    5.23,  -52.34] over 2.5 s
+  reached in 2.5 s: [  -0.47,   -1.94,    1.71,   -1.10,    5.26,  -52.34]
+up off the rest: [  -0.47,   20.00,  -20.00,   -1.10,    5.00,  -52.34] over 2.9 s
+  reached in 2.9 s: [  -0.47,   19.91,  -19.98,   -1.10,    5.05,  -52.34]
+READY: [  -0.47,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.47,   19.91,  -19.98,    0.00,    5.05,  -52.01]
+to the card pose: 195 mm, 6.3 s
+CARD: put the card in the open gripper, tags below the fingers, and hold it still by its bottom edge (waiting up to 10 min)
+  card seen: hold it still
+  waiting for the card
+  waiting for the card
+  waiting for the card
+  card seen: hold it still
+  waiting for the card
+  waiting for the card
+  waiting for the card
+  waiting for the card
+  waiting for the card
+  card seen: hold it still
+holding the card (gripper reads 47.9 mm)
+pose 1/20: 121 mm, 3.8 s
+  saw [200]
+pose 2/20: 1 mm, 0.5 s
+  saw [200]
+pose 3/20: 69 mm, 2.2 s
+  saw [200]
+pose 4/20: 1 mm, 0.7 s
+  saw [200]
+pose 5/20: 108 mm, 3.4 s
+  saw [200]
+pose 6/20: 1 mm, 3.1 s
+  saw [200]
+pose 7/20: 70 mm, 3.0 s
+  saw [200]
+pose 8/20: 0 mm, 2.8 s
+  saw [200]
+pose 9/20: 114 mm, 3.6 s
+  saw no card tag
+pose 10/20: 0 mm, 3.1 s
+  saw no card tag
+pose 11/20: 70 mm, 3.1 s
+  saw [200]
+pose 12/20: 1 mm, 2.9 s
+  saw [200]
+pose 13/20: 138 mm, 5.4 s
+  saw [200]
+pose 14/20: 1 mm, 3.1 s
+  saw [200]
+pose 15/20: 70 mm, 2.8 s
+  saw [200]
+pose 16/20: 0 mm, 2.8 s
+  saw [200]
+pose 17/20: 114 mm, 3.6 s
+  saw no card tag
+pose 18/20: 0 mm, 3.1 s
+  saw no card tag
+pose 19/20: 70 mm, 2.9 s
+  saw [200]
+pose 20/20: 1 mm, 2.9 s
+  saw [200]
+back to the card pose: 98 mm, 3.1 s
+down to drop the card: 70 mm, 2.2 s
+up from the card: 70 mm, 2.2 s
+back to READY: 195 mm, 6.3 s
+down to home: [  -0.47,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.38,    0.00,    0.00,    0.00,    5.04,  -52.01]
+land on the rest: [  -0.47,   -1.47,    1.25,    0.00,    5.23,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.38,   -1.43,    1.16,    0.00,    5.15,  -52.01]
+lower the gripper: J5 from 5.15 toward 24.09 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 24.03: reached J5 = 24.03 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.60, J3 +0.93, J4 -0.44, J5 +0.14, J6 -0.16
+firmware limits back to J2 >= 0, J3 <= 0
+the card was seen in 16 of 20 poses
+fit: RMS 1.37 px (worst pose 2.52 px), about 0.39 mm median, 0.81 mm worst at the card
+camera at (574, 602, 439) mm in the arm frame, f = 1932 px, k1 = 0.0384, k2 = 0.0539
+saved /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/calibration.json
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.38,   -2.04,    2.10,   -0.44,   24.19,  -52.17]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.38,   -2.04,    2.10,   -0.44,   24.19,  -52.17] all motors disabled
+relay OFF at 2026-12-04T00:10:59Z
+arm silent 1.9 s after the relay switched off: power is off
+can0 down

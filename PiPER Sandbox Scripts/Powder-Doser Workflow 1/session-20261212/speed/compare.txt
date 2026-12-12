@@ -1,0 +1,9 @@
+speed | test | round trips | round trip s (median) | moving / still / gap per round trip s | fastest TCP mm/s | fastest joint deg/s | most lag deg | biggest jump A (no contact) | J2 push A | J2 pull A | gear mm from midway
+1x | slow | 289 | 76.9 | 67.2 / 10.3 / 2.4 | 68 | 12 | 0.53 | 1.14 (J5, lift out of the box) | 2.28-2.78 | 2.79-2.99 | -7.0 to +4.0
+1.5x | medium | 1 | 58.6 | 46.9 / 9.9 / 4.2 | 88 | 15 | 0.51 | 0.44 (J3, lift) | 2.53-2.54 | 2.81-2.83 | +2.8 to +3.0
+2x | medium | 2 | 47.9 | 33.4 / 10.3 / 3.9 | 115 | 20 | 0.74 | 1.01 (J5, lift out of the box) | 2.33-2.53 | 2.81-2.85 | +1.5 to +3.8
+3x | medium | 2 | 36.5 | 23.9 / 10.3 / 2.2 | 158 | 25 | 1.28 | 0.51 (J2, rise from the clips) | 2.62-2.65 | 2.80-2.84 | +3.2 to +4.0
+5.15x | fast | 1 | 29.6 | 16.5 / 10.4 / 3.6 | 255 | 35 | 2.28 | 0.47 (J2, lift) | 2.54-2.66 | 2.78-2.87 | +3.8 to +4.2
+10.3x | fast | 2 | 26.6 | 12.6 / 10.6 / 1.7 | 342 | 43 | 3.39 | 0.55 (J2, rise from the clips) | 2.82-2.89 | 2.82-2.85 | +4.8 to +5.0
+15.45x | fast | 2 | 23.6 | 11.7 / 10.6 / 1.5 | 338 | 43 | 3.45 | 1.04 (J4, lift out of the box) | 2.17-2.21 | 2.81-2.83 | +4.2 to +6.2
+20.6x | fast | 2 | 23.4 | 11.6 / 10.6 / 0.0 | 338 | 43 | 3.41 | 0.57 (J2, rise from the clips) | 2.67-2.74 | 2.93-3.03 | +5.0 to +8.2

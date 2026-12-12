@@ -1,0 +1,5 @@
+factor | round trip s | leg: moving / not moving s | fastest joint deg/s | TCP mm/s | most lag deg | spike check, 0.5 s window: watched, biggest jumps | window 0.5 s / factor: watched, biggest jumps
+1x | 76.9 (n=146) | 33.6 / 5.1 | 12 | 52 | 0.53 | 82%: J5 1.14 A (lift out of the box), J4 0.92 A (lift out of the box) | 82%: J5 1.14 A (lift out of the box), J4 0.92 A (lift out of the box)
+1.5x | 58.4 (n=1) | 23.5 / 5.0 | 16 | 78 | 0.63 | 77%: J3 0.44 A (lift), J3 0.43 A (down to the auger in the box) | 83%: J3 0.44 A (down to the auger in the box), J2 0.42 A (lift)
+2x | 47.7 (n=2) | 16.7 / 5.1 | 20 | 101 | 0.74 | 66%: J5 1.01 A (lift out of the box), J4 0.88 A (lift out of the box) | 82%: J5 0.66 A (lift out of the box), J4 0.51 A (lift out of the box)
+3x | 36.6 (n=2) | 11.9 / 5.2 | 25 | 151 | 1.28 | 55%: J2 0.51 A (rise from the clips), J3 0.50 A (lower into the box) | 82%: J2 0.42 A (lift), J2 0.40 A (lower over the clips)

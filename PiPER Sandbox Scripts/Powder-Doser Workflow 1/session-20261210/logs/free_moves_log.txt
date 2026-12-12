@@ -1,0 +1,46 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-10T21:15:22Z
+arm talking 2.9 s after the relay switched on
+arm joints (deg): [  -0.41,   -1.87,    1.75,   -0.43,   22.74,  -52.11]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python auger_test.py --spot 1 --go --yes --until above  (output also in /home/vcl/arm_power_runs/20261210-211527.091Z.log)
+session 20261210-211528Z: spot 1, runs 5 to 5
+currents: no limit from this script (the arm's own protections); spike check (A, J1-J6) 1.5/2/2/1.5/2/1.5, not during the pull; stall 5 deg; gripper effort 4
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.13 s; rising to READY
+level the wrist: [  -0.41,   -1.87,    1.75,   -0.43,    5.13,  -52.11] over 2.4 s
+  reached in 2.4 s: [  -0.41,   -1.93,    1.83,   -0.43,    5.25,  -52.11]
+up off the rest: [  -0.41,   20.00,  -20.00,   -0.43,    5.00,  -52.11] over 2.9 s
+  reached in 2.9 s: [  -0.41,   19.95,  -19.97,   -0.43,    4.99,  -52.11]
+READY: [  -0.41,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.41,   19.95,  -19.97,    0.00,    4.99,  -52.11]
+gripper shut on nothing at 35.70 mm
+---- run 5 (spot 1)
+above the auger: 273 mm, 8.6 s
+  peak current (A, J1-J6) 0.4/1.4/1.7/0.2/1.9/0.5; biggest jump 0.2/0.2/0.2/0.1/0.3/0.2, spike check 1.5/2/2/1.5/2/1.5
+Above the auger, gripper open. Check the fingers are lined up to close across the tube, one each side. Enter = back to READY: (--yes)
+straight up: 70 mm, 2.2 s
+  peak current (A, J1-J6) 0.1/1.7/1.5/0.2/0.8/0.2; biggest jump 0.0/0.2/0.2/0.0/0.2/0.1, spike check 1.5/2/2/1.5/2/1.5
+back to READY: 221 mm, 7.0 s
+  peak current (A, J1-J6) 0.4/1.5/1.3/0.2/2.1/0.4; biggest jump 0.2/0.3/0.3/0.1/0.3/0.2, spike check 1.5/2/2/1.5/2/1.5
+practice run: stopped above the auger (--until above)
+down to home: [  -0.41,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.34,    0.00,    0.00,    0.00,    5.04,  -52.01]
+land on the rest: [  -0.41,   -1.47,    1.35,    0.00,    5.13,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.34,   -1.45,    1.27,    0.00,    5.15,  -52.01]
+lower the gripper: J5 from 5.15 toward 23.24 at 4 deg/s until it rests (J5 holding -1.77 A now)
+  stopped at J5 = 23.18: reached J5 = 23.18 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.53, J3 +0.86, J4 -0.45, J5 +0.09, J6 -0.36
+firmware limits back to J2 >= 0, J3 <= 0
+results: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/results.csv (python report.py)
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.34,   -1.98,    2.13,   -0.45,   23.27,  -52.37]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.34,   -1.98,    2.13,   -0.45,   23.27,  -52.37] all motors disabled
+relay OFF at 2026-12-10T21:16:59Z
+arm silent 1.9 s after the relay switched off: power is off
+can0 down
