@@ -1,0 +1,337 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-12T00:41:57Z
+arm talking 3.0 s after the relay switched on
+arm joints (deg): [  -0.47,   -1.87,    1.65,   -0.50,   23.39,  -52.35]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python cycle_test.py --go --yes --video --wait-go 900 --speeds 5.15:2,10.3:2,15.45:2,20.6:2 --arm-accel --pause-to-zero-at 20.6  (output also in /home/vcl/arm_power_runs/20261212-004202.153Z.log)
+session 20261212-004202Z: tags seen [12, 37, 39, 41, 44, 45, 46, 47, 48, 49]
+  holder: x 304.2, y 233.3, z 48.0 mm, yaw 267.5 deg (tags [12], fit 2.27 px)
+  box:    x 171.5, y 219.1, z 2.0 mm, yaw 107.1 deg (tags [37, 49], fit 1.85 px)
+  camera: the edge is at +30.2 mm in the box: the fingers go down at 64.5 mm (+9.5 from where they let go)
+plan OK:
+  grasp   TCP (296, 279, 48) mm, J1 43.3, J5 65.0, J6 20.0
+  release TCP (146, 269, 54) mm, J1 61.5, J5 58.7, J6 18.8
+  carried 142 mm up (TCP)
+  pick in the box TCP (146, 269, 28) mm, J1 61.5, J5 53.0, J6 18.8; then pushed into the clips at the grasp
+the auger is in the box: the first leg is IN (box -> clips)
+waiting up to 15 min for /tmp/cycle_test.go (/tmp/cycle_test.stop = quit)
+VIDEO recording /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261212-004202Z/video/20261212T004311Z.ts since about 2026-12-12T00:43:11.613Z
+START 2026-12-12T00:43:13.114Z: warns past / stops past: spike (A, J1-J6, not on the pull or the push) 1/1/1/1/1/1 / 3/3/3/3/3/3; stall 5 / 15 deg; arrival 1 deg 3 s late / 3 deg 10 s late; wide grip 6 / 15 mm; push 1.5 / 4 A over the first; feedback gap 0.5 / 2 s; time limit none
+INFO 2026-12-12T00:43:13.114Z leg 0: started
+ACCELERATION cap 286 deg/s2 read over 60 ms; pauses x (1 - factor / 20.6)
+SPEEDS 2 cycles at 5.15x (257.5/103/41.2 mm/s, 77.25 deg/s, arm cap 40%, spike window 0.15 s), then 2 cycles at 10.3x (515/206/82.4 mm/s, 154.5 deg/s, arm cap 40%, spike window 0.15 s), then 2 cycles at 15.45x (772.5/309/123.6 mm/s, 231.75 deg/s, arm cap 40%, spike window 0.15 s), then 2 cycles at 20.6x (1030/412/164.8 mm/s, 309 deg/s, arm cap 40%, spike window 0.15 s): 16 legs
+enabled in 0.12 s; rising to READY
+level the wrist: [  -0.47,   -1.87,    1.65,   -0.50,    5.22,  -52.35] over 2.4 s
+  reached in 2.5 s: [  -0.47,   -1.95,    1.67,   -0.50,    5.31,  -52.35]
+up off the rest: [  -0.47,   20.00,  -20.00,   -0.50,    5.00,  -52.35] over 2.9 s
+  reached in 2.9 s: [  -0.47,   19.92,  -19.91,   -0.50,    5.00,  -52.35]
+READY: [  -0.47,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.47,   19.92,  -19.91,    0.00,    5.00,  -52.02]
+gripper shut on nothing at 37.50 mm
+LEG 1 in (box -> clips) 2026-12-12T00:43:21.809Z at 5.15x
+over the auger in the box: 365 mm, 2.2 s
+  peak current (A, J1-J6) 0.4/1.2/1.7/0.2/1.9/0.5; biggest jump 0.2/0.2/0.1/0.1/0.3/0.2, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.6/1.3/0.2/0.4/0.2; biggest jump 0.0/0.4/0.2/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.2 s (not 1.1 s: that asks a joint for 327 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.6/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.0/0.4/0.0, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.1 s (not 1.1 s: that asks a joint for 303 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.0/0.4/0.0, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.8/1.2/0.1/0.5/0.1; biggest jump 0.0/0.4/0.2/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 155 mm, 0.9 s
+  peak current (A, J1-J6) 0.3/1.7/1.5/0.2/0.6/0.1; biggest jump 0.2/0.3/0.3/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.4/0.2/0.5/0.2; biggest jump 0.0/0.3/0.3/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 1.5 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.5/1.4/0.6/1.2/0.7; biggest jump 0.1/1.4/0.6/0.4/1.0/0.2
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.7/1.1/0.2/0.5/0.1; biggest jump 0.0/0.4/0.2/0.0/0.3/0.1, spike check 3/3/3/3/3/3
+LEG 2 out (clips -> box) 2026-12-12T00:43:37.749Z at 5.15x
+down to the auger: 70 mm, 1.1 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.4/0.3; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 2.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.9/1.3/0.2/0.5/0.1; biggest jump 0.2/1.0/0.5/0.1/0.3/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.9 s
+  peak current (A, J1-J6) 0.4/2.0/1.1/0.3/0.5/0.2; biggest jump 0.1/0.4/0.1/0.1/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.4/1.2/0.2/0.3/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.2 s (not 1.1 s: that asks a joint for 334 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.1/0.3/0.1; biggest jump 0.0/0.3/0.5/0.1/0.2/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.3 s (not 0.5 s: that asks a joint for 702 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.4/0.1; biggest jump 0.0/0.3/0.4/0.1/0.4/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +27.2 mm in the box: the fingers go down at 61.5 mm (+6.5 from where they let go)
+LEG 3 in (box -> clips) 2026-12-12T00:43:54.283Z at 5.15x
+over the auger in the box: 7 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.5/0.2; biggest jump 0.1/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.4/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.0, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.1 s (not 1.1 s: that asks a joint for 297 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.4/0.1; biggest jump 0.0/0.3/0.3/0.1/0.2/0.0, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.1 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.1/0.4/0.1; biggest jump 0.0/0.2/0.3/0.0/0.4/0.0, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.3/0.1/0.4/0.1; biggest jump 0.0/0.4/0.2/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 154 mm, 0.9 s
+  peak current (A, J1-J6) 0.3/1.6/1.5/0.2/0.6/0.1; biggest jump 0.1/0.2/0.2/0.2/0.1/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.2/1.3/0.2/0.5/0.3; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 1.5 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.7/1.4/0.7/1.1/0.8; biggest jump 0.2/1.2/0.5/0.4/1.0/0.2
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.7/1.0/0.2/0.4/0.2; biggest jump 0.1/0.4/0.2/0.1/0.2/0.1, spike check 3/3/3/3/3/3
+LEG 4 out (clips -> box) 2026-12-12T00:44:07.374Z at 5.15x
+down to the auger: 70 mm, 1.1 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.3; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 2.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.3/0.2/0.5/0.2; biggest jump 0.2/0.8/0.4/0.1/0.5/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.4/0.1; biggest jump 0.0/0.5/0.1/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.9 s
+  peak current (A, J1-J6) 0.5/2.1/1.1/0.3/0.5/0.1; biggest jump 0.2/0.3/0.2/0.2/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.3/1.2/0.2/0.5/0.1; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.2 s (not 1.1 s: that asks a joint for 334 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.4/1.3/0.2/0.5/0.1; biggest jump 0.0/0.2/0.4/0.1/0.4/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.3 s (not 0.5 s: that asks a joint for 702 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.3/0.3/0.1/0.4/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +29.0 mm in the box: the fingers go down at 63.5 mm (+8.5 from where they let go)
+LEG 5 in (box -> clips) 2026-12-12T00:44:23.687Z at 10.3x
+over the auger in the box: 9 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.4/0.3; biggest jump 0.2/0.3/0.1/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.6/1.3/0.1/0.3/0.2; biggest jump 0.0/0.5/0.3/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 682 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.5/1.2/0.2/0.4/0.1; biggest jump 0.0/0.2/0.4/0.1/0.3/0.0, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 630 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.1/0.3/0.1; biggest jump 0.0/0.2/0.2/0.1/0.3/0.0, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.8/1.2/0.1/0.4/0.1; biggest jump 0.0/0.4/0.3/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 154 mm, 0.7 s (not 0.5 s: that asks a joint for 418 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/1.8/1.6/0.5/0.6/0.2; biggest jump 0.4/0.3/0.2/0.4/0.1/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.2/1.4/0.4/0.5/0.2; biggest jump 0.1/0.4/0.3/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 0.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.4/0.6/1.2/0.8; biggest jump 0.2/1.8/0.6/0.4/0.7/0.3
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.7/1.1/0.2/0.4/0.1; biggest jump 0.0/0.5/0.2/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+LEG 6 out (clips -> box) 2026-12-12T00:44:35.817Z at 10.3x
+down to the auger: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 1.3 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.3/0.3/0.4/0.2; biggest jump 0.2/0.9/0.4/0.2/0.3/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 438 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/2.2/1.1/0.3/0.5/0.2; biggest jump 0.2/0.3/0.1/0.3/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.2/1.2/0.3/0.6/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 675 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.3/0.2; biggest jump 0.0/0.4/0.5/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.4 s (not 0.5 s: that asks a joint for 880 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.4/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +32.8 mm in the box: the fingers go down at 67.0 mm (+12.0 from where they let go)
+LEG 7 in (box -> clips) 2026-12-12T00:44:50.271Z at 10.3x
+over the auger in the box: 12 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.4/0.2; biggest jump 0.2/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.1/0.2/0.4/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 680 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.6/1.3/0.2/0.3/0.3; biggest jump 0.1/0.3/0.4/0.0/0.2/0.0, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.1 s (not 0.5 s: that asks a joint for 603 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.9/1.3/0.1/0.4/0.1; biggest jump 0.1/0.2/0.3/0.1/0.3/0.0, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.1/0.2/0.5/0.2; biggest jump 0.0/0.4/0.1/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 155 mm, 0.7 s (not 0.5 s: that asks a joint for 403 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/1.9/1.6/0.4/0.6/0.1; biggest jump 0.3/0.3/0.2/0.3/0.2/0.2, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/2.1/1.5/0.4/0.5/0.2; biggest jump 0.1/0.4/0.2/0.2/0.2/0.2, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 0.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.9/1.4/0.6/1.4/0.7; biggest jump 0.2/1.5/0.5/0.5/0.7/0.3
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.7/1.1/0.2/0.4/0.2; biggest jump 0.0/0.5/0.2/0.0/0.3/0.1, spike check 3/3/3/3/3/3
+LEG 8 out (clips -> box) 2026-12-12T00:45:02.352Z at 10.3x
+down to the auger: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.3/1.3/0.2/0.3/0.1; biggest jump 0.0/0.3/0.2/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 1.3 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.3/0.2/0.4/0.2; biggest jump 0.2/0.9/0.4/0.1/0.2/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.2/1.2/0.2/0.4/0.2; biggest jump 0.0/0.3/0.1/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 438 deg/s2, over 286)
+  peak current (A, J1-J6) 0.5/2.0/1.2/0.3/0.5/0.2; biggest jump 0.3/0.3/0.2/0.3/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.3/1.2/0.2/0.7/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 675 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.4/0.2; biggest jump 0.0/0.2/0.4/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.4 s (not 0.5 s: that asks a joint for 880 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.3/0.2, spike check 3/3/3/3/3/3
+  camera: the edge is at +32.5 mm in the box: the fingers go down at 67.0 mm (+12.0 from where they let go)
+LEG 9 in (box -> clips) 2026-12-12T00:45:14.997Z at 15.45x
+over the auger in the box: 12 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.5/0.2; biggest jump 0.1/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/1.4/1.2/0.2/0.4/0.3; biggest jump 0.0/0.4/0.2/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 785 deg/s2, over 286)
+  peak current (A, J1-J6) 0.2/1.7/1.3/0.2/0.3/0.3; biggest jump 0.0/0.3/0.5/0.0/0.3/0.1, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.1 s (not 0.5 s: that asks a joint for 696 deg/s2, over 286)
+  peak current (A, J1-J6) 0.2/1.9/1.3/0.2/0.3/0.2; biggest jump 0.1/0.3/0.2/0.1/0.3/0.0, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.9/1.1/0.1/0.3/0.2; biggest jump 0.0/0.3/0.2/0.0/0.2/0.2, spike check 3/3/3/3/3/3
+carry to the clips: 155 mm, 0.7 s (not 0.5 s: that asks a joint for 407 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/1.8/1.5/0.4/0.6/0.1; biggest jump 0.4/0.3/0.2/0.3/0.1/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/2.2/1.4/0.4/0.5/0.2; biggest jump 0.2/0.5/0.3/0.3/0.1/0.2, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 0.5 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.2/1.6/0.5/1.2/0.7; biggest jump 0.2/0.8/0.5/0.3/0.5/0.3
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.6/1.1/0.2/0.3/0.1; biggest jump 0.0/0.5/0.1/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+LEG 10 out (clips -> box) 2026-12-12T00:45:26.538Z at 15.45x
+down to the auger: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 0.9 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.2/0.3/0.3/0.2; biggest jump 0.1/0.7/0.3/0.1/0.4/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.0/0.1/0.0, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 438 deg/s2, over 286)
+  peak current (A, J1-J6) 0.5/2.2/1.1/0.3/0.5/0.2; biggest jump 0.2/0.3/0.2/0.2/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.2/0.3/0.6/0.1; biggest jump 0.0/0.3/0.2/0.1/0.2/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 727 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.6/1.3/0.2/0.5/0.1; biggest jump 0.0/0.3/0.6/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.4 s (not 0.5 s: that asks a joint for 880 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.8/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.3/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +20.5 mm in the box: the fingers go down at 55.0 mm (+0.0 from where they let go)
+LEG 11 in (box -> clips) 2026-12-12T00:45:38.587Z at 15.45x
+over the auger in the box: 0 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.4/1.0/0.2/0.4/0.1; biggest jump 0.0/0.2/0.0/0.0/0.0/0.0, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.6/1.4/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.0, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.1 s (not 0.5 s: that asks a joint for 692 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.4/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 779 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.9/1.3/1.7/1.5/0.3; biggest jump 0.1/0.3/0.3/1.0/0.7/0.2, spike check 3/3/3/3/3/3
+WARNING 2026-12-12T00:45:45.234Z leg 11: lift out of the box: J4's current jumped 1.0 A (warns at 1, stops at 3)
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.1/0.4/0.2; biggest jump 0.0/0.3/0.3/0.0/0.4/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 444 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/1.9/1.5/0.4/0.5/0.2; biggest jump 0.5/0.4/0.2/0.3/0.2/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.0/1.3/0.4/0.6/0.2; biggest jump 0.0/0.5/0.3/0.2/0.1/0.1, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 0.5 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.2/1.5/0.3/1.2/0.7; biggest jump 0.3/0.7/0.6/0.4/0.4/0.3
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.8/1.1/0.2/0.3/0.2; biggest jump 0.0/0.4/0.2/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+LEG 12 out (clips -> box) 2026-12-12T00:45:50.227Z at 15.45x
+down to the auger: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.4/0.2/0.3/0.2; biggest jump 0.0/0.5/0.3/0.0/0.3/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 0.9 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.8/1.2/0.2/0.5/0.1; biggest jump 0.2/0.8/0.3/0.1/0.3/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.2/1.2/0.2/0.4/0.1; biggest jump 0.0/0.3/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 438 deg/s2, over 286)
+  peak current (A, J1-J6) 0.5/2.2/1.1/0.4/0.6/0.2; biggest jump 0.2/0.3/0.1/0.2/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.3/1.2/0.2/0.6/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 727 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.1/0.4/0.2; biggest jump 0.0/0.3/0.4/0.0/0.3/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.4 s (not 0.5 s: that asks a joint for 880 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.8/1.4/0.2/0.3/0.1; biggest jump 0.0/0.2/0.4/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +73.0 mm in the box: the fingers go down at 70.0 mm (+15.0 from where they let go)
+LEG 13 in (box -> clips) 2026-12-12T00:46:04.013Z at 20.6x
+over the auger in the box: 15 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.5/0.3; biggest jump 0.1/0.2/0.1/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.6/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 748 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.6/1.2/0.2/0.4/0.2; biggest jump 0.0/0.4/0.3/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 732 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.2/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.1/0.5/0.2; biggest jump 0.0/0.4/0.3/0.0/0.2/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 156 mm, 0.7 s (not 0.5 s: that asks a joint for 413 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/1.9/1.5/0.4/0.7/0.2; biggest jump 0.4/0.3/0.2/0.2/0.2/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.4/0.5/0.2; biggest jump 0.1/0.4/0.3/0.2/0.1/0.1, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 0.5 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.7/1.5/0.5/1.2/0.6; biggest jump 0.3/0.5/0.6/0.3/0.5/0.4
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.8/1.1/0.2/0.4/0.1; biggest jump 0.0/0.6/0.2/0.1/0.4/0.1, spike check 3/3/3/3/3/3
+LEG 14 out (clips -> box) 2026-12-12T00:46:15.393Z at 20.6x
+down to the auger: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.8/1.4/0.2/0.3/0.2; biggest jump 0.0/0.4/0.3/0.1/0.2/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 0.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/3.0/1.3/0.3/0.5/0.1; biggest jump 0.3/0.7/0.3/0.3/0.4/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.3/1.3/0.1/0.4/0.2; biggest jump 0.0/0.2/0.1/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 438 deg/s2, over 286)
+  peak current (A, J1-J6) 0.5/2.2/1.0/0.3/0.5/0.2; biggest jump 0.2/0.3/0.2/0.2/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.3/1.2/0.2/0.6/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 727 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.3/0.2/0.5/0.1; biggest jump 0.0/0.3/0.4/0.1/0.4/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.4 s (not 0.5 s: that asks a joint for 880 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.4/0.2; biggest jump 0.0/0.3/0.3/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +30.0 mm in the box: the fingers go down at 64.5 mm (+9.5 from where they let go)
+LEG 15 in (box -> clips) 2026-12-12T00:46:27.447Z at 20.6x
+over the auger in the box: 10 mm, 0.5 s
+  peak current (A, J1-J6) 0.3/1.3/1.4/0.2/0.5/0.2; biggest jump 0.1/0.3/0.1/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.5/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+down to the auger in the box: 70 mm, 1.3 s (not 0.5 s: that asks a joint for 794 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.2/0.2/0.5/0.2; biggest jump 0.0/0.2/0.3/0.1/0.2/0.0, spike check 3/3/3/3/3/3
+lift out of the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 700 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.9/1.3/0.1/0.5/0.1; biggest jump 0.0/0.2/0.3/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+lift: 43 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/1.9/1.2/0.1/0.5/0.2; biggest jump 0.0/0.4/0.2/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+carry to the clips: 155 mm, 0.7 s (not 0.5 s: that asks a joint for 415 deg/s2, over 286)
+  peak current (A, J1-J6) 0.4/1.8/1.6/0.5/0.8/0.1; biggest jump 0.3/0.3/0.3/0.2/0.3/0.1, spike check 3/3/3/3/3/3
+lower over the clips: 55 mm, 0.5 s
+  peak current (A, J1-J6) 0.4/1.9/1.4/0.5/0.5/0.2; biggest jump 0.1/0.4/0.3/0.3/0.1/0.1, spike check 3/3/3/3/3/3
+push into the clips: 39 mm, 0.5 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.3/2.7/1.6/0.6/1.2/0.6; biggest jump 0.3/0.7/0.5/0.4/0.7/0.4
+rise from the clips: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/2.7/1.1/0.2/0.4/0.1; biggest jump 0.0/0.5/0.1/0.1/0.2/0.1, spike check 3/3/3/3/3/3
+LEG 16 out (clips -> box) 2026-12-12T00:46:38.843Z at 20.6x
+down to the auger: 70 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.0/1.3/0.2/0.3/0.2; biggest jump 0.0/0.5/0.3/0.0/0.1/0.1, spike check 3/3/3/3/3/3
+pull out of the clips: 70 mm, 0.7 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.2/2.9/1.3/0.3/0.4/0.1; biggest jump 0.3/0.8/0.3/0.2/0.3/0.1
+lift: 24 mm, 0.5 s
+  peak current (A, J1-J6) 0.0/2.3/1.2/0.2/0.4/0.2; biggest jump 0.0/0.2/0.1/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+carry to the box: 152 mm, 0.7 s (not 0.5 s: that asks a joint for 438 deg/s2, over 286)
+  peak current (A, J1-J6) 0.5/2.1/1.0/0.4/0.5/0.1; biggest jump 0.2/0.3/0.2/0.2/0.2/0.1, spike check 3/3/3/3/3/3
+lower: 18 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.4/1.2/0.2/0.6/0.1; biggest jump 0.0/0.2/0.2/0.1/0.1/0.1, spike check 3/3/3/3/3/3
+lower into the box: 70 mm, 1.2 s (not 0.5 s: that asks a joint for 727 deg/s2, over 286)
+  peak current (A, J1-J6) 0.0/1.5/1.4/0.1/0.4/0.2; biggest jump 0.0/0.3/0.5/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+rise from the box: 88 mm, 1.4 s (not 0.5 s: that asks a joint for 880 deg/s2, over 286)
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.4/0.1; biggest jump 0.0/0.2/0.3/0.1/0.3/0.1, spike check 3/3/3/3/3/3
+  camera: the edge is at +21.5 mm in the box: the fingers go down at 56.0 mm (+1.0 from where they let go)
+FINISHING 2026-12-12T00:46:52.274Z: 16 legs done (--legs)
+INFO 2026-12-12T00:46:52.274Z leg 16: finishing: 16 legs done (--legs)
+to READY: 356 mm, 11.2 s
+  peak current (A, J1-J6) 0.4/1.4/1.4/0.2/2.1/0.4; biggest jump 0.2/0.3/0.3/0.1/0.3/0.2, spike check 3/3/3/3/3/3
+down to home: [  -0.47,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.47,    0.00,   -0.00,    0.00,    5.00,  -52.01]
+land on the rest: [  -0.47,   -1.47,    1.25,    0.00,    5.22,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.47,   -1.41,    1.23,    0.00,    5.22,  -52.01]
+lower the gripper: J5 from 5.22 toward 23.89 at 4 deg/s until it rests (J5 holding -1.77 A now)
+  stopped at J5 = 23.92: reached J5 = 23.92 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.60, J3 +0.88, J4 -0.52, J5 -0.05, J6 -0.33
+firmware limits back to J2 >= 0, J3 <= 0
+VIDEO stopped 2026-12-12T00:47:17.469Z: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261212-004202Z/video/20261212T004311Z.ts (97 MB)
+END 2026-12-12T00:47:17.469Z: 16 legs logged in /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/cycles/20261212-004202Z/cycles.csv; exit 0
+INFO 2026-12-12T00:47:17.469Z leg 16: ended: 16 legs, exit 0 (parked)
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.47,   -2.01,    2.11,   -0.52,   23.87,  -52.34]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.47,   -2.01,    2.11,   -0.52,   23.87,  -52.34] all motors disabled
+relay OFF at 2026-12-12T00:47:22Z
+arm silent 1.4 s after the relay switched off: power is off
+can0 down
