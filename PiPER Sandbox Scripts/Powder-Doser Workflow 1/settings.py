@@ -259,9 +259,16 @@ SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
 # 10.2 deg/s and the TCP 52 mm/s, so 3x asks for ~31 deg/s and ~155 mm/s. The arm is rated
 # 180-225 deg/s, teleop's follower lets it go 45 deg/s, and SPEED_PERCENT 25 caps it at ~44
 # deg/s (Up_and_Down.py: 20 was ~35 deg/s in #15).
-SPEED_FACTOR_MAX = 3.0           # --speeds refuses anything faster
+# jss265, 2026-12-12: 25, 50, 75 and 100% of the fastest the joints could go, "about 7x faster
+# than at 3x" (session-20261211/speed/max_speed.md: the 3x run's fastest joint, 25 deg/s, at the
+# firmware's 172 deg/s), so 100% = 20.6x. The moves are too short to get anywhere near that:
+# MAX_JOINT_DEG_S2 and the 0.47 s shortest move hold the fastest joint target to ~53 deg/s and
+# the TCP to ~380 mm/s from about 10x up (session-20261212/speed/).
+SPEED_FACTOR_MAX = 21.0          # --speeds refuses anything faster (3 until 2026-12-12)
 SPEED_PERCENT_FAST = 30          # SPEED_PERCENT for factors over 2: ~52 deg/s, so the arm's own
                                  # cap stays well above the 31 deg/s 3x asks for
+SPEED_PERCENT_FASTEST = 40       # ... and over 4: ~70 deg/s (teleop's follower runs at 40%), above
+                                 # the ~53 deg/s the fastest moves ask for
 # Watching the currents (LIMITS.md). This script sets NO current limit: how hard a joint may
 # push is up to the arm itself (its motor drivers, and its collision protection, which was at
 # level 1 on every joint on 2026-12-10). Chris, 2026-12-10: the arm's limits, not the script's.
@@ -276,6 +283,10 @@ SPEED_PERCENT_FAST = 30          # SPEED_PERCENT for factors over 2: ~52 deg/s, 
 SPIKE_A = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
 SPIKE_WINDOW_S = 0.5             # compare with the currents over this long before ...
 SPIKE_SAMPLES = 3                # ... the last 3 readings (60 ms), so one odd reading doesn't count
+SPIKE_WINDOW_MIN_S = 0.15        # cycle_test.py --speeds: the window is SPIKE_WINDOW_S / the factor,
+                                 # not under this, so the check still sees the short moves of a
+                                 # fast leg (at 3x a 0.5 s window missed 45% of the free moving
+                                 # time: session-20261211/speed/max_speed.md)
 # A STALL on any move, the pull included: a joint more than this behind its target, because
 # something stops it (it's pushing as hard as it can) or it can't keep up.
 LAG_DEG = 5.0

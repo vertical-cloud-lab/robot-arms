@@ -30,7 +30,11 @@ the other way round, from wherever the auger starts). The factor multiplies MOVE
 APPROACH_MM_S, PULL_MM_S and JOINT_DEG_S for the legs only (set_speed): the rise to READY, the
 park and any back-up after a stop go at 1x, and the gripper, the pauses and the camera's look
 between legs don't change. Over a factor of 2 the arm's own speed cap goes from SPEED_PERCENT to
-SPEED_PERCENT_FAST. Each leg's factor is in cycles.csv's "speed" column.
+SPEED_PERCENT_FAST, and over 4 to SPEED_PERCENT_FASTEST. Over 1x the spike check's window shrinks
+with the factor (SPIKE_WINDOW_S / k, not under SPIKE_WINDOW_MIN_S), so it still sees the short
+moves. Each leg's factor is in cycles.csv's "speed" column. Up to settings.SPEED_FACTOR_MAX (21):
+jss265 (2026-12-12) asked for "5.15:2,10.3:2,15.45:2,20.6:2", 25-100% of the joints' hardware
+speed; from about 10x up the acceleration cap (arm.follow) holds every move back instead.
 
 Keeping the gear between the clips (Clayton, 2026-12-11; --no-centre turns it off). The first
 cycle test's auger walked ~8 mm a cycle until its gear came down on the camera's clip. So between
@@ -148,14 +152,30 @@ class Stopped(Exception):
 
 
 # ---------------------------------------------------------------- how fast
-BASE = (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT)
+BASE = (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT, S.SPIKE_WINDOW_S)
+
+
+def speed_percent(k):
+    """The arm's own speed cap (MotionCtrl_2, %) at factor k: settings.SPEED_PERCENT up to 2x,
+    SPEED_PERCENT_FAST up to 4x, SPEED_PERCENT_FASTEST over that."""
+    if k <= 2:
+        return BASE[4]
+    return max(BASE[4], S.SPEED_PERCENT_FAST if k <= 4 else S.SPEED_PERCENT_FASTEST)
+
+
+def spike_window_s(k):
+    """The spike check's window at factor k: settings.SPIKE_WINDOW_S / k (a k times faster move
+    shifts the arm's weight k times quicker), not under SPIKE_WINDOW_MIN_S; as set at 1x and
+    slower."""
+    return BASE[5] if k <= 1 else max(BASE[5] / k, min(S.SPIKE_WINDOW_MIN_S, BASE[5]))
 
 
 def set_speed(k):
     """Every move from now on k times as fast as settings.py's speeds (1 = as set). The moves
     read these settings each time they start, so the next move already goes at k."""
     S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S = (v * k for v in BASE[:4])
-    S.SPEED_PERCENT = BASE[4] if k <= 2 else max(BASE[4], S.SPEED_PERCENT_FAST)
+    S.SPEED_PERCENT = speed_percent(k)
+    S.SPIKE_WINDOW_S = spike_window_s(k)
 
 
 def parse_speeds(text):
@@ -871,7 +891,7 @@ def main():
             print("SPEEDS " + ", then ".join(
                 f"{n} cycle{'s' * (n > 1)} at {k:g}x ({S.MOVE_MM_S * k:g}/{S.APPROACH_MM_S * k:g}/"
                 f"{S.PULL_MM_S * k:g} mm/s, {S.JOINT_DEG_S * k:g} deg/s, arm cap "
-                f"{BASE[4] if k <= 2 else max(BASE[4], S.SPEED_PERCENT_FAST)}%)"
+                f"{speed_percent(k)}%, spike window {spike_window_s(k):.2f} s)"
                 for k, n in args.speeds) + f": {args.legs} legs", flush=True)
         arm.start()
         arm.shut_mm = arm.gripper_to(S.GRIP_CLOSE_TO_MM)

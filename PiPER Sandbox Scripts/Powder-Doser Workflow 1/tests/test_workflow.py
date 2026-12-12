@@ -620,29 +620,37 @@ def test_cycle_test_video_starts_a_new_file_each_hour_and_after_a_stop():
 
 def test_cycle_test_speeds_scale_the_legs_only():
     """cycle_test.py --speeds (jss265, 2026-12-11): "1.5:2,2:2,3:2" is 2 cycles at each factor,
-    12 legs; each factor multiplies the four speeds, the arm's own cap goes up only over 2x, and
-    set_speed(1) puts every one back as settings.py has it."""
+    12 legs; each factor multiplies the four speeds, the arm's own cap goes up only over 2x (and
+    again over 4x), the spike check's window shrinks with the factor, and set_speed(1) puts every
+    one back as settings.py has it."""
     import cycle_test as CT
     blocks = CT.parse_speeds("1.5:2,2:2,3:2")
     assert blocks == [(1.5, 2), (2.0, 2), (3.0, 2)]
     assert [CT.speed_for(blocks, c) for c in range(1, 8)] == [1.5, 1.5, 2.0, 2.0, 3.0, 3.0, None]
     assert CT.speed_for([], 99) == 1.0
-    for bad in ("4:2", "0.1:2", "2:0", "x"):
+    assert CT.parse_speeds("5.15:2,10.3:2,15.45:2,20.6:2")[-1] == (20.6, 2)  # (jss265, 2026-12-12)
+    for bad in ("22:2", "0.1:2", "2:0", "x"):
         try:
             CT.parse_speeds(bad)
             raise AssertionError(f"{bad!r} was accepted")
         except ValueError:
             pass
     base = (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT)
+    window = S.SPIKE_WINDOW_S
     try:
         CT.set_speed(2.0)
         assert (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S) == \
             tuple(2 * v for v in base[:4]) and S.SPEED_PERCENT == base[4]
         CT.set_speed(3.0)
         assert S.MOVE_MM_S == 3 * base[0] and S.SPEED_PERCENT == S.SPEED_PERCENT_FAST
+        assert abs(S.SPIKE_WINDOW_S - window / 3) < 1e-9  # the spike check keeps up
+        CT.set_speed(20.6)
+        assert S.SPEED_PERCENT == S.SPEED_PERCENT_FASTEST and \
+            S.SPIKE_WINDOW_S == S.SPIKE_WINDOW_MIN_S
     finally:
         CT.set_speed(1.0)
     assert (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT) == base
+    assert S.SPIKE_WINDOW_S == window
 
 
 if __name__ == "__main__":
