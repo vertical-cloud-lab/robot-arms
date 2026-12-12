@@ -238,6 +238,23 @@ it, centre the base the old way and set the zero again. mpzy's own `~/Up_and_Dow
 2026-11-06 copy: it enables with `EnablePiper()`, which also enables the gripper and sets it
 closing onto its finger sleeves, so replace it with the repo copy before running it on its own.
 
+**Powder-Doser Workflow 1 on mpzy (2026-12-03/04, PR #83).** The camera calibration needed these:
+
+- **Packages.** On 2026-12-03 at 23:23 UTC, `~/piper-venv` got numpy 2.5.5 and
+  opencv-python-headless 5.1.0.95 (`pip install --only-binary :all:`). Nothing else was
+  installed. To undo it, `pip uninstall` the two.
+- **The clone.** `~/robot-arms` is a `git clone --filter=blob:none` of PR #83's branch
+  (`claude/issue-82-20261123-2331`), pulled before each session.
+  - Its gitignored `results/calibration/` holds the calibration stills (27 MB).
+  - `calibration.json` there is the committed file.
+  - Delete `~/robot-arms` to undo it.
+- **The J2/J3 firmware limits.** An earlier session had left them at J2 ≥ −2.4° and J3 ≤ 2.4°.
+  At 23:46 UTC, with every motor off, `set_rest_limits(piper, 0, 0)` from `Up_and_Down.py` set
+  them back to stock. They read back as (0, 180) and (−170, 0).
+- **Two calibration runs** used `~/arm_power.py run`, which logged them to `~/arm_power_runs/`.
+  The camera was borrowed from the livestream through `/tmp/picam-pause-0`, as
+  `vision.capture()` does; the stream's own setup was not changed.
+
 ## Secret inventory
 
 Names and purposes only — **never** echo, grep, or print the values. Every secret below is
