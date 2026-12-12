@@ -99,7 +99,7 @@ OPEN_RELEASE = T.TUBE_READING + S.OPEN_FOR_RELEASE_MM
 LEG_FIELDS = ["leg", "cycle", "direction", "speed", "start_utc", "released_utc", "end_utc", "seconds",
               "grip_closed_mm", "grip_eased_mm", "grip_after_pull_mm", "grip_before_release_mm",
               "edge_mm", "gear_mm", "gear_off_mm", "pick_in_box_mm", "a_mm", "look_s",
-              "warnings", "motor_max_c", "driver_max_c", "stopped"]
+              "warnings", "motor_max_c", "driver_max_c", "stopped", "pause_s"]
 FRAME_DELAY_S = 0.6  # after a leg ends, the newest video frame is this much later (the arm is still)
 STRICT = False       # --strict: stop at the usual limits, as before 2026-12-11
 
@@ -176,6 +176,14 @@ def set_speed(k):
     S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S = (v * k for v in BASE[:4])
     S.SPEED_PERCENT = speed_percent(k)
     S.SPIKE_WINDOW_S = spike_window_s(k)
+
+
+def pause_s(where, k, zero_at=0.0):
+    """The pause after a leg that left the auger in where ("box" or "clips"): settings.BOX_PAUSE_S
+    or CLIPS_PAUSE_S, or with --pause-to-zero-at (jss265, 2026-12-12) that times 1 - k / zero_at,
+    so it shrinks with the speed factor k and is gone at k = zero_at."""
+    pause = S.BOX_PAUSE_S if where == "box" else S.CLIPS_PAUSE_S
+    return pause * max(0.0, 1.0 - k / zero_at) if zero_at else pause
 
 
 def parse_speeds(text):
@@ -573,7 +581,11 @@ def loop(arm, plan, first_in_path, where, args, out, look):
             leg["end_utc"], leg["seconds"] = utc(), round(time.time() - t0, 2)
             n += 1
             where = "box" if direction == "out" else "clips"
-            look.after(where, leg, t0 + leg["seconds"])  # (counts toward the pause)
+            pause = pause_s(where, k, args.pause_to_zero_at)
+            leg["pause_s"] = pause
+            if where == "box" or pause >= S.CLIPS_PAUSE_S:  # (the clips' look only logs: not
+                look.after(where, leg, t0 + leg["seconds"])  # when the pause is cut) (counts
+                                                             # toward the pause)
         finally:
             if "end_utc" not in leg:
                 leg["end_utc"], leg["seconds"] = utc(), round(time.time() - t0, 2)
@@ -585,7 +597,6 @@ def loop(arm, plan, first_in_path, where, args, out, look):
                 print(f"  couldn't write the leg's files: {e}", flush=True)
         if look.video and not look.sim:
             look.video.keep_going(free_gb(out))  # (a new file each hour; counts toward the pause)
-        pause = S.BOX_PAUSE_S if where == "box" else S.CLIPS_PAUSE_S
         time.sleep(max(0.0, t0 + leg["seconds"] + pause - time.time()))  # (writing counts)
         why = finish_reason(args, n, t_end)
         if why:
@@ -781,6 +792,12 @@ def main():
     ap.add_argument("--speeds", default="",
                     help='faster cycles, e.g. "1.5:2,2:2,3:2": 2 cycles at 1.5x the speeds in '
                          "settings.py, 2 at 2x, 2 at 3x, then finish (sets --legs)")
+    ap.add_argument("--pause-to-zero-at", type=float, default=0.0, metavar="K",
+                    help="shrink the 1 s pauses with the speed factor, to none at factor K (the "
+                         "camera's look after a push, which only logs, is then skipped)")
+    ap.add_argument("--arm-accel", action="store_true",
+                    help="cap the stream's acceleration at the arm's own limit, read over 60 ms "
+                         "(settings.ARM_ACCEL_*), not teleop's 360 deg/s2 read over 20 ms")
     ap.add_argument("--no-centre", action="store_true",
                     help="don't use the camera between legs: always go down where the fingers "
                          "let go (the first cycle test)")
@@ -799,6 +816,8 @@ def main():
         args.legs = 2 * sum(n for _, n in args.speeds)
     global STRICT
     STRICT = args.strict
+    if args.arm_accel:
+        S.MAX_JOINT_DEG_S2, S.ACCEL_STEP = S.ARM_ACCEL_DEG_S2, S.ARM_ACCEL_STEP
 
     session = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%SZ")
     out = args.results = os.path.join(args.results, session)
@@ -887,6 +906,9 @@ def main():
                   f"{S.FEEDBACK_WARN_S:g} / {S.FEEDBACK_STOP_S:g} s; time limit "
                   f"{f'{args.max_hours:g} h' if args.max_hours else 'none'}", flush=True)
         EVENTS("started", "info")
+        print(f"ACCELERATION cap {S.MAX_JOINT_DEG_S2:g} deg/s2 read over {20 * S.ACCEL_STEP} ms"
+              + (f"; pauses x (1 - factor / {args.pause_to_zero_at:g})" if args.pause_to_zero_at
+                 else ""), flush=True)
         if args.speeds:
             print("SPEEDS " + ", then ".join(
                 f"{n} cycle{'s' * (n > 1)} at {k:g}x ({S.MOVE_MM_S * k:g}/{S.APPROACH_MM_S * k:g}/"

@@ -250,6 +250,17 @@ MAX_JOINT_DEG_S2 = 360.0         # arm.follow() takes longer over a move whose s
                                  # reaches it (<= ~290 deg/s2, the rise from the box). On 2026-12-11
                                  # it stretched that rise at 1.5x, 2x and 3x (asked ~530, ~520, ~920)
                                  # and the lower into the box at 3x (session-20261211/speed/)
+ACCEL_STEP = 1                   # arm.peak_accel reads the stream's acceleration over this many
+                                 # 20 ms steps (1: a bend's sudden change of speed counts in full)
+# cycle_test.py --arm-accel (jss265, 2026-12-12: the arm's limits, not teleop's, should govern):
+# MAX_JOINT_DEG_S2 and ACCEL_STEP become these. The arm's firmware reported every joint at piper_sdk's
+# maxima on 2026-12-12 (arm_limits.py, raw 300 and 500 in the SDK's 0.01 units): 3 rad/s (172
+# deg/s) and 5 rad/s2 (286 deg/s2, JointMaxAccConfig's top). Read over 60 ms, a bend's change of
+# speed is at most 0.06 s x 286 = 17 deg/s, which the arm, taking it at 286 deg/s2, rounds off by
+# at most 0.5 deg (~1 mm at the fingers). Read over 20 ms, one bend stretched a whole move 3-7x
+# (session-20261212/speed/).
+ARM_ACCEL_DEG_S2 = 286.0
+ARM_ACCEL_STEP = 3
 SPEED_PERCENT = 25               # the arm's own speed cap (MotionCtrl_2), 1-30
 # cycle_test.py --speeds "1.5:2,2:2,3:2" (jss265, 2026-12-11): 2 cycles at 1.5x the speeds above,
 # then 2 at 2x, then 2 at 3x, then it finishes and parks. A factor multiplies MOVE_MM_S,

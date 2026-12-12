@@ -651,6 +651,14 @@ def test_cycle_test_speeds_scale_the_legs_only():
         CT.set_speed(1.0)
     assert (S.MOVE_MM_S, S.APPROACH_MM_S, S.PULL_MM_S, S.JOINT_DEG_S, S.SPEED_PERCENT) == base
     assert S.SPIKE_WINDOW_S == window
+    # --pause-to-zero-at 20.6: the 1 s pauses shrink to none at 100% (jss265, 2026-12-12)
+    assert [round(CT.pause_s("box", k, 20.6), 3) for k in (5.15, 10.3, 15.45, 20.6)] == \
+        [0.75, 0.5, 0.25, 0.0] and CT.pause_s("clips", 3.0) == S.CLIPS_PAUSE_S
+    # --arm-accel reads a bend over 60 ms: less than over 20 ms, the same on a straight line
+    bend = [[0, 0, 0, 0, 0, 0], [10, 0, 0, 0, 0, 0], [10, 10, 0, 0, 0, 0]]
+    assert CT.A.peak_accel(bend, 1.0, 3) < CT.A.peak_accel(bend, 1.0, 1) / 2
+    line = [[0, 0, 0, 0, 0, 0], [20, 0, 0, 0, 0, 0]]
+    assert abs(CT.A.peak_accel(line, 2.0, 3) - CT.A.peak_accel(line, 2.0, 1)) < 2.0
 
 
 if __name__ == "__main__":
