@@ -32,8 +32,8 @@ blocks ran at 5.15×, 10.3×, 15.45× and 20.6×, slowest first.
 - **The gear** landed +3.8 to +8.2 mm from midway between the clips after every push. Each clip is
   ~35 mm away. That's further out than at 1× (−0.2 to +4.0 mm) and creeping up with speed; the +8.2
   came after the one bad camera read (below).
-- **Shoulder current (J2)** in the push and the pull stayed within ~0.3 A of 1×'s. The pull at 100%
-  read 2.93–3.03 A, the highest yet: session 3's top was 2.99 A.
+- **Shoulder current (J2)** in the push and the pull stayed within 0.11 A of the ranges session 3
+  saw at 1×. The pull at 100% read 2.93–3.03 A, the highest yet: session 3's top was 2.99 A.
 - **Temperatures:** the hottest motor reached 26 °C and the hottest driver 29 °C.
 
 **The video**, in real time and cropped to the cell: [youtube.com/watch?v=7RwugSSonzU](https://www.youtube.com/watch?v=7RwugSSonzU) (public).
