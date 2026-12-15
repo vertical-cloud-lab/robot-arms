@@ -1,7 +1,8 @@
 """Check that the Works Cited is numbered in IEEE order (order of first citation).
 
 Run from this folder: python3 check_citations.py
-It follows proposal.tex's \\input order, lists each \\cite key in the order it first appears,
+It follows proposal.tex's \\input order, lists each \\cite key in the order it first appears
+(an Annotated Bibliography entry, \\annotated{key}, counts too, since it prints the number),
 and compares that with the \\bibitem order in sections/5-works-cited.tex. Standard library
 only.
 """
@@ -26,7 +27,7 @@ def expand(name):
 body = expand("proposal.tex").split(r"\begin{document}", 1)[1]
 body = body.split(r"\begin{thebibliography}", 1)[0]
 cited = []
-for keys in re.findall(r"\\cite\{([^}]+)\}", body):
+for keys in re.findall(r"\\(?:cite|annotated)\{([^}]+)\}", body):
     for key in (k.strip() for k in keys.split(",")):
         if key not in cited:
             cited.append(key)

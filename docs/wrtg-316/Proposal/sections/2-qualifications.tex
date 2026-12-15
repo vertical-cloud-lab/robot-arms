@@ -3,22 +3,24 @@
 
 \subsection{Capability}
 
-I care about this topic because it is the work I want to pursue in graduate school. I am a
-senior in mechanical engineering. In the lab I help lead a team of lab assistants building the
+I care about this topic because it is the work I want to pursue in graduate school. I have
+been interested in robot controls since I joined my middle school's robotics team, and I led a
+newly founded team in high school. I am now a senior in mechanical engineering. In a lab that
+is building an SDL for materials science, I help lead a team of lab assistants building the
 PiPER's enclosure, and I have run our SO-101 and PiPER arms myself. My earlier research and
 product development on data acquisition and mechatronic systems taught me how measurements are
-made and where their errors come from. Because the paper is a literature review, it needs three
-capabilities: searching databases, which I learned in the library mini-course; reading robotics
-and measurement papers closely enough to see what was actually measured, which my coursework
-and data acquisition work prepared me for; and the statistics of repeatability and success
-rates, which I will build during the project from \cite{chajon2026} and \cite{vincent2024}.
+made and where their errors come from. Because the paper is a literature review, it needs three capabilities. I learned the first,
+searching databases, in the library mini-course. My coursework and data acquisition work
+prepared me for the second, reading robotics and measurement papers closely enough to see
+what was actually measured. I will build the third, the statistics of repeatability and
+success rates, during the project from \cite{chajon2026} and \cite{vincent2024}.
 
 \subsection{Library Research Skills}\label{sec:library}
 
 I attended the library mini-course for my major on October~27, 2026, taught by an SLC
 librarian, and I will use the databases and web-searching techniques she recommended.
 % CHECK: "SLC librarian" as you want it to read.
-My subject resources are:
+My subject resources are these five.
 \begin{itemize}
   \item \runin{Scopus} a citation index of journals and conference papers in engineering,
     chemistry and materials science. Its proximity search and citation links find studies of
@@ -38,9 +40,32 @@ My subject resources are:
 
 \subsection{Review of Literature}
 
+\runin{Harazono \etal\ \cite{harazono2024}, ``Evaluation of microplate handling accuracy for
+applying robotic arms in laboratory automation''} Harazono \etal\ measure the repeatability of
+one compact SCARA arm, the Dobot M1 Pro, as it transfers microplates in a biology lab, noting
+that no one had yet measured how accurately an arm must place a plate. They built an
+open-source, reusable test platform from aluminum framing, 3D-printed fingers and digital dial
+gauges. Over 125 transfers at each speed, the interquartile range along the x and y axes was
+0.020 and 0.006~mm at full speed and 0.034 and 0.014~mm at half speed. The authors suggest that
+the slower arm spends more time at the harmonic frequencies of the chassis, so it vibrates
+more.
+% CHECK: the vibration explanation, and whether the authors state it as a finding or a guess;
+% not in the abstract or the Edison excerpts.
+They then offset the lid on purpose to find how much misalignment the task tolerates. Knowing
+both how repeatable an arm is and where a task starts to fail lets a lab judge whether that
+arm is good enough for that task.
+
+This paper gives my list its tolerance test for the transfer work a mobile manipulator does,
+and it supports my thesis. The arm's spread was tens of times smaller than the task's
+tolerance, so it was more than good enough for this job, and only a test with a loaded plate
+could show that. It also bears on the larger question, since an arm added to a semi-automatic
+liquid dispenser is ``an inexpensive alternative to a fully automated liquid handling system.''
+Its weakness is scope. It tests one stationary arm on one task, and the authors say the
+results apply only to the M1 Pro with their gripper and labware.
+
 \runin{Zhou \etal\ \cite{zhou2025}, ``Localization, inspection, and reasoning (LIRA) module for
 autonomous workflows in self-driving laboratories''} Zhou \etal\ study the problem at the
-center of my topic: an arm that travels between stations has to find each station again when it
+center of my topic. An arm that travels between stations has to find each station again when it
 arrives. Their KUKA KMR iiwa mobile manipulator recalibrates at each station with a wrist camera
 that reads square ArUco markers, which they compared with the older method of touching a cube.
 Over 100 calibrations, a 75~mm marker located the station to within 1.02~mm and 1.01$^{\circ}$
@@ -55,60 +80,42 @@ arms in \cite{wattoo2024} fell short. Its weakness is that it measures with the 
 recorded pose rather than an independent instrument, so I will adopt its protocol and add a
 dial indicator to it.
 
-\runin{Chaj\'{o}n \etal\ \cite{chajon2026}, ``Photogrammetric characterization of robot
-positioning accuracy and repeatability''} Chaj\'{o}n \etal\ measure an industrial
-collaborative arm, a UR3, by selected elements of ISO~9283: 30 repetitions at each of five
-poses, using a Raspberry Pi camera, ArUco markers on a 3D-printed tool held in the gripper, and
-dial indicators as a reference. The camera measured a repeatability of 0.147 to 0.229~mm for
-straight-line moves, while the dial indicators measured a mean deviation of 0.0109~mm, against 0.03~mm on the UR3's
-datasheet.
-
-This paper gives my list its arm-level test, with equipment my lab already owns, and a lesson
-about measurement. The camera's numbers were more than ten times the dial indicators', so for a
-UR3 the camera mostly measured its own error. A measuring tool must be finer than the arm it
-measures: a camera may do for a low-cost arm with errors near a millimeter, but comparing that
-arm with an industrial one takes a dial indicator, and measured and datasheet values must be
-reported separately.
-
 \subsection{Annotated Bibliography}
 
 \begin{annotatedbib}
   \annotated{burger2020}{\RefBurger}{The landmark mobile arm that worked a lab's stations like
-    a person: 688 experiments in eight days, recalibrating at every station by touching a cube,
+    a person, running 688 experiments in eight days and recalibrating at every station by
+    touching a cube,
     to a precision of $\pm$0.12~mm. It defines the role I study, and its Supplementary
-    Information gives a tolerance to test against: vials and cartridges need better than
+    Information gives a tolerance to test against. Vials and cartridges need better than
     0.5~mm.}
 
   \annotated{tom2024}{\RefTom}{A major review of SDLs that describes mobile robots ``operating
     multiple workstations \ldots\ mimicking a human researcher'' and prices three classes of SDL
     hardware. It frames my larger question, since it argues that open hardware can ``lower the
-    financial barrier to building a SDL,'' and it supplies a counter-argument: special-purpose
+    financial barrier to building a SDL,'' and it supplies a counter-argument, that special-purpose
     systems are more efficient than general-purpose arms.}
 
-  \annotated{harazono2024}{\RefHarazono}{The closest study to my purpose. It tests whether a
-    compact desktop arm (a Dobot M1~Pro) handles microplates accurately enough for lab
-    automation, using dial gauges over 125 loaded transfers per speed, then offsets the plate on
-    purpose to find how much error the task tolerates (about 2~mm). It also shows why a datasheet
-    falls short: ISO~9283 ``solely considers the robot's approach to a specific location without
-    holding any object.''}
-  % CHECK: this quote and the 2.19 mm limit are from the bioRxiv preprint; confirm both in
-  % the SLAS Technology version.
-
   \annotated{rupp2022}{\RefRupp}{The best evidence that a low-cost arm can do a person's lab
-    work: a Dobot Magician (about 1,500 euros) pipetted, loaded an atomic absorption
+    work. A Dobot Magician (about 1,500 euros) pipetted, loaded an atomic absorption
     spectrometer and inoculated bacteria with ``no significant differences in accuracy and
     precision'' from a trained professional. It also feeds the counter-arguments, since the arm
     was 1.6 to 3.5 times slower and its repeatability ruled out plates with smaller wells.}
-
-  \annotated{quigley2011}{\RefQuigley}{An early, widely cited low-cost arm whose authors report
-    its performance in industrial terms (``sub-3mm repeatability,'' 1.5~m/s and a 2~kg payload)
-    and explain what they gave up for price. It anchors the history of low-cost arms.}
 
   \annotated{doloi2025}{\RefDoloi}{A review of consumer 3D printers turned into lab equipment,
     including liquid handlers and robot arms, at 90--99\% less cost than commercial
     alternatives. It supports the larger question of democratizing SDLs and shows that a small
     lab can print its own test fixtures.}
   % CHECK: the 90-99% figure is from the article's summary; find it in the full text.
+
+  \annotated{chajon2026}{\RefChajon}{An arm-level test built from equipment my lab already
+    owns. The authors measure a UR3 by selected elements of ISO~9283, 30 times at each of five
+    poses, with a Raspberry Pi camera, ArUco markers on a 3D-printed tool and dial indicators as
+    a reference. The camera's repeatability of 0.147 to 0.229~mm for straight-line moves was
+    more than ten times the dial indicators' mean deviation of 0.0109~mm, so for a UR3 the
+    camera mostly measured its own error, a reminder that a measuring tool must be finer than
+    the arm it measures and that measured and datasheet values (0.03~mm for the UR3) must be
+    reported separately.}
 
   \annotated{ferraguti2019}{\RefFerraguti}{A method for comparing arms before buying one. It
     argues that a fair comparison covers technical data with ``experimental verification of
@@ -125,4 +132,8 @@ reported separately.
     trustworthy claim with a lower confidence bound on the success rate, tighter than the common
     Clopper--Pearson bound, and which habits, such as running trials until enough succeed, make
     the bound invalid. It will set how many trials each test needs.}
+
+  \annotated{quigley2011}{\RefQuigley}{An early, widely cited low-cost arm whose authors report
+    its performance in industrial terms (``sub-3mm repeatability,'' 1.5~m/s and a 2~kg payload)
+    and explain what they gave up for price. It anchors the history of low-cost arms.}
 \end{annotatedbib}
