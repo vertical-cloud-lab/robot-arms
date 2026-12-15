@@ -9,3 +9,10 @@
 # so edison/ is let through first; everything else new in it stays ignored.
 !edison/
 !edison/Final_Selection.md
+# The variable-space slide images are published too, since WRTG-Presentation-6 (#110) posts
+# them in the issue. Presentation/ is let through, its contents are ignored again, and only
+# variable_space/ is let back in, so the rest of the talk stays local.
+!Presentation/
+Presentation/*
+!Presentation/variable_space/
+!Presentation/variable_space/**

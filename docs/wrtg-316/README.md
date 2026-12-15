@@ -8,6 +8,10 @@ later feed into a manuscript.
 
 - **`README.md`**: this page.
 - **`Proposal/`**: the proposal draft (`.tex`, `.bib`, figures), published here.
+- **`Presentation/variable_space/`**: three build-up images for one slide of the class
+  presentation (PNG and PDF) and the script that draws them, from
+  [WRTG-Presentation-6](https://github.com/vertical-cloud-lab/robot-arms/issues/110). The rest
+  of the presentation stays local.
 - **Other drafts** (the paper): kept on my computer until the assignment is turned in, then
   published here.
 - **`Private/`**: course materials and correspondence. Never published.
