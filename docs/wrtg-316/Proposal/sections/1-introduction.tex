@@ -21,7 +21,7 @@ on routine bench work such as moving microplates \cite{harazono2024}. In one stu
 arm pipetted and inoculated bacteria with no significant difference in accuracy or precision
 from a trained professional, though it worked more slowly \cite{rupp2022}.
 
-The arms doing this work are mostly industrial; the Liverpool robot was built around a KUKA
+The arms doing this work are mostly industrial. The Liverpool robot was built around a KUKA
 arm \cite{burger2020}. Tom \etal\ price special-purpose commercial SDL hardware at about
 \$1~million, general-purpose commercial hardware at about \$10{,}000, and open hardware at
 \$100 to \$2{,}000 \cite{tom2024}. At the bottom of that range sit arms like the AgileX PiPER
@@ -41,6 +41,8 @@ That promise holds only if a lab can show that a low-cost arm does the work, and
 yet an agreed way to show it. Labs have only recently begun testing low-cost arms on real lab
 work \cite{rupp2022}, and as recently as 2024, Harazono \etal\ reported no earlier quantitative
 study of how accurately an arm must position a microplate to transfer it \cite{harazono2024}.
+To help fill that gap, I will review the tests published so far and recommend a short set that
+any lab can run to judge whether an arm, low-cost or industrial, is good enough for its SDL.
 
 \subsection{The Research Issue and Its Background}
 
@@ -67,17 +69,17 @@ per successful task.
 
 \subsection{Research Questions and Thesis Statement}
 
-\runin{Main question} \emph{Which published tests best show whether a robot arm can serve as
+\runin{Main question} Which published tests best show whether a robot arm can serve as
 the arm of an SDL's mobile manipulator, and how should a low-cost arm's results be compared with
-an industrial arm's?} For my lab, that means asking what we can test on our PiPER robot arm to show its
+an industrial arm's? For my lab, that means asking what we can test on our PiPER robot arm to show its
 value against an industrial arm doing the same job.
 
-\runin{Thesis} \emph{Neither price nor datasheet repeatability can tell a lab whether an arm
+\runin{Thesis} Neither price nor datasheet repeatability can tell a lab whether an arm
 is good enough for an SDL. A short set of task-level tests can. They measure repeatability
 independently, accuracy at each station after recalibrating, each task's tolerance for error,
-success rate over repeated trials with a confidence bound, and cost per successful task. Judged
+and success rate over repeated trials with a confidence bound. Judged
 by those tests, low-cost arms are good enough for much of the routine transfer work that labs
-now buy industrial arms to do.}
+now buy industrial arms to do.
 
 \runin{Who would disagree} SDL builders who see industrial precision as the price of
 trustworthy data, lab managers who count throughput, researchers who favor special-purpose
@@ -101,19 +103,19 @@ enough.
 
 \runin{My questions} I answer each one where I can.
 \begin{enumerate}[1.]
-  \item \emph{Has anyone written on this exact question?} Not that I found. The closest are
+  \item Has anyone written on this exact question? Not that I found. The closest are
     \cite{harazono2024}, \cite{zhou2025} and \cite{ferraguti2019}.
-  \item \emph{Are there categories of arms?} Yes, special-purpose, general-purpose and open
+  \item Are there categories of arms? Yes, special-purpose, general-purpose and open
     hardware \cite{tom2024}, and within those, six-axis arms and simpler four-axis ones
     \cite{rupp2022}.
-  \item \emph{What metrics guide a purchase?} Datasheet values and, in careful comparisons,
+  \item What metrics guide a purchase? Datasheet values and, in careful comparisons,
     experiments that check them, safety limits and ease of programming \cite{ferraguti2019}.
-  \item \emph{How many trials does a test need, and how is success reported?} Partly known. A test should report a confidence bound from a number of trials fixed
+  \item How many trials does a test need, and how is success reported? Partly known. A test should report a confidence bound from a number of trials fixed
     in advance \cite{vincent2024}.
-  \item \emph{How much error does a task tolerate?} Known for a few tasks \cite{burger2020},
-    \cite{harazono2024}; unknown for most.
-  \item \emph{What does an arm cost per successful task?} Unknown.
-  \item \emph{How do our PiPER and SO-101 compare with industrial arms?} Unknown; testing them
+  \item How much error does a task tolerate? Known for a few tasks \cite{burger2020},
+    \cite{harazono2024}, but unknown for most.
+  \item What does an arm cost per successful task? Unknown.
+  \item How do our PiPER and SO-101 compare with industrial arms? Unknown. Testing them
     is next semester's work.
 \end{enumerate}
 
@@ -135,9 +137,9 @@ only task-level tests, not a price tag or a datasheet, can show which tasks.
     tolerance test rules a task out openly instead of hiding the problem.
   \item \emph{They are too slow,} taking 1.6 to 3.5 times as long as a trained person
     \cite{rupp2022}. An SDL runs unattended for days \cite{burger2020}, so reliability matters
-    more than speed, and cost per successful task counts the time.
+    more than speed.
   \item \emph{Special-purpose automation is more efficient} \cite{tom2024}. For one high-volume
-    task it is; the value of a mobile manipulator is flexibility across stations.
+    task it is, but the value of a mobile manipulator is flexibility across stations.
   \item \emph{Datasheets are already the standard.} They describe an arm holding nothing
     \cite{harazono2024}, and careful comparisons check them by experiment
     \cite{ferraguti2019}.
@@ -148,7 +150,7 @@ what we buy, a question well-funded labs rarely have to ask. I also know what a 
 (Raspberry Pi cameras, fiducial markers, a dial indicator and 3D printers), so I can judge which
 published tests such a lab could repeat.
 
-\runin{The reader's course of action, and my purpose} The paper is written for robotics
+\runin{My purpose} The paper is written for robotics
 researchers and SDL builders at the undergraduate level. After reading it, they should be able
 to test their own arm for the tasks it will do and know which cheaper arms are worth testing.
 My own purpose is the same. I want tests to run on our PiPER and SO-101 arms next

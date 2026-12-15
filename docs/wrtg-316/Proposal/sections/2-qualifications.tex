@@ -22,21 +22,19 @@ librarian, and I will use the databases and web-searching techniques she recomme
 % CHECK: "SLC librarian" as you want it to read.
 My subject resources are these five.
 \begin{itemize}
-  \item \runin{Scopus} a citation index of journals and conference papers in engineering,
-    chemistry and materials science. Its proximity search and citation links find studies of
-    low-cost arms and show who has cited them.
-  \item \runin{Engineering Village (Compendex and Inspec)} engineering indexes with controlled
-    subject terms. It covers the measurement and robotics journals my AI-assisted searches
-    missed, such as \emph{Measurement} and \emph{Industrial Robot}.
-  \item \runin{IEEE Xplore} IEEE's robotics journals and conferences, including ICRA and
-    \emph{IEEE Robotics and Automation Letters}, where robot benchmarks are published.
-  \item \runin{Google Scholar} for open copies of papers and ``cited by'' links forward from my
-    best sources.
-  \item \runin{Edison Scientific} an AI agent that answers literature questions with quoted
-    passages and DOIs. Two rounds of questions, on November~4 and 27, found nine of my eleven
-    sources. I treat its answers as leads only, since checking them turned up misquoted passages
-    and a wrong DOI.
+  \item \runin{Scopus} a citation index of engineering, chemistry and materials science
+    journals.
+  \item \runin{Engineering Village} searches multiple databases, such as Compendex and Inspec,
+    that Edison Scientific cannot access.
+  \item \runin{IEEE Xplore} IEEE's robotics journals and conferences.
+  \item \runin{Google Scholar} open copies of papers and ``cited by'' links.
+  \item \runin{Edison Scientific} an AI agent whose answers I treat as leads only.
 \end{itemize}
+
+I found two of my eleven sources myself, Doloi \etal\
+\cite{doloi2025} in Engineering Village and Quigley \etal\ \cite{quigley2011} in Google Scholar. Edison
+Scientific found the other nine by searching a variety of databases. Several sources were
+considered, and through my judgment, those nine were chosen.
 
 \subsection{Review of Literature}
 
@@ -46,20 +44,19 @@ one compact SCARA arm, the Dobot M1 Pro, as it transfers microplates in a biolog
 that no one had yet measured how accurately an arm must place a plate. They built an
 open-source, reusable test platform from aluminum framing, 3D-printed fingers and digital dial
 gauges. Over 125 transfers at each speed, the interquartile range along the x and y axes was
-0.020 and 0.006~mm at full speed and 0.034 and 0.014~mm at half speed. The authors suggest that
-the slower arm spends more time at the harmonic frequencies of the chassis, so it vibrates
-more.
-% CHECK: the vibration explanation, and whether the authors state it as a finding or a guess;
-% not in the abstract or the Edison excerpts.
-They then offset the lid on purpose to find how much misalignment the task tolerates. Knowing
+0.020 and 0.006~mm at full speed and 0.034 and 0.014~mm at half speed. The authors note that
+slowing an arm does not always improve its repeatability, since vibration, joint torque and
+acceleration can also affect it. They then offset the lid on purpose to find how much misalignment the task tolerates. Knowing
 both how repeatable an arm is and where a task starts to fail lets a lab judge whether that
 arm is good enough for that task.
 
 This paper gives my list its tolerance test for the transfer work a mobile manipulator does,
 and it supports my thesis. The arm's spread was tens of times smaller than the task's
 tolerance, so it was more than good enough for this job, and only a test with a loaded plate
-could show that. It also bears on the larger question, since an arm added to a semi-automatic
-liquid dispenser is ``an inexpensive alternative to a fully automated liquid handling system.''
+could show that. It also bears on the larger question. Fully automated liquid handlers cost tens
+of thousands of dollars, while budget-friendly dispensers such as the Opentrons OT-2 cost a few
+thousand but cannot move microplates between stations. An arm added to one is ``an inexpensive
+alternative to a fully automated liquid handling system.''
 Its weakness is scope. It tests one stationary arm on one task, and the authors say the
 results apply only to the M1 Pro with their gripper and labware.
 
@@ -103,10 +100,9 @@ dial indicator to it.
     was 1.6 to 3.5 times slower and its repeatability ruled out plates with smaller wells.}
 
   \annotated{doloi2025}{\RefDoloi}{A review of consumer 3D printers turned into lab equipment,
-    including liquid handlers and robot arms, at 90--99\% less cost than commercial
-    alternatives. It supports the larger question of democratizing SDLs and shows that a small
+    including liquid handlers and robot arms, at ``a fraction of the cost of commercial
+    alternatives.'' It supports the larger question of democratizing SDLs and shows that a small
     lab can print its own test fixtures.}
-  % CHECK: the 90-99% figure is from the article's summary; find it in the full text.
 
   \annotated{chajon2026}{\RefChajon}{An arm-level test built from equipment my lab already
     owns. The authors measure a UR3 by selected elements of ISO~9283, 30 times at each of five
