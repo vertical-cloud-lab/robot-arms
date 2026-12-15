@@ -35,6 +35,8 @@ The closing card compares this with the earlier version of the cell, which screw
 
 How each part prints, how the fixtures fix to the table, and why there is no soldering iron in the cell: [Printing it, fixing it to the table, and keeping heat out of the cell](#printing-it-fixing-it-to-the-table-and-keeping-heat-out-of-the-cell).
 
+The whole cell from an empty table, with every fixture and one short doser printed on a single A1 mini: [From a bare table](#from-a-bare-table-the-cell-and-a-short-doser-printed-on-one-a1-mini).
+
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
 three.
@@ -317,6 +319,120 @@ list every fastened joint in a doser. Besides the stepper:
 
 After the screws, wiring is the next limit: the stepper's 500 mm lead, and the servos' and the
 solenoid's leads.
+
+## From a bare table: the cell and a short doser, printed on one A1 mini
+
+[![From a bare table to a short powder doser on one A1 mini: storyboard](from-scratch/storyboard.jpg)](YOUTUBE_URL)
+
+[The video on YouTube](YOUTUBE_URL) (2 min 8 s, 1080p) runs the whole sequence, from an empty
+wooden table with the PiPER and one Bambu Lab A1 mini to a finished doser. It's built by
+[`from_scratch.py`](from_scratch.py):
+
+1. **The A1 mini prints the cell's fixtures, one plate at a time:** 4 grid tiles, two datum bins on
+   one plate, the nest, a second nest that is the print tray, the clip rack, and a motor bin. A person
+   screws each tile to the table and drops each fixture into the grid.
+2. **The arm finds the grid.** It closes its fingers on each datum post, across x and then across y.
+3. **The A1 mini prints one short doser's parts:** the changed plate, the motor clip in PETG, a plate
+   of small parts (the gears, the tap collar and its base, the auger cap, the C-clips and the Base's
+   splice plate), the stand's side brackets, its back bracket, the Base's two halves and the auger.
+   A person snaps off the supports, lays the plate in the tray and the clip in the rack, presses the
+   20T pinion onto a NEMA-11 and lays it in the motor bin. The other parts go to a kit tray.
+4. **The arm builds the stepper sub-assembly.** This is `plan_dfa()`, unchanged, with every fixture
+   on the grid, 10.75 mm higher than in the other animation.
+5. **A person builds the rest of the doser** from the kit. This step isn't simulated: the video just
+   shows the finished doser.
+
+Steps 2 and 4 are MuJoCo physics, as in the rest of this directory. The printer and the person are
+scripted. Each print grows in 14 steps (the bed's meshes cut at 14 heights), and a person's moves are
+curves that go round the arm.
+
+### What the simulation shows
+
+- **The plan works with the fixtures on the grid.** With every fixture 10.75 mm higher, `plan_dfa()`
+  needed no changes. The arm touched nothing it shouldn't, in either part. Carried by its motor, the
+  plate turns at most 0.99° and moves at most 0.66 mm on its seat. That is the check
+  [Fixing the fixtures to the table](#fixing-the-fixtures-to-the-table) said was still to do.
+- **Datum B moved to a cell with empty neighbours.** Put between the motor bin and the print tray,
+  the fingers, open around its post, hit the motor bin's back stop (5 mm deep). The datums now sit at
+  cells (5, −4) and (5, 1), 210 mm apart, and every cell a finger passes over is empty.
+
+### The print queue
+
+Each plate was sliced in Bambu Studio 2.09.02.62 for the A1 mini (0.20 mm Standard, Textured PEI). The
+fixtures use the stock process, as in [`sliced/`](sliced). The doser's parts use powder-doser's
+settings for its plate: 3 walls, 25 % infill, and tree supports from the plate only. The auger also
+gets a 5 mm brim. The numbers are in [`from-scratch/queue.json`](from-scratch/queue.json), and the
+sliced plates are in [`from-scratch/sliced/`](from-scratch/sliced) and [`sliced/`](sliced).
+
+| Plate | Prints | Each | Filament, each | Supports |
+|---|---|---|---|---|
+| Grid tile, 4 × 4 | 4 | 2 h 12 min | 82.7 g | none |
+| Two datum bins | 1 | 31 min | 19.5 g | none |
+| Nest on feet | 1 | 2 h 17 min | 93.4 g | none |
+| Print tray (a second nest) | 1 | 2 h 17 min | 93.4 g | none |
+| Clip rack on feet | 1 | 1 h 24 min | 51.0 g | none |
+| Motor bin on feet (new) | 1 | 1 h 44 min | 68.3 g | none |
+| **The cell, once** | **9** | **17 h 00 min** | **656 g** | |
+| Mounting plate, changed | 1 | 2 h 32 min | 73.7 g | 5.4 g |
+| Motor clip, PETG | 1 | 14 min | 5.0 g | none |
+| Small parts | 1 | 2 h 06 min | 58.8 g | none |
+| Stand brackets, sides | 1 | 1 h 44 min | 61.5 g | 0.8 g |
+| Stand bracket, back, 75 mm shorter | 1 | 1 h 08 min | 42.0 g | 0.5 g |
+| Base, left half | 1 | 1 h 27 min | 50.3 g | 0.7 g |
+| Base, right half | 1 | 1 h 27 min | 50.3 g | 0.7 g |
+| Auger, 75 mm shorter | 1 | 2 h 36 min | 49.0 g | 6.3 g |
+| **One short doser** | **8** | **13 h 14 min** | **391 g** | |
+
+After the cell's one-time 17 hours, each doser is about 13 hours on the A1 mini. That makes 25 dosers
+about 330 hours, two weeks of printing around the clock. A second printer, or the H2D for the long
+parts, would do more for the schedule than anything the arm does: its share is 30 s of arm time per
+doser.
+
+This cell needs 4 tiles, not the 10 in the grid's layout above. It has only the six fixtures that
+the changed plate needs, and the print tray and the motor bin are now small grid fixtures (4 × 3 and
+2 × 4 cells) rather than the flat placeholders that the layout above made into 8 × 5 and 3 × 5.
+
+### The short doser
+
+Three of the #193 doser's printed parts are too big for the A1mini's 180 mm cube: the auger (250 mm
+tall), the back stand bracket (212.9 mm long) and the Base (190 × 190 mm).
+[`short_doser.py`](short_doser.py) makes a version where every part fits, from the #193 Onshape
+assembly exported through the API:
+
+![The short doser beside the #193 doser](short-doser/short_doser.png)
+
+- **The auger loses 75 mm of its plain tube**, the stretch between the stepper's back end and the
+  cap's thread. The tube's section is the same all along it, so the cut leaves no step, and the auger
+  stands 175 mm tall. The flight, the 44T gear, the outlet and the thread don't change. If that tube
+  holds the powder, the doser holds about 26 cm³ less (a 10.5 mm bore, 75 mm long).
+- **The back stand bracket loses the same 75 mm** from its two rails, which have a constant section
+  and no holes there. It's 137.9 mm long.
+- **The Base is cut in two** on its mirror plane. Each half lies on the bed turned 64.75° or 25.25°,
+  at 167 mm square. A new 4 mm splice plate under the seam (44 × 58.6 mm) joins them, with four M3 × 16
+  countersunk screws and nylon locknuts. The holes are countersunk from the Base's top because the
+  mounting plate is only 3.7 mm above the Base at the rear holes. The back bracket, which already
+  bolts across the seam at the Base's tail, joins the halves there.
+- **The auger cap and the back leg move 75 mm** toward the mounting plate. Nothing else moves, and
+  nothing new collides.
+- **The small parts plate has PR #170's 20T, module 1.0 stepper pinion,** the one the simulated motor
+  carries. #193's own stepper pinion is module 1.3, which doesn't mesh with the auger's module 1.0
+  gear.
+
+The sliced plates in [`from-scratch/sliced/`](from-scratch/sliced) contain every part's mesh as
+printed. The new parts are also in [`short-doser/print/`](short-doser/print) as STLs: the back
+bracket, the Base's halves and the splice plate. The short auger is only in its sliced plate
+(`auger.gcode.3mf`), because its STL is 8 MB. `short_doser.py` rewrites all of them.
+
+### What this doesn't show
+
+- **The A1 mini is a stand-in shape,** about its size, not Bambu's CAD. The prints are drawn without
+  their supports.
+- **A person's steps aren't simulated:** taking prints off, removing supports, screwing tiles down,
+  pressing the pinion on, loading the fixtures and building the rest of the doser. The video
+  moves each part along a scripted path.
+- **Nothing here has been printed.** That includes the motor bin, the split Base and its splice, and
+  the shortened auger and bracket. The Base's split also needs a load check before a doser stands on
+  it.
 
 ## Physics
 
@@ -849,7 +965,19 @@ python bambu_slice.py --mass           # only the plates' mass properties, from 
 sudo apt-get install -y calculix-ccx
 python as_printed.py                   # fea/: the clip's leg as sliced, in CalculiX (6 min)
 MUJOCO_GL=egl python as_printed.py --clip-check   # fea/clip_press_as_printed.json, clip_window_as_printed.png (5 min)
+MUJOCO_GL=egl python short_doser.py    # short-doser/: the short doser, from #193's parts exported from Onshape
+MUJOCO_GL=egl python from_scratch.py --cad          # from-scratch/: the motor bin on grid feet
+python from_scratch.py --slice all                  # from-scratch/sliced/, queue.json: every plate, for the A1 mini
+MUJOCO_GL=egl python from_scratch.py --still 0,900  # PNG stills
+MUJOCO_GL=egl python from_scratch.py --video from_scratch.mp4 --workers 3   # the video (about 15 min on 4 CPUs)
 ```
+
+`short_doser.py` reads #193's assembly (`a193.json`: each instance's transform) and every part's
+STL from `/tmp/pd`, which this run exported through Onshape's REST API. That export script isn't in
+this directory yet. `from_scratch.py` needs all of `short_doser.py`'s output, 61 MB of meshes, but
+only `parts.json`, `assembly.json`, the figure and the new parts' STLs are committed. Until the
+export is added, neither script runs on a fresh checkout. `from_scratch.py` also needs `doser_dfa.py`
+and `table_grid.py` to have run.
 
 `animate_station.py` builds the changed design by default. For the closing card it first runs
 the earlier design's plan, without rendering it, to time it; `--no-compare` skips that. Run

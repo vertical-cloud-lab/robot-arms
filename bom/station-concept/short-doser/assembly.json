@@ -1,0 +1,1054 @@
+{
+ "source": {
+  "documentId": "f866631c78fbefd61e6856e4",
+  "elementId": "3156bac055c13d8160e229b4",
+  "documentMicroversion": "a29e4b9e2e77eeb6ca022df6",
+  "url": "https://cad.onshape.com/documents/f866631c78fbefd61e6856e4/w/043fe020d0194e41cea13bc2/e/3156bac055c13d8160e229b4",
+  "document_modified": "2026-11-07T23:47:22Z",
+  "read": "2026-11-10",
+  "note": "the #193 assembly this short doser starts from"
+ },
+ "made_by": "bom/station-concept/short_doser.py",
+ "units": "STLs in mm, each in its part's own frame; transform_m is a 4x4 row-major matrix in metres, applied after scaling the STL by 0.001, as in a193.json",
+ "up": "-z (the wood legs run toward +z, to the floor)",
+ "auger_axis": {
+  "outlet_in_assembly_mm": [
+   -16.241,
+   -70.189,
+   -37.112
+  ],
+  "direction_outlet_to_cap": [
+   0.0,
+   0.99957,
+   -0.02922
+  ],
+  "tilt_from_level_deg": 1.674,
+  "note": "the auger tilts with the mounting plate, cap end up; the stand (Base, brackets, legs) is level"
+ },
+ "cut": {
+  "length_mm": 75.0,
+  "auger_part_frame_z_mm": [
+   146.17,
+   221.17
+  ],
+  "auger_plain_tube_z_mm": [
+   88.33,
+   222.52
+  ],
+  "auger_why_here": "centred between the far end of the last part that stays put along the axis (stepper_motor <1>, NEMA-11 stepper motor: z = 144.83) and the start of the cap thread (z = 222.52). The tube has no vertices anywhere in its plain stretch, so any 75 mm slab of it gives the same mesh",
+  "back_bracket_part_frame_y_mm": [
+   -147.38,
+   -72.38
+  ],
+  "back_bracket_rails_y_mm": [
+   -162.9,
+   -22.5
+  ],
+  "back_bracket_why_here": "the same slab of the assembly as the auger's cut, inside the rails' constant section",
+  "rear_c_clip_on_the_tube": {
+   "clip": "Part 1 <9>",
+   "along_auger_mm": [
+    129.0,
+    141.0
+   ],
+   "plain_tube_after_the_cut_mm": [
+    88.33,
+    147.52
+   ]
+  }
+ },
+ "moved": {
+  "Part 1 <7>": {
+   "with": "the back bracket, along its length",
+   "shift_mm": [
+    0.0,
+    -75.0,
+    0.0
+   ]
+  },
+  "auger_cap <1>": {
+   "with": "the auger, along its axis",
+   "shift_mm": [
+    0.0,
+    -74.968,
+    2.192
+   ]
+  }
+ },
+ "files": {
+  "auger-cap.stl": {
+   "faces": 275656,
+   "from": "ed1414_KFfT.stl.orig"
+  },
+  "auger-short.stl": {
+   "faces": 167452,
+   "from": "51aa3e_JHD.stl.orig"
+  },
+  "back-bracket-short.stl": {
+   "faces": 5782,
+   "from": "6cb518_JHD.stl"
+  },
+  "base-half-left.stl": {
+   "faces": 10248,
+   "from": "68b18e_JHD.stl"
+  },
+  "base-half-right.stl": {
+   "faces": 10244,
+   "from": "68b18e_JHD.stl"
+  },
+  "base-splice.stl": {
+   "faces": 988,
+   "from": "new, made by this script"
+  },
+  "c-clip.stl": {
+   "faces": 3012,
+   "from": "5e6db8_JHD.stl"
+  },
+  "mounting-plate.stl": {
+   "faces": 21054,
+   "from": "53e9cc_JHD.stl"
+  },
+  "servo-body.stl": {
+   "faces": 134666,
+   "from": "862c1d_JFH.stl (the decimated export: a purchased part)"
+  },
+  "servo-pinion.stl": {
+   "faces": 5992,
+   "from": "35ecac_JHD.stl"
+  },
+  "servo-spline.stl": {
+   "faces": 1346,
+   "from": "862c1d_JFD.stl"
+  },
+  "side-bracket-a.stl": {
+   "faces": 5758,
+   "from": "3493a0_JHD.stl"
+  },
+  "side-bracket-b.stl": {
+   "faces": 5754,
+   "from": "3493a0_JVD.stl"
+  },
+  "solenoid-coil.stl": {
+   "faces": 1008,
+   "from": "ed1414_KFXU.stl"
+  },
+  "solenoid-plunger.stl": {
+   "faces": 1008,
+   "from": "ed1414_KF7T.stl"
+  },
+  "solenoid-yoke.stl": {
+   "faces": 2232,
+   "from": "ed1414_KFbU.stl"
+  },
+  "stepper-motor.stl": {
+   "faces": 60000,
+   "from": "ed1414_KFnT.stl (the decimated export: a purchased part)"
+  },
+  "stepper-pinion-193.stl": {
+   "faces": 8676,
+   "from": "0401d5_JHD.stl"
+  },
+  "tap-collar-base.stl": {
+   "faces": 1632,
+   "from": "ed1414_KFXT.stl"
+  },
+  "tap-collar.stl": {
+   "faces": 3928,
+   "from": "b0b9ae_JFD.stl"
+  },
+  "wood-leg.stl": {
+   "faces": 8348,
+   "from": "659ee3_JHD.stl"
+  }
+ },
+ "changes": {
+  "Part 1 <7>": "moved 75 mm toward the mounting plate with the back bracket, along its length: (0.000, -75.000, 0.000) mm in the assembly frame",
+  "auger_cap <1>": "moved 75 mm toward the mounting plate with the auger, along its axis: (0.000, -74.968, 2.192) mm in the assembly frame",
+  "Part 1 <4>": "cut in two at x = 0 of its part frame, into base-half-left and base-half-right, with 4 M3 holes countersunk from the top; a new splice plate (base-splice, made by this script, so no Onshape ids) goes under the seam. All three use the Base's transform",
+  "Part 1 <11>": "75 mm of its plain storage tube taken out (z 146.17..221.17 of its part frame); same transform, so its outlet end stays put",
+  "Part 1 <1>": "75 mm of its two rails taken out (y -147.38..-72.38 of its part frame); same transform, so its end on the Base stays put"
+ },
+ "checks": {
+  "auger": {
+   "plain_tube": {
+    "stretch_mm": [
+     88.33,
+     222.52
+    ],
+    "section": {
+     "area_mm2": 144.412,
+     "pieces": 1,
+     "holes": 1
+    },
+    "largest_change_in_section_mm2": 0.0773
+   },
+   "faces_crossing_the_cut": 714,
+   "max_abs_normal_along_axis_of_crossing_faces": 0.00011,
+   "watertight": true,
+   "winding_consistent": true,
+   "bodies": 1,
+   "manifold3d_ok": true,
+   "volume_removed_mm3": 10834.06,
+   "boolean_cut_translate_union_volume_difference_mm3": -1.04,
+   "boolean_union_pieces": 1,
+   "no_step_at_the_join": {
+    "below_join": {
+     "area_mm2": 144.481,
+     "pieces": 1,
+     "holes": 1
+    },
+    "above_join": {
+     "area_mm2": 144.482,
+     "pieces": 1,
+     "holes": 1
+    },
+    "area_of_symmetric_difference_mm2": 0.001,
+    "largest_offset_between_outlines_mm": 0.0003
+   },
+   "height_mm": 175.0,
+   "outlet_flight_and_gear_untouched": true,
+   "thread_moved_whole_by_75mm": true
+  },
+  "back_bracket": {
+   "rails": {
+    "stretch_mm": [
+     -162.9,
+     -22.5
+    ],
+    "section": {
+     "area_mm2": 400.0,
+     "pieces": 2,
+     "holes": 0
+    },
+    "largest_change_in_section_mm2": 0.0
+   },
+   "faces_crossing_the_cut": 28,
+   "max_abs_normal_along_axis_of_crossing_faces": 0.0,
+   "watertight": true,
+   "winding_consistent": true,
+   "bodies": 1,
+   "manifold3d_ok": true,
+   "volume_removed_mm3": 30000.0,
+   "boolean_cut_translate_union_volume_difference_mm3": 0.0,
+   "boolean_union_pieces": 1,
+   "no_step_at_the_join": {
+    "below_join": {
+     "area_mm2": 400.0,
+     "pieces": 2,
+     "holes": 0
+    },
+    "above_join": {
+     "area_mm2": 400.0,
+     "pieces": 2,
+     "holes": 0
+    },
+    "area_of_symmetric_difference_mm2": 0.0,
+    "largest_offset_between_outlines_mm": 0.0
+   },
+   "length_mm": 137.897
+  },
+  "splice": {
+   "base_frame_mm": {
+    "x": [
+     -22.0,
+     22.0
+    ],
+    "y": [
+     -109.6,
+     -51.0
+    ],
+    "z": [
+     -4.0,
+     0.0
+    ]
+   },
+   "fraction_of_its_top_bearing_on_the_base": 1.0,
+   "holes": [
+    {
+     "at_mm": [
+      -11.0,
+      -100.1
+     ],
+     "solid_plate_around_it": 1.0,
+     "base_material_above_it_mm3": 0.0,
+     "clear_above_base_top_mm": [
+      31.61,
+      "Part 1 <11> (Auger: storage tube with the internal flight, 44T gear and cap thread, 75 mm shorter)"
+     ],
+     "clear_below_splice_mm": "nothing in the way"
+    },
+    {
+     "at_mm": [
+      11.0,
+      -100.1
+     ],
+     "solid_plate_around_it": 1.0,
+     "base_material_above_it_mm3": 0.0,
+     "clear_above_base_top_mm": [
+      32.17,
+      "Part 1 <11> (Auger: storage tube with the internal flight, 44T gear and cap thread, 75 mm shorter)"
+     ],
+     "clear_below_splice_mm": "nothing in the way"
+    },
+    {
+     "at_mm": [
+      -11.0,
+      -60.5
+     ],
+     "solid_plate_around_it": 1.0,
+     "base_material_above_it_mm3": 0.0,
+     "clear_above_base_top_mm": [
+      3.71,
+      "Part 1 <8> (Mounting plate, one piece with both 28T tilt gears and links)"
+     ],
+     "clear_below_splice_mm": "nothing in the way"
+    },
+    {
+     "at_mm": [
+      11.0,
+      -60.5
+     ],
+     "solid_plate_around_it": 1.0,
+     "base_material_above_it_mm3": 0.0,
+     "clear_above_base_top_mm": [
+      3.71,
+      "Part 1 <8> (Mounting plate, one piece with both 28T tilt gears and links)"
+     ],
+     "clear_below_splice_mm": "nothing in the way"
+    }
+   ]
+  },
+  "new_overlaps_with_other_parts": []
+ },
+ "instances": [
+  {
+   "name": "Part 1 <7>",
+   "documentId": "659ee3322c5c9c9ce8146b43",
+   "documentVersion": "10a486fe205b7a7de86a13d3",
+   "elementId": "bbd4667923221cda37cd63e1",
+   "partId": "JHD",
+   "transform_m": [
+    1.0,
+    0.0,
+    0.0,
+    -0.016379845,
+    0.0,
+    -1.0,
+    0.0,
+    0.132307403,
+    0.0,
+    0.0,
+    -1.0,
+    0.13081526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "wood-leg.stl",
+   "printed": false
+  },
+  {
+   "name": "Part 1 <3>",
+   "documentId": "3493a07ffbb9b140e0fcdf21",
+   "documentVersion": "119ff9d1623649f51b8997c9",
+   "elementId": "7c0d89ca7e487cdf4a761fd7",
+   "partId": "JHD",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    0.098609155,
+    -1.0,
+    0.0,
+    0.0,
+    -0.069092597,
+    0.0,
+    0.0,
+    1.0,
+    -0.01018474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "side-bracket-a.stl",
+   "printed": true
+  },
+  {
+   "name": "Stepper Pinion <1>",
+   "documentId": "0401d55bca2deb006cc69926",
+   "documentVersion": "3a977107d507a934cbe945a2",
+   "elementId": "5fa50b725c9798e330133171",
+   "partId": "JHD",
+   "transform_m": [
+    0.0,
+    0.0,
+    -1.0,
+    0.015759155,
+    -0.029220245,
+    -0.999572997,
+    0.0,
+    0.008110878,
+    -0.999572997,
+    0.029220245,
+    0.0,
+    -0.039401031,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "stepper-pinion-193.stl",
+   "printed": true
+  },
+  {
+   "name": "Spur gear (14 teeth) <1>",
+   "documentId": "35ecacf511109e3b823b3ed0",
+   "documentVersion": "2195478027cde74d501f135b",
+   "elementId": "ce683b15c3b969067abfe902",
+   "partId": "JHD",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    -0.058040845,
+    0.560656884,
+    0.0,
+    -0.828048223,
+    -0.059642597,
+    -0.828048223,
+    0.0,
+    -0.560656884,
+    -0.01018474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "servo-pinion.stl",
+   "printed": true
+  },
+  {
+   "name": "auger_cap <1>",
+   "documentId": "ed14141d244f2b1f61474c0e",
+   "documentVersion": "5a25ce4a77c82f318c7bdc22",
+   "elementId": "fe0de1238e9c7c987d776d58",
+   "partId": "KFfT",
+   "transform_m": [
+    -0.836762169,
+    -0.547566501,
+    0.0,
+    -0.015470967,
+    -0.016000027,
+    0.024450396,
+    0.999572997,
+    0.104733461,
+    -0.547332689,
+    0.836404869,
+    -0.029220245,
+    -0.042333062,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "auger-cap.stl",
+   "printed": true
+  },
+  {
+   "name": "MG-996R <1>",
+   "documentId": "862c1d747b6c2d4728dee1aa",
+   "documentVersion": "d636057a9523d81af8ba00aa",
+   "elementId": "d225d5f2665d66733c3b5fd4",
+   "partId": "JFD",
+   "transform_m": [
+    0.0,
+    -1.0,
+    0.0,
+    -0.026990845,
+    0.0,
+    0.0,
+    1.0,
+    -0.069642597,
+    -1.0,
+    0.0,
+    0.0,
+    0.01931526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "servo-spline.stl",
+   "printed": false
+  },
+  {
+   "name": "Part 1 <4> left half",
+   "documentId": "68b18e694d8672d95f496279",
+   "documentVersion": "62b5a42c09002d0c2f974a81",
+   "elementId": "9f7a9b5e682bc05529f15125",
+   "partId": "JHD",
+   "transform_m": [
+    -1.0,
+    0.0,
+    0.0,
+    -0.016390845,
+    0.0,
+    1.0,
+    0.0,
+    0.060407403,
+    0.0,
+    0.0,
+    -1.0,
+    0.00581526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "base-half-left.stl",
+   "printed": true
+  },
+  {
+   "name": "Part 1 <4> right half",
+   "documentId": "68b18e694d8672d95f496279",
+   "documentVersion": "62b5a42c09002d0c2f974a81",
+   "elementId": "9f7a9b5e682bc05529f15125",
+   "partId": "JHD",
+   "transform_m": [
+    -1.0,
+    0.0,
+    0.0,
+    -0.016390845,
+    0.0,
+    1.0,
+    0.0,
+    0.060407403,
+    0.0,
+    0.0,
+    -1.0,
+    0.00581526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "base-half-right.stl",
+   "printed": true
+  },
+  {
+   "name": "Base splice",
+   "documentId": null,
+   "documentVersion": null,
+   "elementId": null,
+   "partId": null,
+   "transform_m": [
+    -1.0,
+    0.0,
+    0.0,
+    -0.016390845,
+    0.0,
+    1.0,
+    0.0,
+    0.060407403,
+    0.0,
+    0.0,
+    -1.0,
+    0.00581526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "base-splice.stl",
+   "printed": true
+  },
+  {
+   "name": "MG-996R <4>",
+   "documentId": "862c1d747b6c2d4728dee1aa",
+   "documentVersion": "d636057a9523d81af8ba00aa",
+   "elementId": "d225d5f2665d66733c3b5fd4",
+   "partId": "JFH",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    -0.109990845,
+    1.0,
+    0.0,
+    0.0,
+    -0.089142597,
+    0.0,
+    0.0,
+    -1.0,
+    -0.00018474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "servo-body.stl",
+   "printed": false
+  },
+  {
+   "name": "Body1 <1>",
+   "documentId": "b0b9aed3e11591e566530a68",
+   "documentVersion": "10bff3d869f7d14b5d83ebb8",
+   "elementId": "cf844b34a00ef7d2d52191c1",
+   "partId": "JFD",
+   "transform_m": [
+    -0.757491482,
+    0.0,
+    -0.652845047,
+    -0.016240845,
+    0.019076292,
+    0.999572997,
+    -0.022134087,
+    -0.009881436,
+    0.65256628,
+    -0.029220245,
+    -0.757168031,
+    -0.038875066,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "tap-collar.stl",
+   "printed": true
+  },
+  {
+   "name": "Part 1 <11>",
+   "documentId": "51aa3e7d16cc046d79714a7a",
+   "documentVersion": "c0b9d775bd4b0993a30d794d",
+   "elementId": "3c166b7f26f467535e63234e",
+   "partId": "JHD",
+   "transform_m": [
+    -0.602579118,
+    -0.79805915,
+    0.0,
+    -0.016240845,
+    -0.023319484,
+    0.01760751,
+    0.999572997,
+    -0.070188674,
+    -0.797718377,
+    0.602321815,
+    -0.029220245,
+    -0.037112121,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "auger-short.stl",
+   "printed": true
+  },
+  {
+   "name": "tap_collar_base <1>",
+   "documentId": "ed14141d244f2b1f61474c0e",
+   "documentVersion": "5a25ce4a77c82f318c7bdc22",
+   "elementId": "fe0de1238e9c7c987d776d58",
+   "partId": "KFXT",
+   "transform_m": [
+    1.0,
+    0.0,
+    0.0,
+    -0.016240845,
+    0.0,
+    -0.999572997,
+    -0.029220245,
+    -3.0587e-05,
+    0.0,
+    0.029220245,
+    -0.999572997,
+    -0.009900538,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "tap-collar-base.stl",
+   "printed": true
+  },
+  {
+   "name": "MG-996R <2>",
+   "documentId": "862c1d747b6c2d4728dee1aa",
+   "documentVersion": "d636057a9523d81af8ba00aa",
+   "elementId": "d225d5f2665d66733c3b5fd4",
+   "partId": "JFH",
+   "transform_m": [
+    0.0,
+    -1.0,
+    0.0,
+    0.077209155,
+    1.0,
+    0.0,
+    0.0,
+    -0.089142597,
+    0.0,
+    0.0,
+    1.0,
+    -0.02018474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "servo-body.stl",
+   "printed": false
+  },
+  {
+   "name": "Part 1 <8>",
+   "documentId": "53e9cce7f09a50f89c120028",
+   "documentVersion": "c2adfee7bd3e884308866c96",
+   "elementId": "224d71f16476d8c27dc6e3e0",
+   "partId": "JHD",
+   "transform_m": [
+    -1.0,
+    0.0,
+    0.0,
+    -0.016240845,
+    0.0,
+    0.999572997,
+    -0.029220245,
+    -0.001087739,
+    0.0,
+    -0.029220245,
+    -0.999572997,
+    -0.003867072,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "mounting-plate.stl",
+   "printed": true
+  },
+  {
+   "name": "Spur gear (14 teeth) <2>",
+   "documentId": "35ecacf511109e3b823b3ed0",
+   "documentVersion": "2195478027cde74d501f135b",
+   "elementId": "ce683b15c3b969067abfe902",
+   "partId": "JHD",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    0.037859155,
+    0.077347655,
+    0.0,
+    0.997004183,
+    -0.059642597,
+    0.997004183,
+    0.0,
+    -0.077347655,
+    -0.01018474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "servo-pinion.stl",
+   "printed": true
+  },
+  {
+   "name": "Part 1 <6>",
+   "documentId": "659ee3322c5c9c9ce8146b43",
+   "documentVersion": "10a486fe205b7a7de86a13d3",
+   "elementId": "bbd4667923221cda37cd63e1",
+   "partId": "JHD",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    -0.131890845,
+    1.0,
+    0.0,
+    0.0,
+    -0.064592597,
+    0.0,
+    0.0,
+    -1.0,
+    0.11481526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "wood-leg.stl",
+   "printed": false
+  },
+  {
+   "name": "stepper_motor <1>",
+   "documentId": "ed14141d244f2b1f61474c0e",
+   "documentVersion": "5a25ce4a77c82f318c7bdc22",
+   "elementId": "fe0de1238e9c7c987d776d58",
+   "partId": "KFnT",
+   "transform_m": [
+    0.0,
+    -1.0,
+    0.0,
+    0.015759155,
+    -0.029220245,
+    0.0,
+    0.999572997,
+    0.030101484,
+    -0.999572997,
+    0.0,
+    -0.029220245,
+    -0.040043876,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "stepper-motor.stl",
+   "printed": false
+  },
+  {
+   "name": "solenoid_coil <1>",
+   "documentId": "ed14141d244f2b1f61474c0e",
+   "documentVersion": "5a25ce4a77c82f318c7bdc22",
+   "elementId": "fe0de1238e9c7c987d776d58",
+   "partId": "KFXU",
+   "transform_m": [
+    0.603074297,
+    -0.458360924,
+    0.652845047,
+    -0.046216018,
+    0.589657827,
+    0.807349818,
+    0.022134087,
+    0.003658758,
+    -0.537219731,
+    0.371606693,
+    0.757168031,
+    -0.067574847,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "solenoid-coil.stl",
+   "printed": false
+  },
+  {
+   "name": "Part 1 <1>",
+   "documentId": "6cb5182c1e0e0193cfea81bb",
+   "documentVersion": "7a9139fa822d9a086eb96ea9",
+   "elementId": "ea82a43a82cf5f861b73a9e3",
+   "partId": "JHD",
+   "transform_m": [
+    1.0,
+    0.0,
+    0.0,
+    -0.016379845,
+    0.0,
+    1.0,
+    0.0,
+    0.223307403,
+    0.0,
+    0.0,
+    1.0,
+    0.00581526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "back-bracket-short.stl",
+   "printed": true
+  },
+  {
+   "name": "solenoid_plunger <1>",
+   "documentId": "ed14141d244f2b1f61474c0e",
+   "documentVersion": "5a25ce4a77c82f318c7bdc22",
+   "elementId": "fe0de1238e9c7c987d776d58",
+   "partId": "KF7T",
+   "transform_m": [
+    0.344102377,
+    0.674823606,
+    -0.652845047,
+    -0.038356754,
+    0.881820157,
+    -0.471066124,
+    -0.022134087,
+    -0.00529263,
+    -0.32246979,
+    -0.56807553,
+    -0.757168031,
+    -0.074237319,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "solenoid-plunger.stl",
+   "printed": false
+  },
+  {
+   "name": "Part 1 <10>",
+   "documentId": "5e6db88e8a8d5328b172ba6d",
+   "documentVersion": "a9beffa67344022457765a6c",
+   "elementId": "59890746941ebde49fa31a66",
+   "partId": "JHD",
+   "transform_m": [
+    1.0,
+    0.0,
+    0.0,
+    -0.016240845,
+    0.0,
+    -0.999572997,
+    -0.029220245,
+    -0.022021193,
+    0.0,
+    0.029220245,
+    -0.999572997,
+    -0.009257693,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "c-clip.stl",
+   "printed": true
+  },
+  {
+   "name": "Part 1 <2>",
+   "documentId": "3493a07ffbb9b140e0fcdf21",
+   "documentVersion": "e96578563a1e02953f8b5a49",
+   "elementId": "cbbebd3d1064640d9bce4c7f",
+   "partId": "JVD",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    -0.181390845,
+    -1.0,
+    0.0,
+    0.0,
+    -0.069092597,
+    0.0,
+    0.0,
+    1.0,
+    -0.01018474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "side-bracket-b.stl",
+   "printed": true
+  },
+  {
+   "name": "MG-996R <3>",
+   "documentId": "862c1d747b6c2d4728dee1aa",
+   "documentVersion": "d636057a9523d81af8ba00aa",
+   "elementId": "d225d5f2665d66733c3b5fd4",
+   "partId": "JFD",
+   "transform_m": [
+    0.0,
+    1.0,
+    0.0,
+    -0.005790845,
+    0.0,
+    0.0,
+    1.0,
+    -0.069642597,
+    1.0,
+    0.0,
+    0.0,
+    -0.03968474,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "servo-spline.stl",
+   "printed": false
+  },
+  {
+   "name": "solenoid_yoke <1>",
+   "documentId": "ed14141d244f2b1f61474c0e",
+   "documentVersion": "5a25ce4a77c82f318c7bdc22",
+   "elementId": "fe0de1238e9c7c987d776d58",
+   "partId": "KFbU",
+   "transform_m": [
+    0.757491482,
+    0.0,
+    0.652845047,
+    -0.043007492,
+    -0.019076292,
+    0.999572997,
+    0.022134087,
+    0.00500432,
+    -0.65256628,
+    -0.029220245,
+    0.757168031,
+    -0.070380635,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "solenoid-yoke.stl",
+   "printed": false
+  },
+  {
+   "name": "Part 1 <9>",
+   "documentId": "5e6db88e8a8d5328b172ba6d",
+   "documentVersion": "a9beffa67344022457765a6c",
+   "elementId": "59890746941ebde49fa31a66",
+   "partId": "JHD",
+   "transform_m": [
+    1.0,
+    0.0,
+    0.0,
+    -0.016240845,
+    0.0,
+    -0.999572997,
+    -0.029220245,
+    0.059610935,
+    0.0,
+    0.029220245,
+    -0.999572997,
+    -0.011644023,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "c-clip.stl",
+   "printed": true
+  },
+  {
+   "name": "Part 1 <5>",
+   "documentId": "659ee3322c5c9c9ce8146b43",
+   "documentVersion": "10a486fe205b7a7de86a13d3",
+   "elementId": "bbd4667923221cda37cd63e1",
+   "partId": "JHD",
+   "transform_m": [
+    0.0,
+    -1.0,
+    0.0,
+    0.099109155,
+    -1.0,
+    0.0,
+    0.0,
+    -0.064592597,
+    0.0,
+    0.0,
+    -1.0,
+    0.11481526,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stem": "wood-leg.stl",
+   "printed": false
+  }
+ ]
+}

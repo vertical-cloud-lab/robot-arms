@@ -1,0 +1,25 @@
+{
+ "arm_s": 29.700000000000003,
+ "carry": {
+  "frames": 166,
+  "most turned (deg)": 0.99,
+  "bore's centre, most off its seat (mm)": 0.66,
+  "bore's centre along the motor's axis, at the end (mm)": -0.15
+ },
+ "contacts": {},
+ "reg_contacts": {},
+ "phase": {
+  "1": [
+   61182.0,
+   656.14,
+   9
+  ],
+  "2": [
+   47648.0,
+   390.63,
+   8
+  ]
+ },
+ "frames": 3839,
+ "fps": 30
+}
