@@ -322,9 +322,9 @@ solenoid's leads.
 
 ## From a bare table: the cell and a short doser, printed on one A1 mini
 
-[![From a bare table to a short powder doser on one A1 mini: storyboard](from-scratch/storyboard.jpg)](YOUTUBE_URL)
+[![From a bare table to a short powder doser on one A1 mini: storyboard](from-scratch/storyboard.jpg)](https://www.youtube.com/watch?v=OF_-ywPkgMw)
 
-[The video on YouTube](YOUTUBE_URL) (2 min 8 s, 1080p) runs the whole sequence, from an empty
+[The video on YouTube](https://www.youtube.com/watch?v=OF_-ywPkgMw) (2 min 8 s, 1080p) runs the whole sequence, from an empty
 wooden table with the PiPER and one Bambu Lab A1 mini to a finished doser. It's built by
 [`from_scratch.py`](from_scratch.py):
 
