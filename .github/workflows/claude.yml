@@ -124,6 +124,10 @@ jobs:
       ZENODO_BASE_URL: ${{ secrets.ZENODO_BASE_URL }}
       ZENODO_SANDBOX_API_TOKEN: ${{ secrets.ZENODO_SANDBOX_API_TOKEN }}
       ZENODO_SANDBOX_BASE_URL: ${{ secrets.ZENODO_SANDBOX_BASE_URL }}
+      # MongoDB: its own database user, readWrite on the robot-arms database only
+      # (lab Atlas cluster alloy), so runs here can't touch other repos' data.
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DATABASE: ${{ secrets.MONGODB_DATABASE }}
       # YouTube, BYU Vertical Cloud Lab channel: upload + read only, cannot
       # delete or edit (see youtube/README.md). byu-vcl's full-control token
       # stays in its youtube-admin environment and is not wired in here.

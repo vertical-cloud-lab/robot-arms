@@ -258,6 +258,7 @@ sessions.
 | `CAM2_PI_USERNAME` / `CAM2_PI_HOSTNAME` | variable | Login user and tailnet name of the second camera Pi. |
 | `EDISON_PLATFORM_API_KEY` | secret | Edison Scientific platform API. |
 | `HF_TOKEN` | secret | Hugging Face `byu-vcl` account, fine-grained read + write on its own repos (LeRobot datasets and policies). |
+| `MONGODB_URI` / `MONGODB_DATABASE` | secret | MongoDB user with readWrite on the `robot-arms` database only. See [MongoDB](#mongodb-mongodb_uri-mongodb_database). |
 | `ONSHAPE_ACCESS_KEY` / `ONSHAPE_SECRET_KEY` | secret | Onshape REST API key pair. Prefer these for anything the API can do; the PiPER mount lives in vcl-shared > 6DOF Robot Arm. |
 | `ONSHAPE_USERNAME` / `ONSHAPE_PASSWORD` | secret | The lab's shared Onshape account (member privileges, no 2FA), for browser work. See [Onshape](#onshape-signing-in-through-the-browser-onshape_username--onshape_password). |
 | `H2D_IP` / `H2D_ACCESS_CODE` / `H2D_SERIAL` | secret | Bambu Lab H2D, LAN mode. On the lab LAN, not the tailnet: connect from the Pi. |
@@ -418,6 +419,24 @@ GH_TOKEN=$GH_READ_PAT_STAGING gh api "repos/sgbaird/agent-staging/contents/<path
   Sterling asked to bring over, and don't copy `MANIFEST.md` in.
 - Never echo the token or save it in a remote or a commit. If it is unset or returns
   401/403/404, say so and stop; don't rebuild the content some other way.
+
+## MongoDB (`MONGODB_URI`, `MONGODB_DATABASE`)
+
+`@claude` runs get `MONGODB_URI` and `MONGODB_DATABASE` (`robot-arms`): a database user with
+readWrite on the `robot-arms` database only, on the lab's free Atlas cluster `alloy` (org
+"Vertical Cloud Lab @ BYU", project `byu-vcl`). Other databases refuse it. Connect with
+`pymongo.MongoClient(os.environ["MONGODB_URI"])[os.environ["MONGODB_DATABASE"]]`, and never
+print the URI. The database appears on the first write.
+
+- **Records, not files.** Write one document per attempt, e.g. per load or unload in the reliability campaign: the unit, block and schedule slot, the outcome, near-miss flags, timings, the configuration record and the git commit that ran it. The campaign's pre-registration (PR #89) says where its ledger lives, so change it there before logging counted trials here. The 50 Hz joint streams and video stay out of Mongo: they go to the Hugging Face dataset and YouTube, and the record links to them. Records about the powder doser itself (dose runs) belong in powder-doser's `powder_doser` database, which this user can't write.
+- **Big files live elsewhere, and the record links to them.** Images, spectra and raw logs go
+  in a lab-owned OneDrive or Box folder with a public "anyone with the link" share link that
+  doesn't expire (open it signed out to check), videos go to YouTube, and large datasets to a
+  public Hugging Face dataset under `byu-vcl`. The cluster is the free tier: 512 MB, shared
+  with the lab's other databases.
+- **Everything here becomes public.** byu-vcl's weekly backup publishes every database on the
+  cluster to a public Zenodo record with permanent DOIs. Store nothing private: no personal
+  data, no credentials, no free text that names people.
 
 ## Zenodo
 

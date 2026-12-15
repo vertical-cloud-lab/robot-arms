@@ -1,0 +1,18 @@
+# Archives each published release on Zenodo (lab account, vcl community) via the org's reusable workflow.
+# Stays on the Zenodo sandbox until the repo variable ZENODO_RELEASE_TARGET is "production".
+name: Zenodo release archive
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Release tag to archive", required: true}
+jobs:
+  zenodo:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    uses: vertical-cloud-lab/.github/.github/workflows/zenodo-release.yml@main
+    with:
+      ref: ${{ inputs.tag || github.event.release.tag_name }}
+      release_body: ${{ github.event.release.body }}
+      target: ${{ vars.ZENODO_RELEASE_TARGET || 'sandbox' }}
+    secrets: inherit
