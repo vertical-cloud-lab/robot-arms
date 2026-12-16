@@ -114,9 +114,10 @@ with a weld, ends 0.01 / 0.08 / −0.01 mm off and turned 0°.
 ## What this didn't check
 
 - **The arm's servo gains are a guess.** "25 × Menagerie's kp" is just stiff enough to follow the
-  plan within 5 mm. The real PiPER's position loop isn't in Menagerie, and PR #83 measured about
-  10 mm of placement error on the real arm, which is far more than this cradle tolerates either
-  way.
+  plan within 5 mm. The real PiPER's position loop isn't in Menagerie. On the real arm in
+  [PR #83](https://github.com/vertical-cloud-lab/robot-arms/pull/83), the auger landed about
+  10 mm back from where the fingers let go, and the release point was moved to make up for it.
+  This cradle jams at 0.2–0.5 mm.
 - **The gripper force is the vendor's rating.** That is 40 N rated and 50 N at most
   ([Generation Robots](https://www.generationrobots.com/en/404354-gripper-for-piper-robotic-arm-agilex.html),
   [OpenELAB](https://openelab.com/products/agilex-robot-arm-piper-gripper)). The lab's teleop
