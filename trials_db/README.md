@@ -142,8 +142,8 @@ short, read-only look at mpzy:
   work to that one. The lock is `meta` with `_id: "refresh-lock"`, and it lapses after 45 min.
 - **Nothing new:** mpzy's files and this folder's code are the same as at the last refresh. It
   stops there too. Both fingerprints are kept in MongoDB, `meta` with `_id: "refresh"`.
-- **Otherwise** it copies the Pi's logs and CSVs (about 110 MB, so about 2 min at 1 MB/s),
-  archives them on Hugging Face, rebuilds every record and upserts it.
+- **Otherwise** it copies the Pi's logs and CSVs (about 110 MB, under a minute at 1 MB/s since
+  rsync compresses them), archives them on Hugging Face, rebuilds every record and upserts it.
 
 When nothing is new, the step takes about 15 s, most of it cloning and installing two Python
 packages. It runs after Claude's final comment, so nobody waits for it. If mpzy is off, it says

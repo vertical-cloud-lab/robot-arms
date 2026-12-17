@@ -25,7 +25,7 @@ import sys
 
 from . import db
 
-LOCK_MINUTES = 45  # longer than a full refresh takes (a full copy from mpzy is about 2 min)
+LOCK_MINUTES = 45  # far longer than a full refresh takes (a minute or two)
 
 
 def _by():
