@@ -19,7 +19,7 @@ import os
 import sys
 
 from . import db
-from .sources import arm_power, early, laboween, pr83
+from .sources import arm_power, early, laboween, pr83, queue
 
 HERE = os.path.dirname(__file__)
 
@@ -56,10 +56,19 @@ def collect(mpzy_dir, hf_base=None, early_path=None):
             for k, v in u.items():
                 if v and k not in ("files", "videos"):
                     s[k] = v
+    # Records scripts logged with trials_db.log.Session on the Pi (refresh.sh copies the queue).
+    s6, a6, updates6 = queue.build(os.path.join(mpzy_dir, "trials_db_queue.jsonl"), s1)
+    for s in s1:
+        u = updates6.get(s["_id"])
+        if u:
+            if (s.get("notes") or "").startswith("No parser"):
+                s.pop("notes")  # it logged its own attempts
+            s.update({k: v for k, v in u.items() if v is not None})
     s3, a3 = laboween.build(mpzy_dir, hf_base)
     s4, a4 = early.build(early_path)
-    sessions = s1 + s3 + s4
-    attempts = a1 + a2 + a5 + a3 + a4
+    sessions = s1 + s3 + s4 + s6
+    known = {a["_id"] for a in a1 + a2 + a5 + a3 + a4}
+    attempts = a1 + a2 + a5 + a3 + a4 + [a for a in a6 if a["_id"] not in known]
 
     # Calibration and teleop attempts get their session's files too.
     by_sid = {s["_id"]: s for s in sessions}
@@ -145,10 +154,19 @@ def main(argv=None):
         for line in f:
             allow.update(w for w in line.split() if not w.startswith("#"))
     flagged = db.check_names(sessions + attempts, allow)
-    if flagged:
+    if flagged and db.hide_unknown_words():
+        # Unattended, with a public log: withhold the words rather than print or publish them.
+        where = sorted(db.withhold_words(sessions + attempts, allow), key=str)
+        print(f"::warning::Withheld {len(flagged)} capitalised word(s) not in allowed_words.txt, in "
+              f"{len(where)} record(s): {', '.join(map(str, where[:8]))}{' ...' if len(where) > 8 else ''}. "
+              "Run the build by hand to see them; add real words to allowed_words.txt and names to "
+              "TRIALS_DB_NAMES, and the next refresh puts the text back.")
+    elif flagged:
         print("\nCapitalised words not in allowed_words.txt (names must not be published):", file=sys.stderr)
         for w, where in sorted(flagged.items()):
             print(f"  {w}  (first in {where})", file=sys.stderr)
+        print("Add real words to allowed_words.txt and names to TRIALS_DB_NAMES, or set "
+              "TRIALS_DB_UNKNOWN_WORDS=withhold to publish without them.", file=sys.stderr)
         return 2
 
     if args.out:

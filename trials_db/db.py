@@ -178,3 +178,43 @@ def check_names(docs, allow):
     for d in docs:
         walk(d, d.get("_id"))
     return seen
+
+
+WITHHELD = "[withheld]"
+
+
+def withhold_words(docs, allow):
+    """Replace, in place, every capitalised word that check_names() would flag with WITHHELD.
+
+    Returns the _ids of the records it changed.
+
+    For unattended runs (the hourly sync), whose logs are public: a word that might be a name
+    is neither published nor printed, and the upload goes ahead. Every refresh rebuilds every
+    record, so once the word is added to allowed_words.txt (or the name to TRIALS_DB_NAMES)
+    the next refresh puts the text back.
+    """
+    def fix(v):
+        if isinstance(v, str):
+            if v.startswith("http"):
+                return v
+            return _CAPWORD.sub(lambda m: m.group(1) if m.group(1) in allow else WITHHELD, v)
+        if isinstance(v, dict):
+            return {k: fix(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [fix(x) for x in v]
+        return v
+
+    changed = []
+    for d in docs:
+        before = repr(d)
+        for k in list(d):
+            if k != "_id":
+                d[k] = fix(d[k])
+        if repr(d) != before:
+            changed.append(d.get("_id"))
+    return changed
+
+
+def hide_unknown_words():
+    """True when TRIALS_DB_UNKNOWN_WORDS=withhold: withhold unknown words instead of stopping."""
+    return os.environ.get("TRIALS_DB_UNKNOWN_WORDS", "").strip().lower() == "withhold"

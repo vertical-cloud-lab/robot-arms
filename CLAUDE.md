@@ -429,13 +429,23 @@ readWrite on the `robot-arms` database only, on the lab's free Atlas cluster `al
 print the URI.
 
 **The trials database** ([`trials_db/`](trials_db/README.md), 17 Dec 2026) holds every arm run
-found so far, 9 Oct to 12 Dec 2026: `sessions` (one per script run with the arm powered) and
-`attempts` (one per graded run, cycle-test leg, teleop session, up/down pass…). Look things up
-with `python -m trials_db.query`. After an arm session, run `bash trials_db/refresh.sh`: it
-copies mpzy's new logs and CSVs (read-only, rate-capped), archives them in the public Hugging
-Face dataset [`byu-vcl/piper-arm-runs`](https://huggingface.co/datasets/byu-vcl/piper-arm-runs),
-and upserts the records. Set `TRIALS_DB_NAMES` to names that might be in run notes; the build
-stops on any capitalised word it doesn't know, so no name reaches the published database.
+since 9 Oct 2026: `sessions` (one per script run with the arm powered) and `attempts` (one per
+graded run, cycle-test leg, teleop session, up/down pass…). Look things up with
+`python -m trials_db.query`.
+
+**Every arm session goes in it** (hbaldwin129-lgtm, 2026-12-17). `bash trials_db/refresh.sh`
+copies mpzy's new logs and CSVs (read-only, 1 MB/s), archives them in the public Hugging Face
+dataset [`byu-vcl/piper-arm-runs`](https://huggingface.co/datasets/byu-vcl/piper-arm-runs) and
+upserts the records. It does nothing while a session is running or when nothing is new.
+
+- `.github/workflows/trials-db-sync.yml` runs it every hour, which covers sessions people
+  start themselves.
+- An `@claude` run that powered the arm runs it too, before its final comment and once the
+  arm is off, and links the new session (`python -m trials_db.query session <id>`).
+- Set `TRIALS_DB_NAMES` to names that might be in run notes. Run by hand, the build stops on
+  any capitalised word it doesn't know, so no name reaches the published database.
+- A new arm script should log its tries with `trials_db.log.Session`, or get a parser in
+  `trials_db/sources/arm_power.py`. Otherwise it gets a session record but no attempts.
 
 - **Records, not files.** Write one document per attempt, e.g. per load or unload in the reliability campaign: the unit, block and schedule slot, the outcome, near-miss flags, timings, the configuration record and the git commit that ran it. The campaign's pre-registration (PR #89) says where its ledger lives, so change it there before logging counted trials here. The 50 Hz joint streams and video stay out of Mongo: they go to the Hugging Face dataset and YouTube, and the record links to them. Records about the powder doser itself (dose runs) belong in powder-doser's `powder_doser` database, which this user can't write.
 - **Big files live elsewhere, and the record links to them.** Images, spectra and raw logs go

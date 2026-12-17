@@ -26,6 +26,8 @@ ISSUE59_COMMIT = "819339f20c13fb309769c671b1bcce23382a1078"  # PR #60, the relay
 ISSUE59_DIR = "PiPER Sandbox Scripts/runs/"
 TELEOP_PATH = "PiPER Sandbox Scripts/Teleoperation/follower.py"
 WF1 = "PiPER Sandbox Scripts/Powder-Doser Workflow 1/"
+# PR #83's scripts, whose attempts come from their CSVs (sources/pr83.py).
+WF1_SCRIPTS = ("auger_test.py", "cycle_test.py")
 
 _LINE = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) (.*)$")
 
@@ -422,9 +424,15 @@ def build(mpzy_dir, hf_base=None):
                    "code": {"repo": REPO, "path": WF1 + "arm_limits.py"},
                    "notes": "Read the arm's status, firmware limits and driver temperatures; the arm doesn't move."}
             doc["issue"], doc["pr"] = 82, 83
-        else:
+        elif script in WF1_SCRIPTS:
             doc["issue"], doc["pr"] = 82, 83
-            doc["code"] = {"repo": REPO, "path": WF1 + script} if script else None
+            doc["code"] = {"repo": REPO, "path": WF1 + script}
+        else:
+            # A script this module has no parser for: the session is recorded, with its outcome
+            # from the exit code. Its tries become attempts once it logs them with
+            # trials_db.log.Session, or once a parser for its log is added here.
+            doc["notes"] = ("No parser for this script yet, so there are no attempt records and the "
+                            "outcome is the exit code's.")
 
         if att is not None:
             att.update({

@@ -126,13 +126,57 @@ that session's video review (`LEG_OVERRIDES` in `sources/pr83.py`). Likewise two
 graded runs read D in the Pi's own `results.csv` and C on PR #83's branch, where they were
 regraded after review; the branch's grades are used.
 
-## Adding new runs
+## Adding new runs: it happens on its own
 
-**After a session on the arm**, ask `@claude` to run `bash trials_db/refresh.sh`. It copies the
-Pi's new logs and CSVs (read-only, rate-capped), archives them on Hugging Face, rebuilds every
-record and upserts it. Re-running is safe: records are replaced by `_id`, never duplicated.
-New `auger_test.py` and `cycle_test.py` sessions are picked up from the Pi's `results/` folder
-with no code change. A new kind of script needs a few lines in `sources/arm_power.py`.
+Every arm session goes in the database without anyone having to remember. Two things do it:
+
+- **Every hour**, the [`trials-db-sync`](trials-db-sync.yml) workflow runs `refresh.sh`, which
+  starts with one short, read-only look at mpzy:
+  - **A session is running:** it stops there, so nothing is copied over the Pi's Wi-Fi while
+    someone is driving the arm. "Running" means `arm_power.py run`, `follower.py`,
+    `cycle_test.py`, `auger_test.py`, `calibrate.py` or `Up_and_Down.py` started less than
+    12 h ago; an older one is taken to be stuck and doesn't block.
+  - **Nothing new:** mpzy's files and this folder's code are the same as at the last refresh.
+    It stops there too, after about 2 s. Both fingerprints are kept in MongoDB, `meta` with
+    `_id: "refresh"`.
+  - **Otherwise** it copies the Pi's logs and CSVs (1 MB/s), archives them on Hugging Face,
+    rebuilds every record and upserts it.
+
+  So a session is in the database within about an hour of ending. If mpzy is off, the run says
+  so and does nothing, and the files wait on the Pi.
+- **An `@claude` run that powered the arm** runs `bash trials_db/refresh.sh` itself before its
+  final comment, once the arm is off, so it can link the new records (CLAUDE.md says so).
+
+**The workflow needs a person to switch it on.** The Claude GitHub App can't write
+`.github/workflows/`, so once this folder is on `main`, someone with write access runs
+`git mv trials_db/trials-db-sync.yml .github/workflows/` and pushes it to `main`. GitHub runs
+scheduled workflows only from the default branch. It uses secrets the repo already has
+(`MONGODB_URI`, `MONGODB_DATABASE`, `HF_TOKEN`, and the Tailscale identity's two), plus an
+optional new one, `TRIALS_DB_NAMES` (see [Names](#names-and-the-public-log)).
+
+**By hand:**
+
+```bash
+bash trials_db/refresh.sh            # what the hourly run does
+FORCE=1 bash trials_db/refresh.sh    # rebuild and re-upload even if nothing changed
+DRY_RUN=1 bash trials_db/refresh.sh  # copy and rebuild, with no uploads and no MongoDB write
+python -m trials_db.state show       # when the last refresh ran, and from which workflow run
+```
+
+or Actions → *Trials database sync* → *Run workflow*, with *force* ticked to rebuild.
+
+**What's picked up with no code change:**
+
+| From | Gives |
+| --- | --- |
+| Any script run through `arm_power.py` | A session: start, end, script and arguments, exit code, relay times, and the log on Hugging Face |
+| `follower.py`, `Up_and_Down.py`, `calibrate.py`, `arm_limits.py` | Attempts too, read from each session's log |
+| `auger_test.py`, `cycle_test.py` | Attempts from the Pi's `results/` CSVs |
+| Anything a script logs with `trials_db.log.Session` | Its own sessions and attempts (below) |
+
+A new kind of script that does none of these still gets a session, with its outcome from the
+exit code and a note that it has no parser. To get its tries as attempts, have it log them, or
+add a parser in `sources/arm_power.py`.
 
 **From a script**, log as it runs:
 
@@ -145,8 +189,25 @@ with Session(task="auger_cycle_test", script="cycle_test.py", issue=82, pr=83) a
               metrics={"grip_closed_mm": 37.5})
 ```
 
-Where `MONGODB_URI` isn't set (the Pis don't have it), records go to `~/trials_db_queue.jsonl`;
-copy that back and run `python -m trials_db.log push <file>`.
+The Pis have no `MONGODB_URI`, so there the records go to `~/trials_db_queue.jsonl`, and the
+refresh copies that file back and builds it in with everything else. A session logged inside an
+`arm_power.py` run is folded into that run's session, and its attempts renamed to match, so the
+run is counted once. Pass `dry_run=True` to `Session` when the arm is simulated; those sessions
+are left out. On a machine that does have `MONGODB_URI`, records go straight to MongoDB.
+
+### Names and the public log
+
+The hourly run's log is public, like everything in this repo's Actions. So it runs with
+`TRIALS_DB_UNKNOWN_WORDS=withhold`: a capitalised word the build doesn't know is replaced with
+`[withheld]` in the records and isn't printed, and the log lists the records instead. To see
+the word, run `python -m trials_db.build` by hand (an `@claude` run can), then add it to
+`allowed_words.txt` if it's a word, or to the `TRIALS_DB_NAMES` secret if it's a name (those
+become "a person"). Every refresh rebuilds every record, so the next one puts the text back
+(start it with *force* if only the secret changed). Run by hand without that setting, the build
+stops and lists the words, as before.
+
+Two of 4 Dec's grade notes name a person, so without `TRIALS_DB_NAMES` the hourly run
+publishes those two notes with the name withheld.
 
 ## Rules (the database is public)
 
@@ -182,6 +243,9 @@ So:
 | `sources/early.py`, `sources/early_runs.json` | October's runs, read off each branch's logs by hand, with links to every file |
 | `db.py` | Connection, `scrub()`, the name check, ids and links |
 | `log.py` | Logging from a script as it runs |
+| `sources/queue.py` | Records scripts logged with `log.Session` on the Pi, folded into their `arm_power.py` sessions |
 | `query.py` | Summaries, lists and CSV export |
 | `archive.py` | Uploads the Pi's raw files and the export to Hugging Face |
-| `refresh.sh` | All of the above after a session |
+| `refresh.sh` | All of the above, when mpzy has something new and no session is running |
+| `state.py` | The last refresh's fingerprints, kept in MongoDB |
+| `trials-db-sync.yml` | The hourly workflow; belongs in `.github/workflows/` |

@@ -112,9 +112,34 @@ def _check_typed_notes(stage):
                     for w in re.findall(r"(?<![\w./-])([A-Z][a-z]{2,})\b", row.get(col) or ""):
                         if w not in allow:
                             bad.setdefault(w, os.path.relpath(p, stage))
-    if bad:
+    if bad and db.hide_unknown_words():
+        _withhold_in_notes(stage, allow)
+        print(f"::warning::Withheld {len(bad)} capitalised word(s) from typed notes in "
+              f"{', '.join(sorted(set(bad.values())))}; run `python -m trials_db.archive raw --dry-run` "
+              "by hand to see them.")
+    elif bad:
         raise SystemExit("not uploading: possible names in typed notes: "
                          + ", ".join(f"{w} ({p})" for w, p in sorted(bad.items())))
+
+
+def _withhold_in_notes(stage, allow):
+    """Rewrite each staged results.csv with unknown capitalised words in its typed notes withheld."""
+    import csv
+    import glob
+
+    for p in glob.glob(os.path.join(stage, "**", "results.csv"), recursive=True):
+        with open(p, newline="") as f:
+            rows = list(csv.reader(f))
+        if not rows:
+            continue
+        cols = [i for i, name in enumerate(rows[0]) if name in ("note", "why", "back_why")]
+        for row in rows[1:]:
+            for i in cols:
+                if i < len(row) and row[i]:
+                    row[i] = db._CAPWORD.sub(
+                        lambda m: m.group(1) if m.group(1) in allow else db.WITHHELD, row[i])
+        with open(p, "w", newline="") as f:
+            csv.writer(f).writerows(rows)
 
 
 def _api():
