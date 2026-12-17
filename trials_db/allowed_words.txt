@@ -1,0 +1,6 @@
+# Capitalised words that are not people's names, so the name check lets them through.
+# Month and weekday abbreviations, and words that start sentences or name things in run notes
+Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
+Mon Tue Wed Thu Fri Sat Sun
+The This That These Those Then There When While With Without After Before During Each Every
+Plan Read Stopped Holding Relay Control Lab Sandbox Scripts Workflow Arm Powder Doser Teleoperation
