@@ -1,0 +1,46 @@
+# The dry run's teach session (clip_step.py teach --dry-run --commands this-file).
+# These are the keys a person would press, written out as commands. In the simulated cell
+# (sim_clip.py) the first clip in the rack sits 1.3 mm out and 0.6 mm left of clip_settings'
+# guess, and the wall 0.8 mm in, 1.1 mm right and 0.35 mm lower, as a real cell's would.
+# `sim` prints what a person would see; the nudges after it close the gap.
+
+# ---- clip_pick: the fingers on the first clip's tab, in the rack
+goto rack            # over the guessed spot, at the travel height
+gripper 50           # open
+sim
+out 1.0              # line up over the tab, coarse ...
+step 0.1
+3x out               # ... then 0.1 mm at a time
+left 0.5
+left                 # (one step: 0.1 mm)
+down 50
+down 7
+sim
+10x down             # the last millimetre in 0.1 mm steps
+sim
+grip
+save clip_pick fingertips 1 mm over the cap
+up 58                # lift it off its rib, to the travel height
+
+# ---- clip_release: holding the clip, its legs 0.1 mm over the wall's top
+goto wall            # across at the travel height, over the guessed spot
+down 10
+sim
+in 0.5
+3x in
+right 1.0
+right
+9x down
+sim
+save clip_release legs 0.1 mm over the wall's top
+check clip_release 3
+
+# ---- what the checks refuse (nothing is sent)
+up 30                # straight down, 30 mm up from here, needs more J5 than it has
+left 100             # past the 80 mm fence around the last goto
+
+# ---- put the clip back where it came from, and finish
+goto clip_pick       # up, across and down onto the saved angles
+gripper 50           # let go: it sits back on its rib
+up 58
+done

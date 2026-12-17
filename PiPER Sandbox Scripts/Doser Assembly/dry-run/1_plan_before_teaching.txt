@@ -1,0 +1,9 @@
+$ python clip_step.py plan --poses dry-run/poses.json --results dry-run/results
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 88 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (205.0, 98.0, 30.00) mm, fingers +25.5 deg: J5 53.7 there, 68.2 at the travel height
+  wall  TCP (248.0, 25.0, 77.45) mm, fingers +5.8 deg: J5 65.7 there, 68.2 at the travel height
+saved poses: none yet in dry-run/poses.json (teach them: clip_step.py teach --go)
+the run: NO PLAN: no saved clip_pick or clip_release: teach them first (clip_step.py teach)
+read-only (no --go): nothing was sent to the arm
+(exit 0)
