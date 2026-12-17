@@ -1182,6 +1182,7 @@ def gap_stability() -> dict:
             out[name] = st.stability_check(model_dir, str(tmp / f"{len(out)}.gif"))["Clip on, gear load, tilted 30°"]
     finally:
         st.CLIP_BOXES.update(keep)
+        set_tongue_gap(0.0)               # and the first clip's CLIP_PARTS back, as they were
     return out
 
 
