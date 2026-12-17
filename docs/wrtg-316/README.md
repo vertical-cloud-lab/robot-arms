@@ -8,6 +8,8 @@ later feed into a manuscript.
 
 - **`README.md`**: this page.
 - **`Proposal/`**: the proposal draft (`.tex`, `.bib`, figures), published here.
+- **`Example Prompts/`**: the memo of example prompts for my instructor
+  (`WRTG-AI_Usage-4`), in full and abbreviated versions with their screenshots.
 - **Other drafts** (the paper): kept on my computer until the assignment is turned in, then
   published here.
 - **`Private/`**: course materials and correspondence. Never published.

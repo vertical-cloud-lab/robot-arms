@@ -1,5 +1,5 @@
-# Keep drafts local until they're turned in. The proposal is published; the paper
-# (and everything else here) stays local until it is turned in.
+# Keep drafts local until they're turned in. The proposal and the example-prompts memo are
+# published; the paper (and everything else here) stays local until it is turned in.
 *
 !.gitignore
 !README.md
@@ -9,3 +9,8 @@
 # so edison/ is let through first; everything else new in it stays ignored.
 !edison/
 !edison/Final_Selection.md
+# The example-prompts memo for Prof. Laurence (WRTG-AI_Usage-4): both versions, their PDFs
+# and the screenshots. Only the SyncTeX build files stay local.
+!Example Prompts/
+!Example Prompts/**
+Example Prompts/*.synctex.gz

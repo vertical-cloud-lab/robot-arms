@@ -1,0 +1,143 @@
+% Steering session example prompts: a one-page memo to Professor Laurence, then the
+% screenshots it refers to. Build from this folder with
+%   tectonic -X compile --synctex steering-session-example-prompts.tex
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                 % Times, as in the proposal
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}                    % [H] keeps each figure in order, right where it is placed
+\usepackage[labelfont=bf, labelsep=period, justification=raggedright,
+  singlelinecheck=false]{caption}     % "Figure 1." in bold, then the description
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks, pdftitle={Steering Session Example Prompts},
+  pdfauthor={Joshua Spiesman}]{hyperref}
+\urlstyle{same}
+
+% Paragraphs and lists as in the proposal (BYU ME Writing Thread IMRaD guides).
+\AtBeginDocument{\raggedright}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\baselineskip}
+\setlist{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, before={\ifhmode\vspace{-\parskip}\fi}}
+\setlist[itemize]{leftmargin=0.25in, labelindent=0pt, labelwidth=0.18in, labelsep=*, align=left}
+
+% Screenshots run the full 6.5 in text width, so Figures 1 and 2 share a page.
+\newcommand{\widefig}[1]{\includegraphics[width=\textwidth]{#1}}
+
+\begin{document}
+
+{\Large\bfseries Steering Session Example Prompts\par}
+\vspace{-0.5\baselineskip}
+\begin{tabular}{@{}l@{\hspace{1.5em}}l}
+  \textbf{TO}   & Professor Laurence \\
+  \textbf{FROM} & Joshua Spiesman \\
+  \textbf{DATE} & December 13, 2026
+\end{tabular}\par
+\vspace{-0.6\baselineskip}
+\rule{\textwidth}{0.6pt}
+
+You and I discussed over email what a steering session with AI would look like to write a
+paper. All the prompts used to write the paper are publicly published. However, they are
+long. So below are some example prompts that I ran that make up most of the types of
+prompts I ask for while editing my paper.
+\begin{itemize}
+  \item \textbf{Figure~\ref{fig:large}.} A request to move a source summary I wrote myself
+    into the literature review, where Claude kept my wording and fixed only spelling and
+    grammar.
+  \item \textbf{Figure~\ref{fig:remove}.} A direct edit asking Claude to remove one
+    sentence, after which it renumbered the citations across the paper to match.
+  \item \textbf{Figure~\ref{fig:wording}.} A wording request where I give Claude an idea to
+    add to a sentence and let it find concise phrasing.
+  \item \textbf{Figure~\ref{fig:adding}.} An open question asking Claude whether a sentence
+    or two would strengthen the introduction, before anything in the paper changes.
+  \item \textbf{Figure~\ref{fig:refactor}.} A request to change one term throughout the
+    proposal so it matches the literature, which Claude checked against my sources before
+    choosing the wording.
+\end{itemize}
+
+Each session follows a protocol I set up after your approval on October 28. Every session
+gets its own GitHub issue in the robot-arms repository, numbered in order
+(WRTG-Proposal-0 through WRTG-Presentation-6 so far), and the Claude Code session gets the same
+name. I keep the LaTeX source and the compiled PDF open side by side and type requests into
+the terminal, or into the issue's comments for sessions run on GitHub. Claude edits the
+source and rebuilds the PDF, and I read the result and decide what to keep, change, reorder
+or rewrite. The first draft came from my own answers to a set of planning questions and my
+final list of sources, and I write longer passages myself in a text file that Claude moves
+into the paper. I also set standing rules, such as following the IMRaD guides and IEEE
+style, and saying so instead of guessing when Claude cannot verify something. I read every
+source myself before citing it, including those found through Edison Scientific. At the end
+of a session I export the full transcript, remove passwords, API keys and anything from my
+private course folder, and post it to the session's issue.
+
+\textbf{My justification for using AI steering sessions and Edison Scientific queries.}
+Automated research with self-driving labs (SDLs) is pushing the bounds of publishing as
+well. Using these tools, my research lab is gaining experience in using AI tools to speed up
+the process. Rightfully so, some publishers push back on or deny manuscript submissions made
+with the help of AI. I also have colleagues in adjacent robotics labs at BYU who use AI tools
+to publish their own papers, and those tools are never going away. My aim is to use a hybrid
+approach, meaning I train the AI to understand the assignment through an interview process,
+systematically scour databases for relevant sources, and begin writing the paper as if by
+hand while constantly consulting the AI as a tutor of sorts.
+
+The sessions can be found at the links below. The last link lists every session, including
+new ones as they are posted.
+\begin{itemize}
+  \item WRTG-Proposal-0 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/63}
+  \item WRTG-Proposal-1 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/64}
+  \item WRTG-Proposal-2 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/65}
+  \item WRTG-Proposal-3 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/93}
+  \item WRTG-AI\_Usage-4 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/107}
+  \item WRTG-Paper-5 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/108}
+  \item WRTG-Presentation-6 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/110}
+  \item All sessions -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues?q=is:issue+in:title+WRTG}
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Add Large Text by hand 1.png}\\[4pt]
+  \widefig{Add Large Text by hand 2.png}
+  \caption{Prompt to add my own summary of Harazono et al.\ from my large edits file to the
+    literature review (top) and Claude's reply listing the spelling and grammar it fixed
+    (bottom).}
+  \label{fig:large}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Remove One Sentence (changes citation ordering) 1.png}\\[4pt]
+  \widefig{Remove One Sentence (changes citation ordering) 2.png}
+  \caption{Prompt to remove one sentence (top) and Claude's reply explaining how it
+    renumbered the citations to match (bottom).}
+  \label{fig:remove}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Wording Reasoning help from complex idea.png}
+  \caption{Prompt describing an idea to add to the last sentence of the introduction's
+    second paragraph, followed by Claude's edit, the rebuilt sentence and a shorter
+    alternative.}
+  \label{fig:wording}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Think about adding sentences.png}
+  \caption{Prompt asking whether to compare self-driving labs with traditional labs,
+    followed by Claude's recommendation, a draft with the new text in bold and its
+    reasons for each source.}
+  \label{fig:adding}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Refactor Term 1.png}\\[4pt]
+  \widefig{Refactor Term 2.png}
+  \caption{Prompt to correct a term throughout the proposal (top) and Claude's reply
+    comparing the term with my sources and listing the five places it changed (bottom).}
+  \label{fig:refactor}
+\end{figure}
+
+\end{document}

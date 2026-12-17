@@ -1,0 +1,125 @@
+% Abbreviated version of steering-session-example-prompts.tex. Page 1 carries about 40% of
+% the full memo's page-1 words, and the same figures start on page 2. Build from this folder with
+%   tectonic -X compile --synctex steering-session-example-prompts-abbreviated.tex
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                 % Times, as in the proposal
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}                    % [H] keeps each figure in order, right where it is placed
+\usepackage[labelfont=bf, labelsep=period, justification=raggedright,
+  singlelinecheck=false]{caption}     % "Figure 1." in bold, then the description
+\usepackage[shortlabels]{enumitem}
+\usepackage[hidelinks, pdftitle={Steering Session Example Prompts},
+  pdfauthor={Joshua Spiesman}]{hyperref}
+\urlstyle{same}
+
+% Paragraphs and lists as in the proposal (BYU ME Writing Thread IMRaD guides).
+\AtBeginDocument{\raggedright}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{\baselineskip}
+\setlist{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt, before={\ifhmode\vspace{-\parskip}\fi}}
+\setlist[itemize]{leftmargin=0.25in, labelindent=0pt, labelwidth=0.18in, labelsep=*, align=left}
+
+% Screenshots run the full 6.5 in text width, so Figures 1 and 2 share a page.
+\newcommand{\widefig}[1]{\includegraphics[width=\textwidth]{#1}}
+
+\begin{document}
+
+{\Large\bfseries Steering Session Example Prompts\par}
+\vspace{-0.5\baselineskip}
+\begin{tabular}{@{}l@{\hspace{1.5em}}l}
+  \textbf{TO}   & Professor Laurence \\
+  \textbf{FROM} & Joshua Spiesman \\
+  \textbf{DATE} & December 13, 2026
+\end{tabular}\par
+\vspace{-0.6\baselineskip}
+\rule{\textwidth}{0.6pt}
+
+Every prompt I used to write my paper is published, but the sessions are long. Below are
+examples of the prompts I use most.
+\begin{itemize}
+  \item \textbf{Figure~\ref{fig:large}.} Moving a source summary I wrote myself into the
+    literature review.
+  \item \textbf{Figure~\ref{fig:remove}.} Removing one sentence, with citations renumbered
+    to match.
+  \item \textbf{Figure~\ref{fig:wording}.} Finding concise wording for an idea I describe.
+  \item \textbf{Figure~\ref{fig:adding}.} Asking whether to add a sentence before anything
+    changes.
+  \item \textbf{Figure~\ref{fig:refactor}.} Changing one term throughout to match the
+    literature.
+\end{itemize}
+
+Each session gets a numbered GitHub issue, following a protocol I set after your approval on
+October 28. Claude edits the LaTeX source and rebuilds the PDF, and I decide what to keep,
+change or rewrite. I read every source myself.
+
+\textbf{My justification.} Some publishers rightfully push back on manuscripts made with the
+help of AI, but colleagues in robotics labs at BYU use it to publish, and those tools are
+never going away. My aim is a hybrid approach, writing the paper as if by hand while
+consulting the AI as a tutor.
+
+The sessions are at the links below.
+\begin{itemize}
+  \item WRTG-Proposal-0 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/63}
+  \item WRTG-Proposal-1 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/64}
+  \item WRTG-Proposal-2 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/65}
+  \item WRTG-Proposal-3 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/93}
+  \item WRTG-AI\_Usage-4 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/107}
+  \item WRTG-Paper-5 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/108}
+  \item WRTG-Presentation-6 -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues/110}
+  \item All sessions -- \url{https://github.com/vertical-cloud-lab/robot-arms/issues?q=is:issue+in:title+WRTG}
+\end{itemize}
+
+% The figures start on page 2.
+\clearpage
+
+\begin{figure}[H]
+  \centering
+  \widefig{Add Large Text by hand 1.png}\\[4pt]
+  \widefig{Add Large Text by hand 2.png}
+  \caption{Prompt to add my own summary of Harazono et al.\ from my large edits file to the
+    literature review (top) and Claude's reply listing the spelling and grammar it fixed
+    (bottom).}
+  \label{fig:large}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Remove One Sentence (changes citation ordering) 1.png}\\[4pt]
+  \widefig{Remove One Sentence (changes citation ordering) 2.png}
+  \caption{Prompt to remove one sentence (top) and Claude's reply explaining how it
+    renumbered the citations to match (bottom).}
+  \label{fig:remove}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Wording Reasoning help from complex idea.png}
+  \caption{Prompt describing an idea to add to the last sentence of the introduction's
+    second paragraph, followed by Claude's edit, the rebuilt sentence and a shorter
+    alternative.}
+  \label{fig:wording}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Think about adding sentences.png}
+  \caption{Prompt asking whether to compare self-driving labs with traditional labs,
+    followed by Claude's recommendation, a draft with the new text in bold and its
+    reasons for each source.}
+  \label{fig:adding}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \widefig{Refactor Term 1.png}\\[4pt]
+  \widefig{Refactor Term 2.png}
+  \caption{Prompt to correct a term throughout the proposal (top) and Claude's reply
+    comparing the term with my sources and listing the five places it changed (bottom).}
+  \label{fig:refactor}
+\end{figure}
+
+\end{document}
