@@ -22,8 +22,13 @@ auger's 25 mm tube and the rear C-clip's foot, and renders the before/after figu
 wall, slot, rails and stop out of the changed plate on a piece of its slab: a test print that checks
 the slot, the motor's fit and the clip's snap before a whole plate is printed.
 
+It builds a second clip as well, to print beside the first and compare by hand: its tongue
+st.TONGUE_GAP (0.5 mm) behind the wall's back face, the cap reaching back over the gap, the plug
+running on across it to hold the tongue up as it prints, and GAP sunk into the tongue's back face.
+
     pip install cadquery mujoco numpy pillow
     MUJOCO_GL=egl python doser_dfa.py           # writes dfa/
+    MUJOCO_GL=egl python doser_dfa.py --gap-figure   # only dfa/clip_gap_compare.png (needs trimesh, shapely)
 """
 
 from __future__ import annotations
@@ -139,15 +144,51 @@ def wall_test_print(dfa: cq.Workplane) -> cq.Workplane:
                               w["z1"] + 0.002)))
 
 
-def clip_solid() -> cq.Workplane:
-    """The clip where it sits on the plate (plate frame, mm)."""
-    P = st.CLIP_PARTS
+def clip_parts(gap: float = 0.0) -> dict:
+    """The clip's boxes (plate frame, metres). gap: the tongue's front face that far behind the wall's back
+    face, and the cap's back edge with it so the two stay joined, as clip_press.py's set_tongue_gap()
+    moves them for its checks. The legs, barbs, plug and tab don't change."""
+    P = dict(st.CLIP_PARTS)
+    if gap:
+        t, c = list(P["tongue"]), list(P["cap"])
+        t[2] = c[3] = st.WALL["y1"] + gap
+        P["tongue"], P["cap"] = tuple(t), tuple(c)
+    return P
+
+
+def mark_tongue(c: cq.Workplane, P: dict, text: str, size: float = 4.0, depth: float = 0.4) -> cq.Workplane:
+    """Text sunk into the tongue's back face, upright as the clip sits, so two clips that differ by half
+    a millimetre can be told apart. That face is the top of the clip as it prints, and nothing touches it:
+    not the motor, the wall, the fingers or the rack."""
+    x0, x1, _, y1, z0, z1 = (v * MM for v in P["tongue"])
+    plane = cq.Plane(origin=((x0 + x1) / 2, y1, (z0 + z1) / 2), xDir=(-1, 0, 0), normal=(0, 1, 0))
+    txt = cq.Workplane(plane).text(text, size, -depth, combine=False, halign="center", valign="center",
+                                   fontPath=st.FONT_B)
+    return c.cut(txt)
+
+
+def clip_solid(gap: float = 0.0, mark: str = "") -> cq.Workplane:
+    """The clip where it sits on the plate (plate frame, mm). gap: see clip_parts(); mark: text on the
+    tongue's back face."""
+    P = clip_parts(gap)
     x0t, x1t, yt, _, zb, _ = P["tongue"]
     L = st.TONGUE_LEAD                     # 45-degree lead-in on the tongue's lower front edge
     tongue = box(P["tongue"]).cut(yz_prism([(yt, zb + L), (yt, zb - 0.001), (yt + L + 0.001, zb - 0.001)],
                                            x0t - 0.001, x1t + 0.001))
     c = box(P["cap"]).union(tongue).union(box(P["tab"]).edges("|Y and >Z").chamfer(1.0))
     c = c.union(xz_prism(lead_in(0.0002), st.WALL["y0"], st.WALL["y1"]).translate((0, 0, 0)))
+    if gap:
+        # the plug runs on across the gap to meet the tongue, so the tongue prints on it as the first clip's
+        # does. Without it, the tongue's lower half would start as a 3 mm shelf in mid-air (Studio prints it
+        # as a bridge) and sag into the gap. It stays over the slot's lead-in, 0.2 mm in from it, where there
+        # is no wall for the tongue to land on, so the gap is whole where the tongue meets the wall; and its
+        # underside is level with the top of the tongue's lead-in, 0.9 mm over the motor. The plug touches
+        # nothing in the clip checks, which leave it out
+        (xa, za), (xb, zt), (xc, _), (xd, _) = lead_in(0.0002)
+        zc = st.CLIP_TOP + L
+        f = (zc - za) / (zt - za)
+        c = c.union(xz_prism([(xa + (xb - xa) * f, zc), (xb, zt), (xc, zt), (xd + (xc - xd) * f, zc)],
+                             st.WALL["y1"] - 0.0001, st.WALL["y1"] + gap + 0.0001))
     for leg in ("leg_o", "leg_i"):
         c = c.union(box(P[leg]))
     # barbs: flat on top (the catch), sloped underneath (so pushing down spreads the legs)
@@ -155,7 +196,7 @@ def clip_solid() -> cq.Workplane:
         x0, x1, y0, y1, z0, z1 = P[barb]
         xa, xb = (x0, x1) if s > 0 else (x1, x0)          # xa on the leg, xb at the tip
         c = c.union(xz_prism([(xa, z0), (xb, z0 + st.BARB_RISE), (xb, z1), (xa, z1)], y0, y1))
-    return c
+    return mark_tongue(c, P, mark) if mark else c
 
 
 # ----------------------------------------------------------------------------- the other parts (mm)
@@ -266,6 +307,35 @@ def checks(orig, dfa, clip, motor) -> dict:
         "volume, clip (cm3)": round(clip.val().Volume() / 1000, 2),
     }
     return out
+
+
+def checks_gap(dfa, clip, clip_gap, motor) -> dict:
+    """The second clip, its tongue st.TONGUE_GAP behind the wall's back face: the first clip's overlaps
+    again, and what the gap changes. Everything else about the two clips is the same."""
+    P, mc = clip_parts(st.TONGUE_GAP), cq.Compound.makeCompound(motor)
+    y1, gap, play = st.WALL["y1"], st.TONGUE_GAP, st.CHANNEL_END - st.LEG_Y1
+    both = lambda a, b: {"this clip": a, "first clip": b}      # noqa: E731
+    return {
+        "overlaps (mm3)": {"motor": overlap(mc, clip_gap), "changed plate": overlap(clip_gap, dfa),
+                           "auger tube and 44T gear": overlap(clip_gap, auger_tube())},
+        "overlaps, the clip at each end of its play along the motor's axis (mm3)": {
+            f"{abs(d) * MM:.1f} mm toward the {'motor' if d > 0 else 'pinion'}": {
+                "motor": overlap(mc, moved), "changed plate": overlap(moved, dfa)}
+            for d in (-gap, play) for moved in [clip_gap.translate((0, d * MM, 0))]},
+        "the plug's run across the gap: its underside over the motor's top, and in from the slot's lead-in (mm)":
+            [round((st.CLIP_TOP + st.TONGUE_LEAD - st.M_TOP) * MM, 2), 0.2],
+        "tongue's front face behind the wall's back face (mm)": round((P["tongue"][2] - y1) * MM, 2),
+        "the tongue's flat underside over the motor's top, from the motor's front face (mm)": both(
+            [round((P["tongue"][2] + st.TONGUE_LEAD - y1) * MM, 2), round((P["tongue"][3] - y1) * MM, 2)],
+            [round(st.TONGUE_LEAD * MM, 2), round((P["tongue"][3] - y1) * MM, 2)]),
+        "the seated clip's play along the motor's axis, toward the pinion and toward the motor (mm)": both(
+            [round(gap * MM, 2), round(play * MM, 2)], [0.0, round(play * MM, 2)]),
+        "the barbs' length in their grooves, the clip as far toward the pinion as it goes (mm)": both(
+            round((st.LEG_Y1 - gap - st.WALL["y0"]) * MM, 2), round((st.LEG_Y1 - st.WALL["y0"]) * MM, 2)),
+        "volume (cm3)": both(round(clip_gap.val().Volume() / 1000, 3), round(clip.val().Volume() / 1000, 3)),
+        "the lettering GAP, 0.4 mm deep in the tongue's back face (mm3)":
+            round(clip_solid(gap).val().Volume() - clip_gap.val().Volume(), 2),
+    }
 
 
 def leg_numbers() -> dict:
@@ -408,15 +478,118 @@ def render_compare(meshes: dict[str, pathlib.Path], out: pathlib.Path, W: int = 
     print("wrote", out)
 
 
+def gap_figure(cache: pathlib.Path, out: pathlib.Path, x_cut: float = -18.5) -> None:
+    """The two clips seated, cut across the wall at x_cut (mm), beside the slot's lead-in, where the
+    tongue's end meets the wall; and both clips from behind and above, drawn from dfa/'s STLs."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import shapely
+    import trimesh
+    from matplotlib.patches import Polygon as Poly
+    blue, orange, grey, ink, muted = "#257de0", "#f47230", "#5b5f66", "#191919", "#666666"
+    motor_stl = cache / "dfa-figure" / "motor.stl"
+    motor_stl.parent.mkdir(exist_ok=True)
+    cq.exporters.export(cq.Compound.makeCompound(motor_solids(cache)), str(motor_stl), tolerance=0.02)
+    meshes = {k: trimesh.load(p) for k, p in (("wall", OUT / "mounting-plate-dfa.stl"), ("motor", motor_stl),
+                                              ("first", OUT / "motor-clip.stl"), ("second", OUT / "motor-clip-gap.stl"))}
+
+    def section(mesh) -> list:
+        """The mesh cut at x = x_cut, as shapely polygons in (y, z)."""
+        s = mesh.section(plane_origin=[x_cut, 0, 0], plane_normal=[1, 0, 0])
+        if s is None:
+            return []
+        polys = [shapely.Polygon(p[:, [1, 2]]).buffer(0) for p in s.discrete if len(p) > 3]
+        # loops inside others are holes: an even number of loops around a point is outside
+        polys.sort(key=lambda p: -p.area)
+        shape = shapely.Polygon()
+        for p in polys:
+            shape = shape.difference(p) if shape.contains(p) else shape.union(p)
+        return list(getattr(shape, "geoms", [shape]))
+
+    def fill(ax, polys, colour, **kw):
+        for p in polys:
+            if p.is_empty:
+                continue
+            ax.add_patch(Poly(np.asarray(p.exterior.coords), closed=True, fc=colour, ec="white", lw=0.8, **kw))
+            for h in p.interiors:
+                ax.add_patch(Poly(np.asarray(h.coords), closed=True, fc="white", ec="white", lw=0.8))
+
+    y0, y1, z1 = st.WALL["y0"] * MM, st.WALL["y1"] * MM, st.WALL["z1"] * MM
+    fig = plt.figure(figsize=(13.2, 5.0))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 1.25], wspace=0.08)
+    titles = {"first": ("First clip (motor-clip)", "tongue against the wall's back face"),
+              "second": ("Second clip (motor-clip-gap)", f"tongue {st.TONGUE_GAP * MM:.1f} mm behind it")}
+    for k, which in enumerate(("first", "second")):
+        ax = fig.add_subplot(gs[0, k])
+        fill(ax, section(meshes["wall"]), orange)
+        fill(ax, section(meshes["motor"]), grey)
+        fill(ax, section(meshes[which]), blue)
+        ax.set_xlim(y0 - 2.5, y1 + 12.5)
+        ax.set_ylim(z1 - 7.5, z1 + 4.5)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        t, sub = titles[which]
+        ax.set_title(f"{t}\n", loc="left", fontsize=12, fontweight="bold", color=ink)
+        ax.text(0.0, 1.0, sub, transform=ax.transAxes, fontsize=10.5, color=muted, va="bottom")
+        ax.text(y0 + 3.0, z1 - 4.5, "wall", ha="center", fontsize=10, color="white", fontweight="bold")
+        ax.text(y1 + 8.5, z1 - 6.6, "motor", ha="center", fontsize=10, color="white", fontweight="bold")
+        ax.text(y1 + 7.0, z1 + 0.9, "tongue", ha="center", fontsize=10, color="white", fontweight="bold")
+        ax.text(y0 + 3.0, z1 + 1.2, "cap", ha="center", fontsize=10, color="white", fontweight="bold")
+        if which == "second":    # dimension the gap
+            g = st.TONGUE_GAP * MM
+            ax.annotate("", (y1, z1 - 2.6), (y1 - 1.6, z1 - 2.6), arrowprops=dict(arrowstyle="->", color=ink, lw=1))
+            ax.annotate("", (y1 + g, z1 - 2.6), (y1 + g + 1.6, z1 - 2.6), arrowprops=dict(arrowstyle="->", color=ink, lw=1))
+            ax.text(y1 + g + 1.8, z1 - 2.6, f"{g:.1f} mm gap", va="center", fontsize=10, color=ink)
+    # both clips from behind and above, side by side
+    W, H = 1000, 560
+    assets = "".join(f'<mesh name="{n}" file="{OUT / f}" scale="0.001 0.001 0.001"/>'
+                     for n, f in (("first", "motor-clip.stl"), ("second", "motor-clip-gap.stl")))
+    geoms = "".join(f'<geom type="mesh" mesh="{n}" pos="{x} 0 0" rgba="{st.CLIP_RGBA}"/>'
+                    for n, x in (("first", 0.024), ("second", -0.024)))     # +x is on the left, seen from behind
+    look = np.array([st.BORE[0], st.WALL["y1"] + 0.004, st.WALL["z1"] + 0.002])
+    cam = look + np.array([0.0, 0.135, 0.075])
+    xml = f"""<mujoco><visual><global offwidth="{W}" offheight="{H}"/><quality offsamples="8"/>
+      <headlight ambient="0.5 0.5 0.5" diffuse="0.45 0.45 0.45" specular="0.05 0.05 0.05"/></visual>
+      <asset><texture type="skybox" builtin="flat" rgb1="1 1 1" rgb2="1 1 1" width="8" height="8"/>{assets}</asset>
+      <worldbody><light pos="0 0.3 0.6" dir="0 -0.4 -1" directional="true" diffuse="0.45 0.45 0.45"/>
+      <camera name="c" pos="{st.fmt(cam)}" xyaxes="{st.look_xyaxes(cam, look)}" fovy="20"/>{geoms}</worldbody></mujoco>"""
+    m = mujoco.MjModel.from_xml_string(xml)
+    d = mujoco.MjData(m)
+    mujoco.mj_forward(m, d)
+    r = mujoco.Renderer(m, H, W)
+    r.update_scene(d, camera="c")
+    img = r.render()
+    r.close()
+    ax = fig.add_subplot(gs[0, 2])
+    ax.imshow(img)
+    ax.axis("off")
+    ax.set_title("Both clips, from the motor's side\n", loc="left", fontsize=12, fontweight="bold", color=ink)
+    ax.text(0.0, 1.0, "GAP is sunk 0.4 mm into the second clip's tongue", transform=ax.transAxes,
+            fontsize=10.5, color=muted, va="bottom")
+    ax.text(0.31, 0.10, "first", transform=ax.transAxes, ha="center", fontsize=10.5, color=ink)   # +x is on the left
+    ax.text(0.69, 0.10, "second", transform=ax.transAxes, ha="center", fontsize=10.5, color=ink)
+    fig.text(0.125, 0.12, f"Both cut across the wall at x = {x_cut:g} mm, beside the slot's lead-in, where the "
+             "tongue's end meets the wall's back face", fontsize=9.5, color=muted)
+    fig.savefig(out, dpi=110, facecolor="white", bbox_inches="tight")
+    plt.close(fig)
+    print("wrote", out)
+
+
 # ----------------------------------------------------------------------------- main
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-figure", action="store_true")
+    ap.add_argument("--gap-figure", action="store_true",
+                    help="only draw dfa/clip_gap_compare.png, the two clips, from the STLs already in dfa/")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     cache = st.CACHE
+    if a.gap_figure:
+        gap_figure(cache, OUT / "clip_gap_compare.png")
+        return
     orig = plate_original(cache)
     dfa = plate_dfa(orig)
     assert len(dfa.solids().vals()) == 1, "the changed plate should be one solid"
@@ -424,15 +597,21 @@ def main() -> None:
     assert len(clip.solids().vals()) == 1, "the clip should be one solid"
     motor = motor_solids(cache)
 
+    # the second clip, to try beside the first: its tongue 0.5 mm behind the wall's back face, "GAP" on
+    # the tongue's back face to tell it apart
+    clip_gap = clip_solid(st.TONGUE_GAP, mark="GAP")
+    assert len(clip_gap.solids().vals()) == 1, "the second clip should be one solid"
+
     step_of(dfa, OUT / "mounting-plate-dfa.step")
     stl_of(dfa, OUT / "mounting-plate-dfa.stl")
-    step_of(clip, OUT / "motor-clip.step")
-    stl_of(clip, OUT / "motor-clip.stl", 0.02)
-    # the clip to print: on its side, the face against the pinion side of the wall on the bed, so
-    # the legs flex in the plane of the layers
-    lay = clip.rotate((0, 0, 0), (1, 0, 0), 90)       # +y up: the pinion-side face (y0) on the bed
-    bb = lay.val().BoundingBox()
-    stl_of(lay.translate((-bb.xmin, -bb.ymin, -bb.zmin)), OUT / "motor-clip-print.stl", 0.02)
+    for c, name in ((clip, "motor-clip"), (clip_gap, "motor-clip-gap")):
+        step_of(c, OUT / f"{name}.step")
+        stl_of(c, OUT / f"{name}.stl", 0.02)
+        # the clip to print: on its side, the face against the pinion side of the wall on the bed, so
+        # the legs flex in the plane of the layers
+        lay = c.rotate((0, 0, 0), (1, 0, 0), 90)       # +y up: the pinion-side face (y0) on the bed
+        bb = lay.val().BoundingBox()
+        stl_of(lay.translate((-bb.xmin, -bb.ymin, -bb.zmin)), OUT / f"{name}-print.stl", 0.02)
     # the test print: the plate's frame in the STEP; in the STL, on the bed the way the plate prints
     test = wall_test_print(dfa)
     assert len(test.solids().vals()) == 1, "the wall test print should be one solid"
@@ -445,6 +624,8 @@ def main() -> None:
     added = res["volume, changed plate (cm3)"] - res["volume, original plate (cm3)"]
     res["plastic added to the plate, solid (cm3)"] = round(added, 2)
     res["volume, wall test print (cm3)"] = round(test.val().Volume() / 1000, 2)
+    res[f"the second clip, tongue {st.TONGUE_GAP * MM:.1f} mm behind the wall (motor-clip-gap)"] = checks_gap(
+        dfa, clip, clip_gap, motor)
     (OUT / "checks.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))
 

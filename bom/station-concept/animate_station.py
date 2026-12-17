@@ -392,6 +392,8 @@ CLIP_PARTS = {   # plate frame, where the clip sits once it has snapped on
     "barb_i": (WALL["x1"] - 0.0001 - CLIP_T - CLIP_BARB, WALL["x1"] - 0.0001 - CLIP_T, WALL["y0"], LEG_Y1,
                LEG_BOT, LEG_BOT + 0.0015),
 }
+TONGUE_GAP = 0.0005   # the second clip (dfa/motor-clip-gap): its tongue's front face this far behind the wall's
+                      # back face, its cap's back edge with it. The plan and the station still use the first
 CLIP_RGBA = "0.18 0.42 0.85 1"               # PETG
 CLIP_COLLIDE = ("cap", "tongue", "tab")      # the legs and barbs flex in reality, so they don't collide here
 CLIP_BOXES = {k: (b[0] - CLIP_ORIGIN[0], b[1] - CLIP_ORIGIN[0], b[2] - CLIP_ORIGIN[1], b[3] - CLIP_ORIGIN[1],

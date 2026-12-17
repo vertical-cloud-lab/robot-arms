@@ -63,7 +63,8 @@ from the numbers in `animate_station.py`, so the part and the simulation agree. 
 | [`motor-clip.step`](dfa/motor-clip.step), [`.stl`](dfa/motor-clip.stl) | The clip, where it sits on the plate |
 | [`motor-clip-print.stl`](dfa/motor-clip-print.stl) | The clip on its side, the way it prints: its pinion-side face on the bed (334 mm²), so its legs flex in the plane of the layers. The only overhangs are where the tongue's two ends start: flat corners 3.1 mm long, 3.7 mm wide tapering to 2.2 mm (9.2 mm² each), held along two adjacent sides by the cap and the plug, their outer end and lower edge free. They are cantilevered, not bridged ([risks](#risks-to-check-on-the-first-printed-one)) |
 | [`wall-test-print.step`](dfa/wall-test-print.step), [`.stl`](dfa/wall-test-print.stl) | A test print: the changed plate's motor wall, slot, rails, lip and stop, on the slab under them (23 cm³, against the plate's 98.5 cm³). Print it and a clip, flat as the plate prints, and fit a motor, to check the slot, the cradle and the snap before printing a whole plate. The STEP is in the plate's frame |
-| [`checks.json`](dfa/checks.json) | The fit checks below |
+| [`motor-clip-gap.step`](dfa/motor-clip-gap.step), [`.stl`](dfa/motor-clip-gap.stl), [`motor-clip-gap-print.stl`](dfa/motor-clip-gap-print.stl) | A second clip to try beside the first, its tongue 0.5 mm behind the wall's back face and GAP on its back ([below](#a-second-clip-to-print-beside-the-first-the-tongue-05-mm-off-the-wall)) |
+| [`checks.json`](dfa/checks.json) | The fit checks below, and the second clip's |
 
 ### What changes
 
@@ -224,9 +225,10 @@ back face, with the cap reaching back over the gap, and runs the same map
 
 So with the gap, the let-go works anywhere in the window, 1.0 mm across the wall and 0.5 mm either
 way along it, at friction 0.35 and 0.5, and at 0.2 everywhere but 1.0 mm sideways, where nothing
-stops the roll. That makes it the first change to try. It isn't in the plan yet: the seated clip
-would have 0.5 mm of play toward the pinion, and the CAD, the stability check and the rest of the
-clip check haven't been run with it.
+stops the roll. That makes it the first change to try, and it is now a second clip to print beside
+the first ([below](#a-second-clip-to-print-beside-the-first-the-tongue-05-mm-off-the-wall)), with its
+CAD, the stability check and the rest of the clip check run on it. It isn't in the plan yet: the
+seated clip has 0.5 mm of play toward the pinion, and a hand test should choose between them.
 
 What the clip check leaves out:
 
@@ -260,6 +262,88 @@ What the clip check leaves out:
   centre of mass about 4.1 mm behind the wall's middle where the model's is 4.8 mm. That is still
   behind the barbs, so it still tips in the open.
 
+### A second clip to print beside the first: the tongue 0.5 mm off the wall
+
+![The two clips cut across the wall where the tongue's end meets it, and both from the motor's side](dfa/clip_gap_compare.png)
+
+So that a hand test can compare the two, [`doser_dfa.py`](doser_dfa.py) also builds the clip from
+the gap map above, with its tongue's front face 0.5 mm behind the wall's back face (`TONGUE_GAP` in
+`animate_station.py`): [`motor-clip-gap.step`](dfa/motor-clip-gap.step),
+[`.stl`](dfa/motor-clip-gap.stl) and, on its side to print,
+[`motor-clip-gap-print.stl`](dfa/motor-clip-gap-print.stl). The plan and the animation still use the
+first clip. Compared with the first:
+
+- **The tongue starts 0.5 mm further back**, and the cap reaches back over the gap to meet it, as in
+  the clip check. Its flat underside holds the motor down from 1.3 mm behind the motor's front face,
+  not 0.8 mm, to the same 10 mm.
+- **The seated clip has 0.5 mm of play toward the pinion.** All the way over, the tongue's front face
+  is against the wall's back face, where the first clip's always is, and the barbs keep 4.4 mm of
+  their 4.9 mm in the grooves. Toward the motor, both have 0.1 mm.
+- **The plug runs on across the gap** to meet the tongue, so the tongue prints on it as the first
+  clip's does. Without it, the tongue's lower half started as a 3 mm shelf in mid-air: Bambu Studio
+  printed 21 mm³ of it as bridge, against the first clip's 4 mm³, and with supports allowed it put
+  0.07 g under it. That shelf would sag into the gap. With the plug, the slice has 3.7 mm³ of bridge
+  and needs no supports. The plug stays over the slot's lead-in, 0.2 mm in from it, where there's no
+  wall, and its underside is 0.9 mm over the motor, so the gap is whole where the tongue's ends meet
+  the wall. The clip check doesn't model the plug for either clip.
+- **GAP is sunk 0.4 mm into the tongue's back face**, which is the top as it prints, so the two
+  clips can be told apart. Nothing touches that face.
+- It overlaps the motor, the plate, the auger tube and its gear by 0 mm³, also at both ends of its
+  play ([`checks.json`](dfa/checks.json)).
+- The legs are the first clip's. In the two slices, every layer through them puts down the same lines
+  and the same filament; only where each loop starts differs. So the leg as sliced,
+  [in finite elements](#the-clip-as-printed-in-finite-elements), is the same for both.
+
+`clip_press.py --gap-checks` runs the clip check's press, pull, gear load and tilt, and the centred
+let-go, on both clips back to back, then the station's stability check with each clip's contact
+shapes ([`clip_gap_checks.json`](dfa/clip_gap_checks.json), MuJoCo 4.2.0). The first clip's numbers
+reproduce `clip_press.json` and `stability_check.json`, to within 0.003 mm and 0.3° where this MuJoCo
+differs. The let-go maps are from the earlier runs (`clip_gap.json` above, and
+[`fea/clip_press_as_printed.json`](fea/clip_press_as_printed.json) with the leg as sliced).
+
+| | First clip | Second clip |
+|---|---|---|
+| Press, peak, friction 0.2 / 0.35 / 0.5, leg as sliced | 2.3 / 3.3 / 4.6 N | 2.3 / 3.3 / 4.9 N |
+| Pull, friction 0.35 | held at 60 N | held at 60 N |
+| Pull, no friction, leg as sliced | let go at 17.5 N | let go at 17.5 N |
+| Gear load, doser tilted 30° motor end down, friction 0.35, leg as sliced: load on the tongue; legs' spread | 12.0 N; 0.003 mm | 11.8 N; 0.003 mm |
+| The same, tilted pinion end down | 11.5 N; 0.003 mm | 14.9 N; 0.003 mm. The clip slides to the wall and pitches 1.7° |
+| Gear load, no friction, leg as sliced: legs' spread (0.6 mm lets go); the motor's front edge rises | 0.40 mm; 0.35 mm | 0.41 mm; 0.43 mm |
+| Tilted 30°, motor idle, friction 0.2 to 0.5 | slides 0.11 mm toward the motor, or none toward the pinion | 0.11 mm toward the motor, or 0.5 mm toward the pinion, to the wall |
+| Let go centred, then pressed, friction 0.2 / 0.35 / 0.5, the check's solid leg | goes on, at 3.2 / 5.9 / 12.4 N | goes on, at 3.2 / 4.6 / 6.8 N |
+| Let-go map, 15 places, friction 0.2 / 0.35 / 0.5, leg as sliced | 12 / 13 / 8 go on | 12 / 15 / 15 go on |
+| The station's stability check: the pinion rises; the gears' centre distance grows | 0.45 mm; 0.12 mm | the same |
+
+- **The gap costs a little of the tongue's hold.** With its front face off the wall, nothing stops
+  the clip pitching back until the gap closes, so under the gear's load it pitches up to 2.5° where
+  the first clip pitches 0.4°, and the motor's front edge rises up to 0.43 mm against 0.35 mm. That
+  lifts the pinion beside the gear, across the line of centres, so it changes the centre distance by
+  under 0.01 mm. The legs spread about as far as the first clip's, nowhere near the 0.6 mm that lets
+  go. The stability check holds the clip fixed, so it can't show the pitch and gives the same numbers
+  for both.
+- **It's easier to press on.** Let go centred, it needs 4.6 N at friction 0.35 against 5.9 N, and
+  6.8 N at 0.5 against 12.4 N, and it ends 0.2 to 0.35 mm toward the pinion, inside its play.
+
+**To print them**, both are sliced for the A1 mini in PETG HF with the first clip's settings (3 walls,
+100 %), and neither needs supports:
+
+| File | What | Time, filament |
+|---|---|---|
+| [`sliced/motor-clips-both.gcode.3mf`](sliced/motor-clips-both.gcode.3mf) | Both clips on one plate, 10 mm apart: the same filament, settings and day, so the test compares the designs | 22 min 21 s, 9.79 g |
+| [`sliced/motor-clip-gap.gcode.3mf`](sliced/motor-clip-gap.gcode.3mf) | The second clip alone | 13 min 54 s, 4.93 g |
+| [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) | The first clip alone, as before | 13 min 47 s, 4.95 g |
+
+**In the hand test**, with the [wall test print](dfa/wall-test-print.stl) and a motor:
+
+- The press is the same for both: a kitchen scale under the wall should read about 230 to 500 g as
+  each snaps in (2.3 to 4.9 N with the leg as sliced, by friction).
+- Seated, the second clip slides 0.5 mm toward the pinion and back. That's its play, not a loose fit;
+  pulled up, it should hold like the first.
+- The difference is in the let-go. Hold each clip loosely by its tab with its legs just over the wall
+  and a little toward the pinion (away from the motor), let it slide down between your fingers, and
+  push on the tongue. There, at friction 0.5, the first clip stuck on the wall's top in the
+  simulation, and the second went on.
+
 ### Risks to check on the first printed one
 
 - **Creep.** Under the gear's worst load the clip's barbs carry about 13 N (15 N with no friction),
@@ -279,9 +363,10 @@ What the clip check leaves out:
 - **Estimated neighbours.** The rear C-clip's foot and the tap-collar base are estimated from their
   holes. Fit a motor to a printed plate before the base goes on.
 - **Tolerances.** The slot, the rails' lip and the clip's barbs are designed to the nominal sizes
-  above. Print [`wall-test-print.stl`](dfa/wall-test-print.stl) and a clip first: their sliced files are
-  [`sliced/wall-test-print.gcode.3mf`](sliced/wall-test-print.gcode.3mf) (PLA, 44 min) and
-  [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) (PETG HF, 13 min).
+  above. Print [`wall-test-print.stl`](dfa/wall-test-print.stl) and the two clips first: their sliced
+  files are [`sliced/wall-test-print.gcode.3mf`](sliced/wall-test-print.gcode.3mf) (PLA, 44 min) and
+  [`sliced/motor-clips-both.gcode.3mf`](sliced/motor-clips-both.gcode.3mf) (PETG HF, 22 min), or
+  [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) alone (13 min).
 - **Placing the clip is the least settled step.** Let go in the open, the clip tips over, so the
   fingers only ease off it, with its legs just over the wall. With friction 0.35 it then goes on
   from up to 1.0 mm sideways and 0.5 mm either way along the motor's axis. But the one finger that
@@ -291,15 +376,16 @@ What the clip check leaves out:
   0.35 and stuck with 0.2 or 0.45, so smoother fingers aren't safer. Measure it on the real fingertips.
   Press past the snap, not to the seated height, since the finger presses behind the barbs. Measure
   how closely the arm puts the clip down, with the plate in its nest, and try the let-go on a printed
-  wall and clip before relying on it. If it isn't reliable, the first change to try is the 0.5 mm gap
-  behind the tongue, which went on everywhere in the map at friction 0.35 and 0.5
-  ([above](#where-the-arm-can-let-go-of-the-clip)); for the roll, fingertips with a rib that runs in
-  a wide groove down each face of the tab.
+  wall and clip before relying on it. The second clip, with the 0.5 mm gap behind its tongue, went on
+  everywhere in the map at friction 0.35 and 0.5 ([above](#where-the-arm-can-let-go-of-the-clip)), so
+  print it beside the first and compare ([the second clip](#a-second-clip-to-print-beside-the-first-the-tongue-05-mm-off-the-wall));
+  for the roll, fingertips with a rib that runs in a wide groove down each face of the tab.
 - **The clip's overhangs.** Printed on its side, the tongue's two ends start as flat corners, 3.1 mm
   long and 3.7 mm wide tapering to 2.2 mm, held along two adjacent sides by the cap and the plug,
   their outer end and lower edge free: cantilevered, not bridged. Their underside is the tongue's
   front face where it sits against the wall's back face, so check that it prints flat: a droop of
-  more than 0.1 mm would push the legs against the channels' closed ends.
+  more than 0.1 mm would push the legs against the channels' closed ends. On the second clip the same
+  corners hang over the gap, so a droop there would narrow the gap at the tongue's ends instead.
 - **None of this has been printed.** The plate and the clip are first designs taken from the model.
 
 ### The rest of the doser, joint by joint (not modelled)
@@ -953,6 +1039,8 @@ MUJOCO_GL=egl python doser_dfa.py           # dfa/: the changed plate, the clip,
 MUJOCO_GL=egl python clip_press.py          # dfa/: the clip check's GIF, charts and clip_press.json (8 min)
 MUJOCO_GL=egl python clip_press.py --prongs # dfa/clip_prongs.json: plain fingers against pronged fingertips
 MUJOCO_GL=egl python clip_press.py --tongue-gap   # dfa/clip_gap.{json,png}: the map, the tongue 0.5 mm off the wall
+MUJOCO_GL=egl python clip_press.py --gap-checks   # dfa/clip_gap_checks.json: both clips, and the stability check (5 min)
+MUJOCO_GL=egl python doser_dfa.py --gap-figure    # dfa/clip_gap_compare.png (needs trimesh, shapely, matplotlib)
 MUJOCO_GL=egl python animate_station.py --out station_concept.gif --stability-check stability_check.gif
 MUJOCO_GL=egl python animate_station.py --design current --out station_concept_screws.gif --tip-check tipping_check.gif
 MUJOCO_GL=egl python animate_station.py --no-compare --preview 0,100,200   # PNG stills only
@@ -962,6 +1050,7 @@ MUJOCO_GL=egl python table_grid.py     # dfa/tooling/grid/: the grid tile, fixtu
 python bambu_slice.py --install        # Bambu Studio's AppImage (about 190 MB), once
 python bambu_slice.py                  # sliced/: every printed part, slicing.json, plate_supports.png
 python bambu_slice.py --mass           # only the plates' mass properties, from the slices in sliced/
+python bambu_slice.py --only motor-clip-gap motor-clips-both   # just the second clip, and both clips on one plate
 sudo apt-get install -y calculix-ccx
 python as_printed.py                   # fea/: the clip's leg as sliced, in CalculiX (6 min)
 MUJOCO_GL=egl python as_printed.py --clip-check   # fea/clip_press_as_printed.json, clip_window_as_printed.png (5 min)

@@ -376,6 +376,26 @@ def summarize(path: pathlib.Path) -> dict:
 
 # ----------------------------------------------------------------------------- jobs
 
+CACHE = pathlib.Path(os.environ.get("STATION_CACHE", "/tmp/station-concept-cache"))
+# the motor clips: PETG HF, solid. The legs and cap are walls anyway, so 100 % only fills the tab and tongue
+CLIP = {"wall_loops": "3", "sparse_infill_density": "100%", "skeleton_infill_density": "100%",
+        "skin_infill_density": "100%", "sparse_infill_pattern": "zig-zag"}
+
+
+def side_by_side(stls: list[pathlib.Path], out: pathlib.Path, gap: float = 10.0) -> pathlib.Path:
+    """Print STLs as they lie, in a row along x with gap mm between them, as one STL: one plate, one job."""
+    import trimesh
+    parts, x = [], 0.0
+    for stl in stls:
+        m = trimesh.load(stl)
+        lo, hi = m.bounds
+        m.apply_translation((x - lo[0], -lo[1], -lo[2]))
+        x += hi[0] - lo[0] + gap
+        parts.append(m)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    trimesh.util.concatenate(parts).export(out)
+    return out
+
 
 def jobs(orig_stl: pathlib.Path) -> list[dict]:
     d = HERE / "dfa"
@@ -397,10 +417,15 @@ def jobs(orig_stl: pathlib.Path) -> list[dict]:
         dict(name="wall-test-print", stl=d / "wall-test-print.stl", printer="A1 mini", material="PLA",
              over={k: v for k, v in DOSER_PLATE.items() if not k.startswith("support") and k != "enable_support"},
              why="the test piece: the plate's settings, no supports"),
-        dict(name="motor-clip", stl=d / "motor-clip-print.stl", printer="A1 mini", material="PETG",
-             over={"wall_loops": "3", "sparse_infill_density": "100%", "skeleton_infill_density": "100%",
-                   "skin_infill_density": "100%", "sparse_infill_pattern": "zig-zag"},
+        dict(name="motor-clip", stl=d / "motor-clip-print.stl", printer="A1 mini", material="PETG", over=CLIP,
              why="the clip, PETG, solid: the legs and cap are walls anyway, so 100 % only fills the tab and tongue"),
+        dict(name="motor-clip-gap", stl=d / "motor-clip-gap-print.stl", printer="A1 mini", material="PETG",
+             over=CLIP, why="the second clip, its tongue 0.5 mm behind the wall and GAP on its back, with the "
+                            "first clip's settings"),
+        dict(name="motor-clips-both", stl=side_by_side([d / "motor-clip-print.stl", d / "motor-clip-gap-print.stl"],
+                                                       CACHE / "motor-clips-both-print.stl"),
+             printer="A1 mini", material="PETG", over=CLIP,
+             why="both clips on one plate, 10 mm apart, so the hand test compares two clips printed together"),
         dict(name="motor-clip-stock", stl=d / "motor-clip-print.stl", printer="A1 mini", material="PETG", over={},
              why="the clip at Studio's stock 0.20 mm Standard (2 walls, 15 % grid), for comparison"),
         dict(name="nest", stl=t / "nest.stl", printer="A1 mini", material="PLA", over={},
@@ -487,7 +512,7 @@ def main() -> None:
         support_figure(OUT / "plate_supports.png", FIGURE_JOBS)
         return
     OUT.mkdir(exist_ok=True)
-    cache = pathlib.Path(os.environ.get("STATION_CACHE", "/tmp/station-concept-cache"))
+    cache = CACHE
     cache.mkdir(parents=True, exist_ok=True)
     orig = cache / "mounting-plate-one-piece.stl"
     if not orig.exists():

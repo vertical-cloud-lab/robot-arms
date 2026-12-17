@@ -82,7 +82,7 @@ CAP_TOP = st.CLIP_PARTS["cap"][5] - Z1   # the clip's top (cap and tongue) over 
 END_GAP = 0.001                          # the fingers' ends over the clip's top as they hold it
 FINGER_T = 0.003                         # the fingers' thickness across the tab
 PRONG_GAP, PRONG_W = 0.0015, 0.0055      # printed fingertips' prongs (not in the plan): clear of the tab, wide
-TONGUE_GAP = 0.0005                      # --tongue-gap (not in the plan): the tongue this far behind the wall
+TONGUE_GAP = st.TONGUE_GAP               # --tongue-gap, dfa/motor-clip-gap: the tongue 0.5 mm behind the wall
 MU_TIP = 0.35                            # the fingers on the clip: hard and smooth, printed or metal
 OFF = {"toward the motor": (0.0, 0.0005), "toward the pinion": (0.0, -0.0005), "sideways": (0.0010, 0.0)}
 SEATED = 0.0001                          # went on: under this height the barbs have snapped in (at 0.19 mm)
@@ -585,10 +585,12 @@ def steady_pull(mu: float, F: float, T: float = 1.5) -> dict:
             "lifted (mm)": round(1000 * float(d.qpos[0]), 3)}
 
 
-def tilt_idle(mu: float, closed: bool, T_end: float = 0.5, on_step=None, every: int = 1000) -> dict:
-    """The free clip on the wall tilted 30 degrees, motor end down, with the motor idle under the tongue."""
+def tilt_idle(mu: float, closed: bool, T_end: float = 0.5, on_step=None, every: int = 1000,
+              tilt: float = TILT) -> dict:
+    """The free clip on the wall tilted 30 degrees, motor end down, with the motor idle under the tongue.
+    A negative tilt puts the pinion end down: then it slides toward the pinion (negative)."""
     m = mujoco.MjModel.from_xml_string(model_xml(MATERIALS["PETG"], mu, free=True, lift=0.0, motor="fixed",
-                                                 tilt=TILT, closed=closed))
+                                                 tilt=tilt, closed=closed))
     d = mujoco.MjData(m)
     mujoco.mj_forward(m, d)
     cb = m.body("clip").id
@@ -602,7 +604,7 @@ def tilt_idle(mu: float, closed: bool, T_end: float = 0.5, on_step=None, every: 
                 on_step(m, d)
         i += 1
     s = np.array(slid)
-    off = s[s[:, 1] > HY * 2, 0]
+    off = s[np.abs(s[:, 1]) > HY * 2, 0]
     return {"slid toward the motor (mm)": None if len(off) else round(1000 * float(s[-1, 1]), 3),
             "off the wall after (s)": round(float(off[0]), 3) if len(off) else None,
             "trace": s}
@@ -1107,6 +1109,82 @@ def make_window_figure(path: pathlib.Path, wmap: list[dict], note: str = "") -> 
     print("wrote", path)
 
 
+# ----------------------------------------------------------------------------- the second clip
+
+
+def gap_case(args: tuple) -> tuple[str, dict]:
+    """One test of gap_checks() (run in a worker process), on the clip with its tongue `gap` behind the wall."""
+    gap, test, mu, extra = args
+    set_tongue_gap(gap)                  # every time: a worker process runs cases of both clips
+    E = MATERIALS["PETG"] if extra.get("k") is None else extra["k"] * A_CONTACT ** 3 / (3 * LEG_W * T ** 3 / 12)
+    leg = "" if extra.get("k") is None else f", leg as sliced ({extra['k'] / 1000:.2f} N/mm)"
+    if test == "press":
+        r = press_numbers(press_and_pull(E, mu, pull=(mu in (MU, 0.0)), every=10))
+        if mu == 0.0:
+            r = {k: v for k, v in r.items() if k.startswith("pull")}
+        return f"{'press' if mu else 'pull'}, PETG, friction {mu}{leg}", r
+    if test == "steady":
+        return f"steady pull held 1.5 s, PETG, friction {mu}, {extra['F']:.0f} N", steady_pull(mu, extra["F"])
+    if test == "gear":
+        which = "motor end down" if extra["tilt"] > 0 else "pinion end down"
+        return (f"gear load, tilted 30 deg {which}, PETG, friction {mu}{leg}",
+                gear_load(E, mu, tilt=extra["tilt"], T_end=2.0))
+    if test == "tilt":
+        which = "motor end down" if extra["tilt"] > 0 else "pinion end down"
+        r = tilt_idle(mu, True, T_end=0.4, every=2000, tilt=extra["tilt"])
+        return f"tilted 30 deg {which}, motor idle, friction {mu}", {k: v for k, v in r.items() if k != "trace"}
+    if test == "let go":
+        r = let_go(0.0, 0.0, mu=mu)
+        return f"let go centred, then pressed, friction {mu}", {k: v for k, v in r.items() if k != "trace"}
+    raise ValueError(test)
+
+
+def gap_checks(workers: int = 4) -> dict:
+    """Tests 1, 2, 3 and 5 and the centred let-go, on both clips back to back with the same MuJoCo: the
+    first (dfa/motor-clip) and the second, its tongue TONGUE_GAP behind the wall (dfa/motor-clip-gap).
+    The gap gives the seated clip that much play toward the pinion, so the tilt and the gear load are
+    also run with the doser tilted the other way, pinion end down. The press, pull and gear load are
+    run again with the leg as sliced (fea/as_printed.json), which the two clips share."""
+    fe = json.loads((HERE / "fea" / "as_printed.json").read_text())["cases"]
+    k = fe["as sliced: 3 walls, 100 % infill (sliced/motor-clip)"]["stiffness at the barb (N/mm)"] * 1000
+    tests = ([("press", mu, {}) for mu in MUS + (0.0,)] + [("press", mu, {"k": k}) for mu in MUS + (0.0,)]
+             + [("steady", mu, {"F": F}) for mu, F in ((0.1, 60.0), (0.08, 35.0))]
+             + [("gear", mu, {"tilt": t, **kk}) for mu in (MU, 0.0) for t in (TILT, -TILT) for kk in ({}, {"k": k})]
+             + [("tilt", mu, {"tilt": t}) for mu in MUS for t in (TILT, -TILT)]
+             + [("let go", mu, {}) for mu in MUS])
+    clips = {"first clip (dfa/motor-clip)": 0.0,
+             f"second clip, tongue {1000 * TONGUE_GAP:.1f} mm behind the wall (dfa/motor-clip-gap)": TONGUE_GAP}
+    cases = [(gap, *t) for gap in clips.values() for t in tests]
+    with concurrent.futures.ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("fork")) as ex:
+        rows = list(ex.map(gap_case, cases))
+    out = {"mujoco": mujoco.__version__, "leg as sliced (N/mm at the barb)": round(k / 1000, 3)}
+    for (name, gap), chunk in zip(clips.items(), (rows[:len(tests)], rows[len(tests):])):
+        out[name] = dict(chunk)
+    return out
+
+
+def gap_stability() -> dict:
+    """The station's stability check (animate_station.stability_check: the motor in its cradle, the
+    gear's worst load, the doser tilted 30 degrees, the clip fixed at the top of its barbs' play) with
+    each clip's cap, tongue and tab. The second clip is also tried 0.1 mm toward the motor, where that
+    tilt slides it. Its GIFs go to a temporary folder."""
+    import tempfile
+    model_dir, tmp = st.fetch_assets(), pathlib.Path(tempfile.mkdtemp(prefix="gap-stability-"))
+    keep, out = dict(st.CLIP_BOXES), {}
+    cases = (("first clip", 0.0, 0.0), ("second clip", TONGUE_GAP, 0.0),
+             ("second clip, 0.1 mm toward the motor", TONGUE_GAP, 0.0001))
+    try:
+        for name, gap, dy in cases:
+            st.CLIP_BOXES.update(keep)
+            set_tongue_gap(gap)
+            for k, b in list(st.CLIP_BOXES.items()):
+                st.CLIP_BOXES[k] = (b[0], b[1], b[2] + dy, b[3] + dy, b[4], b[5])
+            out[name] = st.stability_check(model_dir, str(tmp / f"{len(out)}.gif"))["Clip on, gear load, tilted 30°"]
+    finally:
+        st.CLIP_BOXES.update(keep)
+    return out
+
+
 # ----------------------------------------------------------------------------- main
 
 
@@ -1117,8 +1195,18 @@ def main() -> None:
                     help="only compare plain fingers with pronged printed fingertips: writes dfa/clip_prongs.json")
     ap.add_argument("--tongue-gap", action="store_true",
                     help="only the window map with the tongue 0.5 mm behind the wall: dfa/clip_gap.{json,png}")
+    ap.add_argument("--gap-checks", action="store_true",
+                    help="only the press, pull, gear load, tilt and centred let-go on both clips, the first and "
+                         "the one with its tongue 0.5 mm behind the wall: dfa/clip_gap_checks.json")
     args = ap.parse_args()
     OUT.mkdir(exist_ok=True)
+    if args.gap_checks:
+        res = gap_checks()
+        res["the station's stability check, clip on, gear load, tilted 30 deg (animate_station.py)"] = gap_stability()
+        (OUT / "clip_gap_checks.json").write_text(json.dumps(res, indent=1) + "\n")
+        print(json.dumps(res, indent=1))
+        print("wrote", OUT / "clip_gap_checks.json")
+        return
     if args.prongs:
         rows = prong_comparison()
         for r in rows:

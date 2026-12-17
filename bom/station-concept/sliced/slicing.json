@@ -940,6 +940,138 @@
      37.8
     ]
    }
+  },
+  "motor-clip-gap": {
+   "printer": "A1 mini",
+   "material": "PETG",
+   "why": "the second clip, its tongue 0.5 mm behind the wall and GAP on its back, with the first clip's settings",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+   },
+   "file": "motor-clip-gap.gcode.3mf",
+   "model_time": "13m 35s",
+   "total_time": "13m 54s",
+   "prediction_s": 834.0,
+   "filament_g": 4.93,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 4.93,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "support_g": 0.0,
+   "support_share": 0.0,
+   "support_z_mm": null,
+   "layers": 80,
+   "volume_by_feature_mm3": {
+    "Inner wall": 971.1,
+    "Outer wall": 590.5,
+    "Gap infill": 77.9,
+    "Bottom surface": 30.3,
+    "Internal solid infill": 134.8,
+    "Sparse infill": 1783.5,
+    "Top surface": 66.8,
+    "Floating vertical shell": 116.2,
+    "Overhang wall": 2.4,
+    "Bridge": 3.7
+   },
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "layer_height": "0.2",
+    "enable_support": "0",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "0",
+    "filament_settings_id": "Bambu PETG HF @BBL A1M",
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "240",
+    "filament_map": "1",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "3",
+    "wall_generator": "classic"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "motor-clips-both": {
+   "printer": "A1 mini",
+   "material": "PETG",
+   "why": "both clips on one plate, 10 mm apart, so the hand test compares two clips printed together",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+   },
+   "file": "motor-clips-both.gcode.3mf",
+   "model_time": "22m 2s",
+   "total_time": "22m 21s",
+   "prediction_s": 1341.0,
+   "filament_g": 9.79,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 9.79,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "support_g": 0.0,
+   "support_share": 0.0,
+   "support_z_mm": null,
+   "layers": 80,
+   "volume_by_feature_mm3": {
+    "Inner wall": 1936.8,
+    "Outer wall": 1173.3,
+    "Gap infill": 151.2,
+    "Bottom surface": 60.5,
+    "Internal solid infill": 290.5,
+    "Sparse infill": 3602.0,
+    "Top surface": 129.1,
+    "Floating vertical shell": 217.5,
+    "Overhang wall": 4.7,
+    "Bridge": 7.6
+   },
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "layer_height": "0.2",
+    "enable_support": "0",
+    "support_type": "tree(auto)",
+    "support_on_build_plate_only": "0",
+    "filament_settings_id": "Bambu PETG HF @BBL A1M",
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "240",
+    "filament_map": "1",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "3",
+    "wall_generator": "classic"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
   }
  }
 }
