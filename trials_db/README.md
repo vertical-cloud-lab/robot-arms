@@ -17,7 +17,9 @@ As of 17 Dec 2026: <!-- trials-summary -->
 
 | Task | Attempts | Worked | Other outcomes | Dates |
 | --- | ---: | ---: | --- | --- |
-| `up_down`: raise and lower the arm (`Up_and_Down.py`) | 33 | 33 | | 30 Oct – 3 Nov |
+| `up_down`: raise and lower the arm (`Up_and_Down.py` and its first versions) | 41 | 36 | 2 stopped, 2 partial, 1 refused | 9 Oct – 3 Nov |
+| `tape_pick`, `tape_place`, `tape_pick_place`: the tape roll (#19, #30) | 18 | 7 | 6 stopped, 3 partial, 2 failed | 10–16 Oct |
+| `camera_seek`, `joint_check`: find the roll on camera (#19) | 6 | 2 | 2 failed, 2 refused | 16 Oct |
 | `teleop`: the SO-101 leader driving the PiPER (`follower.py`) | 34 | 27 | 3 aborted (the PC's connection closed), 3 refused, 1 stopped | 13 Nov – 4 Dec |
 | `camera_calibration` (`calibrate.py`) | 4 | 1 | 2 refused, 1 failed | 3–4 Dec |
 | `auger_step_check`: a run stopped on purpose part-way | 4 | 2 | 2 failed (closed on nothing) | 4–10 Dec |
@@ -25,7 +27,7 @@ As of 17 Dec 2026: <!-- trials-summary -->
 | `arm_limits_check`: read the firmware limits | 2 | 2 | | 10–12 Dec |
 | `auger_cycle_leg`: one move of a cycle test (`cycle_test.py`) | 369 | 366 | 2 failed, 1 stopped | 10–12 Dec |
 
-68 sessions, about 7 hours of scripts running. Run `python -m trials_db.query summary` for the
+486 attempts in 100 sessions, about 7 hours of scripts running. Run `python -m trials_db.query summary` for the
 current numbers.
 
 **None of these are counted trials.** They're development and demo runs. PR #89's reliability
@@ -164,7 +166,9 @@ So:
 - **Video.** The cycle tests' footage (about 5 GB) is only on mpzy's SD card. It shows people,
   so it isn't uploaded; the YouTube edits are linked from their sessions.
 - **The arm Pi `eufi`'s own files from October.** It didn't answer; October's runs come from
-  what their branches committed.
+  what their branches committed. 23 of October's 32 attempts weren't logged to the second, so
+  their start comes from the branch's comment history and carries `started_at_approx: true`;
+  four have no committed log and rest on the run's PR or issue comments.
 - **Images and stills**, which may show people.
 
 ## Files

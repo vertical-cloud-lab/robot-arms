@@ -27,6 +27,11 @@ def build(path=None):
         r = dict(r)
         for k in ("started_at", "ended_at"):
             r[k] = utc(r.get(k))
+        if r.get("started_at") is None:
+            # Not logged to the second: the session _id carries the best-known time (see notes).
+            stamp = r["session_id"][2:]
+            r["started_at"] = utc(f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z")
+            r["started_at_approx"] = True
         if r.get("outcome") not in OUTCOMES:
             raise ValueError(f"{r['_id']}: outcome {r.get('outcome')!r} not in {OUTCOMES}")
         for k in ("notes", "stop_reason"):

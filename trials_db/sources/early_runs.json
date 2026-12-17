@@ -1,0 +1,1920 @@
+[
+ {
+  "_id": "s-20261009T225443Z/run",
+  "session_id": "s-20261009T225443Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "cycles": 3,
+   "lift_deg": 25,
+   "speed_pct": 20,
+   "pause_s": 0.5,
+   "hold_wrist": true
+  },
+  "metrics": {
+   "cycles_completed": 3,
+   "move_time_s": 0.8,
+   "enable_s": 0.11
+  },
+  "pi": "eufi",
+  "issue": 15,
+  "pr": 16,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "6874980032c4d70a334be4832ac8a81ffdc5ed45",
+   "path": "scripts/piper_up_down.py"
+  },
+  "files": [
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-15-20261009-2246",
+   "commit": "6874980032c4d70a334be4832ac8a81ffdc5ed45",
+   "path": "CLAUDE.md"
+  },
+  "notes": "First motion of the arm: three J2/J3 up-down cycles of 25 deg with the wrist held, every pose reached in 0.8 s and the motors turned off at rest; the video failed (rpicam-vid with the libav codec wrote nothing) and the run log is only quoted in https://github.com/vertical-cloud-lab/robot-arms/pull/16#issuecomment-6090632198. Start is approximate: between 22:54:43 and 22:55:33 UTC (tracking-comment edit history and the commit that recorded the run)."
+ },
+ {
+  "_id": "s-20261009T230025Z/run",
+  "session_id": "s-20261009T230025Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": "2026-10-09T23:00:25Z",
+  "ended_at": "2026-10-09T23:00:40Z",
+  "duration_s": 14.9,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "cycles": 3,
+   "lift_deg": 25,
+   "speed_pct": 20,
+   "pause_s": 1.5,
+   "hold_wrist": true,
+   "trace_hz": 100
+  },
+  "metrics": {
+   "cycles_completed": 3,
+   "move_time_s": 0.8,
+   "enable_s": 0.11,
+   "peak_current_j2_a": 1.125,
+   "peak_current_j3_a": 1.942
+  },
+  "pi": "eufi",
+  "issue": 15,
+  "pr": 16,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "6874980032c4d70a334be4832ac8a81ffdc5ed45",
+   "path": "scripts/piper_up_down.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/docs/issue-15/updown_run.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/docs/issue-15/updown_run_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/docs/issue-15/updown_run_trace.png"
+   },
+   {
+    "kind": "video",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/docs/issue-15/updown_run.mp4"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/docs/issue-15/updown_run.gif"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/docs/issue-15/updown_run_before.jpg"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/6874980032c4d70a334be4832ac8a81ffdc5ed45/CLAUDE.md"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-prep/updown_trace_2026-10-09.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-prep/stutter_and_drop.png"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-15-20261009-2246",
+   "commit": "6874980032c4d70a334be4832ac8a81ffdc5ed45",
+   "path": "docs/issue-15/updown_run.log"
+  },
+  "notes": "Repeat of the first up-down run, filmed in MJPEG with a 100 Hz trace and 1.5 s pauses so the motion was easier to see: 3 of 3 cycles, motors off at rest. Times are from the trace; an identical copy of the trace on the issue-19 branch was used there to measure the wrist drop at power-off."
+ },
+ {
+  "_id": "s-20261010T005201Z/run",
+  "session_id": "s-20261010T005201Z",
+  "task": "tape_pick",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "partial",
+  "stop_reason": "return home stopped at J2 = J3 = 0 (the firmware limit), about 2 deg above the rest pose, so the script left the motors on",
+  "params": {
+   "until": "pregrasp",
+   "plane_deg": 3.99,
+   "tape_r_mm": 247,
+   "tcp_mm": 150,
+   "open_mm": 65
+  },
+  "metrics": {
+   "gripper_open_mm": 64.3
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage1/stage1.log"
+   },
+   {
+    "kind": "video",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage1/stage1_pregrasp.mp4"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage1/stage1_pregrasp_2x.gif"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage1/pregrasp_frame.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage1/stage1.log"
+  },
+  "notes": "Stage 1 of the tape pick: the gripper opened and the arm hovered 60 mm over the roll as planned, but the return home could not reach the rest pose, which lies outside the J2/J3 limits, and the motors were turned off by a separate command afterwards. Start is approximate: after 00:52:01 UTC (tracking-comment edit history) and before about 00:56 UTC."
+ },
+ {
+  "_id": "s-20261010T010049Z/run",
+  "session_id": "s-20261010T010049Z",
+  "task": "tape_pick",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "descend",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "tcp_mm": 150,
+   "open_mm": 65,
+   "grasp_fingertip_z_mm": 34,
+   "descent_steps": 15,
+   "step_mm": 5
+  },
+  "metrics": {
+   "gripper_open_mm": 64.3
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/stage2_first_run.log"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/before.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/after.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage2/stage2_first_run.log"
+  },
+  "notes": "Stage 2 of the tape pick, first of two runs: descended to the grasp height without closing and went home, and nothing touched the roll, but the 75 mm descent in 5 mm steps took only about 2 s, too fast to confirm the bottom pose was reached. Start is approximate: just after a still taken at 01:00:49 UTC, with the tracking comment saying it was running at 01:01:01 UTC."
+ },
+ {
+  "_id": "s-20261010T010434Z/run",
+  "session_id": "s-20261010T010434Z",
+  "task": "tape_pick",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "descend",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "tcp_mm": 150,
+   "open_mm": 65,
+   "grasp_fingertip_z_mm": 34,
+   "descent_steps": 15,
+   "step_mm": 5
+  },
+  "metrics": {
+   "gripper_open_mm": 64.3,
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 34,
+   "settle_s": 0.1
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/stage2.log"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/before.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/after.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/descended_frame.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/descended_zoom.jpg"
+   },
+   {
+    "kind": "video",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/stage2_descend.mp4"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/stage2_descend_2x.gif"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage2/stage2_descend_zoom.gif"
+   },
+   {
+    "kind": "data",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-prep/stage2_gripper_track.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-prep/movej_unsynchronized.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-prep/stutter_and_drop.png"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage2/stage2.log"
+  },
+  "notes": "Stage 2, second run, with a new settle step: the arm held the bottom pose within 0.2 deg (fingertips modelled at r 247 mm, z 34 mm), rose and went home, and the roll did not move; the video analysis later showed the descent went down in jolts. Start is approximate: no later than about 01:04:34 UTC, from the after still (01:04:54 UTC) and the run's length; the committed video is most likely of this run."
+ },
+ {
+  "_id": "s-20261010T014658Z/run",
+  "session_id": "s-20261010T014658Z",
+  "task": "tape_pick",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 33.1,
+  "outcome": "failure",
+  "stop_reason": "the gripper slammed shut at about 5 N·m and the roll slipped out; the fingers closed on nothing, so the script did not lift",
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "tcp_mm": 150,
+   "overlap_mm": 15,
+   "open_mm": 65,
+   "grip_nm": 1.0,
+   "speed_pct": 10
+  },
+  "metrics": {
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 34,
+   "grip_stop_mm": 1.3,
+   "grip_nm": 0.48,
+   "grip_peak_nm": 5.37
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3/stage3.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3/stage3_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3/close_trace.png"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3/close_frames.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3/stage3.log"
+  },
+  "notes": "Stage 3 on the evening of 9 Oct (local time): the gripper went from 64 to about 18 mm in about 80 ms at about 5 N·m though 1.0 N·m was asked, pinched only the roll's rim, and the roll slipped out; the arm went home cleanly. The job was cancelled before it reported, so the start is only known to lie between 01:46:58 and about 01:59 UTC; the log and trace were recovered from the Pi on 15 Oct."
+ },
+ {
+  "_id": "s-20261015T214524Z/run",
+  "session_id": "s-20261015T214524Z",
+  "task": "tape_pick",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 35.7,
+  "outcome": "failure",
+  "stop_reason": "a fingertip landed on the roll's top and pushed it aside; the fingers closed on air, so the script did not lift",
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "tcp_mm": 150,
+   "overlap_mm": 28,
+   "open_mm": 65,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10
+  },
+  "metrics": {
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 22,
+   "grip_stop_mm": 1.5,
+   "grip_nm": 0.52,
+   "grip_peak_nm": 0.556
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15/stage3.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15/stage3_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15/camera_before.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15/descended_frame.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15/close_strip.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15/knock_strip.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-15/stage3.log"
+  },
+  "notes": "Stage 3 retry with the gripper slowed to about 60 mm/s and the grasp 13 mm lower: the motion was clean, but a fingertip came down on the roll and pushed it toward the base, and the first gripper open lagged about 2 s. Start is approximate: between 21:45:24 UTC (tracking-comment edit history) and 21:47:49 UTC (commit time minus the trace length)."
+ },
+ {
+  "_id": "s-20261015T220426Z/run",
+  "session_id": "s-20261015T220426Z",
+  "task": "tape_pick",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 46.7,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "tcp_mm": 150,
+   "overlap_mm": 28,
+   "open_mm": 65,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10
+  },
+  "metrics": {
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 21,
+   "grip_stop_mm": 27.4,
+   "grip_nm": 1.04,
+   "grip_hold_mm": 27.4,
+   "grip_hold_nm": 1.05,
+   "grip_peak_nm": 1.095,
+   "release_r_mm": 248,
+   "release_z_mm": 22
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15-pick/stage3.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15-pick/stage3_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15-pick/pick_strip.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-15-pick/pick_trace.png"
+   },
+   {
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=h-RWI4O_RuE"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-15-pick/stage3.log"
+  },
+  "notes": "First successful pick: the fingers stopped on the roll at 27.4 mm holding 1.04 N·m, lifted it to the hover height, held it with no slip and set it back down; a person's hand nudged the roll while the arm hovered, which may have helped. Start is approximate: between 22:04:26 UTC (tracking-comment edit history) and about 22:05:13 UTC (another job saw the motion end at 22:05 UTC)."
+ },
+ {
+  "_id": "s-20261015T222338Z/run",
+  "session_id": "s-20261015T222338Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": "2026-10-15T22:23:38Z",
+  "ended_at": "2026-10-15T22:23:46Z",
+  "duration_s": 8,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "cycles": 3,
+   "lift_deg": 25,
+   "speed_pct": 20,
+   "pause_s": 0.5,
+   "tol_deg": 1.5,
+   "timeout_s": 15
+  },
+  "metrics": {
+   "cycles_completed": 3,
+   "move_time_s": 0.8,
+   "enable_s": 0.15,
+   "can_frames_sent": 966
+  },
+  "pi": "eufi",
+  "issue": 28,
+  "pr": 29,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "adf497303efed3ea03cb0772d5d4a01e34d76c37",
+   "path": "PiPER Sandbox Scripts/Up_and_Down.py"
+  },
+  "files": [],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-28-20261015-2159",
+   "commit": "adf497303efed3ea03cb0772d5d4a01e34d76c37",
+   "path": null
+  },
+  "notes": "Up_and_Down.py --go with its defaults: 3 cycles of J2 +25 / J3 -25 deg at 20 % speed, every pose reached in 0.8 s and the motors turned off at rest. The run log stayed on the Pi and is quoted, with these times, in https://github.com/vertical-cloud-lab/robot-arms/pull/29#issuecomment-6203503431."
+ },
+ {
+  "_id": "s-20261015T224819Z/run",
+  "session_id": "s-20261015T224819Z",
+  "task": "tape_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "stopped",
+  "stop_reason": "a bug in the new carry loop repeated a 31 mm lift-and-lower over the tape until the script's 120 s timeout",
+  "params": {
+   "until": "survey"
+  },
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 30,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "91b91ad62541b6469d50a4db5f18da492aae68a3",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-30-20261015-2243",
+   "commit": "91b91ad62541b6469d50a4db5f18da492aae68a3",
+   "path": null
+  },
+  "notes": "First survey of the new place stage with an empty gripper: the arm repeated a 31 mm lift-and-lower above the tape for about 110 s, touching nothing, until the timeout left it holding position; it was then streamed home and parked. No log was committed (described in https://github.com/vertical-cloud-lab/robot-arms/issues/30#issuecomment-6203807072); start is approximate, between 22:48:19 UTC (commit adding the stage) and about 22:49:52 UTC (the fix commit at 22:51:52 minus the 120 s run)."
+ },
+ {
+  "_id": "s-20261015T225152Z/run",
+  "session_id": "s-20261015T225152Z",
+  "task": "tape_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "partial",
+  "stop_reason": "the gripper did not open: after the quick-stop reset the controller ignores the gripper until CAN command mode is set",
+  "params": {
+   "until": "survey"
+  },
+  "metrics": {
+   "release_z_mm": 94,
+   "shelf_top_mm": 55
+  },
+  "pi": "eufi",
+  "issue": 30,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "91b91ad62541b6469d50a4db5f18da492aae68a3",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/91b91ad62541b6469d50a4db5f18da492aae68a3/runs/issue30/survey_release_point.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-30-20261015-2243",
+   "commit": "91b91ad62541b6469d50a4db5f18da492aae68a3",
+   "path": "runs/issue30/survey_release_point.jpg"
+  },
+  "notes": "Second survey with an empty gripper after the carry-loop fix: the arm flew the place path, and the still at the release point put the fingertips at about z 94 mm (planned 93) and the shelf top at about 55 mm, both camera estimates. Start is approximate: between 22:51:52 UTC (fix commit) and 22:52:26 UTC (the release-point still)."
+ },
+ {
+  "_id": "s-20261015T225409Z/run",
+  "session_id": "s-20261015T225409Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 53.6,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "place",
+   "place_r_mm": 390,
+   "carry_z_mm": 140,
+   "place_tilt_deg": 25,
+   "shelf_top_mm": 56,
+   "drop_mm": 10
+  },
+  "metrics": {
+   "j1_deg": -1.24,
+   "grip_stop_mm": 27.1,
+   "grip_nm": 1.04,
+   "grip_peak_nm": 1.104
+  },
+  "pi": "eufi",
+  "issue": 30,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "91b91ad62541b6469d50a4db5f18da492aae68a3",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/91b91ad62541b6469d50a4db5f18da492aae68a3/runs/issue30/place_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/91b91ad62541b6469d50a4db5f18da492aae68a3/runs/issue30/after_place.jpg"
+   },
+   {
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=sOJP0MevjFI"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-30-20261015-2243",
+   "commit": "91b91ad62541b6469d50a4db5f18da492aae68a3",
+   "path": "runs/issue30/place_trace.csv"
+  },
+  "notes": "Pick and place onto the shelf: the arm gripped the roll at 27.1 mm and 1.04 N·m with no slip, carried it at 140 mm out to 390 mm, let go about 10 mm above the shelf, and the roll landed upright; the arm then went home and parked. Start is approximate: between 22:54:09 UTC (the gripper-mode fix commit) and 22:54:23 UTC (the after still at 22:55:17 UTC minus the 53.6 s trace)."
+ },
+ {
+  "_id": "s-20261016T010458Z/run",
+  "session_id": "s-20261016T010458Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "stopped",
+  "stop_reason": "the arm had been left in teach mode and did not move; the pregrasp pose was not reached within the 20 s limit",
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "overlap_mm": 28,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10,
+   "place_r_mm": 370,
+   "place_top_mm": 60,
+   "shelf_near_mm": 300,
+   "drop_mm": 20
+  },
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf/attempt1_teach_mode.log"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-16-shelf/attempt1_teach_mode.log"
+  },
+  "notes": "First try at putting the roll on the black shelf: the arm stayed still, the script gave up after 20 s and parked it. Start is approximate: not before 01:04:58 UTC (the commit adding the place step)."
+ },
+ {
+  "_id": "s-20261016T010530Z/run",
+  "session_id": "s-20261016T010530Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "stopped",
+  "stop_reason": "the joints did not power on; the pregrasp pose was not reached within the 20 s limit",
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "overlap_mm": 28,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10,
+   "place_r_mm": 370,
+   "place_top_mm": 60,
+   "shelf_near_mm": 300,
+   "drop_mm": 20
+  },
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf/attempt2_not_enabled.log"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-16-shelf/attempt2_not_enabled.log"
+  },
+  "notes": "Second try: the arm stayed still and the script left the motors enabled because the arm was not at its park pose; the script was then changed to wait until all six joints are on. Start is approximate: after the first try (about 01:05:30 UTC at the earliest)."
+ },
+ {
+  "_id": "s-20261016T010558Z/run",
+  "session_id": "s-20261016T010558Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 48.6,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "overlap_mm": 28,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10,
+   "place_r_mm": 370,
+   "place_top_mm": 60,
+   "shelf_near_mm": 300,
+   "drop_mm": 20
+  },
+  "metrics": {
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 21,
+   "grip_stop_mm": 18.2,
+   "grip_nm": 5.83,
+   "grip_hold_mm": 17.9,
+   "grip_hold_nm": 5.76,
+   "grip_peak_nm": 5.852,
+   "release_r_mm": 370,
+   "release_z_mm": 102
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf/stage3.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf/stage3_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf/place_strip.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-16-shelf/stage3.log"
+  },
+  "notes": "Pick and place onto the black shelf about 370 mm out, released 20 mm above it; the gripper squeezed at 5.8 N·m though 1.0 N·m was asked, and a person reached toward the roll while the arm moved to it, so the video was not published. Start is approximate: between about 01:05:58 UTC (after the two failed tries) and 01:10:17 UTC (commit time minus the 48.6 s trace)."
+ },
+ {
+  "_id": "s-20261016T011653Z/run",
+  "session_id": "s-20261016T011653Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "stopped",
+  "stop_reason": "the motors did not enable; the pregrasp pose was not reached within the 20 s limit",
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "overlap_mm": 28,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10,
+   "place_r_mm": 450,
+   "place_deg": 40,
+   "place_tilt_deg": 20,
+   "place_top_mm": 60,
+   "shelf_near_mm": 280,
+   "drop_mm": 20
+  },
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-off-plane/attempt1_not_enabled.log"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-16-shelf-off-plane/attempt1_not_enabled.log"
+  },
+  "notes": "First try at the shelf 40 deg off the pick plane: the arm stayed still and the script left the motors enabled because the arm was not at its park pose. Start is approximate: not before 01:16:53 UTC (tracking-comment edit history)."
+ },
+ {
+  "_id": "s-20261016T011719Z/run",
+  "session_id": "s-20261016T011719Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 66.4,
+  "outcome": "partial",
+  "stop_reason": "the gripper overheated mid-carry and let go; the roll fell about 5 cm onto the shelf and lay flat",
+  "params": {
+   "until": "grasp",
+   "plane_deg": 4.05,
+   "tape_r_mm": 247,
+   "overlap_mm": 28,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "speed_pct": 10,
+   "place_r_mm": 450,
+   "place_deg": 40,
+   "place_tilt_deg": 20,
+   "place_top_mm": 60,
+   "shelf_near_mm": 280,
+   "drop_mm": 20
+  },
+  "metrics": {
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 21,
+   "grip_stop_mm": 22.5,
+   "grip_nm": 7.21,
+   "grip_hold_mm": 22.1,
+   "grip_hold_nm": 7.09,
+   "grip_peak_nm": 7.249,
+   "grip_lost_opening_mm": 54.7,
+   "grip_lost_nm": 7.05
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-off-plane/stage3.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-off-plane/stage3_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-off-plane/place_strip.jpg"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-16-shelf-off-plane/stage3.log"
+  },
+  "notes": "Pick and carry toward the off-plane shelf: the gripper squeezed at 7.2 N·m (1.0 asked), its motor overheated about 19 s into the carry and the driver released the roll; the slip check took the arm back along the path and it parked, with the gripper still reporting over-temperature and a driver error. Start is approximate: between about 01:17:19 UTC (after the failed first try) and 01:21:04 UTC (commit time minus the 66.4 s trace)."
+ },
+ {
+  "_id": "s-20261016T012734Z/run",
+  "session_id": "s-20261016T012734Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "stopped",
+  "stop_reason": "the motors reported enabled but the arm did not move (STANDBY control mode after the parking reset)",
+  "params": {},
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": null
+  },
+  "notes": "First try at the moved shelf, presumably with the same command and the same 20 s timeout as the run that followed and the earlier tries; no log was committed (described in https://github.com/vertical-cloud-lab/robot-arms/pull/20#issuecomment-6205879318). Start is approximate: not before 01:27:34 UTC (tracking-comment edit history)."
+ },
+ {
+  "_id": "s-20261016T013134Z/run",
+  "session_id": "s-20261016T013134Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 61.2,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "grasp",
+   "plane_deg": 0,
+   "tape_r_mm": 247,
+   "overlap_mm": 28,
+   "grip_nm": 1.0,
+   "grip_mm_s": 60,
+   "squeeze_mm": 3,
+   "speed_pct": 15,
+   "place_r_mm": 360,
+   "place_deg": 130,
+   "carry_arc": true,
+   "place_top_mm": 60,
+   "shelf_near_mm": 240,
+   "drop_mm": 5
+  },
+  "metrics": {
+   "fingertip_r_mm": 247,
+   "fingertip_z_mm": 22,
+   "grip_stop_mm": 15.2,
+   "grip_nm": 4.92,
+   "grip_squeeze_mm": 17.3,
+   "grip_squeeze_nm": 1.66,
+   "grip_hold_mm": 17.5,
+   "grip_hold_nm": 1.74,
+   "grip_peak_nm": 4.968,
+   "release_r_mm": 360,
+   "release_z_mm": 87
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-moved/stage3.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-moved/stage3_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-moved/place_map.png"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-moved/roll_on_shelf.jpg"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/stage3-2026-10-16-shelf-moved/shelf_place_3x.gif"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/stage3-2026-10-16-shelf-moved/stage3.log"
+  },
+  "notes": "Pick at J1 = 0 and place on the moved shelf about 360 mm out at J1 = 130 deg, carried on an arc around the base and released 5 mm above the shelf; the roll stood upright and the new 3 mm squeeze held at about 1.7 N·m after a 4.9 N·m first squeeze. Start is approximate: no later than 01:31:34 UTC (commit time minus the 61.2 s trace)."
+ },
+ {
+  "_id": "s-20261016T020324Z/run",
+  "session_id": "s-20261016T020324Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "stopped",
+  "stop_reason": "the motors reported enabled but the arm did not move (STANDBY control mode after the parking reset); the pregrasp pose was not reached within the 20 s limit",
+  "params": {
+   "until": "grasp",
+   "tape_r_mm": 360,
+   "plane_deg": 130,
+   "pick_top_mm": 60,
+   "tilt_deg": 20,
+   "clear_mm": 50,
+   "place_r_mm": 247,
+   "place_deg": 0,
+   "carry_arc": true,
+   "place_top_mm": 0,
+   "drop_mm": 5,
+   "speed_pct": 15
+  },
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/attempt1_not_moving.log"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test1-2026-10-16-shelf-to-start/attempt1_not_moving.log"
+  },
+  "notes": "Test 1, first try at taking the roll off the shelf back to the start: the arm stayed at rest and the script left the motors enabled. Start is approximate: not before 02:03:24 UTC (tracking-comment edit history)."
+ },
+ {
+  "_id": "s-20261016T020914Z/run",
+  "session_id": "s-20261016T020914Z",
+  "task": "tape_pick_place",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": 85.0,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "until": "grasp",
+   "tape_r_mm": 360,
+   "plane_deg": 130,
+   "pick_top_mm": 60,
+   "tilt_deg": 20,
+   "clear_mm": 50,
+   "place_r_mm": 247,
+   "place_deg": 0,
+   "carry_arc": true,
+   "place_top_mm": 0,
+   "drop_mm": 5,
+   "speed_pct": 15
+  },
+  "metrics": {
+   "fingertip_r_mm": 360,
+   "fingertip_z_mm": 82,
+   "grip_stop_mm": 15.2,
+   "grip_nm": 4.9,
+   "grip_squeeze_mm": 16.9,
+   "grip_squeeze_nm": 1.56,
+   "grip_hold_mm": 16.9,
+   "grip_hold_nm": 1.56,
+   "grip_peak_nm": 4.93,
+   "release_r_mm": 248,
+   "release_z_mm": 27
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_pick_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/test1.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/test1_trace.csv"
+   },
+   {
+    "kind": "data",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/test1_roll_detections.csv"
+   },
+   {
+    "kind": "data",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/camera_refit.json"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/frame_after_place.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/test1_figure.png"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/test1_shelf_to_start_5x.gif"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   },
+   {
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=FZmB7gCEZ0k"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test1-2026-10-16-shelf-to-start/test1.log"
+  },
+  "notes": "Test 1, second try: the arm took the roll off the shelf (J1 = 130 deg, r 360 mm), carried it round the base on a 41 s arc at 159 mm and stood it upright back at the start, letting go 5 mm up; its video was also used to calibrate the camera for test 2. Start is approximate: around 02:09:14 UTC, when the tracking comment said it was running again."
+ },
+ {
+  "_id": "s-20261016T023438Z/run",
+  "session_id": "s-20261016T023438Z",
+  "task": "camera_seek",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "refused",
+  "stop_reason": "the gripper did not move after three enables (STANDBY control mode after the parking reset), so the script would not move the arm",
+  "params": {},
+  "metrics": {},
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_seek_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run0_idle_standby.log"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test2-2026-10-16-seek/run0_idle_standby.log"
+  },
+  "notes": "Test 2, run 0: nothing moved; the cause was found afterwards and fixed by switching to CAN control mode before enabling. Start is approximate: not before 02:34:38 UTC (tracking-comment edit history)."
+ },
+ {
+  "_id": "s-20261016T024105Z/run",
+  "session_id": "s-20261016T024105Z",
+  "task": "camera_seek",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "failure",
+  "stop_reason": "the roll was not found within the 20 s seek limit: the look pose put the arm between the camera and the shelf",
+  "params": {
+   "look_xyz_mm": [
+    180,
+    -75,
+    120
+   ],
+   "seek_s": 20
+  },
+  "metrics": {
+   "j1_change_on_enable_deg": 7.89,
+   "look_pose_s": 6.0
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_seek_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run1_look_at_camera.log"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test2-2026-10-16-seek/run1_look_at_camera.log"
+  },
+  "notes": "Test 2, run 1: the arm reached its look pose but the camera saw only half the roll, so it never locked on; a burst of CAN send errors followed, and the README says J1's reading had jumped +7.89 deg on enable. Start is estimated at about 02:41:05 UTC from the SDK error stamps at 02:41:31 UTC (20:41:31 local), which came after the 20 s seek ended."
+ },
+ {
+  "_id": "s-20261016T025507Z/run",
+  "session_id": "s-20261016T025507Z",
+  "task": "camera_seek",
+  "kind": "run",
+  "started_at": "2026-10-16T02:55:07Z",
+  "ended_at": "2026-10-16T02:56:08Z",
+  "duration_s": 61.2,
+  "outcome": "failure",
+  "stop_reason": "the fingers closed on air about 65 mm beside the roll because J1's reading had jumped +7.89 deg on enable; the script did not lift",
+  "params": {
+   "vmax_mm_s": 50
+  },
+  "metrics": {
+   "j1_change_on_enable_deg": 7.89,
+   "look_pose_s": 7.1,
+   "roll_r_mm": 478.6,
+   "roll_azimuth_deg": 128.91,
+   "frames_refined": 1306,
+   "fingertip_r_mm": 479,
+   "fingertip_z_mm": 83,
+   "grip_stop_mm": 0.5,
+   "grip_nm": 0.2
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_seek_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run2.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run2_trace.csv"
+   },
+   {
+    "kind": "data",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run2_vision.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/test2_figure.png"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/test2_seek_3x.gif"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/frame_closed.jpg"
+   },
+   {
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=7SfAP1tXYOI"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test2-2026-10-16-seek/run2.log"
+  },
+  "notes": "Test 2, run 2: the camera locked on the roll hidden at the back of the shelf and the 100 Hz loop steered the fingertips there in one arc, but they came down beside it. Times are from the vision log; the J1 jump is the trace's first J1 reading (+3.98 deg) against the logged start (-3.91 deg)."
+ },
+ {
+  "_id": "s-20261016T031134Z/run",
+  "session_id": "s-20261016T031134Z",
+  "task": "joint_check",
+  "kind": "run",
+  "started_at": "2026-10-16T03:11:34Z",
+  "ended_at": "2026-10-16T03:12:36Z",
+  "duration_s": 61.4,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "visit": "450,114,180;250,-40,140"
+  },
+  "metrics": {
+   "j1_change_on_enable_deg": 7.89,
+   "look_pose_s": 7.0
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_seek_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/check_j1.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/check_j1_trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/folded_arm_before_after.jpg"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test2-2026-10-16-seek/check_j1.log"
+  },
+  "notes": "J1 check: the seek script steered through two fixed points on camera and parked, confirming that J1's reading had jumped from -3.91 to +3.98 deg on enable and that the parked arm sat well away from where J1 said. Times are from the 100 Hz trace."
+ },
+ {
+  "_id": "s-20261016T040500Z/run",
+  "session_id": "s-20261016T040500Z",
+  "task": "camera_seek",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "refused",
+  "stop_reason": "J1's reading changed by -23.84 deg on enable while the arm stayed still, so the script parked without moving",
+  "params": {},
+  "metrics": {
+   "j1_change_on_enable_deg": -23.84
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_seek_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run3_j1_jump_refused.log"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/j1_fixed_overlay.jpg"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/j1_overlay_not_a_check.jpg"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test2-2026-10-16-seek/run3_j1_jump_refused.log"
+  },
+  "notes": "Test 2, run 3: the new check that a joint reading must not change on enable stopped the run; its video shows no motion. Start is known only to the minute (04:05 UTC, from the commit message), from a job that was later cancelled."
+ },
+ {
+  "_id": "s-20261016T041243Z/run",
+  "session_id": "s-20261016T041243Z",
+  "task": "camera_seek",
+  "kind": "run",
+  "started_at": "2026-10-16T04:12:43Z",
+  "ended_at": "2026-10-16T04:14:15Z",
+  "duration_s": 91.8,
+  "outcome": "success",
+  "stop_reason": null,
+  "params": {
+   "look_xyz_mm": [
+    300,
+    0,
+    155
+   ],
+   "vmax_mm_s": 50,
+   "home_r_mm": 247,
+   "grip_nm": 1.0,
+   "squeeze_mm": 3,
+   "drop_mm": 5,
+   "seek_s": 20
+  },
+  "metrics": {
+   "j1_change_on_enable_deg": 0.11,
+   "look_pose_s": 7.0,
+   "roll_r_mm": 477.6,
+   "roll_azimuth_deg": 128.93,
+   "frames_refined": 1283,
+   "fingertip_r_mm": 478,
+   "fingertip_z_mm": 83,
+   "grip_stop_mm": 18.3,
+   "grip_nm": 5.88,
+   "grip_hold_mm": 21.1,
+   "grip_hold_nm": 1.92,
+   "release_r_mm": 247,
+   "release_z_mm": 27,
+   "roll_final_r_mm": 248,
+   "roll_final_azimuth_deg": 0.6
+  },
+  "pi": "eufi",
+  "issue": 19,
+  "pr": 20,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "scripts/piper_seek_tape.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run4.log"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run4_trace.csv"
+   },
+   {
+    "kind": "data",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/run4_vision.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/test2_run4_figure.png"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/test2_run4_seek_4x.gif"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test2-2026-10-16-seek/j1_overlay_not_a_check.jpg"
+   },
+   {
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=M5MEyZLKfgI"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/docs/issue-19/test1-2026-10-16-shelf-to-start/README.md"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-19-20261010-0111",
+   "commit": "e258e11ceb9b0b18ddb6120bd1c78c25dcb4224e",
+   "path": "docs/issue-19/test2-2026-10-16-seek/run4.log"
+  },
+  "notes": "Test 2, run 4: the camera found the roll hidden at the back of the shelf, the loop steered to it, the fingers gripped it and the arm stood it back at the start, where the camera put it at r 248 mm, 0.6 deg (target 247 mm, 0 deg). Times are from the vision log; the params are the script's defaults, since the README's command sets none."
+ },
+ {
+  "_id": "s-20261030T032931Z/run",
+  "session_id": "s-20261030T032931Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": "2026-10-30T03:29:31Z",
+  "ended_at": "2026-10-30T03:29:52Z",
+  "duration_s": 21.0,
+  "outcome": "stopped",
+  "stop_reason": "the wrist roll toward J6 = -90 deg jammed at J6 = -55.2 deg with J6 drawing up to 16 A; the 4 deg lag check stopped it",
+  "params": {
+   "cycles": 3,
+   "lift_deg": 20,
+   "deg_s": 12,
+   "park_j6_deg": -90,
+   "lag_deg": 4
+  },
+  "metrics": {
+   "cycles_completed": 0,
+   "enable_s": 0.09,
+   "j6_stall_deg": -55.21,
+   "j6_lag_deg": 4.2,
+   "peak_current_j1_a": 0.044,
+   "peak_current_j2_a": 1.111,
+   "peak_current_j3_a": 1.992,
+   "peak_current_j4_a": 0.197,
+   "peak_current_j5_a": 2.69,
+   "peak_current_j6_a": 16.366,
+   "drop_j1_deg": 0.0,
+   "drop_j2_deg": -2.05,
+   "drop_j3_deg": 2.07,
+   "drop_j4_deg": -0.65,
+   "drop_j5_deg": 1.82,
+   "drop_j6_deg": -0.04
+  },
+  "pi": "mpzy",
+  "issue": 54,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/Up_and_Down.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54/run_log.txt"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54/trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54/trace.png"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54/mpzy_before_and_at_jam.jpg"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-54-20261030-0436",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/runs/2026-10-30_issue54/run_log.txt"
+  },
+  "notes": "First raise-and-park run: the J2/J3 raise worked, then something on the gripper caught during the wrist roll; the script rolled the wrist back, lowered the arm and disabled it, and it dropped about 2 deg onto its rest. The drops are computed from the logged disable and settled poses, and the peak currents include the jam."
+ },
+ {
+  "_id": "s-20261030T040547Z/run",
+  "session_id": "s-20261030T040547Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": null,
+  "ended_at": null,
+  "duration_s": null,
+  "outcome": "refused",
+  "stop_reason": "the firmware ignored the second joint-limit write sent within 0.1 s of the first, so the read-back check aborted the run before any motion",
+  "params": {},
+  "metrics": {},
+  "pi": "mpzy",
+  "issue": 54,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/Up_and_Down.py"
+  },
+  "files": [
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-54-20261030-0436",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": null
+  },
+  "notes": "First try of the second run, which widens the J2/J3 firmware limits before enabling; nothing moved and the script was changed to pause and read back after each write. No log was committed (described in https://github.com/vertical-cloud-lab/robot-arms/issues/54#issuecomment-6514656728); start is approximate, between 04:05:47 UTC (tracking-comment edit history) and 04:10:10 UTC (the next run)."
+ },
+ {
+  "_id": "s-20261030T041010Z/run",
+  "session_id": "s-20261030T041010Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": "2026-10-30T04:10:10Z",
+  "ended_at": "2026-10-30T04:10:32Z",
+  "duration_s": 21.6,
+  "outcome": "stopped",
+  "stop_reason": "J3 drew 4.3 A against its 4 A limit at the start of the second lift, apparently because the gripper rested on something at home",
+  "params": {
+   "cycles": 3,
+   "lift_deg": 20,
+   "deg_s": 12,
+   "park_j6_deg": -52,
+   "land_above_deg": 0.4,
+   "lag_deg": 4,
+   "max_current_a": [
+    1.5,
+    3,
+    4,
+    1.5,
+    4.5,
+    1.5
+   ]
+  },
+  "metrics": {
+   "cycles_completed": 1,
+   "enable_s": 0.11,
+   "peak_current_j1_a": 0.067,
+   "peak_current_j2_a": 0.922,
+   "peak_current_j3_a": 4.364,
+   "peak_current_j4_a": 1.459,
+   "peak_current_j5_a": 3.035,
+   "peak_current_j6_a": 0.993,
+   "drop_j1_deg": 0.0,
+   "drop_j2_deg": -0.15,
+   "drop_j3_deg": 0.41,
+   "drop_j4_deg": -0.23,
+   "drop_j5_deg": 0.1,
+   "drop_j6_deg": 0.0
+  },
+  "pi": "mpzy",
+  "issue": 54,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/Up_and_Down.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run2/run_log.txt"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run2/trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run2/trace.png"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run2/both_angles_closeup.gif"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run2/both_angles_wide.gif"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-54-20261030-0436",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/runs/2026-10-30_issue54_run2/run_log.txt"
+  },
+  "notes": "Second run: J6 rolled alone to -52 deg without catching and one up-down cycle worked; after the current trip the script lowered the arm to 0.4 deg above its rest and disabled it, so the power-off drop was at most 0.41 deg instead of about 2 deg."
+ },
+ {
+  "_id": "s-20261030T045443Z/run",
+  "session_id": "s-20261030T045443Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": "2026-10-30T04:54:43Z",
+  "ended_at": "2026-10-30T04:55:26Z",
+  "duration_s": 42.8,
+  "outcome": "partial",
+  "stop_reason": "J3 dropped 1.55 deg at power-off (0.5 deg asked); a person reported the homing was not as requested and the camera screws scratched the J2 housing",
+  "params": {
+   "cycles": 3,
+   "lift_deg": 20,
+   "deg_s": 12,
+   "park_j6_deg": -52,
+   "land_above_deg": 0.4,
+   "lower_deg_s": 4,
+   "level_j5_link": true,
+   "lag_deg": 4,
+   "max_current_a": [
+    1.5,
+    3,
+    4,
+    1.5,
+    4.5,
+    1.5
+   ]
+  },
+  "metrics": {
+   "cycles_completed": 3,
+   "enable_s": 0.11,
+   "peak_current_j1_a": 0.054,
+   "peak_current_j2_a": 0.863,
+   "peak_current_j3_a": 1.747,
+   "peak_current_j4_a": 0.595,
+   "peak_current_j5_a": 2.141,
+   "peak_current_j6_a": 0.451,
+   "drop_j1_deg": 0.0,
+   "drop_j2_deg": -0.6,
+   "drop_j3_deg": 1.55,
+   "drop_j4_deg": -0.09,
+   "drop_j5_deg": 0.82,
+   "drop_j6_deg": -0.08
+  },
+  "pi": "mpzy",
+  "issue": 54,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/Up_and_Down.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/run_log.txt"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/trace.csv"
+   },
+   {
+    "kind": "image",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/trace.png"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/both_angles_run3.gif"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-54-20261030-0436",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/runs/2026-10-30_issue54_run3/run_log.txt"
+  },
+  "notes": "Third run, with the J5-J6 link levelled: all 3 cycles ran with no snags and the gripper was lowered onto its rest before power-off, but the landing was relative to a hand-moved start pose. A first launch had hung while starting the camera recording, before anything was sent to the arm."
+ },
+ {
+  "_id": "s-20261030T045750Z/run",
+  "session_id": "s-20261030T045750Z",
+  "task": "up_down",
+  "kind": "run",
+  "started_at": "2026-10-30T04:57:50Z",
+  "ended_at": "2026-10-30T04:58:19Z",
+  "duration_s": 29.0,
+  "outcome": "partial",
+  "stop_reason": "J3 dropped 0.60 deg at power-off (0.5 deg asked), and the gripper roll stopped at J6 = -52 deg rather than the requested -90 deg",
+  "params": {
+   "cycles": 1,
+   "lift_deg": 20,
+   "deg_s": 12,
+   "park_j6_deg": -52,
+   "land_above_deg": 0.3,
+   "lower_deg_s": 4,
+   "level_j5_link": true,
+   "lag_deg": 4,
+   "max_current_a": [
+    1.5,
+    3,
+    4,
+    1.5,
+    4.5,
+    1.5
+   ]
+  },
+  "metrics": {
+   "cycles_completed": 1,
+   "enable_s": 0.1,
+   "peak_current_j1_a": 0.05,
+   "peak_current_j2_a": 0.781,
+   "peak_current_j3_a": 1.717,
+   "peak_current_j4_a": 0.173,
+   "peak_current_j5_a": 2.04,
+   "peak_current_j6_a": 0.496,
+   "drop_j1_deg": 0.0,
+   "drop_j2_deg": -0.25,
+   "drop_j3_deg": 0.6,
+   "drop_j4_deg": -0.33,
+   "drop_j5_deg": -0.08,
+   "drop_j6_deg": 0.0
+  },
+  "pi": "mpzy",
+  "issue": 54,
+  "pr": null,
+  "code": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/Up_and_Down.py"
+  },
+  "files": [
+   {
+    "kind": "log",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/run4_log.txt"
+   },
+   {
+    "kind": "trace",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/run4_trace.csv"
+   },
+   {
+    "kind": "gif",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/PiPER%20Sandbox%20Scripts/runs/2026-10-30_issue54_run3/both_angles_run4_landing.gif"
+   },
+   {
+    "kind": "readme",
+    "url": "https://github.com/vertical-cloud-lab/robot-arms/blob/56eef285f913b33a7201ea74150077e912e822e3/CLAUDE.md"
+   }
+  ],
+  "source": {
+   "repo": "vertical-cloud-lab/robot-arms",
+   "branch": "claude/issue-54-20261030-0436",
+   "commit": "56eef285f913b33a7201ea74150077e912e822e3",
+   "path": "PiPER Sandbox Scripts/runs/2026-10-30_issue54_run3/run4_log.txt"
+  },
+  "notes": "Fourth run, one cycle from the arm's own rest: smooth, and a person reported a near-silent drop with the mechanics safe, but the gripper angle was still not the one asked for."
+ }
+]
