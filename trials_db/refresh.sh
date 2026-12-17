@@ -24,7 +24,7 @@ rsync -az --bwlimit=1000 -e "$SSH" --include='*/' --include='*.csv' --exclude='*
 
 if [ -n "${DRY_RUN:-}" ]; then
   python -m trials_db.archive raw --mpzy-dir "$M" --dry-run
-  python -m trials_db.build --mpzy-dir "$M" --out /tmp/trials-out
+  python -m trials_db.build --mpzy-dir "$M" --out /tmp/trials-out-dry
   exit 0
 fi
 OID=$(python -m trials_db.archive raw --mpzy-dir "$M" | awk '/^commit /{print $2}')

@@ -118,6 +118,12 @@ switched on by hand with no script).
 `success`, B `partial`, C, D and F `failure`. Teleop: ending with Q or H is `success`, the PC's
 connection closing is `aborted`.
 
+**A cycle leg is `success` unless the script stopped it or someone marked it afterwards.**
+`cycles.csv` can't see a push that lands on a clip, so the two failed legs of 10 Dec come from
+that session's video review (`LEG_OVERRIDES` in `sources/pr83.py`). Likewise two of 4 Dec's
+graded runs read D in the Pi's own `results.csv` and C on PR #83's branch, where they were
+regraded after review; the branch's grades are used.
+
 ## Adding new runs
 
 **After a session on the arm**, ask `@claude` to run `bash trials_db/refresh.sh`. It copies the

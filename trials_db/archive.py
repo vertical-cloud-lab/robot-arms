@@ -86,7 +86,35 @@ def _stage(mpzy_dir, stage):
         n += 1
     with open(os.path.join(stage, "README.md"), "w") as f:
         f.write(CARD)
+    _check_typed_notes(stage)
     return n
+
+
+def _check_typed_notes(stage):
+    """Stop if a note someone typed at a grade prompt has a capitalised word we don't know.
+
+    The logs are machine-written, but results.csv's `note` column is typed by the operator, so
+    it's where a name would get in. Add real words to allowed_words.txt, names to TRIALS_DB_NAMES.
+    """
+    import csv
+    import glob
+    import re
+
+    allow = set()
+    with open(os.path.join(os.path.dirname(__file__), "allowed_words.txt")) as f:
+        for line in f:
+            allow.update(w for w in line.split() if not w.startswith("#"))
+    bad = {}
+    for p in glob.glob(os.path.join(stage, "**", "results.csv"), recursive=True):
+        with open(p, newline="") as f:
+            for row in csv.DictReader(f):
+                for col in ("note", "why", "back_why"):
+                    for w in re.findall(r"(?<![\w./-])([A-Z][a-z]{2,})\b", row.get(col) or ""):
+                        if w not in allow:
+                            bad.setdefault(w, os.path.relpath(p, stage))
+    if bad:
+        raise SystemExit("not uploading: possible names in typed notes: "
+                         + ", ".join(f"{w} ({p})" for w, p in sorted(bad.items())))
 
 
 def _api():
