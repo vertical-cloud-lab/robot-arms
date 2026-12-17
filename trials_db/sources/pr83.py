@@ -84,7 +84,20 @@ VIDEOS = {
 
 
 def _show(path, binary=False):
-    out = subprocess.run(["git", "show", f"{COMMIT}:{D}{path}"], capture_output=True, check=True)
+    spec = f"{COMMIT}:{D}{path}"
+    out = subprocess.run(["git", "show", spec], capture_output=True)
+    if out.returncode:
+        err = out.stderr.decode("utf-8", errors="replace").strip()
+        # Is the file just not at that commit? Callers skip the optional ones (moves.csv,
+        # events.csv...). Asking the commit's tree needs no file contents, so this works in a
+        # blobless clone; git show's own message can't tell, since it says "does not exist"
+        # after a failed fetch too.
+        ls = subprocess.run(["git", "ls-tree", "--name-only", COMMIT, "--", D + path], capture_output=True)
+        if ls.returncode == 0 and not ls.stdout.strip():
+            raise subprocess.CalledProcessError(out.returncode, ["git", "show", spec], stderr=err)
+        # Anything else (no network, a partial clone whose token has expired, a missing commit)
+        # would drop data silently if a caller skipped it, so stop the build instead.
+        raise RuntimeError(f"git show {spec} failed: {err}")
     return out.stdout if binary else out.stdout.decode("utf-8", errors="replace")
 
 

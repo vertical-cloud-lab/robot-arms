@@ -264,6 +264,7 @@ sessions.
 | `H2D_IP` / `H2D_ACCESS_CODE` / `H2D_SERIAL` | secret | Bambu Lab H2D, LAN mode. On the lab LAN, not the tailnet: connect from the Pi. |
 | `A1_MINI_IP` / `A1_MINI_ACCESS_CODE` / `A1_MINI_SERIAL` | secret | The same for the A1 mini. |
 | `BAMBU_USERNAME` / `BAMBU_PASSWORD` / `BAMBU_TOTP_SEED` | environment secret | Bambu cloud login and its authenticator seed. Only in the `bambu-print` environment, for `claude-print.yml`; not in `claude.yml`. See [Printing on the lab's Bambu Lab printers](#printing-on-the-labs-bambu-lab-printers-claude-print). |
+| `TRIALS_DB_NAMES` | secret, optional | Names of people outside the lab that might turn up in arm-run notes, comma-separated; the trials database replaces them with "a person" before publishing. Lab members' names stay as written (`trials_db/lab_members.txt`). Not set yet, and `claude.yml` needs its `env:` line; see `trials_db/README.md`, "Switching it on". |
 | `YOUTUBE_UPLOAD_TOKEN_PICKLE_B64` | secret | Base64 `token.pickle` for the **BYU Vertical Cloud Lab** YouTube channel (`UCKC7WzMu6QEh7O55zZlT2lw`), scopes `youtube.upload` + `youtube.readonly` only: can upload, cannot delete or edit. Use via `youtube/yt_service.py`; see "YouTube uploads" below. byu-vcl's full-control `YOUTUBE_TOKEN_PICKLE_B64` is deliberately not here. |
 
 **Setting or rotating.** `python scripts/set_secret.py NAME` reads a value without echoing it and
@@ -429,13 +430,26 @@ readWrite on the `robot-arms` database only, on the lab's free Atlas cluster `al
 print the URI.
 
 **The trials database** ([`trials_db/`](trials_db/README.md), 17 Dec 2026) holds every arm run
-found so far, 9 Oct to 12 Dec 2026: `sessions` (one per script run with the arm powered) and
-`attempts` (one per graded run, cycle-test leg, teleop session, up/down pass…). Look things up
-with `python -m trials_db.query`. After an arm session, run `bash trials_db/refresh.sh`: it
-copies mpzy's new logs and CSVs (read-only, rate-capped), archives them in the public Hugging
-Face dataset [`byu-vcl/piper-arm-runs`](https://huggingface.co/datasets/byu-vcl/piper-arm-runs),
-and upserts the records. Set `TRIALS_DB_NAMES` to names that might be in run notes; the build
-stops on any capitalised word it doesn't know, so no name reaches the published database.
+since 9 Oct 2026: `sessions` (one per script run with the arm powered) and `attempts` (one per
+graded run, cycle-test leg, teleop session, up/down pass…). Look things up with
+`python -m trials_db.query`.
+
+**Every arm session goes in it** (hbaldwin129-lgtm, 2026-12-17). `bash trials_db/refresh.sh`
+copies mpzy's new logs and CSVs (read-only, 1 MB/s), archives them in the public Hugging Face
+dataset [`byu-vcl/piper-arm-runs`](https://huggingface.co/datasets/byu-vcl/piper-arm-runs) and
+upserts the records. It does nothing while a session is running or when nothing is new.
+
+- The last step of every `@claude` run runs it, through `trials_db/after_claude_run.sh`, after
+  the final comment and whether or not the run touched the arm. That also picks up sessions
+  people start on the Pi themselves, so there's no scheduled workflow (sgbaird, 2026-12-17: an
+  hourly one would fill the Actions tab).
+- To link a new session in your comment, run it yourself once the arm is off, then
+  `python -m trials_db.query session <id>`.
+- **Lab members' names stay as written** (sgbaird, 2026-12-17); they're listed in
+  `trials_db/lab_members.txt`. Other names are withheld, or become "a person" via
+  `TRIALS_DB_NAMES`. If a flagged name might be someone outside the lab, ask before listing it.
+- A new arm script should log its tries with `trials_db.log.Session`, or get a parser in
+  `trials_db/sources/arm_power.py`. Otherwise it gets a session record but no attempts.
 
 - **Records, not files.** Write one document per attempt, e.g. per load or unload in the reliability campaign: the unit, block and schedule slot, the outcome, near-miss flags, timings, the configuration record and the git commit that ran it. The campaign's pre-registration (PR #89) says where its ledger lives, so change it there before logging counted trials here. The 50 Hz joint streams and video stay out of Mongo: they go to the Hugging Face dataset and YouTube, and the record links to them. Records about the powder doser itself (dose runs) belong in powder-doser's `powder_doser` database, which this user can't write.
 - **Big files live elsewhere, and the record links to them.** Images, spectra and raw logs go
@@ -445,7 +459,7 @@ stops on any capitalised word it doesn't know, so no name reaches the published 
   with the lab's other databases.
 - **Everything here becomes public.** byu-vcl's weekly backup publishes every database on the
   cluster to a public Zenodo record with permanent DOIs. Store nothing private: no personal
-  data, no credentials, no free text that names people.
+  data, no credentials, no free text that names anyone outside the lab.
 
 ## Zenodo
 

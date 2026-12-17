@@ -4,8 +4,9 @@
     python -m trials_db.archive export --out /tmp/trials-out         # sessions.jsonl, attempts.jsonl
 
 The raw files are the session logs, traces and CSVs that exist only on mpzy's SD card. Before
-upload, home-directory paths become `~/`, and names in TRIALS_DB_NAMES become "a person".
-Videos and images are not uploaded (people can be in them). Uses HF_TOKEN; never print it.
+upload, home-directory paths become `~/`, and names in TRIALS_DB_NAMES (people outside the lab)
+become "a person"; lab members' names stay as written. Videos and images are not uploaded
+(people can be in them). Uses HF_TOKEN; never print it.
 """
 
 from __future__ import annotations
@@ -94,16 +95,14 @@ def _check_typed_notes(stage):
     """Stop if a note someone typed at a grade prompt has a capitalised word we don't know.
 
     The logs are machine-written, but results.csv's `note` column is typed by the operator, so
-    it's where a name would get in. Add real words to allowed_words.txt, names to TRIALS_DB_NAMES.
+    it's where a name would get in. Lab members' names may stay (lab_members.txt). Add real
+    words to allowed_words.txt, and anyone else's name to TRIALS_DB_NAMES.
     """
     import csv
     import glob
     import re
 
-    allow = set()
-    with open(os.path.join(os.path.dirname(__file__), "allowed_words.txt")) as f:
-        for line in f:
-            allow.update(w for w in line.split() if not w.startswith("#"))
+    allow = db.allowed_words()
     bad = {}
     for p in glob.glob(os.path.join(stage, "**", "results.csv"), recursive=True):
         with open(p, newline="") as f:
@@ -112,9 +111,37 @@ def _check_typed_notes(stage):
                     for w in re.findall(r"(?<![\w./-])([A-Z][a-z]{2,})\b", row.get(col) or ""):
                         if w not in allow:
                             bad.setdefault(w, os.path.relpath(p, stage))
-    if bad:
-        raise SystemExit("not uploading: possible names in typed notes: "
-                         + ", ".join(f"{w} ({p})" for w, p in sorted(bad.items())))
+    if bad and db.hide_unknown_words():
+        _withhold_in_notes(stage, allow)
+        print(f"::warning::Withheld {len(bad)} capitalised word(s) from typed notes in "
+              f"{', '.join(sorted(set(bad.values())))}; run `python -m trials_db.archive raw --dry-run` "
+              "by hand to see them.")
+    elif bad:
+        raise SystemExit("not uploading: typed notes have capitalised words that are neither in "
+                         "allowed_words.txt nor lab members' names: "
+                         + ", ".join(f"{w} ({p})" for w, p in sorted(bad.items()))
+                         + ". Add real words to allowed_words.txt and lab members to lab_members.txt; "
+                         "anyone else's name goes in TRIALS_DB_NAMES, which replaces it with \"a person\".")
+
+
+def _withhold_in_notes(stage, allow):
+    """Rewrite each staged results.csv with unknown capitalised words in its typed notes withheld."""
+    import csv
+    import glob
+
+    for p in glob.glob(os.path.join(stage, "**", "results.csv"), recursive=True):
+        with open(p, newline="") as f:
+            rows = list(csv.reader(f))
+        if not rows:
+            continue
+        cols = [i for i, name in enumerate(rows[0]) if name in ("note", "why", "back_why")]
+        for row in rows[1:]:
+            for i in cols:
+                if i < len(row) and row[i]:
+                    row[i] = db._CAPWORD.sub(
+                        lambda m: m.group(1) if m.group(1) in allow else db.WITHHELD, row[i])
+        with open(p, "w", newline="") as f:
+            csv.writer(f).writerows(rows)
 
 
 def _api():

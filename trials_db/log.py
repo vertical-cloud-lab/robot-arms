@@ -10,13 +10,15 @@
 
 Each record goes to MongoDB as soon as it's logged, so a crash still leaves what ran. Where
 MONGODB_URI isn't set (the Pis don't have it), records are appended to a JSONL queue instead
-(`TRIALS_DB_QUEUE`, default ~/trials_db_queue.jsonl); copy that file to a machine that has the
-URI and run `python -m trials_db.log push <queue.jsonl>`. Pushing twice is safe: records are
-replaced by _id.
+(`TRIALS_DB_QUEUE`, default ~/trials_db_queue.jsonl). On mpzy, refresh.sh copies the queue back
+and builds it in (sources/queue.py), folding each logged session into the arm_power.py session
+it ran in. Elsewhere, `python -m trials_db.log push <queue.jsonl>` uploads one as it is. Pass
+dry_run=True to Session when the arm is simulated, so the refresh leaves it out.
 
-Rules, because the database is published: no people's names (say "a person" or "the operator"),
-no hostnames, IPs or credentials. Free text goes through scrub(). The 50 Hz joint streams and
-video don't go in: link to them under `files` and `videos`.
+Rules, because the database is published: lab members' names are fine (they're listed in
+lab_members.txt; add a new member there), but say "a person" for anyone else. No hostnames, IPs
+or credentials. Free text goes through scrub(). The 50 Hz joint streams and video don't go in:
+link to them under `files` and `videos`.
 """
 
 from __future__ import annotations

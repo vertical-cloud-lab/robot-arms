@@ -126,13 +126,66 @@ that session's video review (`LEG_OVERRIDES` in `sources/pr83.py`). Likewise two
 graded runs read D in the Pi's own `results.csv` and C on PR #83's branch, where they were
 regraded after review; the branch's grades are used.
 
-## Adding new runs
+## Adding new runs: it happens on its own
 
-**After a session on the arm**, ask `@claude` to run `bash trials_db/refresh.sh`. It copies the
-Pi's new logs and CSVs (read-only, rate-capped), archives them on Hugging Face, rebuilds every
-record and upserts it. Re-running is safe: records are replaced by `_id`, never duplicated.
-New `auger_test.py` and `cycle_test.py` sessions are picked up from the Pi's `results/` folder
-with no code change. A new kind of script needs a few lines in `sources/arm_power.py`.
+Every arm session goes in the database without anyone having to remember. The last step of
+every `@claude` run does it, whether or not that run touched the arm, so there's no scheduled
+workflow and nothing extra in the Actions tab. The step runs
+[`after_claude_run.sh`](after_claude_run.sh), which runs `refresh.sh`. That starts with one
+short, read-only look at mpzy:
+
+- **A session is running:** it stops there, so nothing is copied over the Pi's Wi-Fi while
+  someone is driving the arm. "Running" means `arm_power.py run`, `follower.py`,
+  `cycle_test.py`, `auger_test.py`, `calibrate.py` or `Up_and_Down.py` started less than 12 h
+  ago; an older one is taken to be stuck and doesn't block.
+- **Another refresh is running**, e.g. from a run that ended at the same moment: it leaves the
+  work to that one. The lock is `meta` with `_id: "refresh-lock"`, and it lapses after 45 min.
+- **Nothing new:** mpzy's files and this folder's code are the same as at the last refresh. It
+  stops there too. Both fingerprints are kept in MongoDB, `meta` with `_id: "refresh"`.
+- **Otherwise** it copies the Pi's logs and CSVs (about 110 MB, under a minute at 1 MB/s since
+  rsync compresses them), archives them on Hugging Face, rebuilds every record and upserts it.
+
+When nothing is new, the step takes about 15 s, most of it cloning and installing two Python
+packages. It runs after Claude's final comment, so nobody waits for it. If mpzy is off, it says
+so and does nothing, and the files wait on the Pi.
+
+So when does a session show up?
+
+- **A session an `@claude` run started** goes in as that run ends, once the arm is off. The
+  records are written after the run's final comment, so the comment can't link them. When it
+  should, the run runs `bash trials_db/refresh.sh` itself first, and the step then finds
+  nothing new.
+- **A session someone started on the Pi** (teleop, or a script run by hand) goes in when the
+  next `@claude` run ends, of any kind, in any issue or PR. To have it sooner, ask `@claude` to
+  run `bash trials_db/refresh.sh`.
+
+The step runs main's copy of this folder, from a fresh shallow clone with only `trials_db/`
+checked out. So it works whichever branch the run was on, and a PR's changes to this folder
+don't reach the published records until they're merged. It also works after the run's GitHub
+token has expired, since everything it fetches from GitHub is public. It has
+`continue-on-error`, so a failed refresh can't fail the run, and a 30 min limit.
+
+**By hand:**
+
+```bash
+bash trials_db/refresh.sh            # what the step does
+FORCE=1 bash trials_db/refresh.sh    # rebuild and re-upload even if nothing changed
+DRY_RUN=1 bash trials_db/refresh.sh  # copy and rebuild, with no uploads and no MongoDB write
+python -m trials_db.state show       # when the last refresh ran, and from which run
+```
+
+**What's picked up with no code change:**
+
+| From | Gives |
+| --- | --- |
+| Any script run through `arm_power.py` | A session: start, end, script and arguments, exit code, relay times, and the log on Hugging Face |
+| `follower.py`, `Up_and_Down.py`, `calibrate.py`, `arm_limits.py` | Attempts too, read from each session's log |
+| `auger_test.py`, `cycle_test.py` | Attempts from the Pi's `results/` CSVs |
+| Anything a script logs with `trials_db.log.Session` | Its own sessions and attempts (below) |
+
+A new kind of script that does none of these still gets a session, with its outcome from the
+exit code and a note that it has no parser. To get its tries as attempts, have it log them, or
+add a parser in `sources/arm_power.py`.
 
 **From a script**, log as it runs:
 
@@ -145,17 +198,85 @@ with Session(task="auger_cycle_test", script="cycle_test.py", issue=82, pr=83) a
               metrics={"grip_closed_mm": 37.5})
 ```
 
-Where `MONGODB_URI` isn't set (the Pis don't have it), records go to `~/trials_db_queue.jsonl`;
-copy that back and run `python -m trials_db.log push <file>`.
+The Pis have no `MONGODB_URI`, so there the records go to `~/trials_db_queue.jsonl`, and the
+refresh copies that file back and builds it in with everything else. A session logged inside an
+`arm_power.py` run is folded into that run's session, and its attempts renamed to match, so the
+run is counted once. Pass `dry_run=True` to `Session` when the arm is simulated; those sessions
+are left out. On a machine that does have `MONGODB_URI`, records go straight to MongoDB.
+
+### Switching it on
+
+The Claude GitHub App can't write `.github/workflows/`, so a person added this step to
+`.github/workflows/claude.yml` (in b3a93ab), after *Run Claude Code on the fallback model* and
+before *Fail if no attempt succeeded*:
+
+```yaml
+      # Upload new arm sessions to the trials database (trials_db/README.md). It runs after
+      # every @claude run, whether or not that run touched the arm, which is what picks up
+      # sessions people start on the Pi themselves; there's no scheduled workflow for it.
+      # main's copy runs from a fresh public clone, so it works on any branch and after the
+      # session's GitHub token has expired. robot-arms only; byu-vcl has no trials database.
+      - name: Upload new arm sessions to the trials database
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          d="$RUNNER_TEMP/trials-db-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set trials_db
+          if [ -f "$d/trials_db/after_claude_run.sh" ]; then
+            bash "$d/trials_db/after_claude_run.sh"
+          else
+            echo "main has no trials_db/after_claude_run.sh yet; nothing to do."
+          fi
+```
+
+Optionally, also add this line to the job's `env:` block, next to the other secrets, and a
+`TRIALS_DB_NAMES` repo secret listing names of people outside the lab that might turn up in run
+notes (see [Names](#names-and-the-public-log)):
+
+```yaml
+      TRIALS_DB_NAMES: ${{ secrets.TRIALS_DB_NAMES }}
+```
+
+Everything else the step needs is already in `claude.yml`: the tailnet,
+`CAM2_PI_USERNAME`/`CAM2_PI_HOSTNAME`, `MONGODB_URI`, `MONGODB_DATABASE` and `HF_TOKEN`. Until
+`after_claude_run.sh` is on `main`, the step says so and does nothing, so it can go in before
+this folder is merged.
+
+### Names and the public log
+
+**Lab members' names stay as written** (sgbaird, 17 Dec 2026), in the records and in the public
+log: whoever ran or graded a session, for example. [`lab_members.txt`](lab_members.txt) lists
+them: everyone who appears in this repo's or byu-vcl's history working on the arm or in the lab.
+Anyone else's name becomes "a person" if it's in the `TRIALS_DB_NAMES` secret, and `[withheld]`
+if it isn't. The check goes by word, not by person, so a first name on the list also lets
+through anyone else who has it.
+
+The step's log is public, like everything in this repo's Actions. So `after_claude_run.sh` sets
+`TRIALS_DB_UNKNOWN_WORDS=withhold`: a capitalised word the build doesn't know is replaced with
+`[withheld]` in the records and isn't printed, and the log lists the records instead. It also
+masks the Pi's hostname and each name in `TRIALS_DB_NAMES`. To see a withheld word, run
+`python -m trials_db.build` by hand (an `@claude` run can), then add it to `allowed_words.txt`
+if it's a word, to `lab_members.txt` if it's a lab member's name, or to the `TRIALS_DB_NAMES`
+secret if it's anyone else's (those become "a person"). Every refresh rebuilds every record, so
+the next one puts the text back. A change to either file counts as new code once it's on
+`main`, but a change to the secret alone needs `FORCE=1 bash trials_db/refresh.sh`. Run by hand
+without that setting, the build stops and lists the words, as before.
+
+Two of 4 Dec's grade notes name the lab member who watched those runs, so they're published as
+written.
 
 ## Rules (the database is public)
 
 byu-vcl's weekly backup publishes every database on the cluster to Zenodo with a permanent DOI.
 So:
 
-- **No people's names**, anywhere: write "a person" or "the operator". The build replaces names
-  listed in `TRIALS_DB_NAMES` and then stops if any other capitalised word isn't in
-  `allowed_words.txt`, so check what it flags before adding a word.
+- **Lab members' names can stay; no one else's.** Names of people in the lab, such as whoever
+  ran or graded a session, are published as written; they're listed in `lab_members.txt`. For
+  anyone else, write "a person", or put their name in `TRIALS_DB_NAMES` and the build replaces
+  it. The build then stops on any other capitalised word that isn't in `allowed_words.txt` or
+  `lab_members.txt`, so check what it flags before adding a word or a name.
 - **No hostnames, IP addresses or credentials.** `scrub()` removes home paths, `*.ts.net` names
   and IP addresses from free text.
 - **No video or 50 Hz streams in MongoDB.** Link to them: traces on GitHub or Hugging Face,
@@ -181,7 +302,11 @@ So:
 | `sources/laboween.py` | The 30 Oct demo loop (issue #56), whose files were only on mpzy |
 | `sources/early.py`, `sources/early_runs.json` | October's runs, read off each branch's logs by hand, with links to every file |
 | `db.py` | Connection, `scrub()`, the name check, ids and links |
+| `allowed_words.txt`, `lab_members.txt` | What the name check lets through: ordinary capitalised words, and lab members' names |
 | `log.py` | Logging from a script as it runs |
+| `sources/queue.py` | Records scripts logged with `log.Session` on the Pi, folded into their `arm_power.py` sessions |
 | `query.py` | Summaries, lists and CSV export |
 | `archive.py` | Uploads the Pi's raw files and the export to Hugging Face |
-| `refresh.sh` | All of the above after a session |
+| `refresh.sh` | All of the above, when mpzy has something new and no session is running |
+| `state.py` | The last refresh's fingerprints, and the lock, kept in MongoDB |
+| `after_claude_run.sh` | What the last step of every `@claude` run runs: `refresh.sh`, with a log that's safe to be public |
