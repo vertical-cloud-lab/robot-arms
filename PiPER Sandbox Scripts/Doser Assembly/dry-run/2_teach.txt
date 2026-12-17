@@ -1,0 +1,136 @@
+$ python clip_step.py teach --dry-run --go --yes --commands dry-run/teach_commands.txt --poses dry-run/poses.json --results dry-run/results
+DRY RUN: simulated arm and clip cell (sim_clip.py)
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.01 s; rising to READY
+level the wrist: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30] over 2.6 s
+  reached in 2.6 s: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30]
+up off the rest: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30] over 2.9 s
+  reached in 2.9 s: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30]
+READY: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00]
+gripper shut on nothing at 34.70 mm
+> goto rack
+  at rack, 58 mm above it
+> gripper 50
+  gripper at 50.00 mm
+> sim
+  the clip (rack): its tab is +1.30 mm out and +0.60 mm left of the fingers' middle; the fingertips are 59.00 mm over its cap
+> out 1.0
+  TCP (205.90, 98.43, 88.00) mm, fingers +25.50 deg
+> step 0.1
+  step 0.1 mm, turn 0.1 deg
+> 3x out
+> out
+  TCP (205.99, 98.47, 88.00) mm, fingers +25.50 deg
+> out
+  TCP (206.08, 98.52, 88.00) mm, fingers +25.50 deg
+> out
+  TCP (206.17, 98.56, 88.00) mm, fingers +25.50 deg
+> left 0.5
+  TCP (205.96, 99.01, 88.00) mm, fingers +25.50 deg
+> left
+  TCP (205.91, 99.10, 88.00) mm, fingers +25.50 deg
+> down 50
+  TCP (205.91, 99.10, 38.00) mm, fingers +25.50 deg
+> down 7
+  TCP (205.91, 99.10, 31.00) mm, fingers +25.50 deg
+> sim
+  the clip (rack): its tab is +0.00 mm out and -0.00 mm left of the fingers' middle; the fingertips are 2.00 mm over its cap
+> 10x down
+> down
+  TCP (205.91, 99.10, 30.90) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.80) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.70) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.60) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.50) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.40) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.30) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.20) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.10) mm, fingers +25.50 deg
+> down
+  TCP (205.91, 99.10, 30.00) mm, fingers +25.50 deg
+> sim
+  the clip (rack): its tab is +0.00 mm out and -0.00 mm left of the fingers' middle; the fingertips are 1.00 mm over its cap
+> grip
+  gripped: the fingers stopped at 40.70 mm (shut on nothing: 34.70), so holding something about 6.0 mm thick
+> save clip_pick fingertips 1 mm over the cap
+  saved clip_pick: TCP (205.91, 99.10, 30.00) mm, fingers +25.50 deg, gripper 40.70 mm; sent [  25.70,   84.92,  -43.62,    0.00,   53.70,  -25.50], read back [  25.70,   84.92,  -43.62,    0.00,   53.70,  -25.50] (0.002 mm from the sent pose at the TCP) -> dry-run/poses.json
+> up 58
+  TCP (205.91, 99.10, 88.00) mm, fingers +25.50 deg
+> goto wall
+  at wall, 10.55 mm above it
+> down 10
+  TCP (248.00, 25.00, 78.00) mm, fingers +5.80 deg
+> sim
+  holding the clip; the let-go pose is -0.80 mm out, -1.10 mm left and -0.90 mm up from here: the legs' ends are 1.00 mm over the wall's top
+> in 0.5
+  TCP (247.50, 24.95, 78.00) mm, fingers +5.80 deg
+> 3x in
+> in
+  TCP (247.40, 24.94, 78.00) mm, fingers +5.80 deg
+> in
+  TCP (247.30, 24.93, 78.00) mm, fingers +5.80 deg
+> in
+  TCP (247.20, 24.92, 78.00) mm, fingers +5.80 deg
+> right 1.0
+  TCP (247.30, 23.92, 78.00) mm, fingers +5.80 deg
+> right
+  TCP (247.31, 23.82, 78.00) mm, fingers +5.80 deg
+> 9x down
+> down
+  TCP (247.31, 23.82, 77.90) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.80) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.70) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.60) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.50) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.40) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.30) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.20) mm, fingers +5.80 deg
+> down
+  TCP (247.31, 23.82, 77.10) mm, fingers +5.80 deg
+> sim
+  holding the clip; the let-go pose is +0.01 mm out, +0.00 mm left and -0.00 mm up from here: the legs' ends are 0.10 mm over the wall's top
+> save clip_release legs 0.1 mm over the wall's top
+  saved clip_release: TCP (247.31, 23.82, 77.10) mm, fingers +5.80 deg, gripper 40.70 mm; sent [   5.50,   84.45,  -55.01,    0.00,   65.56,  -26.00], read back [   5.50,   84.45,  -55.01,    0.00,   65.56,  -26.00] (0.003 mm from the sent pose at the TCP) -> dry-run/poses.json
+> check clip_release 3
+  check 1/3: 0.000 mm from where it read when saved
+  check 2/3: 0.000 mm from where it read when saved
+  check 3/3: 0.000 mm from where it read when saved
+  clip_release: back within 0.000 mm of the saved reading every time; the 3 readings lie within 0.000 mm of their mean (the arm's own encoders: watch the fingers too)
+> up 30
+  not moving: up 30: J5 = 69.1 is over J5_MAX_DEG 69 (its limit is 70)
+> left 100
+  not moving: that's 100 mm from where the last goto put it (the fence is 80 mm): goto somewhere nearer first
+> goto clip_pick
+  at clip_pick
+> gripper 50
+  gripper at 50.00 mm
+> up 58
+  TCP (205.91, 99.10, 88.00) mm, fingers +25.50 deg
+> done
+teach: 48 moves; saved: clip_pick, clip_release
+teach log: dry-run/results/teach-20261217T231225Z.log
+down to home: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00]
+land on the rest: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00] over 1.3 s
+  reached in 1.4 s: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00]
+lower the gripper: J5 from 4.80 toward 24.80 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 23.46: resting: J5 carries -0.10 A (was -1.80 A hanging free)
+disabled; settled (deg): J1 +0.00, J2 -0.40, J3 +0.40, J4 +0.00, J5 +0.54, J6 +0.00
+firmware limits back to J2 >= 0, J3 <= 0
+(exit 0)
