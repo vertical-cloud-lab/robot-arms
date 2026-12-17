@@ -897,6 +897,25 @@ jobs:
             --permission-mode bypassPermissions
             --thinking-display summarized
 
+      # Upload new arm sessions to the trials database (trials_db/README.md). It runs after
+      # every @claude run, whether or not that run touched the arm, which is what picks up
+      # sessions people start on the Pi themselves; there's no scheduled workflow for it.
+      # main's copy runs from a fresh public clone, so it works on any branch and after the
+      # session's GitHub token has expired. robot-arms only; byu-vcl has no trials database.
+      - name: Upload new arm sessions to the trials database
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          d="$RUNNER_TEMP/trials-db-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set trials_db
+          if [ -f "$d/trials_db/after_claude_run.sh" ]; then
+            bash "$d/trials_db/after_claude_run.sh"
+          else
+            echo "main has no trials_db/after_claude_run.sh yet; nothing to do."
+          fi
+
       # Optional, recommended if you set show_full_output=True. Artifact names
       # have to differ, so the two attempts upload separately.
       # - name: Upload Claude execution log
