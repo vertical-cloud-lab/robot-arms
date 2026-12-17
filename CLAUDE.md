@@ -264,6 +264,7 @@ sessions.
 | `H2D_IP` / `H2D_ACCESS_CODE` / `H2D_SERIAL` | secret | Bambu Lab H2D, LAN mode. On the lab LAN, not the tailnet: connect from the Pi. |
 | `A1_MINI_IP` / `A1_MINI_ACCESS_CODE` / `A1_MINI_SERIAL` | secret | The same for the A1 mini. |
 | `BAMBU_USERNAME` / `BAMBU_PASSWORD` / `BAMBU_TOTP_SEED` | environment secret | Bambu cloud login and its authenticator seed. Only in the `bambu-print` environment, for `claude-print.yml`; not in `claude.yml`. See [Printing on the lab's Bambu Lab printers](#printing-on-the-labs-bambu-lab-printers-claude-print). |
+| `TRIALS_DB_NAMES` | secret, optional | First names that might turn up in arm-run notes, comma-separated; the trials database replaces them with "a person" before publishing. Not set yet, and `claude.yml` needs its `env:` line; see `trials_db/README.md`, "Switching it on". |
 | `YOUTUBE_UPLOAD_TOKEN_PICKLE_B64` | secret | Base64 `token.pickle` for the **BYU Vertical Cloud Lab** YouTube channel (`UCKC7WzMu6QEh7O55zZlT2lw`), scopes `youtube.upload` + `youtube.readonly` only: can upload, cannot delete or edit. Use via `youtube/yt_service.py`; see "YouTube uploads" below. byu-vcl's full-control `YOUTUBE_TOKEN_PICKLE_B64` is deliberately not here. |
 
 **Setting or rotating.** `python scripts/set_secret.py NAME` reads a value without echoing it and
@@ -438,10 +439,14 @@ copies mpzy's new logs and CSVs (read-only, 1 MB/s), archives them in the public
 dataset [`byu-vcl/piper-arm-runs`](https://huggingface.co/datasets/byu-vcl/piper-arm-runs) and
 upserts the records. It does nothing while a session is running or when nothing is new.
 
-- `.github/workflows/trials-db-sync.yml` runs it every hour, which covers sessions people
-  start themselves.
-- An `@claude` run that powered the arm runs it too, before its final comment and once the
-  arm is off, and links the new session (`python -m trials_db.query session <id>`).
+- The last step of every `@claude` run runs it, through `trials_db/after_claude_run.sh`, after
+  the final comment and whether or not the run touched the arm. That also picks up sessions
+  people start on the Pi themselves, so there's no scheduled workflow (sgbaird, 2026-12-17: an
+  hourly one would fill the Actions tab).
+- So a run that powered the arm needn't run it, unless its comment should link the new session
+  or `.github/workflows/claude.yml` doesn't have that step yet (`grep -c after_claude_run`).
+  Then run it before the final comment, once the arm is off, and link the session
+  (`python -m trials_db.query session <id>`).
 - Set `TRIALS_DB_NAMES` to names that might be in run notes. Run by hand, the build stops on
   any capitalised word it doesn't know, so no name reaches the published database.
 - A new arm script should log its tries with `trials_db.log.Session`, or get a parser in

@@ -5,12 +5,14 @@
 #   FORCE=1 bash trials_db/refresh.sh    # the same even if nothing changed since the last refresh
 #   DRY_RUN=1 bash trials_db/refresh.sh  # copy and rebuild, but no uploads and no MongoDB write
 #
-# The trials-db-sync workflow runs this every hour, and an @claude run that powered the arm runs
-# it before its final comment. It starts with one short look at mpzy and stops there if
+# The last step of every @claude run runs this, through after_claude_run.sh. It starts with one
+# short look at mpzy and stops there if
 #   - a session is running (arm_power.py, or a known arm script, started under 12 h ago), so
-#     nothing is copied over the Pi's Wi-Fi while someone is driving the arm; or
+#     nothing is copied over the Pi's Wi-Fi while someone is driving the arm;
+#   - another refresh holds the lock (MongoDB meta, _id "refresh-lock"), e.g. one from a run
+#     that finished at the same time; or
 #   - mpzy's files and this folder's code are both unchanged since the last refresh. Their
-#     fingerprints are kept in MongoDB (meta, _id "refresh").
+#     fingerprints are kept in MongoDB too (meta, _id "refresh").
 # If mpzy doesn't answer, it says so and exits 0: the files wait on the Pi for the next run.
 #
 # Needs CAM2_PI_USERNAME/CAM2_PI_HOSTNAME (mpzy, over Tailscale), MONGODB_URI and HF_TOKEN, as an
@@ -42,7 +44,7 @@ echo "fingerprint:$fp"
 EOF
 )
 if ! probe=$($SSH "$R" "bash -c $(printf %q "$PROBE") probe $(printf %q "$WF1_RESULTS")" 2>&1); then
-  echo "::warning::mpzy didn't answer ($(tail -n 1 <<<"$probe" | hide)); nothing synced this time."
+  echo "mpzy didn't answer ($(tail -n 1 <<<"$probe" | hide)); nothing synced this time."
   exit 0
 fi
 busy=$(sed -n 's/^busy://p' <<<"$probe")
@@ -53,9 +55,17 @@ if [ -n "$busy" ]; then
 fi
 code_fp=$(find trials_db -type f ! -path '*/__pycache__/*' ! -name '*.yml' ! -name '*.md' -print0 \
   | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
-if [ -z "${FORCE:-}${DRY_RUN:-}" ] && python -m trials_db.state unchanged "$pi_fp" "$code_fp"; then
-  exit 0
+if [ -z "${DRY_RUN:-}" ]; then
+  KEY=$(python -m trials_db.state lock) || exit 0
+  trap 'python -m trials_db.state unlock "$KEY"' EXIT
+  if [ -z "${FORCE:-}" ] && python -m trials_db.state unchanged "$pi_fp" "$code_fp"; then
+    exit 0
+  fi
 fi
+
+# PR #83's CSVs are read from one pinned commit (sources/pr83.py), which a fresh clone lacks.
+C=$(python -c 'from trials_db.sources.pr83 import COMMIT; print(COMMIT)')
+git cat-file -e "$C^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$C"
 
 # 2. Copy. 1 MB/s cap: the Pi is on constrained Wi-Fi and may be running the arm.
 mkdir -p "$M/results"

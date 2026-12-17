@@ -188,10 +188,10 @@ def withhold_words(docs, allow):
 
     Returns the _ids of the records it changed.
 
-    For unattended runs (the hourly sync), whose logs are public: a word that might be a name
-    is neither published nor printed, and the upload goes ahead. Every refresh rebuilds every
-    record, so once the word is added to allowed_words.txt (or the name to TRIALS_DB_NAMES)
-    the next refresh puts the text back.
+    For unattended runs (the refresh at the end of every @claude run), whose logs are public:
+    a word that might be a name is neither published nor printed, and the upload goes ahead.
+    Every refresh rebuilds every record, so once the word is added to allowed_words.txt (or
+    the name to TRIALS_DB_NAMES, then FORCE=1) the next refresh puts the text back.
     """
     def fix(v):
         if isinstance(v, str):

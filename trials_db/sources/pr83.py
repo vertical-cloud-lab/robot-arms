@@ -84,7 +84,16 @@ VIDEOS = {
 
 
 def _show(path, binary=False):
-    out = subprocess.run(["git", "show", f"{COMMIT}:{D}{path}"], capture_output=True, check=True)
+    spec = f"{COMMIT}:{D}{path}"
+    out = subprocess.run(["git", "show", spec], capture_output=True)
+    if out.returncode:
+        err = out.stderr.decode("utf-8", errors="replace").strip()
+        if "does not exist in" in err or "exists on disk, but not in" in err:
+            # No such file at that commit. Callers skip the optional ones (moves.csv, events.csv...).
+            raise subprocess.CalledProcessError(out.returncode, ["git", "show", spec], stderr=err)
+        # Anything else (no network, a partial clone whose token has expired, a missing commit)
+        # would drop data silently if a caller skipped it, so stop the build instead.
+        raise RuntimeError(f"git show {spec} failed: {err}")
     return out.stdout if binary else out.stdout.decode("utf-8", errors="replace")
 
 

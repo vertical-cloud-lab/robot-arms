@@ -128,42 +128,51 @@ regraded after review; the branch's grades are used.
 
 ## Adding new runs: it happens on its own
 
-Every arm session goes in the database without anyone having to remember. Two things do it:
+Every arm session goes in the database without anyone having to remember. The last step of
+every `@claude` run does it, whether or not that run touched the arm, so there's no scheduled
+workflow and nothing extra in the Actions tab. The step runs
+[`after_claude_run.sh`](after_claude_run.sh), which runs `refresh.sh`. That starts with one
+short, read-only look at mpzy:
 
-- **Every hour**, the [`trials-db-sync`](trials-db-sync.yml) workflow runs `refresh.sh`, which
-  starts with one short, read-only look at mpzy:
-  - **A session is running:** it stops there, so nothing is copied over the Pi's Wi-Fi while
-    someone is driving the arm. "Running" means `arm_power.py run`, `follower.py`,
-    `cycle_test.py`, `auger_test.py`, `calibrate.py` or `Up_and_Down.py` started less than
-    12 h ago; an older one is taken to be stuck and doesn't block.
-  - **Nothing new:** mpzy's files and this folder's code are the same as at the last refresh.
-    It stops there too, after about 2 s. Both fingerprints are kept in MongoDB, `meta` with
-    `_id: "refresh"`.
-  - **Otherwise** it copies the Pi's logs and CSVs (1 MB/s), archives them on Hugging Face,
-    rebuilds every record and upserts it.
+- **A session is running:** it stops there, so nothing is copied over the Pi's Wi-Fi while
+  someone is driving the arm. "Running" means `arm_power.py run`, `follower.py`,
+  `cycle_test.py`, `auger_test.py`, `calibrate.py` or `Up_and_Down.py` started less than 12 h
+  ago; an older one is taken to be stuck and doesn't block.
+- **Another refresh is running**, e.g. from a run that ended at the same moment: it leaves the
+  work to that one. The lock is `meta` with `_id: "refresh-lock"`, and it lapses after 45 min.
+- **Nothing new:** mpzy's files and this folder's code are the same as at the last refresh. It
+  stops there too. Both fingerprints are kept in MongoDB, `meta` with `_id: "refresh"`.
+- **Otherwise** it copies the Pi's logs and CSVs (about 110 MB, so about 2 min at 1 MB/s),
+  archives them on Hugging Face, rebuilds every record and upserts it.
 
-  So a session is in the database within about an hour of ending. If mpzy is off, the run says
-  so and does nothing, and the files wait on the Pi.
-- **An `@claude` run that powered the arm** runs `bash trials_db/refresh.sh` itself before its
-  final comment, once the arm is off, so it can link the new records (CLAUDE.md says so).
+When nothing is new, the step takes about 15 s, most of it cloning and installing two Python
+packages. It runs after Claude's final comment, so nobody waits for it. If mpzy is off, it says
+so and does nothing, and the files wait on the Pi.
 
-**The workflow needs a person to switch it on.** The Claude GitHub App can't write
-`.github/workflows/`, so once this folder is on `main`, someone with write access runs
-`git mv trials_db/trials-db-sync.yml .github/workflows/` and pushes it to `main`. GitHub runs
-scheduled workflows only from the default branch. It uses secrets the repo already has
-(`MONGODB_URI`, `MONGODB_DATABASE`, `HF_TOKEN`, and the Tailscale identity's two), plus an
-optional new one, `TRIALS_DB_NAMES` (see [Names](#names-and-the-public-log)).
+So when does a session show up?
+
+- **A session an `@claude` run started** goes in as that run ends, once the arm is off. The
+  records are written after the run's final comment, so the comment can't link them. When it
+  should, the run runs `bash trials_db/refresh.sh` itself first, and the step then finds
+  nothing new.
+- **A session someone started on the Pi** (teleop, or a script run by hand) goes in when the
+  next `@claude` run ends, of any kind, in any issue or PR. To have it sooner, ask `@claude` to
+  run `bash trials_db/refresh.sh`.
+
+The step runs main's copy of this folder, from a fresh shallow clone with only `trials_db/`
+checked out. So it works whichever branch the run was on, and a PR's changes to this folder
+don't reach the published records until they're merged. It also works after the run's GitHub
+token has expired, since everything it fetches from GitHub is public. It has
+`continue-on-error`, so a failed refresh can't fail the run, and a 30 min limit.
 
 **By hand:**
 
 ```bash
-bash trials_db/refresh.sh            # what the hourly run does
+bash trials_db/refresh.sh            # what the step does
 FORCE=1 bash trials_db/refresh.sh    # rebuild and re-upload even if nothing changed
 DRY_RUN=1 bash trials_db/refresh.sh  # copy and rebuild, with no uploads and no MongoDB write
-python -m trials_db.state show       # when the last refresh ran, and from which workflow run
+python -m trials_db.state show       # when the last refresh ran, and from which run
 ```
-
-or Actions → *Trials database sync* → *Run workflow*, with *force* ticked to rebuild.
 
 **What's picked up with no code change:**
 
@@ -195,19 +204,60 @@ refresh copies that file back and builds it in with everything else. A session l
 run is counted once. Pass `dry_run=True` to `Session` when the arm is simulated; those sessions
 are left out. On a machine that does have `MONGODB_URI`, records go straight to MongoDB.
 
+### Switching it on
+
+The Claude GitHub App can't write `.github/workflows/`, so someone with write access adds this
+step to `.github/workflows/claude.yml`, after *Run Claude Code on the fallback model* and before
+*Fail if no attempt succeeded*:
+
+```yaml
+      # Upload new arm sessions to the trials database (trials_db/README.md). It runs after
+      # every @claude run, whether or not that run touched the arm, which is what picks up
+      # sessions people start on the Pi themselves; there's no scheduled workflow for it.
+      # main's copy runs from a fresh public clone, so it works on any branch and after the
+      # session's GitHub token has expired. robot-arms only; byu-vcl has no trials database.
+      - name: Upload new arm sessions to the trials database
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          d="$RUNNER_TEMP/trials-db-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set trials_db
+          if [ -f "$d/trials_db/after_claude_run.sh" ]; then
+            bash "$d/trials_db/after_claude_run.sh"
+          else
+            echo "main has no trials_db/after_claude_run.sh yet; nothing to do."
+          fi
+```
+
+Optionally, also add this line to the job's `env:` block, next to the other secrets, and a
+`TRIALS_DB_NAMES` repo secret (see [Names](#names-and-the-public-log)):
+
+```yaml
+      TRIALS_DB_NAMES: ${{ secrets.TRIALS_DB_NAMES }}
+```
+
+Everything else the step needs is already in `claude.yml`: the tailnet,
+`CAM2_PI_USERNAME`/`CAM2_PI_HOSTNAME`, `MONGODB_URI`, `MONGODB_DATABASE` and `HF_TOKEN`. Until
+`after_claude_run.sh` is on `main`, the step says so and does nothing, so it can go in before
+this folder is merged.
+
 ### Names and the public log
 
-The hourly run's log is public, like everything in this repo's Actions. So it runs with
+The step's log is public, like everything in this repo's Actions. So `after_claude_run.sh` sets
 `TRIALS_DB_UNKNOWN_WORDS=withhold`: a capitalised word the build doesn't know is replaced with
-`[withheld]` in the records and isn't printed, and the log lists the records instead. To see
-the word, run `python -m trials_db.build` by hand (an `@claude` run can), then add it to
-`allowed_words.txt` if it's a word, or to the `TRIALS_DB_NAMES` secret if it's a name (those
-become "a person"). Every refresh rebuilds every record, so the next one puts the text back
-(start it with *force* if only the secret changed). Run by hand without that setting, the build
-stops and lists the words, as before.
+`[withheld]` in the records and isn't printed, and the log lists the records instead. It also
+masks the Pi's hostname and each name in `TRIALS_DB_NAMES`. To see a withheld word, run
+`python -m trials_db.build` by hand (an `@claude` run can), then add it to `allowed_words.txt`
+if it's a word, or to the `TRIALS_DB_NAMES` secret if it's a name (those become "a person").
+Every refresh rebuilds every record, so the next one puts the text back. A change to
+`allowed_words.txt` counts as new code once it's on `main`, but a change to the secret alone
+needs `FORCE=1 bash trials_db/refresh.sh`. Run by hand without that setting, the build stops
+and lists the words, as before.
 
-Two of 4 Dec's grade notes name a person, so without `TRIALS_DB_NAMES` the hourly run
-publishes those two notes with the name withheld.
+Two of 4 Dec's grade notes name a person, so without `TRIALS_DB_NAMES` the step publishes those
+two notes with the name withheld.
 
 ## Rules (the database is public)
 
@@ -247,5 +297,5 @@ So:
 | `query.py` | Summaries, lists and CSV export |
 | `archive.py` | Uploads the Pi's raw files and the export to Hugging Face |
 | `refresh.sh` | All of the above, when mpzy has something new and no session is running |
-| `state.py` | The last refresh's fingerprints, kept in MongoDB |
-| `trials-db-sync.yml` | The hourly workflow; belongs in `.github/workflows/` |
+| `state.py` | The last refresh's fingerprints, and the lock, kept in MongoDB |
+| `after_claude_run.sh` | What the last step of every `@claude` run runs: `refresh.sh`, with a log that's safe to be public |
