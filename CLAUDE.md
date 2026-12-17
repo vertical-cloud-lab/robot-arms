@@ -426,7 +426,16 @@ GH_TOKEN=$GH_READ_PAT_STAGING gh api "repos/sgbaird/agent-staging/contents/<path
 readWrite on the `robot-arms` database only, on the lab's free Atlas cluster `alloy` (org
 "Vertical Cloud Lab @ BYU", project `byu-vcl`). Other databases refuse it. Connect with
 `pymongo.MongoClient(os.environ["MONGODB_URI"])[os.environ["MONGODB_DATABASE"]]`, and never
-print the URI. The database appears on the first write.
+print the URI.
+
+**The trials database** ([`trials_db/`](trials_db/README.md), 17 Dec 2026) holds every arm run
+found so far, 9 Oct to 12 Dec 2026: `sessions` (one per script run with the arm powered) and
+`attempts` (one per graded run, cycle-test leg, teleop session, up/down pass…). Look things up
+with `python -m trials_db.query`. After an arm session, run `bash trials_db/refresh.sh`: it
+copies mpzy's new logs and CSVs (read-only, rate-capped), archives them in the public Hugging
+Face dataset [`byu-vcl/piper-arm-runs`](https://huggingface.co/datasets/byu-vcl/piper-arm-runs),
+and upserts the records. Set `TRIALS_DB_NAMES` to names that might be in run notes; the build
+stops on any capitalised word it doesn't know, so no name reaches the published database.
 
 - **Records, not files.** Write one document per attempt, e.g. per load or unload in the reliability campaign: the unit, block and schedule slot, the outcome, near-miss flags, timings, the configuration record and the git commit that ran it. The campaign's pre-registration (PR #89) says where its ledger lives, so change it there before logging counted trials here. The 50 Hz joint streams and video stay out of Mongo: they go to the Hugging Face dataset and YouTube, and the record links to them. Records about the powder doser itself (dose runs) belong in powder-doser's `powder_doser` database, which this user can't write.
 - **Big files live elsewhere, and the record links to them.** Images, spectra and raw logs go
