@@ -18,8 +18,9 @@ for v in CAM2_PI_USERNAME CAM2_PI_HOSTNAME MONGODB_URI HF_TOKEN; do
   fi
 done
 
-# The log is public. Keep the Pi's name and the names list out of it, and withhold any capitalised
-# word the build doesn't know instead of printing it (README.md, "Names and the public log").
+# The log is public. Keep the Pi's name and TRIALS_DB_NAMES (people outside the lab) out of it,
+# and withhold any capitalised word the build doesn't know instead of printing it. Lab members'
+# names (lab_members.txt) can appear as written (README.md, "Names and the public log").
 echo "::add-mask::$CAM2_PI_HOSTNAME"
 IFS=',' read -ra names <<< "${TRIALS_DB_NAMES:-}"
 for n in "${names[@]}"; do

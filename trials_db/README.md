@@ -206,9 +206,9 @@ are left out. On a machine that does have `MONGODB_URI`, records go straight to 
 
 ### Switching it on
 
-The Claude GitHub App can't write `.github/workflows/`, so someone with write access adds this
-step to `.github/workflows/claude.yml`, after *Run Claude Code on the fallback model* and before
-*Fail if no attempt succeeded*:
+The Claude GitHub App can't write `.github/workflows/`, so a person added this step to
+`.github/workflows/claude.yml` (in b3a93ab), after *Run Claude Code on the fallback model* and
+before *Fail if no attempt succeeded*:
 
 ```yaml
       # Upload new arm sessions to the trials database (trials_db/README.md). It runs after
@@ -232,7 +232,8 @@ step to `.github/workflows/claude.yml`, after *Run Claude Code on the fallback m
 ```
 
 Optionally, also add this line to the job's `env:` block, next to the other secrets, and a
-`TRIALS_DB_NAMES` repo secret (see [Names](#names-and-the-public-log)):
+`TRIALS_DB_NAMES` repo secret listing names of people outside the lab that might turn up in run
+notes (see [Names](#names-and-the-public-log)):
 
 ```yaml
       TRIALS_DB_NAMES: ${{ secrets.TRIALS_DB_NAMES }}
@@ -245,28 +246,37 @@ this folder is merged.
 
 ### Names and the public log
 
+**Lab members' names stay as written** (sgbaird, 17 Dec 2026), in the records and in the public
+log: whoever ran or graded a session, for example. [`lab_members.txt`](lab_members.txt) lists
+them: everyone who appears in this repo's or byu-vcl's history working on the arm or in the lab.
+Anyone else's name becomes "a person" if it's in the `TRIALS_DB_NAMES` secret, and `[withheld]`
+if it isn't. The check goes by word, not by person, so a first name on the list also lets
+through anyone else who has it.
+
 The step's log is public, like everything in this repo's Actions. So `after_claude_run.sh` sets
 `TRIALS_DB_UNKNOWN_WORDS=withhold`: a capitalised word the build doesn't know is replaced with
 `[withheld]` in the records and isn't printed, and the log lists the records instead. It also
 masks the Pi's hostname and each name in `TRIALS_DB_NAMES`. To see a withheld word, run
 `python -m trials_db.build` by hand (an `@claude` run can), then add it to `allowed_words.txt`
-if it's a word, or to the `TRIALS_DB_NAMES` secret if it's a name (those become "a person").
-Every refresh rebuilds every record, so the next one puts the text back. A change to
-`allowed_words.txt` counts as new code once it's on `main`, but a change to the secret alone
-needs `FORCE=1 bash trials_db/refresh.sh`. Run by hand without that setting, the build stops
-and lists the words, as before.
+if it's a word, to `lab_members.txt` if it's a lab member's name, or to the `TRIALS_DB_NAMES`
+secret if it's anyone else's (those become "a person"). Every refresh rebuilds every record, so
+the next one puts the text back. A change to either file counts as new code once it's on
+`main`, but a change to the secret alone needs `FORCE=1 bash trials_db/refresh.sh`. Run by hand
+without that setting, the build stops and lists the words, as before.
 
-Two of 4 Dec's grade notes name a person, so without `TRIALS_DB_NAMES` the step publishes those
-two notes with the name withheld.
+Two of 4 Dec's grade notes name the lab member who watched those runs, so they're published as
+written.
 
 ## Rules (the database is public)
 
 byu-vcl's weekly backup publishes every database on the cluster to Zenodo with a permanent DOI.
 So:
 
-- **No people's names**, anywhere: write "a person" or "the operator". The build replaces names
-  listed in `TRIALS_DB_NAMES` and then stops if any other capitalised word isn't in
-  `allowed_words.txt`, so check what it flags before adding a word.
+- **Lab members' names can stay; no one else's.** Names of people in the lab, such as whoever
+  ran or graded a session, are published as written; they're listed in `lab_members.txt`. For
+  anyone else, write "a person", or put their name in `TRIALS_DB_NAMES` and the build replaces
+  it. The build then stops on any other capitalised word that isn't in `allowed_words.txt` or
+  `lab_members.txt`, so check what it flags before adding a word or a name.
 - **No hostnames, IP addresses or credentials.** `scrub()` removes home paths, `*.ts.net` names
   and IP addresses from free text.
 - **No video or 50 Hz streams in MongoDB.** Link to them: traces on GitHub or Hugging Face,
@@ -292,6 +302,7 @@ So:
 | `sources/laboween.py` | The 30 Oct demo loop (issue #56), whose files were only on mpzy |
 | `sources/early.py`, `sources/early_runs.json` | October's runs, read off each branch's logs by hand, with links to every file |
 | `db.py` | Connection, `scrub()`, the name check, ids and links |
+| `allowed_words.txt`, `lab_members.txt` | What the name check lets through: ordinary capitalised words, and lab members' names |
 | `log.py` | Logging from a script as it runs |
 | `sources/queue.py` | Records scripts logged with `log.Session` on the Pi, folded into their `arm_power.py` sessions |
 | `query.py` | Summaries, lists and CSV export |

@@ -16,9 +16,10 @@
 # If mpzy doesn't answer, it says so and exits 0: the files wait on the Pi for the next run.
 #
 # Needs CAM2_PI_USERNAME/CAM2_PI_HOSTNAME (mpzy, over Tailscale), MONGODB_URI and HF_TOKEN, as an
-# @claude run has. Set TRIALS_DB_NAMES to the first names that might appear in run notes, so
-# they're replaced before anything is published; the build stops on any other capitalised word
-# it doesn't know (see allowed_words.txt).
+# @claude run has. Lab members' names (lab_members.txt) are published as written. Set
+# TRIALS_DB_NAMES to the names of anyone else who might appear in run notes, so they become
+# "a person" before anything is published; the build stops on any other capitalised word it
+# doesn't know (see allowed_words.txt), or withholds it if TRIALS_DB_UNKNOWN_WORDS=withhold.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 M=${MPZY_DIR:-/tmp/mpzy}

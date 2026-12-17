@@ -3,10 +3,12 @@
     python -m trials_db.build --mpzy-dir /tmp/mpzy --out /tmp/trials-out            # dry run: JSONL only
     python -m trials_db.build --mpzy-dir /tmp/mpzy --out /tmp/trials-out --write    # and upsert to MongoDB
 
-Re-running is safe: every record has a stable _id and is replaced, not duplicated. Before
-writing, it checks every string for capitalised words that aren't in `allowed_words.txt` (to
-catch people's names, since the database is published) and stops if it finds any. Put names to
-replace in TRIALS_DB_NAMES (comma-separated) and real words in allowed_words.txt.
+Re-running is safe: every record has a stable _id and is replaced, not duplicated. The database
+is published, and the only names allowed in it are lab members'. So before writing, it checks
+every string for capitalised words that are neither in `allowed_words.txt` nor lab members'
+names (`lab_members.txt`), and stops if it finds any. Put real words in allowed_words.txt, lab
+members in lab_members.txt, and anyone else's name in TRIALS_DB_NAMES (comma-separated), which
+replaces it with "a person".
 """
 
 from __future__ import annotations
@@ -20,8 +22,6 @@ import sys
 
 from . import db
 from .sources import arm_power, early, laboween, pr83, queue
-
-HERE = os.path.dirname(__file__)
 
 
 def _dedupe(items, key="url"):
@@ -149,24 +149,26 @@ def main(argv=None):
     sessions, attempts = collect(args.mpzy_dir, args.hf_base, args.early)
     print(summary(sessions, attempts))
 
-    allow = set()
-    with open(os.path.join(HERE, "allowed_words.txt")) as f:
-        for line in f:
-            allow.update(w for w in line.split() if not w.startswith("#"))
+    allow = db.allowed_words()
     flagged = db.check_names(sessions + attempts, allow)
     if flagged and db.hide_unknown_words():
         # Unattended, with a public log: withhold the words rather than print or publish them.
         where = sorted(db.withhold_words(sessions + attempts, allow), key=str)
-        print(f"::warning::Withheld {len(flagged)} capitalised word(s) not in allowed_words.txt, in "
-              f"{len(where)} record(s): {', '.join(map(str, where[:8]))}{' ...' if len(where) > 8 else ''}. "
-              "Run the build by hand to see them; add real words to allowed_words.txt and names to "
-              "TRIALS_DB_NAMES, and the next refresh puts the text back.")
+        print(f"::warning::Withheld {len(flagged)} capitalised word(s) that are neither in "
+              f"allowed_words.txt nor lab members' names, in {len(where)} record(s): "
+              f"{', '.join(map(str, where[:8]))}{' ...' if len(where) > 8 else ''}. "
+              "Run the build by hand to see them. Add real words to allowed_words.txt and lab members "
+              "to lab_members.txt, and the next refresh puts the text back; anyone else's name goes "
+              "in TRIALS_DB_NAMES, which publishes it as \"a person\".")
     elif flagged:
-        print("\nCapitalised words not in allowed_words.txt (names must not be published):", file=sys.stderr)
+        print("\nCapitalised words that are neither in allowed_words.txt nor lab members' names "
+              "(lab_members.txt). The only names that may be published are lab members':",
+              file=sys.stderr)
         for w, where in sorted(flagged.items()):
             print(f"  {w}  (first in {where})", file=sys.stderr)
-        print("Add real words to allowed_words.txt and names to TRIALS_DB_NAMES, or set "
-              "TRIALS_DB_UNKNOWN_WORDS=withhold to publish without them.", file=sys.stderr)
+        print("Add real words to allowed_words.txt and lab members to lab_members.txt. Put anyone "
+              "else's name in TRIALS_DB_NAMES (it becomes \"a person\"), or set "
+              "TRIALS_DB_UNKNOWN_WORDS=withhold to publish without these words.", file=sys.stderr)
         return 2
 
     if args.out:

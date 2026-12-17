@@ -15,9 +15,10 @@ and builds it in (sources/queue.py), folding each logged session into the arm_po
 it ran in. Elsewhere, `python -m trials_db.log push <queue.jsonl>` uploads one as it is. Pass
 dry_run=True to Session when the arm is simulated, so the refresh leaves it out.
 
-Rules, because the database is published: no people's names (say "a person" or "the operator"),
-no hostnames, IPs or credentials. Free text goes through scrub(). The 50 Hz joint streams and
-video don't go in: link to them under `files` and `videos`.
+Rules, because the database is published: lab members' names are fine (they're listed in
+lab_members.txt; add a new member there), but say "a person" for anyone else. No hostnames, IPs
+or credentials. Free text goes through scrub(). The 50 Hz joint streams and video don't go in:
+link to them under `files` and `videos`.
 """
 
 from __future__ import annotations

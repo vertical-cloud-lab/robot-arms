@@ -10,8 +10,9 @@ collections hold the trials:
 `meta` holds one document, `_id: "schema"`, describing the schema version and the last import.
 
 Everything in this database is published: byu-vcl's weekly backup puts every database on the
-cluster in a public Zenodo record with a permanent DOI. So records carry no people's names,
-hostnames, IP addresses or credentials, and free text goes through `scrub()` first.
+cluster in a public Zenodo record with a permanent DOI. So records carry no hostnames, IP
+addresses or credentials, and no one's name but lab members' (`lab_members.txt`), which stay as
+written. Free text goes through `scrub()` first.
 """
 
 from __future__ import annotations
@@ -36,10 +37,11 @@ OUTCOMES = (
 )
 
 def _name_re():
-    """People's names to replace, from TRIALS_DB_NAMES (comma-separated), kept out of the repo.
+    """Names of people outside the lab, from TRIALS_DB_NAMES (comma-separated), kept out of the repo.
 
-    scrub() replaces these; check_names() then flags any other capitalised word in the records,
-    so a name nobody listed is caught before it's published.
+    scrub() replaces these with "a person". Lab members' names aren't replaced: they're in
+    lab_members.txt and published as written. check_names() then flags any other capitalised
+    word in the records, so a name nobody listed is caught before it's published.
     """
     names = [n.strip() for n in os.environ.get("TRIALS_DB_NAMES", "").split(",") if n.strip()]
     if not names:
@@ -48,7 +50,8 @@ def _name_re():
 
 
 def scrub(text):
-    """Remove people's names, home paths and anything host-like from free text."""
+    """Replace names in TRIALS_DB_NAMES with "a person", and remove home paths and anything
+    host-like from free text."""
     if text is None:
         return None
     text = str(text)
@@ -156,8 +159,23 @@ def upsert(db, collection, docs):
 _CAPWORD = re.compile(r"(?<![\w./-])([A-Z][a-z]{2,})\b")
 
 
+def allowed_words():
+    """The capitalised words the name check lets through.
+
+    `allowed_words.txt` holds ordinary words, and `lab_members.txt` lab members' names, which
+    are published as written. Every word in either file counts; text after a `#` doesn't.
+    """
+    words = set()
+    for name in ("allowed_words.txt", "lab_members.txt"):
+        with open(os.path.join(os.path.dirname(__file__), name)) as f:
+            for line in f:
+                words.update(re.findall(r"[A-Za-z]+", line.split("#", 1)[0]))
+    return words
+
+
 def check_names(docs, allow):
-    """Capitalised words in string values that aren't in `allow`: review these before publishing."""
+    """Capitalised words in string values that aren't in `allow` (allowed_words()): these might
+    be the name of someone outside the lab, so review them before publishing."""
     seen = {}
 
     def walk(v, where):
@@ -190,8 +208,9 @@ def withhold_words(docs, allow):
 
     For unattended runs (the refresh at the end of every @claude run), whose logs are public:
     a word that might be a name is neither published nor printed, and the upload goes ahead.
-    Every refresh rebuilds every record, so once the word is added to allowed_words.txt (or
-    the name to TRIALS_DB_NAMES, then FORCE=1) the next refresh puts the text back.
+    Every refresh rebuilds every record, so once the word is added to allowed_words.txt, or the
+    name to lab_members.txt, the next refresh puts the text back. A name added to
+    TRIALS_DB_NAMES instead comes back as "a person" (that one needs FORCE=1).
     """
     def fix(v):
         if isinstance(v, str):

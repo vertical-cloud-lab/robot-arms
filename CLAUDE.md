@@ -264,7 +264,7 @@ sessions.
 | `H2D_IP` / `H2D_ACCESS_CODE` / `H2D_SERIAL` | secret | Bambu Lab H2D, LAN mode. On the lab LAN, not the tailnet: connect from the Pi. |
 | `A1_MINI_IP` / `A1_MINI_ACCESS_CODE` / `A1_MINI_SERIAL` | secret | The same for the A1 mini. |
 | `BAMBU_USERNAME` / `BAMBU_PASSWORD` / `BAMBU_TOTP_SEED` | environment secret | Bambu cloud login and its authenticator seed. Only in the `bambu-print` environment, for `claude-print.yml`; not in `claude.yml`. See [Printing on the lab's Bambu Lab printers](#printing-on-the-labs-bambu-lab-printers-claude-print). |
-| `TRIALS_DB_NAMES` | secret, optional | First names that might turn up in arm-run notes, comma-separated; the trials database replaces them with "a person" before publishing. Not set yet, and `claude.yml` needs its `env:` line; see `trials_db/README.md`, "Switching it on". |
+| `TRIALS_DB_NAMES` | secret, optional | Names of people outside the lab that might turn up in arm-run notes, comma-separated; the trials database replaces them with "a person" before publishing. Lab members' names stay as written (`trials_db/lab_members.txt`). Not set yet, and `claude.yml` needs its `env:` line; see `trials_db/README.md`, "Switching it on". |
 | `YOUTUBE_UPLOAD_TOKEN_PICKLE_B64` | secret | Base64 `token.pickle` for the **BYU Vertical Cloud Lab** YouTube channel (`UCKC7WzMu6QEh7O55zZlT2lw`), scopes `youtube.upload` + `youtube.readonly` only: can upload, cannot delete or edit. Use via `youtube/yt_service.py`; see "YouTube uploads" below. byu-vcl's full-control `YOUTUBE_TOKEN_PICKLE_B64` is deliberately not here. |
 
 **Setting or rotating.** `python scripts/set_secret.py NAME` reads a value without echoing it and
@@ -447,8 +447,13 @@ upserts the records. It does nothing while a session is running or when nothing 
   or `.github/workflows/claude.yml` doesn't have that step yet (`grep -c after_claude_run`).
   Then run it before the final comment, once the arm is off, and link the session
   (`python -m trials_db.query session <id>`).
-- Set `TRIALS_DB_NAMES` to names that might be in run notes. Run by hand, the build stops on
-  any capitalised word it doesn't know, so no name reaches the published database.
+- **Lab members' names stay as written** (sgbaird, 2026-12-17), in the records and the public
+  log: whoever ran or graded a session, for example. `trials_db/lab_members.txt` lists them;
+  add someone there once this repo's or byu-vcl's history shows them working on the arm or in
+  the lab. Anyone else's name becomes "a person" if it's in `TRIALS_DB_NAMES`, and is withheld
+  if it isn't. Run by hand, the build stops on any capitalised word that's neither in
+  `allowed_words.txt` nor a lab member's name, so no one else's name reaches the published
+  database. If a flagged name might be someone outside the lab, leave it off the list and ask.
 - A new arm script should log its tries with `trials_db.log.Session`, or get a parser in
   `trials_db/sources/arm_power.py`. Otherwise it gets a session record but no attempts.
 
@@ -460,7 +465,8 @@ upserts the records. It does nothing while a session is running or when nothing 
   with the lab's other databases.
 - **Everything here becomes public.** byu-vcl's weekly backup publishes every database on the
   cluster to a public Zenodo record with permanent DOIs. Store nothing private: no personal
-  data, no credentials, no free text that names people.
+  data, no credentials, no free text that names anyone outside the lab. Lab members' names,
+  such as whoever ran or graded a session, may stay (sgbaird, 2026-12-17).
 
 ## Zenodo
 

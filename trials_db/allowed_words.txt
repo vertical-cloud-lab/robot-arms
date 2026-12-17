@@ -1,4 +1,5 @@
-# Capitalised words that are not people's names, so the name check lets them through.
+# Capitalised words that aren't names, so the name check lets them through. Lab members' names
+# go in lab_members.txt instead. Text after a # is ignored.
 # Month and weekday abbreviations, and words that start sentences or name things in run notes
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 Mon Tue Wed Thu Fri Sat Sun

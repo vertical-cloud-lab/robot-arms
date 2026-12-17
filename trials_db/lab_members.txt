@@ -1,0 +1,35 @@
+# Lab members' names. The trials database keeps them as written, e.g. whoever ran or graded a
+# session (sgbaird, 2026-12-17). Anyone else's name becomes "a person" if it's in the
+# TRIALS_DB_NAMES secret, and [withheld] if it isn't. See README.md, "Names and the public log".
+#
+# A lab member is anyone who appears in this repo's or byu-vcl's history working on the arm or in
+# the lab. One person per line: their name, then any other form of it people use. The check goes
+# by word, not by person, so a first name here also lets through anyone else who has it. Text
+# after a # is ignored.
+
+# On the arm (this repo)
+Sterling Baird
+Joshua Spiesman, Josh
+Chris Policky
+Clayton Blodgett, Clay
+Hunter Baldwin
+
+# In the lab (byu-vcl)
+Benjamin Whitney, Ben
+Brandon Munk
+Gage Erickson
+Jarrett Shupe
+Michael Conner Williams
+Ronnie Guymon
+Timothy Commins, Tim
+Sam Charles
+Seth Leavitt
+Marcus Madsen
+Timothy Neslen, Tim
+Carl Robison
+Audrey Christiansen
+Finn Albiston
+Logan Shuldberg
+Xavier Zaitzeff
+William Mulberry
+Ethan Webster
