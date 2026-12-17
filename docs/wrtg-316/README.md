@@ -34,6 +34,7 @@ and what the AI produced.
    - `WRTG-AI_Usage-N`: how I use AI, such as a memo of example prompts for my instructor,
      starting at `WRTG-AI_Usage-4`
    - `WRTG-Paper-N`: the paper, starting at `WRTG-Paper-5`
+   - `WRTG-Presentation-N`: the class presentation, starting at `WRTG-Presentation-6`
 2. **Post the whole session.** Export the transcript (`/export` in Claude Code) and paste it
    into the issue. Note which drafts or commits came out of the session.
 3. **Check before posting.** Remove passwords, API keys and anything from `Private/`, and
@@ -55,5 +56,6 @@ These GitHub searches update by themselves as new sessions are posted:
 - [All WRTG issues](https://github.com/vertical-cloud-lab/robot-arms/issues?q=is%3Aissue+in%3Atitle+WRTG+sort%3Acreated-asc)
 - [Proposal sessions](https://github.com/vertical-cloud-lab/robot-arms/issues?q=is%3Aissue+in%3Atitle+WRTG-Proposal+sort%3Acreated-asc)
 - [Paper sessions](https://github.com/vertical-cloud-lab/robot-arms/issues?q=is%3Aissue+in%3Atitle+WRTG-Paper+sort%3Acreated-asc)
+- [Presentation sessions](https://github.com/vertical-cloud-lab/robot-arms/issues?q=is%3Aissue+in%3Atitle+WRTG-Presentation+sort%3Acreated-asc)
 - [AI-use sessions](https://github.com/vertical-cloud-lab/robot-arms/issues?q=is%3Aissue+in%3Atitle+WRTG-AI_Usage+sort%3Acreated-asc)
 - [All WRTG pull requests](https://github.com/vertical-cloud-lab/robot-arms/pulls?q=is%3Apr+in%3Atitle+WRTG+sort%3Acreated-asc)
