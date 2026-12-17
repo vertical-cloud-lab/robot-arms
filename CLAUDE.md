@@ -443,17 +443,11 @@ upserts the records. It does nothing while a session is running or when nothing 
   the final comment and whether or not the run touched the arm. That also picks up sessions
   people start on the Pi themselves, so there's no scheduled workflow (sgbaird, 2026-12-17: an
   hourly one would fill the Actions tab).
-- So a run that powered the arm needn't run it, unless its comment should link the new session
-  or `.github/workflows/claude.yml` doesn't have that step yet (`grep -c after_claude_run`).
-  Then run it before the final comment, once the arm is off, and link the session
-  (`python -m trials_db.query session <id>`).
-- **Lab members' names stay as written** (sgbaird, 2026-12-17), in the records and the public
-  log: whoever ran or graded a session, for example. `trials_db/lab_members.txt` lists them;
-  add someone there once this repo's or byu-vcl's history shows them working on the arm or in
-  the lab. Anyone else's name becomes "a person" if it's in `TRIALS_DB_NAMES`, and is withheld
-  if it isn't. Run by hand, the build stops on any capitalised word that's neither in
-  `allowed_words.txt` nor a lab member's name, so no one else's name reaches the published
-  database. If a flagged name might be someone outside the lab, leave it off the list and ask.
+- To link a new session in your comment, run it yourself once the arm is off, then
+  `python -m trials_db.query session <id>`.
+- **Lab members' names stay as written** (sgbaird, 2026-12-17); they're listed in
+  `trials_db/lab_members.txt`. Other names are withheld, or become "a person" via
+  `TRIALS_DB_NAMES`. If a flagged name might be someone outside the lab, ask before listing it.
 - A new arm script should log its tries with `trials_db.log.Session`, or get a parser in
   `trials_db/sources/arm_power.py`. Otherwise it gets a session record but no attempts.
 
@@ -465,8 +459,7 @@ upserts the records. It does nothing while a session is running or when nothing 
   with the lab's other databases.
 - **Everything here becomes public.** byu-vcl's weekly backup publishes every database on the
   cluster to a public Zenodo record with permanent DOIs. Store nothing private: no personal
-  data, no credentials, no free text that names anyone outside the lab. Lab members' names,
-  such as whoever ran or graded a session, may stay (sgbaird, 2026-12-17).
+  data, no credentials, no free text that names anyone outside the lab.
 
 ## Zenodo
 
