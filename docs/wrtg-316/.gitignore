@@ -3,6 +3,8 @@
 *
 !.gitignore
 !README.md
+# How a steering session goes (published 2026-12-18).
+!SESSIONS.md
 !Proposal/
 !Proposal/**
 # The final source list is published too. Git can't see a file inside an ignored folder,
