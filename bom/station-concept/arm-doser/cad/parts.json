@@ -1,0 +1,74 @@
+{
+ "mounting-plate-arm": {
+  "replaces": "mounting plate and tap-collar base",
+  "frame": "#193's plate",
+  "volume_cm3": 116.71,
+  "watertight": true
+ },
+ "base-arm": {
+  "replaces": "Base",
+  "frame": "#193's base",
+  "volume_cm3": 149.84,
+  "watertight": true
+ },
+ "c-clip-arm-rear": {
+  "replaces": "rear C-clip",
+  "frame": "#193's c-clip-1",
+  "volume_cm3": 10.72,
+  "watertight": true
+ },
+ "c-clip-arm-front": {
+  "replaces": "front C-clip",
+  "frame": "#193's c-clip-2",
+  "volume_cm3": 10.72,
+  "watertight": true
+ },
+ "tap-collar-arm": {
+  "replaces": "tap collar",
+  "frame": "#193's tap-collar",
+  "volume_cm3": 12.96,
+  "watertight": true
+ },
+ "hinge-cap-left": {
+  "replaces": "new: left hinge cap",
+  "frame": "#193's base",
+  "volume_cm3": 1.49,
+  "watertight": true
+ },
+ "hinge-cap-right": {
+  "replaces": "new: right hinge cap",
+  "frame": "#193's base",
+  "volume_cm3": 1.49,
+  "watertight": true
+ },
+ "auger-cap-arm": {
+  "replaces": "auger cap",
+  "frame": "#193's cap",
+  "volume_cm3": 5.33,
+  "watertight": true
+ },
+ "servo-pinion-arm": {
+  "replaces": "servo pinions",
+  "frame": "#193's servo-pinion-2",
+  "volume_cm3": 2.91,
+  "watertight": true
+ },
+ "auger-sleeve": {
+  "replaces": "new: print aid round each auger",
+  "frame": "#193's auger",
+  "volume_cm3": 13.8,
+  "watertight": true
+ },
+ "gear-cradles": {
+  "replaces": "new: print aid under the plate's gears",
+  "frame": "#193's plate",
+  "volume_cm3": 10.02,
+  "watertight": true
+ },
+ "stepper-pinion-20t-arm": {
+  "replaces": "stepper pinion (PR #170's 20T)",
+  "frame": "its STL's",
+  "volume_cm3": 3.16,
+  "watertight": true
+ }
+}
