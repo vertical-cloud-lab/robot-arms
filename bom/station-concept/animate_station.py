@@ -259,7 +259,6 @@ HOLSTER = np.array([-0.27, -0.20])   # the other hand tools (scenery)
 HOLSTER_H = 0.035
 Z_SAFE = 0.105   # top-down fingertip height for moves; the model can't point down above ~0.11 m
 Z_LOW = 0.075    # for moves near the edge of the top-down ring
-SCAN_R = 0.33
 AUGERS = np.array([-0.12, 0.57])
 BOX_R, BOX_TH = 0.37, np.radians([52, 64, 76, 88, 100, 112])
 BOX_NAMES = ["M3 nylon\nlocknuts", "M2.5 x 8\nSHCS", "M3 x 20\nBHCS", "M3 x 14\nSHCS",
@@ -435,6 +434,157 @@ OUT_TARGET = 0
 OUT_YAW = OUT_A - math.pi / 2
 OUTBOX = OUT_P0 + 0.5 * 0.17 * _a + 1.5 * 0.125 * _b
 OUT_H = 0.008
+OUT_HALF = (0.18, 0.26)                       # the outbox's half-size along OUT_A and across it
+NEST_YAW = 0.0                                # the plate's yaw in the nest
+TRAY_FRAME_YAW = 0.0                          # the tray's, the motor bin's and the clip rack's own frames
+BIN_FRAME_YAW = 0.0
+CLIP_RACK_YAW = 0.0
+SCAN_R = 0.33
+SCAN_Z = Z_SAFE - 0.005
+SCAN_TURN = math.pi / 2                       # the scan's fingers lie across the reach
+Q_START = np.array([0, 1.3, -1.2, 0, 0.6, 1.0])
+J1_RANGE = None                               # None: the model's own +-150 deg
+J4_RANGE = None
+KEEP_OUT = {}                                 # name: (x0, y0, z0, x1, y1, z1), arm frame, metres
+REAL_CELL = False
+
+# ---- The real cell (2026-12-18). PR #83 (Powder-Doser Workflow 1) runs the real arm inside these limits
+# (its settings.py at 459196e): J1 -20..+70 deg, which keeps the arm off the A1 mini at its front right;
+# J6 -52..+38 deg, a 90-degree window for the wrist camera's cable; J4 held at 0. Menagerie's J6 is not
+# the arm's: pointing down with J4 = 0, the model's fingers open along the reach at J6 = -90 deg, the
+# arm's at -25.7 (PR #83's FINGERS_ALONG_REACH_J6_DEG, from PR #20's rest-pose photo and its camera
+# calibration), so real J6 = model J6 + 64.3 deg. In the model's frame the window is -116.3..-26.3.
+# use_real_cell() lays every fixture inside the J1 window, clear of PR #83's measured keep-out boxes,
+# and turns each one so that every grasp's J6 lands inside the window. The A1 mini's box is PR #83's
+# (the calibrated camera's measurement plus 80 mm); its black shelf's box is kept until someone checks.
+J6_OFFSET = math.radians(64.3)
+REAL_J1 = (-20.0, 70.0)                       # deg, the arm's own
+REAL_J6 = (-52.0, 38.0)
+REAL_KEEP_OUT = {"A1 mini": (0.028, -0.714, -0.010, 0.483, -0.130, 0.450),
+                 "black shelf": (0.140, -0.495, -0.010, 0.500, -0.035, 0.095)}
+REAL_CAMERA = (0.574, 0.602, 0.439)           # mpzy's front camera on its post (PR #83's calibrate.py)
+# Where each fixture's centre goes, as (distance from the arm's axis in m, J1 angle in deg). The nest sits
+# close in: there the motor is gripped at 90 degrees to the plate and the clip, which spans the whole J6
+# window, and only the grasps' slightly different J1 angles leave room inside it, more the nearer they are.
+REAL_SPOTS = {"nest": (0.215, 30.0), "tray": (0.300, 2.0), "motor bin": (0.330, 60.0),
+              "clip rack": (0.215, 64.0), "outbox": (0.355, 32.0)}
+REAL_BOX_R, REAL_BOX_TH = 0.440, np.radians([2, 14, 26, 38, 50, 62])
+
+
+def polar(r: float, deg: float) -> np.ndarray:
+    return r * np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
+
+
+def finger_margin(gp: np.ndarray, finger_yaw: float) -> float:
+    """How far (deg) inside the real J6 window a top-down grasp at gp is, its fingers opening along
+    finger_yaw: J1 points the arm at gp, and J6 then turns the fingers (either way round) to finger_yaw."""
+    j1 = math.atan2(gp[1], gp[0])
+    lo, hi = (math.radians(a) - J6_OFFSET for a in REAL_J6)
+    best = -1e9
+    for k in range(-3, 4):                    # model: fingers along the reach at J6 = -90 deg
+        j6 = j1 - finger_yaw - math.pi / 2 + k * math.pi
+        best = max(best, min(j6 - lo, hi - j6))
+    return math.degrees(best)
+
+
+def j6_real(gp: np.ndarray, finger_yaw: float, way: int) -> float:
+    """The arm's J6 (deg) for a top-down grasp at gp with the fingers along finger_yaw, held one way round
+    (topdown(finger_yaw), way = 1) or the other (way = -1), with J4 = 0."""
+    j6 = math.degrees(math.atan2(gp[1], gp[0]) - finger_yaw) + (90.0 if way > 0 else -90.0)
+    return (j6 + math.degrees(J6_OFFSET) + 180.0) % 360.0 - 180.0
+
+
+def window_margin(j6: float) -> float:
+    return min(j6 - REAL_J6[0], REAL_J6[1] - j6)
+
+
+def use_real_cell() -> None:
+    """Re-lay the cell for the changed plate (--design dfa) inside the real arm's limits (see above)."""
+    g = globals()
+    g["REAL_CELL"] = True
+    g["J1_RANGE"] = tuple(math.radians(a) for a in REAL_J1)
+    g["J4_RANGE"] = (-0.01, 0.01)
+    g["J6_RANGE"] = tuple(math.radians(a) - J6_OFFSET for a in REAL_J6)
+    g["KEEP_OUT"] = dict(REAL_KEEP_OUT)
+    # the nest: turn the plate so that its wall grasp, the motor grasp and the clip grasp are all as far
+    # inside the J6 window as they can be (the plate and clip are gripped across the wall, the motor across
+    # its sides: 90 degrees apart)
+    nest = polar(*REAL_SPOTS["nest"])
+    grasps = [(np.r_[WALL_GRASP_DFA[:2]], math.pi / 2), (MOTOR_IN_PLATE[:2], 0.0),
+              (CLIP_ORIGIN[:2], math.pi / 2)]
+
+    def nest_margin(yaw):
+        R = rotz(yaw)[:2, :2]
+        return min(finger_margin(nest + R @ p, yaw + a) for p, a in grasps)
+    yaws = np.radians(np.arange(-180.0, 180.0, 0.25))
+    g["NEST"] = nest
+    g["NEST_YAW"] = float(yaws[int(np.argmax([nest_margin(y) for y in yaws]))])
+    g["NEST_MARGIN"] = nest_margin(g["NEST_YAW"])
+    # which way round the fingers hold each part at the nest; every other fixture is turned so that the same
+    # grasp, the same way round, has J6 in the middle of the window where the arm picks it up or puts it down
+    R = rotz(g["NEST_YAW"])
+    way = {}
+    for name, (p, a) in zip(("plate", "motor", "clip"), grasps):
+        gp = nest + R[:2, :2] @ p
+        way[name] = max((1, -1), key=lambda F: window_margin(j6_real(gp, g["NEST_YAW"] + a, F)))
+
+    def centred(c, offset, a0, F):
+        """The yaw that puts a part (its grasp offset from c, in its own frame) at mid-window."""
+        yaw = 0.0
+        for _ in range(4):
+            gp = c + rotz(yaw)[:2, :2] @ offset
+            yaw += math.radians(j6_real(gp, yaw + a0, F) - sum(REAL_J6) / 2)
+        return math.atan2(math.sin(yaw), math.cos(yaw))
+    tray = polar(*REAL_SPOTS["tray"])
+    g["TRAY"] = tray
+    g["TRAY_YAW"] = centred(tray, WALL_GRASP_DFA[:2], math.pi / 2, way["plate"])
+    g["TRAY_FRAME_YAW"] = g["TRAY_YAW"] + math.pi / 2
+    mb = polar(*REAL_SPOTS["motor bin"])
+    g["MOTOR_BIN"] = mb
+    off0 = np.array([0.010, 0.0675])                           # slot 0, the one picked, in the bin's frame
+    yaw = 0.0
+    for _ in range(4):                                         # the motor's own x is the bin's -y
+        gp = mb + rotz(yaw + math.pi / 2)[:2, :2] @ off0
+        yaw += math.radians(j6_real(gp, yaw, way["motor"]) - sum(REAL_J6) / 2)
+    g["BIN_YAW"] = math.atan2(math.sin(yaw), math.cos(yaw))
+    g["BIN_FRAME_YAW"] = g["BIN_YAW"] + math.pi / 2
+    Rb = rotz(g["BIN_FRAME_YAW"])
+    g["BIN_SLOTS"] = [np.r_[mb, 0.0] + Rb @ np.array([0.010, 0.0675 - 0.045 * k, 0.0])
+                      + np.array([0, 0, BIN_H + MOTOR_W / 2 + 0.0002]) for k in range(4)]
+    cr = polar(*REAL_SPOTS["clip rack"])
+    g["CLIP_RACK"] = cr
+    g["CLIP_RACK_YAW"] = centred(cr, CLIP_SLOTS[0][:2], math.pi / 2, way["clip"])
+    # the outbox: two places, the sub-assembly carried by its motor
+    ob = polar(*REAL_SPOTS["outbox"])
+    out_yaw = centred(ob, MOTOR_IN_PLATE[:2], 0.0, way["motor"])
+    g["OUT_YAW"], g["OUT_A"] = out_yaw, out_yaw + math.pi / 2
+    a = np.array([math.cos(out_yaw + math.pi / 2), math.sin(out_yaw + math.pi / 2)])
+    b = np.array([math.cos(out_yaw + math.pi), math.sin(out_yaw + math.pi)])
+    # slot 0 (the arm's) and slot 1 (sub-assembly 7) side by side across OUT_A; the plate's middle is
+    # its frame's origin, so the outbox is centred on the two plates
+    g["OUT_SLOTS"] = [ob - 0.0625 * b, ob + 0.0625 * b]
+    g["OUT_TARGET"] = 0
+    g["OUTBOX"] = ob
+    g["OUT_HALF"] = (0.09, 0.135)
+    g["BOX_R"], g["BOX_TH"] = REAL_BOX_R, REAL_BOX_TH
+    g["SCAN_R"], g["SCAN_Z"], g["SCAN_TURN"] = REAL_BOX_R - 0.04, Z_LOW, 0.0
+    g["Q_START"] = np.array([math.radians(30), 1.3, -1.2, 0, 0.6, math.radians(-90)])
+    g["AUGERS"] = np.array([-0.20, 0.42])
+    g["CAM_POS"], g["CAM_LOOK"], g["CAM_FOVY"] = (0.98, 0.62, 0.80), (0.16, 0.10, 0.06), 38
+    g["DETAIL_DFA_POS"] = None                                  # set from the nest below
+    R = rotz(g["NEST_YAW"])
+    w = np.r_[nest, NEST_H] + R @ np.array([-0.032, 0.03, 0.036])
+    g["DETAIL_DFA_LOOK"] = tuple(w)
+    g["DETAIL_DFA_POS"] = tuple(w + R @ np.array([0.13, -0.10, 0.09]))
+    labels = {k: v for k, v in LABELS_DFA.items() if k in ("25 printed augers",)}
+    labels["Print tray (a plate in)"] = ((tray[0], tray[1], 0.02), (40, 30), "lm")
+    labels["NEMA-11 bin (pinions on)"] = ((mb[0], mb[1], 0.03), (-36, -34), "rm")
+    labels["Printed nest"] = ((nest[0], nest[1] - 0.05, 0.004), (40, 34), "lm")
+    labels["Printed clip rack"] = ((cr[0], cr[1], 0.02), (-30, 40), "rm")
+    labels["Tagged part boxes"] = ((REAL_BOX_R * math.cos(REAL_BOX_TH[4]), REAL_BOX_R * math.sin(REAL_BOX_TH[4]),
+                                    0.045), (-20, -60), "md")
+    labels["A1 mini (keep out)"] = ((0.30, -0.30, 0.30), (30, -40), "lm")
+    g["LABELS_DFA"] = labels
 
 CAM_POS = (1.02, -0.86, 0.80)
 CAM_LOOK = (0.0, 0.06, 0.07)
@@ -489,10 +639,15 @@ def box_from(x0, x1, y0, y1, z0, z1, rgba, extra) -> str:
                ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), rgba, extra)
 
 
-def boxes_at(boxes, origin, rgba: str, extra: str) -> list[str]:
-    """Geoms for fixture boxes (x0, x1, y0, y1, z0, z1) in a frame at origin (x, y[, z])."""
+def boxes_at(boxes, origin, rgba: str, extra: str, yaw: float = 0.0) -> list[str]:
+    """Geoms for fixture boxes (x0, x1, y0, y1, z0, z1) in a frame at origin (x, y[, z]), turned yaw."""
     o = np.r_[origin, 0.0] if len(origin) == 2 else np.asarray(origin)
-    return [box_from(o[0] + x0, o[0] + x1, o[1] + y0, o[1] + y1, o[2] + z0, o[2] + z1, rgba, extra)
+    if not yaw:
+        return [box_from(o[0] + x0, o[0] + x1, o[1] + y0, o[1] + y1, o[2] + z0, o[2] + z1, rgba, extra)
+                for x0, x1, y0, y1, z0, z1 in boxes]
+    R = rotz(yaw)
+    return [box(o + R @ np.array([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]),
+                ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2), rgba, extra, euler=yaw)
             for x0, x1, y0, y1, z0, z1 in boxes]
 
 
@@ -628,6 +783,12 @@ def presenter_screws() -> list[np.ndarray]:
 def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") -> str:
     dfa = design == "dfa"
     piper = (model_dir / "piper.xml").read_text()
+    if J1_RANGE:
+        piper = piper.replace('<joint name="joint1" axis="0 0 1" range="-2.618 2.618"/>',
+                              f'<joint name="joint1" axis="0 0 1" range="{J1_RANGE[0]:.4f} {J1_RANGE[1]:.4f}"/>')
+    if J4_RANGE:
+        piper = piper.replace('<joint name="joint4" axis="0 0 1" range="-1.832 1.832"/>',
+                              f'<joint name="joint4" axis="0 0 1" range="{J4_RANGE[0]:.4f} {J4_RANGE[1]:.4f}"/>')
     piper = piper.replace(
         '<joint name="joint6" axis="0 0 1" range="-3.14 3.14"/>',
         f'<joint name="joint6" axis="0 0 1" range="{J6_RANGE[0]:.4f} {J6_RANGE[1]:.4f}"/>\n'
@@ -663,18 +824,21 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
         add(box((0.40 * math.cos(a), 0.40 * math.sin(a), 0.0006), (0.0015, 0.007, 0.0006),
                 "0.2 0.65 0.35 1", euler=a))
     # printed nest: a 4 mm tray under the plate's footprint, with locating posts on its edges
-    add(boxes_at(NEST_BOXES[:1], NEST, "0.22 0.24 0.27 1", FIX)[0])
-    for geom in boxes_at(NEST_BOXES[1:], NEST, "0.95 0.80 0.15 1", FIX):
+    add(boxes_at(NEST_BOXES[:1], NEST, "0.22 0.24 0.27 1", FIX, NEST_YAW)[0])
+    for geom in boxes_at(NEST_BOXES[1:], NEST, "0.95 0.80 0.15 1", FIX, NEST_YAW):
         add(geom)
     # print tray with one spare plate
     tx, ty = TRAY
-    add(box((tx, ty, TRAY_H / 2), (0.165, 0.09, TRAY_H / 2), "0.35 0.37 0.40 1", FIX))
-    add(f'<geom type="mesh" mesh="doser_plate" pos="{tx+0.08} {ty} {TRAY_H}" euler="0 0 {TRAY_YAW:.4f}" '
-        f'rgba="0.93 0.45 0.12 1" {VIS}/>')
+    if REAL_CELL:   # one plate at a time
+        add(box((tx, ty, TRAY_H / 2), (0.085, 0.065, TRAY_H / 2), "0.35 0.37 0.40 1", FIX, euler=TRAY_FRAME_YAW))
+    else:
+        add(box((tx, ty, TRAY_H / 2), (0.165, 0.09, TRAY_H / 2), "0.35 0.37 0.40 1", FIX))
+        add(f'<geom type="mesh" mesh="doser_plate" pos="{tx+0.08} {ty} {TRAY_H}" euler="0 0 {TRAY_YAW:.4f}" '
+            f'rgba="0.93 0.45 0.12 1" {VIS}/>')
     # motor bin with spare NEMA-11s (with their pinions already on, for the changed plate)
     mx, my = MOTOR_BIN
     if dfa:
-        add(box((mx, my, BIN_H / 2), (0.045, 0.09, BIN_H / 2), "0.30 0.32 0.36 1", FIX))
+        add(box((mx, my, BIN_H / 2), (0.045, 0.09, BIN_H / 2), "0.30 0.32 0.36 1", FIX, euler=BIN_FRAME_YAW))
         for c in BIN_SLOTS[1:]:
             add(motor_geoms(VIS, c, BIN_YAW, True, pinion=True))
     else:
@@ -683,12 +847,12 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
             add(motor_geoms_placeholder(VIS, np.array([mx - 0.045 + 0.045 * k, my, BIN_H + 0.014]), BIN_YAW, True))
     if dfa:
         # rack of printed motor clips, each on a rib between its legs
-        for geom in boxes_at(CLIP_RACK_BOXES, CLIP_RACK, "0.30 0.32 0.36 1", FIX)[:1]:
+        for geom in boxes_at(CLIP_RACK_BOXES, CLIP_RACK, "0.30 0.32 0.36 1", FIX, CLIP_RACK_YAW)[:1]:
             add(geom)
-        for geom in boxes_at(CLIP_RACK_BOXES[1:], CLIP_RACK, "0.95 0.80 0.15 1", FIX):
+        for geom in boxes_at(CLIP_RACK_BOXES[1:], CLIP_RACK, "0.95 0.80 0.15 1", FIX, CLIP_RACK_YAW):
             add(geom)
         for c in CLIP_SLOTS[1:]:
-            add(clip_geoms(VIS, np.r_[CLIP_RACK, 0.0] + c, 0.0, True))
+            add(clip_geoms(VIS, np.r_[CLIP_RACK, 0.0] + rotz(CLIP_RACK_YAW) @ c, CLIP_RACK_YAW, True))
     else:
         # rack of printed saddles (a 6 mm step under each, like the plate's slab)
         rack = boxes_at(RACK_BOXES, JIGS, "0.30 0.32 0.36 1", FIX)
@@ -719,7 +883,16 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
         add(box_geoms(k))
     # outbox with seven finished sub-assemblies
     ox, oy = OUTBOX
-    add(box((ox, oy, OUT_H / 2), (0.18, 0.26, OUT_H / 2), "0.30 0.42 0.62 1", FIX, euler=OUT_A))
+    add(box((ox, oy, OUT_H / 2), (OUT_HALF[0], OUT_HALF[1], OUT_H / 2), "0.30 0.42 0.62 1", FIX, euler=OUT_A))
+    # PR #83's keep-out boxes: drawn faintly, and the arm and its camera mount collide with them (only they do)
+    for name, (x0, y0, z0, x1, y1, z1) in KEEP_OUT.items():
+        rgba = "0.85 0.20 0.20 0.10" if name == "A1 mini" else "0.85 0.45 0.20 0.07"
+        add(box_from(x0, x1, y0, y1, max(z0, 0.0005), z1, rgba, 'contype="0" conaffinity="2" group="2"'))
+    if "A1 mini" in KEEP_OUT:   # a stand-in for the printer, inside its box (80 mm in from each side)
+        x0, y0, _, x1, y1, _ = KEEP_OUT["A1 mini"]
+        add(box_from(x0 + 0.08, x1 - 0.08, y0 + 0.08, y1 - 0.08, 0.0, 0.06, "0.82 0.83 0.85 1", VIS))
+        add(box_from(x0 + 0.10, x0 + 0.13, y0 + 0.10, y1 - 0.10, 0.06, 0.37, "0.82 0.83 0.85 1", VIS))
+        add(box_from(x0 + 0.13, x1 - 0.10, y0 + 0.15, y1 - 0.15, 0.075, 0.08, "0.15 0.15 0.16 1", VIS))
     for k, s in enumerate(OUT_SLOTS):
         if k == OUT_TARGET:
             continue
@@ -741,7 +914,7 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
     statics = "\n    ".join(g)
 
     # free bodies, at their start poses
-    plate0 = np.array([TRAY[0] - 0.08, TRAY[1], TRAY_H + 0.0002])
+    plate0 = np.array([TRAY[0] - (0.0 if REAL_CELL else 0.08), TRAY[1], TRAY_H + 0.0002])
     q_plate = fmt(mat2quat(rotz(TRAY_YAW)))
     q_motor = fmt(mat2quat(rotz(BIN_YAW)))
     mass = plate_inertial(design)
@@ -767,8 +940,8 @@ def scene_xml(model_dir: pathlib.Path, mount: list[str], design: str = "dfa") ->
     """
     holds = ["plate", "motor"]
     if dfa:
-        clip0 = np.r_[CLIP_RACK, 0.0] + CLIP_SLOTS[0] + np.array([0, 0, 0.0002])
-        bodies += f"""<body name="clip" pos="{fmt(clip0)}"><freejoint/>
+        clip0 = np.r_[CLIP_RACK, 0.0] + rotz(CLIP_RACK_YAW) @ CLIP_SLOTS[0] + np.array([0, 0, 0.0002])
+        bodies += f"""<body name="clip" pos="{fmt(clip0)}" quat="{fmt(mat2quat(rotz(CLIP_RACK_YAW)))}"><freejoint/>
       <inertial pos="0 0.0041 0.0007" mass="0.0051" diaginertia="6e-7 6e-7 6e-7"/>
       {clip_geoms(OBJ + ' density="0"')}
     </body>
@@ -869,8 +1042,11 @@ class Arm:
             Rc = self.d.site_xmat[self.site].reshape(3, 3)
             ep = p - pc
             er = 0.5 * sum(np.cross(Rc[:, i], R[:, i]) for i in range(3))
-            err = float(np.linalg.norm(ep) + 0.1 * np.linalg.norm(er))
-            if np.linalg.norm(ep) < 2e-4 and np.linalg.norm(er) < 2e-3:
+            # judge the orientation by the angle between the frames: er alone vanishes near a half turn too,
+            # so a hand turned nearly upside down could pass for a solution
+            ang = math.acos(min(1.0, max(-1.0, (float(np.trace(Rc.T @ R)) - 1) / 2)))
+            err = float(np.linalg.norm(ep) + 0.1 * ang)
+            if np.linalg.norm(ep) < 2e-4 and ang < 2e-3:
                 break
             mujoco.mj_jacSite(self.m, self.d, self.jp, self.jr, self.site)
             J = np.vstack([self.jp[:, self.dadr], 0.3 * self.jr[:, self.dadr]])
@@ -926,7 +1102,7 @@ class Sim:
         self.f8 = m.jnt_qposadr[m.joint("joint8").id]
         self.v7 = m.jnt_dofadr[m.joint("joint7").id]
         self.v8 = m.jnt_dofadr[m.joint("joint8").id]
-        self.q = np.array([0, 1.3, -1.2, 0, 0.6, 1.0])
+        self.q = Q_START.copy()
         self.w = 0.05
         self.held: str | None = None
         self.frames: list[dict] = []
@@ -1398,15 +1574,16 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     p, R = sim.body_pose("plate")
     g = p + R @ WALL_GRASP_DFA
     yaw = math.atan2(R[1, 1], R[0, 1])
+    Rn = rotz(NEST_YAW)
     seat = plate_world(np.zeros(3)) + np.array([0, 0, 0.0015])
-    Rg = sim.choose_grasp("plate", g, topdown(yaw), [(seat, np.eye(3))])
+    Rg = sim.choose_grasp("plate", g, topdown(yaw), [(seat, Rn)])
     sim.grip(0.03, 0.3)
     sim.go(at(g, Z_SAFE), Rg, 1.8, flip=False)
     sim.line(g, None, 0.6)
     sim.grasp("plate", 0.006)
     sim.ui["stock"]["Printed plates (tray)"][0] = 1
     sim.line(at(g, Z_SAFE), None, 0.6)
-    g2, R2 = sim.tcp_for("plate", seat, np.eye(3))
+    g2, R2 = sim.tcp_for("plate", seat, Rn)
     sim.go(at(g2, Z_SAFE), R2, 1.8, flip=False)
     sim.line(g2, None, 0.6)
     sim.release(0.03, 0.35)
@@ -1417,15 +1594,15 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     p, R = sim.body_pose("motor")
     mg = p + np.array([0, 0, MG_DFA])
     pp, _ = sim.body_pose("plate")
-    seat_m = pp + MOTOR_IN_PLATE + np.array([0, 0, 0.0003])
-    Rg = sim.choose_grasp("motor", mg, topdown(math.atan2(R[1, 0], R[0, 0])), [(seat_m, np.eye(3))])
+    seat_m = pp + Rn @ MOTOR_IN_PLATE + np.array([0, 0, 0.0003])
+    Rg = sim.choose_grasp("motor", mg, topdown(math.atan2(R[1, 0], R[0, 0])), [(seat_m, Rn)])
     sim.grip(0.040, 0.2)
     sim.go(at(mg, Z_SAFE), Rg, 1.8, flip=False)
     sim.line(mg, None, 0.6)
     sim.grasp("motor", MOTOR_W)
     sim.ui["stock"]["NEMA-11s, pinions on"][0] = 3
     sim.line(at(mg, Z_SAFE), None, 0.5)
-    m_fix, Rm = sim.tcp_for("motor", seat_m, np.eye(3))
+    m_fix, Rm = sim.tcp_for("motor", seat_m, Rn)
     sim.go(at(m_fix, Z_SAFE), Rm, 1.6, flip=False)
     sim.line(m_fix + np.array([0, 0, 0.026]), None, 0.5)     # boss just above the lead-in
     sim.line(m_fix, None, 0.9)
@@ -1439,15 +1616,15 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     p, R = sim.body_pose("clip")
     cg = p + np.array([0, 0, CLIP_TCP])
     pp, _ = sim.body_pose("plate")
-    seat_c = pp + CLIP_ORIGIN + np.array([0, 0, 0.0002])
-    Rg = sim.choose_grasp("clip", cg, topdown(math.pi / 2), [(seat_c, np.eye(3))])
+    seat_c = pp + Rn @ CLIP_ORIGIN + np.array([0, 0, 0.0002])
+    Rg = sim.choose_grasp("clip", cg, topdown(CLIP_RACK_YAW + math.pi / 2), [(seat_c, Rn)])
     sim.grip(0.010, 0.2)
     sim.go(at(cg, Z_SAFE), Rg, 1.4, flip=False)
     sim.line(cg, None, 0.5)
     sim.grasp("clip", 0.006)
     sim.ui["stock"]["Printed motor clips"][0] = 3
     sim.line(at(cg, Z_SAFE), None, 0.5)
-    c_fix, Rc = sim.tcp_for("clip", seat_c, np.eye(3))
+    c_fix, Rc = sim.tcp_for("clip", seat_c, Rn)
     up = lambda h: c_fix + np.array([0, 0, h])                     # noqa: E731
     sim.go(at(c_fix, Z_SAFE), Rc, 1.4, flip=False)
     # up(h) holds the clip h over seat_c, which is 0.2 mm over its seat (the top of its barbs' play)
@@ -1459,8 +1636,9 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     sim.release(0.006 + 2 * EASE, 0.25)
     e = sim.m.equality("snap").id
     rel0 = sim.m.eq_data[e, 3:6].copy()
+    Rp = sim.body_pose("plate")[1]
     for k in range(1, 4):
-        sim.m.eq_data[e, 3:6] = rel0 - np.array([0, 0, (LET_GO - CLIP_REST) * (k / 3) ** 2])
+        sim.m.eq_data[e, 3:6] = rel0 - Rp.T @ np.array([0, 0, (LET_GO - CLIP_REST) * (k / 3) ** 2])
         sim.hold(1 / sim.fps)
     sim.hold(0.2)
     # the fingers' ends down to 0.2 mm over its top, then press it home
@@ -1499,8 +1677,8 @@ def plan_dfa(sim: Sim, detail_steps: tuple[int, ...] = (2, 3), compare: float | 
     step(5, "The wrist HQ camera reads each box's tag; a count under its reorder point becomes a draft order")
     for k in range(len(BOX_TH) - 1, -1, -1):
         th = BOX_TH[k]
-        top = np.array([SCAN_R * math.cos(th), SCAN_R * math.sin(th), Z_SAFE - 0.005])
-        sim.go(top, topdown(th + math.pi / 2), 0.9 if k < len(BOX_TH) - 1 else 1.6)
+        top = np.array([SCAN_R * math.cos(th), SCAN_R * math.sin(th), SCAN_Z])
+        sim.go(top, topdown(th + SCAN_TURN), 0.9 if k < len(BOX_TH) - 1 else 1.6)
         sim.ui["scan"] = k
         if k == 2:
             sim.ui["reorder"] = True
@@ -1527,6 +1705,19 @@ def cycle_time(sim: Sim, last_step: int) -> float:
     """Arm time for the sub-assembly (steps 1..last_step) at the plan's speeds, time-lapse included."""
     n = sum(v for k, v in sim.step_frames.items() if k and int(k.split("/")[0]) <= last_step)
     return n * SPEED / sim.fps
+
+
+def joint_ranges(sim: Sim) -> dict:
+    """Each joint's range over every recorded frame of the plan, in the real arm's degrees (J6 + 64.3 when
+    the real cell is in use), and the step where each extreme is."""
+    m = sim.m
+    adr = [m.jnt_qposadr[m.joint(f"joint{i}").id] for i in range(1, 7)]
+    q = np.degrees(np.array([f["qpos"][adr] for f in sim.frames]))
+    if REAL_CELL:
+        q[:, 5] += math.degrees(J6_OFFSET)
+    steps = [f["ui"]["step"] for f in sim.frames]
+    return {f"J{i + 1}": [round(float(q[:, i].min()), 1), round(float(q[:, i].max()), 1),
+                          steps[int(q[:, i].argmin())], steps[int(q[:, i].argmax())]] for i in range(6)}
 
 
 def carry_check(sim: Sim, step: str = "4/5") -> dict:
@@ -1991,6 +2182,9 @@ def main() -> None:
     ap.add_argument("--stability-check", default="", help="dfa: also write the motor stability check GIF here")
     ap.add_argument("--no-compare", action="store_true",
                     help="dfa: don't simulate the current design for the closing comparison")
+    ap.add_argument("--real-cell", action="store_true",
+                    help="dfa: lay the cell out inside the real arm's J1 and J6 windows (use_real_cell; work in "
+                         "progress, its plan doesn't finish yet)")
     a = ap.parse_args()
 
     model_dir = fetch_assets()
@@ -2010,6 +2204,10 @@ def main() -> None:
                   {k: round(v * SPEED / a.fps, 1) for k, v in ref.step_frames.items()})
         if a.stability_check:
             print(json.dumps(stability_check(model_dir, a.stability_check), indent=1))
+        if a.real_cell:
+            use_real_cell()
+            print(f"real cell: the nest turned {math.degrees(NEST_YAW):.2f} deg, its grasps at least "
+                  f"{NEST_MARGIN:.1f} deg inside the J6 window")
         m = build(model_dir, "dfa")
         sim = plan_dfa(Sim(m, a.fps), compare=compare)
         names, last = ("plate", "motor", "clip"), 4
@@ -2019,6 +2217,7 @@ def main() -> None:
     print("final positions:", json.dumps(final))
     if a.design == "dfa":
         print("the plate on its motor, carried to the outbox:", json.dumps(carry_check(sim)))
+        print("joint ranges over the plan (deg, the arm's own J6):", json.dumps(joint_ranges(sim)))
     print("arm and camera-mount contacts (max penetration, mm):",
           json.dumps({k: round(v * 1000, 2) for k, v in sorted(sim.contacts.items())}, indent=1))
 
