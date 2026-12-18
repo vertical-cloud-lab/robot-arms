@@ -37,6 +37,8 @@ How each part prints, how the fixtures fix to the table, and why there is no sol
 
 The whole cell from an empty table, with every fixture and one short doser printed on a single A1 mini: [From a bare table](#from-a-bare-table-the-cell-and-a-short-doser-printed-on-one-a1-mini).
 
+How the arm could take on the rest of the build too (taking prints off, pressing gears, filling holders, the rest of the doser and testing it), with the problems in each and how to fix them: [`full-build-plan.md`](full-build-plan.md).
+
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
 three.
