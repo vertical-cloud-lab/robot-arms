@@ -1,0 +1,245 @@
+<!doctype html>
+<!--
+  The robot-arm poster in the #betterposter layout (vertical-cloud-lab/robot-arms#98, PR #102):
+  the lab's better-poster deck (plum billboard column, 2 x 2 panels, people strip), as
+  powder-doser PR 227 settled it, on HIYER's 26.7 x 20 in slide.
+
+  Units: the poster is laid out at 48.06 x 36 in and shrunk by 5/9 onto the 26.7 x 20 in page
+  (`.poster-page`'s transform). So every inch and point below is a design size:
+    on the 26.7 x 20 in page          multiply by 5/9  (38 pt -> 21.1 pt)
+    on HIYER's 40 x 30 in board       multiply by 5/6  (38 pt -> 31.7 pt)
+  Nothing is smaller than 38 pt here: HIYER's template asks for text of roughly 21 pt or larger on
+  this page (37.8 pt here), and build.py fails on anything under it.
+  Build with `python build.py` (README.md). Where every word, number and picture comes from:
+  SOURCES.md (the poster itself carries no references).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A $3k robot arm could take over repetitive lab tasks, so researchers can go home at night</title>
+<style>
+@page { size: 26.7in 20in; margin: 0; }
+/* PosterSans is Lato 2.015, renamed as its licence asks (../fonts/OFL-PosterSans.txt), the same
+   files as powder-doser's poster. Static fonts, so Chrome embeds them as TrueType. */
+@font-face { font-family: "PosterSans"; font-weight: 400; src: url("../fonts/PosterSans-Regular.woff2") format("woff2"); }
+@font-face { font-family: "PosterSans"; font-weight: 400; font-style: italic; src: url("../fonts/PosterSans-Italic.woff2") format("woff2"); }
+@font-face { font-family: "PosterSans"; font-weight: 700; src: url("../fonts/PosterSans-Bold.woff2") format("woff2"); }
+@font-face { font-family: "PosterSans"; font-weight: 900; src: url("../fonts/PosterSans-Black.woff2") format("woff2"); }
+:root {
+  --plum: #31092d;
+  --yellow: #fbe2a3;         /* the billboard's twist, and our arm wherever it appears */
+  --grey: #808080;           /* the third line of each heading */
+  --line: #666666;           /* leader lines */
+  --claude: #d9653b;         /* frames what the agent sent back */
+  --ok: #257ddf; --fail: #f37230;
+  --dose-a: #ff8a4c; --dose-b: #6fb1ff;   /* the two powders in the overnight schematic */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 26.7in; height: 20in; overflow: hidden; }
+/* the design is 48.06 x 36 in; 5/9 of that is the 26.7 x 20 in page */
+.poster-page { position: relative; width: 48.06in; height: 36in; overflow: hidden; background: #fff; color: #000;
+               transform: scale(0.5555556); transform-origin: 0 0;
+               font-family: "PosterSans", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.poster-page > * { position: absolute; margin: 0; }
+p, h1, figure { margin: 0; }
+img { display: block; }
+
+/* ---------- plum column: the billboard and the overnight schematic ---------- */
+.plum { left: 0; top: 0; width: 17.6in; height: 36in; background: var(--plum); }
+.bill { font-size: 124pt; line-height: 1.13; font-weight: 400; color: #fff; }
+.bill strong { font-weight: 900; }
+.bill .tw { color: var(--yellow); }
+.bill .nw { white-space: nowrap; }
+/* the night-shift schematic, after the tridoser poster's: one dot per dose, a swap between each */
+.night { color: #fff; font-size: 38pt; line-height: 1.25; }
+.night b { font-weight: 700; }
+.night .a { color: var(--dose-a); font-weight: 900; }
+.night .b { color: var(--dose-b); font-weight: 900; }
+.night.hr { width: 2in; text-align: center; line-height: 1.2; }
+.night.row { font-size: 46pt; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+.night.row.r { text-align: right; }
+.night.row .tw { color: var(--yellow); }
+.night.in { color: rgba(255,255,255,0.78); }
+
+/* ---------- cards and headings ---------- */
+.card { background: #fff; box-shadow: 0.0884in 0.0884in 0.7917in rgba(0,0,0,0.10); }
+.hd { font-size: 48pt; line-height: 1.33; white-space: nowrap; }
+.hd b { font-weight: 700; }
+.q { color: var(--grey); }
+
+/* ---------- top left: our own workflows, the print taken off the printer and the twin ---------- */
+/* numbered moments on the ghost picture: a yellow disc (our arm's colour) and a word */
+.step { position: absolute; display: flex; align-items: center; gap: 0.14in; background: rgba(0,0,0,0.72); color: #fff;
+        border-radius: 0.5in; padding: 0.06in 0.26in 0.08in 0.08in; font-size: 38pt; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.step i { font-style: normal; font-weight: 900; color: #000; background: var(--yellow); border-radius: 50%;
+          width: 0.62in; height: 0.62in; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- top right: the cell, its twin and its cameras ---------- */
+.shot { overflow: hidden; border-radius: 0.1in; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.shot .label { position: absolute; left: 0; top: 0; background: rgba(0,0,0,0.72); color: #fff;
+               padding: 0.06in 0.18in 0.1in; border-bottom-right-radius: 0.1in; font-size: 38pt; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.feed { overflow: hidden; border-radius: 0.1in; border: 0.05in solid #222; }
+.feed img { width: 100%; height: 100%; object-fit: cover; }
+.cam { font-size: 40pt; line-height: 1.15; font-weight: 700; white-space: nowrap; }
+.live { text-align: left; }
+.live .cam { white-space: normal; }
+
+/* ---------- bottom left: prompts in plain words, and what the arm did ---------- */
+.prompt { background: #f4f4f4; border-radius: 0.28in; padding: 0.2in 0.3in 0.24in; display: flex; align-items: center; }
+.prompt p { font-size: 38pt; line-height: 1.26; }
+.prompt b { font-weight: 700; }
+.prompt mark { background: #fff1a8; color: inherit; padding: 0 0.04in; }
+.out { border-radius: 0.14in; overflow: hidden; border: 0.06in solid var(--claude); background: #fff; }
+.out img { width: 100%; height: 100%; object-fit: cover; }
+.out figcaption { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.92); font-size: 38pt;
+                  white-space: nowrap; font-weight: 700; line-height: 1.2; padding: 0.04in 0.12in 0.06in; }
+/* emoji come from the system's colour emoji font; build.py checks that one drew in colour */
+.emoji { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-weight: 400; }
+
+/* ---------- bottom right: the loop, 30 moves in a row ---------- */
+.trial { font-size: 38pt; line-height: 1.2; }
+.trial b { font-weight: 700; }
+/* one square per move of the auger, two to a round trip (box -> clips, clips -> box), five round trips a row */
+.streak .row { display: flex; align-items: center; gap: 0.26in; }
+.streak .row + .row { margin-top: 0.22in; }
+.streak .pair { display: flex; gap: 0.06in; }
+.sq { width: 0.62in; height: 0.62in; border-radius: 0.08in; flex: none; }
+.sq.ok { background: var(--ok); }
+.sq.fail { border: 0.06in solid var(--fail); background: #fff; position: relative; }
+.sq.fail::before, .sq.fail::after { content: ""; position: absolute; left: 50%; top: 50%; width: 0.42in; height: 0.06in;
+                                    background: var(--fail); transform: translate(-50%, -50%) rotate(45deg); }
+.sq.fail::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+/* ---------- footer: people, the QR code, logos ---------- */
+.qr { background: #fff; }
+.qr img { width: 100%; height: 100%; }
+.url { font-size: 38pt; line-height: 1.2; white-space: nowrap; }
+.url b { font-weight: 700; }
+.head { border-radius: 0.12in; object-fit: cover; }
+.name { font-size: 38pt; line-height: 1.12; text-align: center; white-space: nowrap; }
+.name b { font-weight: 700; }
+.ack { font-size: 38pt; line-height: 1.25; color: #707070; white-space: nowrap; }
+.logo { object-fit: contain; }
+</style>
+</head>
+<body>
+<main class="poster-page">
+
+<!-- ===================== PLUM COLUMN ===================== -->
+<div class="plum"></div>
+<h1 class="bill" style="left:1.3in;top:5.0in;width:15.5in">A <strong class="nw">$3k robot arm</strong> could take over repetitive lab tasks, so <strong class="tw">researchers can go&nbsp;home at&nbsp;night</strong></h1>
+
+<!-- The overnight schematic (Sterling, 11 Dec): what a cheap arm could still do, after the tridoser
+     poster's. Each dot is one hour's dose of powder A or B, with an auger swap between; by hand the swaps
+     stop when people go home, the arm could keep going. A picture of the idea, not a measured result. -->
+<p class="night in" style="left:1.3in;top:17.75in;width:15.2in">Each powder in our doser has its own <b>auger</b>, a printed screw. Say it doses <span class="a">A</span> or <span class="b">B</span> every hour:</p>
+<svg class="overlay" style="left:0;top:17in;width:17.6in;height:13in" viewBox="0 17 17.6 13" aria-hidden="true"><circle cx="3.8" cy="20.6" r="0.2" fill="var(--yellow)"/><path d="M4.090 20.600L4.220 20.600" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M4.005 20.805L4.097 20.897" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M3.800 20.890L3.800 21.020" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M3.595 20.805L3.503 20.897" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M3.510 20.600L3.380 20.600" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M3.595 20.395L3.503 20.303" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M3.800 20.310L3.800 20.180" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><path d="M4.005 20.395L4.097 20.303" stroke="var(--yellow)" stroke-width="0.05" stroke-linecap="round"/><circle cx="11.3" cy="20.6" r="0.3" fill="var(--yellow)"/><circle cx="11.44" cy="20.49" r="0.27" fill="var(--plum)"/><path d="M1.300 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><path d="M3.800 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><path d="M6.300 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><path d="M8.800 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><path d="M11.300 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><path d="M13.800 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><path d="M16.300 21.55V21.8" stroke="rgba(255,255,255,0.55)" stroke-width="0.04"/><rect x="1.0" y="23.0" width="6.550" height="2.45" rx="0.14" fill="#4b1b46"/><rect x="7.550" y="23.0" width="9.050" height="2.45" rx="0.14" fill="#1c0419"/><rect x="1.0" y="26.7" width="15.6" height="2.45" rx="0.14" fill="#4b1b46"/><rect x="7.550" y="26.7" width="9.050" height="2.45" rx="0.14" fill="#1c0419"/><path d="M7.900 25.05H16.3" stroke="rgba(255,255,255,0.4)" stroke-width="0.05" stroke-dasharray="0.12 0.14"/><circle cx="1.300" cy="25.05" r="0.17" fill="var(--dose-a)"/><circle cx="1.925" cy="25.05" r="0.17" fill="var(--dose-b)"/><circle cx="2.550" cy="25.05" r="0.17" fill="var(--dose-a)"/><circle cx="3.175" cy="25.05" r="0.17" fill="var(--dose-b)"/><circle cx="3.800" cy="25.05" r="0.17" fill="var(--dose-a)"/><circle cx="4.425" cy="25.05" r="0.17" fill="var(--dose-b)"/><circle cx="5.050" cy="25.05" r="0.17" fill="var(--dose-a)"/><circle cx="5.675" cy="25.05" r="0.17" fill="var(--dose-b)"/><circle cx="6.300" cy="25.05" r="0.17" fill="var(--dose-a)"/><circle cx="6.925" cy="25.05" r="0.17" fill="var(--dose-b)"/><circle cx="7.550" cy="25.05" r="0.17" fill="var(--dose-a)"/><circle cx="1.300" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="1.925" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="2.550" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="3.175" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="3.800" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="4.425" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="5.050" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="5.675" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="6.300" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="6.925" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="7.550" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="8.175" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="8.800" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="9.425" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="10.050" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="10.675" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="11.300" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="11.925" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="12.550" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="13.175" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="13.800" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="14.425" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="15.050" cy="28.75" r="0.17" fill="var(--dose-a)"/><circle cx="15.675" cy="28.75" r="0.17" fill="var(--dose-b)"/><circle cx="16.300" cy="28.75" r="0.17" fill="var(--dose-a)"/><g transform="translate(1.55 23.25)"><circle cx="0.42" cy="0.27" r="0.24" fill="#fff"/><path d="M0 1.3V0.86C0 0.68 0.15 0.56 0.32 0.56H0.52C0.69 0.56 0.84 0.68 0.84 0.86V1.3Z" fill="#fff"/><path d="M0.74 0.8L1.1 0.98" stroke="#fff" stroke-width="0.13" stroke-linecap="round"/><path d="M0.98 1.0h0.78" stroke="#d9d9d9" stroke-width="0.1" stroke-linecap="round"/></g><path d="M14.15 24.55V23.75L15.0 23.1L15.85 23.75V24.55Z" stroke="#fff" stroke-width="0.06" fill="none" stroke-linejoin="round"/><path d="M14.72 23.85h0.16l-0.16 0.16h0.16" stroke="#fff" stroke-width="0.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M14.98 23.62h0.12l-0.12 0.12h0.12" stroke="#fff" stroke-width="0.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M15.18 23.43h0.09l-0.09 0.09h0.09" stroke="#fff" stroke-width="0.05" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(1.45 26.85) scale(1.0)" stroke="var(--yellow)" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 1.32h0.62" stroke-width="0.1"/><path d="M0.12 1.3V1.05h0.38V1.3" fill="var(--yellow)" stroke-width="0.06"/><path d="M0.31 1.05L0.56 0.25L1.3 0.42L1.36 0.8" stroke-width="0.17"/><circle cx="0.56" cy="0.25" r="0.1" fill="var(--plum)" stroke-width="0.06"/><circle cx="1.3" cy="0.42" r="0.08" fill="var(--plum)" stroke-width="0.05"/><path d="M1.27 0.8v0.16M1.45 0.8v0.16" stroke-width="0.06"/><path d="M0.98 1.0h0.78" stroke="#d9d9d9" stroke-width="0.1"/></g><g transform="translate(13.95 26.85) scale(1.0)" stroke="var(--yellow)" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 1.32h0.62" stroke-width="0.1"/><path d="M0.12 1.3V1.05h0.38V1.3" fill="var(--yellow)" stroke-width="0.06"/><path d="M0.31 1.05L0.56 0.25L1.3 0.42L1.36 0.8" stroke-width="0.17"/><circle cx="0.56" cy="0.25" r="0.1" fill="var(--plum)" stroke-width="0.06"/><circle cx="1.3" cy="0.42" r="0.08" fill="var(--plum)" stroke-width="0.05"/><path d="M1.27 0.8v0.16M1.45 0.8v0.16" stroke-width="0.06"/><path d="M0.98 1.0h0.78" stroke="#d9d9d9" stroke-width="0.1"/></g></svg>
+<p class="night hr" style="left:0.300in;top:20.95in">8 AM</p>
+<p class="night hr" style="left:2.800in;top:20.95in">12 PM</p>
+<p class="night hr" style="left:5.300in;top:20.95in">4 PM</p>
+<p class="night hr" style="left:7.800in;top:20.95in">8 PM</p>
+<p class="night hr" style="left:10.300in;top:20.95in">12 AM</p>
+<p class="night hr" style="left:12.800in;top:20.95in">4 AM</p>
+<p class="night hr" style="left:15.300in;top:20.95in">8 AM</p>
+<p class="night row" style="left:1.3in;top:22.05in;width:7in">By hand</p>
+<p class="night row r" style="left:8.3in;top:22.05in;width:8in">stops after work</p>
+<p class="night" style="left:7.900in;top:23.12in;width:5.2in">gone home: no swaps until 8 AM</p>
+<p class="night row" style="left:1.3in;top:25.75in;width:7in">With the arm</p>
+<p class="night row r" style="left:7.3in;top:25.75in;width:9in"><span class="tw">keeps going overnight</span></p>
+<p class="night" style="left:7.900in;top:27.0in;width:5.6in">the night shift</p>
+
+<!-- ===================== TOP CARD: TWO PANELS ===================== -->
+<div class="card" style="left:19.15in;top:1.5in;width:27.5in;height:15.0in"></div>
+
+<!-- top left: what the arm is for. Not its price (low-cost arms in self-driving labs are already in
+     the literature) but our own workflows (Sterling, PR #102, 11 Dec): prototyping and assembly,
+     auger swaps (the bottom panels) and other lab tasks. -->
+<div class="hd" style="left:19.52in;top:1.95in;width:11.2in"><span>Our own workflows need an arm:</span><br><b>prototyping and assembly,</b><br><span class="q">auger swaps and other lab tasks</span></div>
+<!-- Josh's teleoperated print removal, 14 Nov 2026, three moments of the project page's clip in one
+     frame (make_images.py): the gripper on the plate and the drop into the box are ghosts, the carry
+     is solid. Each number sits under its moment. -->
+<figure class="shot" style="left:19.52in;top:5.05in;width:11.2in;height:4.9in"><img src="images/ghost-print-removal.jpg" alt="Three moments in one frame: a faint arm reaching into the 3-D printer and gripping a flat black print on its plate, the arm solid as it carries the print toward a cardboard box, and a faint arm opening its fingers over the box as the print falls in"><span class="label">Real arm, steered by hand</span>
+  <span class="step" style="left:0.12in;top:3.3in"><i>1</i>grip</span>
+  <span class="step" style="left:5.55in;top:3.55in"><i>2</i>carry</span>
+  <span class="step" style="left:8.3in;top:3.55in"><i>3</i>drop</span>
+</figure>
+<!-- the same jobs done by the arm on its own, so far only in simulation: the twin clearing the
+     printer's plate (PR #77) and the prototyping cell assembling a powder doser's motor plate (PR #95) -->
+<figure class="shot" style="left:19.52in;top:10.3in;width:5.45in;height:5.6in"><img src="images/sim-unload.jpg" alt="Simulation: the digital twin of the PiPER lifting a printed figure off the printer's plate, beside the shelf and the pink box"><span class="label">Simulated: unload</span></figure>
+<figure class="shot" style="left:25.27in;top:10.3in;width:5.45in;height:5.6in"><img src="images/sim-assemble.jpg" alt="Simulation: the PiPER setting a small stepper motor onto a printed plate held in a nest, among bins of parts"><span class="label">Simulated: assemble</span></figure>
+
+<!-- top right: our cell -->
+<div class="hd" style="left:31.31in;top:1.95in;width:15.08in"><span>We built a work cell around the arm</span><br><b>with three cameras and a digital twin</b><br><span class="q">so new moves can be tried in simulation</span></div>
+<figure class="shot" style="left:31.31in;top:5.05in;width:7.35in;height:4.725in"><img src="images/cell-real.jpg" alt="The real work cell seen by the front camera: the PiPER arm parked at the back, a 3D printer at the left, the auger clamp and tray on the table"><span class="label">Real cell, front camera</span></figure>
+<figure class="shot" style="left:39.04in;top:5.05in;width:7.35in;height:4.725in"><img src="images/cell-twin.jpg" alt="The same cell in the MuJoCo digital twin, rendered from the front camera's pose"><span class="label">Simulated twin, same camera</span></figure>
+<!-- camera feeds, joined to their cameras by lines (overlay below) -->
+<figure class="feed" style="left:31.31in;top:11.25in;width:4.79in;height:4.04in"><img src="../images/wrist-camera.jpg" alt="What the wrist camera sees: the part rack in front of the gripper" style="object-view-box: inset(9.14% 15.9% 0% 15.78%)"></figure>
+<p class="cam" style="left:31.31in;top:15.39in;width:4.79in">Wrist cameras</p>
+<figure class="feed" style="left:36.67in;top:11.25in;width:4.79in;height:4.04in"><img src="../images/back-right-camera.jpg" alt="What the back camera sees: the arm and printer from the back right" style="object-view-box: inset(9.33% 0% 0.98% 32.65%)"></figure>
+<p class="cam" style="left:36.67in;top:15.39in;width:4.79in">Back camera</p>
+<div class="live" style="left:41.85in;top:11.25in;width:4.54in">
+  <img class="qr" src="figures/qr-livestream.svg" alt="QR code: the front camera's live stream playlist on YouTube" style="width:3.2in;height:3.2in">
+  <p class="cam" style="margin-top:0.12in">Scan to watch the<br>front camera live</p>
+</div>
+<svg class="overlay" style="left:31.31in;top:5.05in;width:15.08in;height:6.2in" viewBox="0 0 15.08 6.2" aria-hidden="true">
+  <!-- wrist cameras: the camera board by the J6 flange --><path d="M3.014 2.097V6.2" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M3.014 2.097V6.2" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="3.014" cy="2.097" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="3.014" cy="2.097" r="0.045" fill="#222"/>
+  <!-- back camera: on the right-hand post --><path d="M6.933 0.474V6.2" stroke="#fff" stroke-width="0.11" fill="none" stroke-linecap="round"/><path d="M6.933 0.474V6.2" stroke="#222" stroke-width="0.045" fill="none"/><circle cx="6.933" cy="0.474" r="0.13" fill="#fff" stroke="#222" stroke-width="0.045"/><circle cx="6.933" cy="0.474" r="0.045" fill="#222"/>
+</svg>
+
+<!-- ===================== BOTTOM LEFT ===================== -->
+<div class="hd" style="left:19.15in;top:16.95in;width:13.31in"><span>We ask an AI agent in plain words;</span><br><b>it writes and runs the arm’s code,</b><br><span class="q">and the cameras check what happened</span></div>
+<div class="card" style="left:19.15in;top:19.85in;width:13.31in;height:9.75in"></div>
+<div class="prompt" style="left:19.49in;top:20.15in;width:6.92in;height:2.9in"><p><b>Josh:</b> “PiPER to <mark>pick up the&nbsp;tape</mark>”</p></div>
+<svg style="left:26.46in;top:21.41in;width:0.77in;height:0.385in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figure class="out" style="left:27.27in;top:20.15in;width:4.85in;height:2.9in"><img src="images/chain-tape.jpg" alt="Motion trail: the PiPER carries the tape roll it found by camera round its base, drawn at eight moments, the earlier ones faint"><figcaption>Picked it up</figcaption></figure>
+<div class="prompt" style="left:19.49in;top:23.3in;width:6.92in;height:2.9in"><p><b>Chris:</b> “I have the calibration card ready … <mark>grab it with the&nbsp;arm.</mark>”</p></div>
+<svg style="left:26.46in;top:24.56in;width:0.77in;height:0.385in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figure class="out" style="left:27.27in;top:23.3in;width:4.85in;height:2.9in"><img src="images/chain-calibration.jpg" alt="The arm holding a calibration card in front of the front camera, its joints traced in yellow"><figcaption>Camera calibrated</figcaption></figure>
+<!-- Clay's request, 10 Dec (PR #83), and what the arm did: back in the clips on its first try,
+     23:27 UTC (mpzy's after still). The caption's wording is Chris's, 11 Dec (PR #102). -->
+<div class="prompt" style="left:19.49in;top:26.45in;width:6.92in;height:2.9in"><p><b>Clay:</b> “…<mark>pick it up from the box and put it in the&nbsp;clips.</mark>”</p></div>
+<svg style="left:26.46in;top:27.71in;width:0.77in;height:0.385in" viewBox="0 0 0.8 0.4" aria-hidden="true"><path d="M0.06 0.2H0.7M0.56 0.07L0.71 0.2L0.56 0.33" stroke="#111" stroke-width="0.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<figure class="out" style="left:27.27in;top:26.45in;width:4.85in;height:2.9in"><img src="images/chain-clips.jpg" alt="The auger back in the clips, gear between them, pushed in by the arm, with the empty box behind"><figcaption>Done, first try <span class="emoji">😎</span></figcaption></figure>
+
+<!-- ===================== BOTTOM RIGHT ===================== -->
+<!-- Only the loop (Clay's request on PR #102, 11 Dec): the cycles-until-failure test's second try,
+     10 Dec 2026, 6:03-6:23 pm MT (11 Dec 01:03-01:23 UTC), PR #83, df471f9. 30 moves of the auger
+     without a fault, 15 round trips (box -> clips -> box); on the 31st the spike check stopped it.
+     The heading puts the success in bold and the way still to go in the grey line. -->
+<div class="hd" style="left:33.32in;top:16.95in;width:13.33in"><span>On its own for 20 minutes, the arm</span><br><b>moved the auger 30 times in a row,</b><br><span class="q">a first step toward running all night</span></div>
+<div class="card" style="left:33.32in;top:19.85in;width:13.33in;height:9.75in"></div>
+<!-- one square per move; the orange one is the 31st, where the spike check stopped it -->
+<div class="streak" style="left:33.7in;top:20.4in;width:12.57in">
+  <div class="row"><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span></div>
+  <div class="row"><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span></div>
+  <div class="row"><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="pair"><span class="sq ok"></span><span class="sq ok"></span></span><span class="sq fail" title="move 31: the spike check stopped it"></span><span class="trial q">safety stop</span></div>
+</div>
+<p class="trial" style="left:41.5in;top:20.5in;width:4.77in"><b>15 round trips</b>,<br>box → clips → box</p>
+<!-- the clamp after the pushes of round trips 1, 8 and 15 (legs 1, 15 and 29) -->
+<figure class="shot" style="left:33.7in;top:23.15in;width:4.05in;height:3.3in"><img src="images/loop-trip01.jpg" alt="The auger pushed into the clips on round trip 1, the gripper above it"><span class="label">Trip 1</span></figure>
+<figure class="shot" style="left:37.96in;top:23.15in;width:4.05in;height:3.3in"><img src="images/loop-trip08.jpg" alt="The auger pushed into the clips on round trip 8, in the same place"><span class="label">Trip 8</span></figure>
+<figure class="shot" style="left:42.22in;top:23.15in;width:4.05in;height:3.3in"><img src="images/loop-trip15.jpg" alt="The auger pushed into the clips on round trip 15, in the same place"><span class="label">Trip 15</span></figure>
+<p class="trial" style="left:33.7in;top:26.75in;width:12.57in">It took the <b>auger</b> out of a box, pushed it into clips like the powder doser’s and put it back. Every push landed <b>within 4.5&nbsp;mm</b> of&nbsp;the&nbsp;target.</p>
+
+<!-- ===================== FOOTER ===================== -->
+<!-- the QR code goes to the project page, which has the videos (Sterling, 11 Dec); it is ../build.py's -->
+<img class="qr" src="../figures/qr-project-page.svg" alt="QR code: vertical-cloud-lab.github.io/robot-arms, the project page" style="left:19.15in;top:30.45in;width:4.1in;height:4.1in">
+<p class="url" style="left:23.62in;top:30.45in;width:5.4in">Scan for videos,<br>code and more:<br><b>vertical-cloud-lab<br>.github.io/robot-arms</b></p>
+<!-- headshots: each author's GitHub profile photo (SOURCES.md) -->
+<img class="head" src="images/heads/jss265.jpg" alt="Josh Spiesman" style="left:29.60in;top:30.45in;width:1.915in;height:1.915in">
+<p class="name" style="left:29.3025in;top:32.49in;width:2.51in"><b>Josh</b><br>Spiesman</p>
+<img class="head" src="images/heads/chris-policky.jpg" alt="Chris Policky" style="left:32.10in;top:30.45in;width:1.915in;height:1.915in">
+<p class="name" style="left:31.8025in;top:32.49in;width:2.51in"><b>Chris</b><br>Policky</p>
+<img class="head" src="images/heads/claytonblodgett.jpg" alt="Clay Blodgett" style="left:34.60in;top:30.45in;width:1.915in;height:1.915in">
+<p class="name" style="left:34.3025in;top:32.49in;width:2.51in"><b>Clay</b><br>Blodgett</p>
+<img class="head" src="images/heads/sgbaird.jpg" alt="Sterling Baird" style="left:37.10in;top:30.45in;width:1.915in;height:1.915in">
+<p class="name" style="left:36.8025in;top:32.49in;width:2.51in"><b>Sterling</b><br>Baird</p>
+<!-- credits, grey and short (Sterling, 11 Dec), left of the logos -->
+<p class="ack" style="left:29.6in;top:34.2in;width:10.5in">Credit: HIYER, BYU Mech Eng<br>Robot on loan: Dr. Taylor Sparks, UofU</p>
+<img class="logo" src="../images/vcl_logo.png" alt="Vertical Cloud Laboratory" style="left:40.4in;top:30.45in;width:6.25in;height:1.695in">
+<img class="logo" src="../images/byu_logo.png" alt="Brigham Young University" style="left:41.3in;top:32.75in;width:4.45in;height:2.244in">
+
+</main>
+</body>
+</html>
