@@ -1,3 +1,5 @@
+**NOTE: THIS FILE MAY BE OUT OF DATE.**
+
 # How a steering session goes
 
 ## Before you start
