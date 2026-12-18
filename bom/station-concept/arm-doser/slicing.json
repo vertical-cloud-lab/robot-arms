@@ -1,0 +1,401 @@
+{
+ "studio": "02.09.02.62",
+ "plate-193": {
+  "why": "#193's plate and tap-collar base, with powder-doser's settings (supports from the bed)",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 77.27,
+  "support_g": 5.48,
+  "support_share": 0.071,
+  "support_z_mm": [
+   0.2,
+   46.0
+  ],
+  "prediction_s": 9562.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-arm": {
+  "why": "the changed plate alone, the same settings",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 81.47,
+  "support_g": 4.37,
+  "support_share": 0.0537,
+  "support_z_mm": [
+   0.2,
+   34.4
+  ],
+  "prediction_s": 9668.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-arm-cradles": {
+  "why": "the changed plate with its two gear cradles, the same settings",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 90.25,
+  "support_g": 2.82,
+  "support_share": 0.0313,
+  "support_z_mm": [
+   0.2,
+   34.4
+  ],
+  "prediction_s": 10156.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-arm-cradles-probe": {
+  "why": "the same, supports allowed anywhere except under bridges",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 70.74,
+  "support_g": 3.01,
+  "support_share": 0.0427,
+  "support_z_mm": [
+   0.2,
+   34.4
+  ],
+  "prediction_s": 8737.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "base-193": {
+  "why": "#193's Base, posts up",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 80.76,
+  "support_g": 1.36,
+  "support_share": 0.0169,
+  "support_z_mm": [
+   0.2,
+   45.6
+  ],
+  "prediction_s": 7433.0,
+  "studio_warnings": []
+ },
+ "base-arm": {
+  "why": "the changed Base, posts up",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 81.02,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 7699.0,
+  "studio_warnings": []
+ },
+ "c-clip-193": {
+  "why": "#193's C-clip on its side",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 6.79,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 767.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "c-clip-arm": {
+  "why": "the changed C-clip on its side",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 7.66,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 918.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "tap-collar-193": {
+  "why": "#193's tap collar, flange down",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 8.93,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 1193.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "tap-collar-arm": {
+  "why": "the changed collar, flange down",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 8.91,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 1208.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "cap-193": {
+  "why": "#193's auger cap, closed end down",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 5.25,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 1209.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "cap-arm": {
+  "why": "the changed cap, closed end down",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 5.95,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 1322.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "servo-pinion-193": {
+  "why": "#193's servo pinion, flat",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 2.51,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 633.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "servo-pinion-arm": {
+  "why": "the changed servo pinion, flat, socket up",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 2.57,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 636.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "stepper-pinion-170": {
+  "why": "PR #170's 20T pinion, flat",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 2.53,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 805.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "stepper-pinion-arm": {
+  "why": "the 20T pinion with bore lead-ins",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 2.52,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 803.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "hinge-cap": {
+  "why": "both hinge caps, on their sides, PETG, solid",
+  "printer": "A1 mini",
+  "material": "PETG",
+  "filament_g": 2.79,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 533.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "solenoid-strap": {
+  "why": "the solenoid strap, on its side, PETG, solid",
+  "printer": "A1 mini",
+  "material": "PETG",
+  "filament_g": 0.87,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 272.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "collar-clip": {
+  "why": "the collar clip, flat, PETG, solid",
+  "printer": "A1 mini",
+  "material": "PETG",
+  "filament_g": 0.46,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 258.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "auger-193": {
+  "why": "#193's auger, standing on its outlet end",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 62.2,
+  "support_g": 9.27,
+  "support_share": 0.1492,
+  "support_z_mm": [
+   0.2,
+   83.0
+  ],
+  "prediction_s": 10601.0,
+  "studio_warnings": []
+ },
+ "auger-arm-sleeve": {
+  "why": "the auger with its slip-off sleeve, standing on its outlet end",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 69.49,
+  "support_g": 2.74,
+  "support_share": 0.0395,
+  "support_z_mm": [
+   0.8,
+   83.0
+  ],
+  "prediction_s": 10574.0,
+  "studio_warnings": []
+ },
+ "plate-193-probe": {
+  "why": "#193's plate and collar base, supports allowed anywhere except under bridges",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 61.96,
+  "support_g": 5.61,
+  "support_share": 0.0907,
+  "support_z_mm": [
+   0.2,
+   46.0
+  ],
+  "prediction_s": 8368.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-193-bridges": {
+  "why": "#193's plate and collar base, powder-doser's settings with Don't support bridges ticked",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 77.27,
+  "support_g": 5.48,
+  "support_share": 0.071,
+  "support_z_mm": [
+   0.2,
+   46.0
+  ],
+  "prediction_s": 9562.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-arm-cradles-bridges": {
+  "why": "the changed plate and cradles, powder-doser's settings with Don't support bridges ticked",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 90.25,
+  "support_g": 2.82,
+  "support_share": 0.0313,
+  "support_z_mm": [
+   0.2,
+   34.4
+  ],
+  "prediction_s": 10181.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-arm-cradles-nosupport": {
+  "why": "the changed plate and cradles, powder-doser's settings with supports off: how it should be printed",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 87.43,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 9228.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-193-nosupport": {
+  "why": "#193's plate and collar base, powder-doser's settings with supports off, for comparison",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 71.78,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 7712.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "stand-pins": {
+  "why": "the twelve stand pins (4 x 16, 6 x 15.5, 2 x 13.8 mm grip), standing on their heads, PETG, solid",
+  "printer": "A1 mini",
+  "material": "PETG",
+  "filament_g": 8.37,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 1936.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "auger-193-lab": {
+  "why": "#193's auger on its outlet end, powder-doser's settings (tree supports from the bed only)",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 62.52,
+  "support_g": 6.58,
+  "support_share": 0.1054,
+  "support_z_mm": [
+   0.2,
+   78.2
+  ],
+  "prediction_s": 10041.0,
+  "studio_warnings": []
+ },
+ "auger-arm-sleeve-lab": {
+  "why": "the auger with its sleeve, powder-doser's settings: how it should be printed",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 70.51,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 10055.0,
+  "studio_warnings": []
+ }
+}
