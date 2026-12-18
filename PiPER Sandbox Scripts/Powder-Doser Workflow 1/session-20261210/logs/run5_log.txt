@@ -1,0 +1,64 @@
+can0 up at 1000000 bit/s
+relay ON at 2026-12-10T21:21:12Z
+arm talking 3.0 s after the relay switched on
+arm joints (deg): [  -0.41,   -1.87,    1.74,   -0.47,   22.77,  -52.35]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 0, err code 0
+parked: yes, safe to power down
+running /home/vcl/piper-venv/bin/python auger_test.py --spot 1 --runs 1 --go --yes  (output also in /home/vcl/arm_power_runs/20261210-212117.032Z.log)
+session 20261210-212118Z: spot 1, runs 5 to 5
+currents: no limit from this script (the arm's own protections); spike check (A, J1-J6) 1.5/2/2/1.5/2/1.5, not during the pull; stall 5 deg; gripper effort 4
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.06 s; rising to READY
+level the wrist: [  -0.41,   -1.87,    1.74,   -0.47,    5.13,  -52.35] over 2.4 s
+  reached in 2.4 s: [  -0.41,   -1.92,    1.76,   -0.47,    5.24,  -52.35]
+up off the rest: [  -0.41,   20.00,  -20.00,   -0.47,    5.00,  -52.35] over 2.9 s
+  reached in 2.9 s: [  -0.41,   19.98,  -19.95,   -0.47,    5.00,  -52.35]
+READY: [  -0.41,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -0.41,   19.98,  -19.95,    0.00,    5.00,  -52.03]
+gripper shut on nothing at 35.10 mm
+---- run 5 (spot 1)
+above the auger: 273 mm, 8.6 s
+  peak current (A, J1-J6) 0.4/1.4/1.8/0.2/1.8/0.5; biggest jump 0.2/0.2/0.2/0.1/0.3/0.2, spike check 1.5/2/2/1.5/2/1.5
+down: 24 mm, 0.8 s
+  peak current (A, J1-J6) 0.1/1.6/1.1/0.2/0.3/0.2; biggest jump 0.0/0.3/0.0/0.0/0.1/0.1, spike check 1.5/2/2/1.5/2/1.5
+down to the auger: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.7/1.4/0.2/0.4/0.2; biggest jump 0.0/0.3/0.4/0.1/0.3/0.1, spike check 1.5/2/2/1.5/2/1.5
+gripper closed at 36.10 mm (shut on nothing: 35.10), currents (A, J1-J6) -0.5/-2.3/-2.4/-2.2/-4.7/-0.6
+eased to 39.80 mm for the pull, currents (A, J1-J6) -0.5/-2.4/-2.7/-1.8/-4.5/-0.2
+pull out of the clips: 40 mm, 7.9 s (contact expected: no spike check)
+  peak current (A, J1-J6) 0.5/3.2/3.1/2.0/5.0/0.4; biggest jump 0.2/0.6/0.7/0.7/1.0/0.2
+gripper closed again at 36.10 mm, currents (A, J1-J6) +0.1/-1.4/-0.9/+0.1/-0.0/+0.0
+lift: 54 mm, 1.7 s
+  peak current (A, J1-J6) 0.1/2.0/1.4/0.2/0.4/0.2; biggest jump 0.0/0.2/0.3/0.0/0.3/0.1, spike check 1.5/2/2/1.5/2/1.5
+carry to the box: 168 mm, 5.3 s
+  peak current (A, J1-J6) 0.4/1.8/1.2/0.2/0.5/0.3; biggest jump 0.2/0.3/0.2/0.1/0.1/0.2, spike check 1.5/2/2/1.5/2/1.5
+lower: 17 mm, 0.5 s
+  peak current (A, J1-J6) 0.1/1.5/1.1/0.1/0.5/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1.5/2/2/1.5/2/1.5
+lower into the box: 70 mm, 5.5 s
+  peak current (A, J1-J6) 0.1/1.7/1.3/0.2/0.3/0.1; biggest jump 0.0/0.2/0.4/0.0/0.3/0.1, spike check 1.5/2/2/1.5/2/1.5
+rise from the box: 87 mm, 2.7 s
+  peak current (A, J1-J6) 0.1/2.0/1.3/0.3/0.4/0.3; biggest jump 0.0/0.2/0.4/0.0/0.2/0.1, spike check 1.5/2/2/1.5/2/1.5
+to READY: 364 mm, 11.4 s
+  peak current (A, J1-J6) 0.4/1.6/1.5/0.2/2.1/0.5; biggest jump 0.2/0.3/0.2/0.1/0.3/0.2, spike check 1.5/2/2/1.5/2/1.5
+run 5: suggested A (picked up and let go over the box).
+  Enter = A, or type A/B/C/D/F and an optional note: (--yes)
+run 5: A  (picked up and let go over the box), 71 s
+down to home: [  -0.41,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -0.32,    0.00,    0.00,    0.00,    5.06,  -52.03]
+land on the rest: [  -0.41,   -1.47,    1.34,    0.00,    5.12,  -52.00] over 1.2 s
+  reached in 1.2 s: [  -0.32,   -1.39,    1.32,    0.00,    5.17,  -52.03]
+lower the gripper: J5 from 5.17 toward 23.27 at 4 deg/s until it rests (J5 holding -1.78 A now)
+  stopped at J5 = 23.23: reached J5 = 23.23 without J5's current dropping
+disabled; settled (deg): J1 +0.00, J2 -0.66, J3 +0.89, J4 -0.43, J5 +0.15, J6 -0.27
+firmware limits back to J2 >= 0, J3 <= 0
+results: /home/vcl/robot-arms/PiPER Sandbox Scripts/Powder-Doser Workflow 1/results/results.csv (python report.py)
+/home/vcl/piper-venv/bin/python exited 0
+arm joints (deg): [  -0.32,   -2.05,    2.21,   -0.43,   23.38,  -52.30]
+motors enabled:   [False, False, False, False, False, False] 
+arm status 0, ctrl mode 1, err code 0
+parked: yes, safe to power down
+parked: [  -0.32,   -2.05,    2.21,   -0.43,   23.38,  -52.30] all motors disabled
+relay OFF at 2026-12-10T21:23:10Z
+arm silent 2.1 s after the relay switched off: power is off
+can0 down

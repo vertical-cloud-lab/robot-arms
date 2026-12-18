@@ -1,0 +1,5 @@
+utc,leg,level,text
+2026-12-11T06:58:54.595Z,0,info,started
+2026-12-11T07:02:06.706Z,7,warn,"lift out of the box: J5's current jumped 1.0 A (warns at 1, stops at 3)"
+2026-12-11T07:03:59.050Z,12,info,finishing: 12 legs done (--legs)
+2026-12-11T07:04:24.225Z,12,info,"ended: 12 legs, exit 0 (parked)"
