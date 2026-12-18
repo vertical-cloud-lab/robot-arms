@@ -1,0 +1,93 @@
+% !TEX root = ../paper.tex
+% Introduction: 1 to 2 pages, page 1 of the report. A funnel, from SDLs in general down to the
+% main question and the thesis, which ends it.
+% Copied from Proposal/sections/1-introduction.tex on 2026-12-17. On 2026-12-18 the proposal's
+% labels and subheadings were removed: "Who would disagree", "Counter-arguments" and "My
+% questions" moved to the Discussion; "Curiosity", "My purpose" and the audience are in the
+% letter of transmittal; "My position" and "The larger question" repeated the thesis and the
+% second paragraph and were cut.
+\mainheading{Introduction}
+
+
+Self-driving laboratories (SDLs) pair automated experiments with autonomous planning. Robots
+run the experiments, and software chooses the next ones from the results. In a traditional lab,
+people do both jobs, and because experimental complexity grows exponentially with the number of
+variables, most searches stay within narrow areas of materials space \cite{burger2020}. In a
+study published in 2020, a robot arm on a wheeled base worked alone in a University of
+Liverpool chemistry lab for eight days. It carried samples between instruments, ran 688
+experiments and found photocatalyst mixtures six times more active than the ones it started
+with, ``automating the researcher rather than the instruments'' \cite{burger2020}. Its builders
+estimate that 1,000 such experiments would take a researcher about 500 days by hand but only
+half a day of setup with the robot, which then runs unattended, making it ``1000 times faster
+than manual methods'' \cite{burger2020}.
+% CHECK: the 500-day and "1000 times faster" figures are from the accepted manuscript
+% (Strathprints 74759, p. 4 of the main text); confirm them in the Nature version.
+SDLs promise ``an accelerated application of the scientific method,'' and they are now
+established enough to fill a 100-page review, with contributions from drug discovery and
+materials science to genomics and chemistry \cite{tom2024}. Biology labs, too, are testing arms
+on routine bench work such as moving microplates \cite{harazono2024}. In one study, a low-cost
+arm pipetted and inoculated bacteria with no significant difference in accuracy or precision
+from a trained professional, though it worked more slowly \cite{rupp2022}.
+
+The arms doing this work are mostly industrial. The Liverpool robot was built around a KUKA
+arm \cite{burger2020}. Tom \etal\ price special-purpose commercial SDL hardware at about
+\$1~million, general-purpose commercial hardware at about \$10{,}000, and open hardware at
+\$100 to \$2{,}000 \cite{tom2024}. At the bottom of that range sit arms like the AgileX PiPER
+(about \$2{,}000) and the open-source SO-101 (about \$200), the arms in the BYU Vertical Cloud
+Lab, where I work.
+% CHECK: the PiPER and SO-101 prices our lab paid.
+Price already keeps many labs from automating.
+In most small laboratories, Rupp \etal\ write, many processes are not automated because
+existing laboratory automation solutions are ``usually expensive and inflexible to use''
+\cite{rupp2022}. Tom \etal\ argue that open hardware can ``lower the financial barrier to
+building a SDL'' \cite{tom2024}, and Doloi \etal, whose review of 3D-printed lab equipment
+includes robot arms, call this ``democratizing self-driving labs'' \cite{doloi2025}. If arms
+at these prices can do an SDL's hands-on work, SDLs come within reach of far more research
+groups and applications, including routine tasks too mundane to justify expensive equipment.
+
+That promise holds only if a lab can show that a low-cost arm does the work, and there is not
+yet an agreed way to show it. Labs have only recently begun testing low-cost arms on real lab
+work \cite{rupp2022}, and as recently as 2024, Harazono \etal\ reported no earlier quantitative
+study of how accurately an arm must position a microplate to transfer it \cite{harazono2024}.
+Without an agreed way, labs will keep buying expensive arms where cheaper ones would do, and labs
+that do buy a low-cost arm have no way to show it can be trusted.
+To help fill that gap, I will review the tests published so far and recommend a short set that
+any lab can run to judge whether an arm, low-cost or industrial, is good enough for its SDL.
+
+The role I am studying is the \emph{mobile manipulator}, a robot arm on a mobile base that
+does the hands-on work a person would otherwise do. It moves between stations (a balance, a
+powder doser, vial and plate racks), recalibrates itself at each one against a known target,
+and takes on new tasks as the lab grows. This paper analyzes only the arm, not the base. The
+issue is how to judge whether an arm, especially a low-cost one, is good enough for this role,
+and how to compare it fairly with the industrial arms that SDLs use today.
+
+The literature approaches the issue from several sides without settling it. Lab-automation
+studies test a single affordable arm on particular
+jobs \cite{harazono2024}, \cite{rupp2022}. Metrology studies measure repeatability by ISO~9283, the
+standard method for measuring a robot's accuracy and repeatability \cite{chajon2026}, and SDL
+builders measure how well an arm finds a station again \cite{burger2020}, \cite{zhou2025}.
+Comparisons of arms for purchase weigh datasheets, experiments that check them, safety and ease
+of programming \cite{ferraguti2019}. Vendors describe arms by datasheet values, such as the
+0.2~mm repeatability a Dobot Magician is ``advertised with'' \cite{rupp2022}. Whether that
+number is enough is disputed. ISO~9283 tests an arm approaching a point while holding nothing
+\cite{harazono2024}, and a lab that put two lower-precision arms in one coordinate frame found
+errors of about 3~cm \cite{wattoo2024}. My searches found no publication whose purpose is to
+define the tests for choosing an arm for this role, and none that reports an arm's full cost
+per successful task.
+
+This paper therefore asks which published tests best show whether a robot arm can serve as the
+arm of an SDL's mobile manipulator, and how a low-cost arm's results should be compared with an
+industrial arm's. For my lab, that means asking what we can test on our PiPER robot arm to show
+its value against an industrial arm doing the same job. I am helping build that lab from
+scratch, where cost per task decides what we buy, a question well-funded labs rarely have to
+ask. The paper is a literature review with no new data. It compares low-cost arms (about
+\$2{,}000 and under) with the industrial arms in published SDLs, for moving samples and labware
+between stations in chemistry, materials and biology labs, and it leaves out mobile bases,
+single-purpose instruments such as liquid handlers, learning-based control and safety
+certification.
+
+Neither price nor datasheet repeatability can tell a lab whether an arm is good enough for an
+SDL. A short set of task-level tests can. They measure repeatability independently, accuracy at
+each station after recalibrating, each task's tolerance for error, and success rate over
+repeated trials with a confidence bound. Judged by those tests, low-cost arms are good enough
+for much of the routine transfer work that labs now buy industrial arms to do.

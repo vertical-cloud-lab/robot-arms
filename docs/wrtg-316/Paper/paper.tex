@@ -1,0 +1,174 @@
+% The WRTG 316 research paper, formatted to the Research Report Assignment
+% (Private/Research Report Assignment.pdf), which overrides IEEE's own heading style:
+% headings carry no numbers or letters, and none are italic. Build from this folder with
+%   tectonic -X compile --synctex --keep-logs paper.tex
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                 % Times, as in the proposal
+\usepackage[top=1in, bottom=1in, left=1.25in, right=1in, headheight=14pt,
+  headsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{ragged2e}                 % left-justified, with paragraph indents kept
+\usepackage{indentfirst}              % indent every paragraph, even after a heading
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{pdfpages}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage[nocompress]{cite}         % sorted numeric citations, never compressed to ranges
+\usepackage[shortlabels]{enumitem}
+\usepackage{tabularx,booktabs}
+\usepackage{caption}
+\usepackage{placeins}                 % \FloatBarrier
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}   % ragged-right fixed-width column
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}           % ragged-right flexible column
+% Let tables and figures sit on pages with text, near the subsection that discusses them.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\usepackage[hidelinks]{hyperref}
+
+% Captions: "Table 1." in bold, then the title in plain type, centred; above tables, below
+% figures. No italics.
+\captionsetup{labelfont=bf, labelsep=period, justification=centering, font=small}
+\captionsetup[table]{position=top, skip=4pt}
+
+\newcommand{\papertitle}{When Is a Low-Cost Robot Arm Good Enough for a Self-Driving Lab?}
+\hypersetup{pdftitle={\papertitle}, pdfauthor={Joshua Spiesman}}
+
+% Citations, as in the proposal: each number in its own brackets, [1], [2].
+\renewcommand{\citepunct}{], [}
+\newcommand{\doi}[1]{doi:~\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\etal}{\textit{et~al.}}
+\renewcommand{\refname}{References}
+\input{sources}
+
+% The proposal's run-in labels, kept while its text is revised; bold only, no italics.
+\newcommand{\runin}[1]{\textbf{#1}~--}
+
+% Lists are single-spaced.
+\setlist{before=\singlespacing}
+
+% Body text: 11 pt, 1 1/2 line spacing, indented paragraphs with no space between them.
+\onehalfspacing
+\setlength{\parskip}{0pt}
+\setlength{\RaggedRightParindent}{0.5in}
+\AtBeginDocument{\RaggedRight}
+
+% Planning notes from the proposal's outline, shown in grey. Delete each one as its part is
+% written; \plan{} prints nothing once \renewcommand{\plan}[1]{} is uncommented.
+\newcommand{\plan}[1]{{\color{gray}[#1]}}
+% \renewcommand{\plan}[1]{}
+
+% A blank to fill in later.
+\newcommand{\blank}{\underline{\hspace{0.5in}}}
+
+% Page numbers: lowercase Roman numerals centred at the bottom of the prefatory pages,
+% Arabic numerals alone in the upper-right corner from the introduction on.
+\fancypagestyle{prelim}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{body}{\fancyhf{}\fancyhead[R]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% Headings, per the assignment:
+%  - main headings (\mainheading) bold and centred at the top of a new page;
+%  - the body's heading (\bodyheading) restates the title, with 2 in of white space above it;
+%  - subheadings bold and flush left, sentence case, a blank line before them;
+%  - sub-subheadings bold and run in at the start of an indented paragraph.
+% No heading is numbered, lettered, followed by a colon or set in italics.
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{3}
+\titleformat{\section}{\normalfont\large\bfseries\filcenter}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{\baselineskip}
+\titleformat{\subsection}{\normalfont\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{\baselineskip}{0pt}
+\titleformat{\subsubsection}[runin]{\normalfont\bfseries}{}{0pt}{}[.]
+\titlespacing*{\subsubsection}{0.5in}{0pt}{0.5em}
+\newcommand{\mainheading}[1]{\clearpage\section{#1}}
+\newcommand{\bodyheading}[1]{\clearpage\vspace*{1in}\section{#1}}
+
+% Table of contents, list of figures and list of tables: every level with dot leaders to its
+% page number, subheadings indented under their headings.
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftsubsecindent}{1.5em}
+\setlength{\cftsubsubsecindent}{3em}
+
+\begin{document}
+
+% --- Prefatory pages --------------------------------------------------------------------
+\pagenumbering{roman}
+\input{sections/0-title-page}
+
+% Letter of transmittal: page ii, counted but not numbered, single-spaced, full block.
+\clearpage
+\thispagestyle{empty}
+\input{sections/0-letter-of-transmittal}
+
+\clearpage
+\pagestyle{prelim}
+\tableofcontents
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{List of Figures}
+\listoffigures
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{List of Tables}
+\listoftables
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{Abstract}
+\section*{Abstract}
+% The user's own abstract, from Private/large edits.txt on 2026-12-18, with spelling, units and
+% one sentence's grammar fixed. Private/IMRaD/how-to-write-an-abstract asks for 100 to 200 words,
+% one to three sentences per IMRaD part, and numbers that match the report. Recheck it once the
+% Discussion is done.
+Self-driving laboratories (SDLs), where robots run experiments and software chooses the next
+ones, mostly use industrial arms. Arms at \$2{,}000 or less could bring SDLs to more labs, but no
+agreed test shows when one is good enough. This review asks which published tests show whether
+an arm can serve as an SDL's mobile manipulator. I grouped the 16 tests of an arm in eleven
+published sources by what they measure. Makers state repeatability for an unloaded arm, and only
+one study tested an arm carrying labware. Errors at a station reached 10 to 30~mm without
+recalibrating and 2.42~mm at most with calibration. Only one study measured a task's tolerance for
+error, 1.8 to 2.19~mm for placing a microplate's lid. A low-cost arm matched a trained person on
+three bench tasks but took 1.6 to 3.5 times as long. Because tolerance differs by task and by
+axis, the sources offer no universal test. An arm suits a task when its positional accuracy window
+sits well inside that task's failure threshold. Labs should benchmark each task, measuring loaded
+repeatability with an independent instrument, accuracy after recalibrating, the task's tolerance,
+and success rate with a confidence bound. Low-cost arms appear good enough for much routine
+transfer work, though the evidence covers few arms and tasks. Encouraging research groups to
+publish open-source benchmarking would move the field forward and grant SDLs an even wider reach
+in the scientific community.
+
+% --- Introduction, body and conclusion ---------------------------------------------------
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{body}
+\input{sections/1-introduction}
+\input{sections/2-methods}
+\input{sections/3-results}
+\input{sections/4-discussion}
+\input{sections/5-conclusion}
+
+% --- End matter --------------------------------------------------------------------------
+\input{sections/6-references}
+
+% The IEEE citation-style page (Paper/ieee-style/), numbered like the pages before it.
+\includepdf[pages=1, pagecommand={\thispagestyle{body}},
+  addtotoc={1, section, 1, IEEE Citation Style, ieeestyle}]{ieee-style/ieee-style.pdf}
+
+% Blank separator page: counted, not numbered. The evaluation form is bound in after it.
+\clearpage
+\thispagestyle{empty}
+\null
+
+\end{document}

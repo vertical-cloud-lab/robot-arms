@@ -1,0 +1,71 @@
+% !TEX root = ../paper.tex
+% Every Results table and figure is printed before the Discussion begins.
+\FloatBarrier
+\subsection{Discussion}
+
+\subsubsection{Comparing arms fairly}
+\plan{How to compare a low-cost arm with an industrial one fairly.}
+% Moved from Results on 2026-12-18, to be revised.
+A datasheet can mislead in either direction, and it does not tell a lab what the arm will do with
+its own tool and labware.
+
+\subsubsection{Tasks low-cost arms pass and fail}
+\plan{Which routine tasks low-cost arms pass and which they fail.}
+
+\subsubsection{Recommended tests and pass criteria}
+\plan{The recommended tests and pass criteria, and what they would take on the PiPER and
+SO-101.}
+% Moved from Results on 2026-12-18, to be revised.
+For an SDL's mobile manipulator, repeatability should be measured as Harazono \etal\ measured
+it, by an instrument independent of the arm and with the arm carrying the labware it will move.
+A lab should time each recalibration method as well as measure its accuracy, and choose by the
+task's tolerance for error. Touch calibration suits tasks with a tight tolerance, and markers
+suit tasks where speed matters more. A task's tolerance is not one number. It can differ by axis,
+and how sharply success falls off depends on the arm's own repeatability, so a lab should measure
+it on each axis with the arm it plans to use.
+
+\subsubsection{Counter-arguments}
+\plan{The strongest objections to the thesis, and why they don't defeat it.}
+% Moved from the introduction's "Who would disagree" and "Counter-arguments, and my answers"
+% on 2026-12-18, to be revised into prose.
+SDL builders who see industrial precision as the price of trustworthy data, lab managers who
+count throughput, researchers who favor special-purpose automation, and anyone who relies on
+datasheets would disagree. Their objections, and my answers, follow.
+% CHECK: Tom et al. on general-purpose arms being less efficient and harder to parallelize
+% than special-purpose systems.
+\begin{enumerate}[1.]
+  \item Low-cost arms are too imprecise or unreliable \cite{rupp2022},
+    \cite{wattoo2024}. These are the failures the tests exist to find. Recalibrating at each
+    station is the published remedy for frame error \cite{burger2020}, \cite{zhou2025}, and a
+    tolerance test rules a task out openly instead of hiding the problem.
+  \item They are too slow, taking 1.6 to 3.5 times as long as a trained person
+    \cite{rupp2022}. An SDL runs unattended for days \cite{burger2020}, so reliability matters
+    more than speed.
+  \item Special-purpose automation is more efficient \cite{tom2024}. For one high-volume
+    task it is, but the value of a mobile manipulator is flexibility across stations.
+  \item Datasheets are already the standard. They describe an arm holding nothing
+    \cite{harazono2024}, and careful comparisons check them by experiment
+    \cite{ferraguti2019}.
+\end{enumerate}
+
+\subsubsection{Gaps in the literature}
+\plan{Gaps such as cost per successful task, which no source yet reports.}
+% Moved from the introduction's "My questions" on 2026-12-18, to be revised into prose.
+I began with seven questions, and I answer each one where I can.
+\begin{enumerate}[1.]
+  \item Has anyone written on this exact question? Not that I found. The closest are
+    \cite{harazono2024}, \cite{zhou2025} and \cite{ferraguti2019}.
+  \item Are there categories of arms? Yes, special-purpose, general-purpose and open
+    hardware \cite{tom2024}, and within those, six-axis arms and simpler four-axis ones
+    \cite{rupp2022}.
+  \item What metrics guide a purchase? Datasheet values and, in careful comparisons,
+    experiments that check them, safety limits and ease of programming \cite{ferraguti2019}.
+  \item How many trials does a test need, and how is success reported? Partly known. A test
+    should report a confidence bound from a number of trials fixed in advance
+    \cite{vincent2024}.
+  \item How much error does a task tolerate? Known for a few tasks \cite{burger2020},
+    \cite{harazono2024}, but unknown for most.
+  \item What does an arm cost per successful task? Unknown.
+  \item How do our PiPER and SO-101 compare with industrial arms? Unknown. Testing them
+    is next semester's work.
+\end{enumerate}

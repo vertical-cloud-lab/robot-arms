@@ -1,0 +1,18 @@
+% !TEX root = ../paper.tex
+% Title page: the first counted page (i), not numbered. Title bold and centred 3 in from the
+% top edge; the submission block in the centre of the page; the name 2 in from the bottom,
+% with the date two lines below it. Horizontal centre is the middle of the text area, which
+% sits 1/8 in right of the page's middle because the left margin is 1 1/4 in.
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay, every node/.style={align=center,
+    font=\linespread{1}\selectfont}]
+  \node[anchor=north, text width=5.5in, font=\linespread{1}\selectfont\Large\bfseries]
+    at ([xshift=0.125in, yshift=-3in]current page.north) {\papertitle};
+  \node at ([xshift=0.125in]current page.center)
+    {Submitted to\\ Professor Craig Laurence\\ Brigham Young University\\
+     Salt Lake City, Utah};
+  \node[anchor=base] (author) at ([xshift=0.125in, yshift=2in]current page.south)
+    {Joshua Spiesman};
+  \node[anchor=base] at ([yshift=-2\normalbaselineskip]author.base) {December 18, 2026};
+\end{tikzpicture}
+\null

@@ -1,0 +1,10 @@
+# Build outputs: rebuilt from the .tex files, so not kept in history. The built PDFs are kept,
+# so the paper can be read on GitHub and paper.tex can attach ieee-style.pdf without a rebuild.
+*.synctex.gz
+*.log
+*.aux
+*.out
+*.toc
+*.lof
+*.lot
+*.xdv

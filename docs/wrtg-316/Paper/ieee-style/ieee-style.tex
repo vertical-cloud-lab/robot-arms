@@ -1,0 +1,85 @@
+% The IEEE citation-style page the Research Report Assignment asks for when a report uses a
+% style other than MLA or APA: a copy of a page that shows the style, plus the reference-list
+% page with the source it cites, here with the rules beside them on one page. The two
+% screenshots are cropped from Quigley et al. (ICRA 2011), PDF pages 2 and 7. Build from this
+% folder with
+%   tectonic -X compile --synctex --keep-logs ieee-style.tex
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}                 % Times
+\usepackage[top=1in, bottom=1in, left=1.25in, right=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{array, tabularx, booktabs}
+\usepackage{setspace}
+
+\newcommand{\etal}{\textit{et~al.}}
+\newcommand{\shot}[1]{\fbox{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{#1}}}
+
+\begin{document}
+\thispagestyle{empty}
+\raggedright
+
+\begin{center}
+  \textbf{IEEE Citation Style}
+\end{center}
+
+{\onehalfspacing
+\hspace{2em}This report cites its sources in IEEE style, following the \emph{IEEE Reference
+Guide} (V~3.28.2025). The two excerpts below show the style as IEEE printed it, in M.~Quigley,
+A.~Asbeck, and A.~Ng, ``A low-cost compliant 7-DOF robotic manipulator,'' in \emph{Proc. IEEE
+Int. Conf. Robot. Autom. (ICRA)}, Shanghai, China, May~2011, pp.~6051--6058. The first cites
+two sources in its text, and the second lists them in its references.\par}
+
+\vspace{0.8\baselineskip}
+\noindent
+\begin{minipage}[t]{0.485\linewidth}
+  \textbf{In the text} (p.~6052)\par\vspace{3pt}
+  \shot{quigley-citation.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}
+  \textbf{In the reference list} (p.~6057)\par\vspace{3pt}
+  \shot{quigley-references.png}
+\end{minipage}
+
+\vspace{1.1\baselineskip}
+{\small
+\renewcommand{\arraystretch}{1.2}
+\noindent
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.5\linewidth}
+    >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \textbf{Rule} & \textbf{Example} \\
+  \midrule
+  Cite a source by its number in square brackets, on the line of text and before any
+    punctuation.
+    & ``The Barrett WAM [2], [3] is a cable-driven robot \ldots'' \\
+  Bracket each number of a group separately.
+    & [2], [3], never [2, 3] \\
+  Number sources in the order they are first cited, list them in that order (not
+    alphabetically), and reuse a source's number every time it is cited again.
+    & Christensen is cited first, so it is [1] and heads the list. \\
+  Give authors' initials before their surnames. List up to six authors; for more, give the
+    first author and ``\etal''
+    & ``B.~Rooks'' in [2] \\
+  Put article titles in quotation marks, in sentence case. Set book, journal and
+    proceedings titles in italics, abbreviated except for one-word titles.
+    & ``The harmonious robot,'' \emph{Industrial Robot \ldots} in [2] \\
+  Journal article. Author, ``Title,'' \emph{Abbrev. Journal}, vol., no., pp., month year,
+    DOI.
+    & [2] gives vol.~33, no.~2, pp.~125--130, 2006. \\
+  Journal article numbered instead of paged. As above, with Art.~no.\ in place of pp.
+    & Art.~no.~100200 \\
+  Conference paper. Author, ``Title,'' in \emph{Abbrev. Proc.}, city, country, month year,
+    pp., DOI.
+    & Quigley \etal, cited above \\
+  Website or online document. Author or organization, ``Title,'' year. [Online].
+    Available: URL
+    & [3] \\
+  End each reference with a period, unless it ends with a URL.
+    & [2] ends ``2006.'' and [3] ends with its URL. \\
+  \bottomrule
+\end{tabularx}}
+
+\end{document}

@@ -1,0 +1,186 @@
+% !TEX root = ../paper.tex
+% Results: facts only, per the class guide (Private/IMRaD/how-to-write-a-results-section).
+% What the results mean for a lab is in the Discussion. Every value is from Table 3 of
+% Private/Research Plan Tables, which gives each one's page in the source PDF, or was checked
+% against the PDFs on 2026-12-18. Left out because they fit none of the four groups: Zhou's
+% inspection test, Ferraguti's force and programming tests, and Quigley's payload-and-speed test.
+\subsection{Results}
+
+I found 16 tests of an arm in eight of my sources. They are reported below by what they
+measure, in Tables~\ref{tab:repeat} to~\ref{tab:success} and Figure~\ref{fig:tolerance}.
+
+\subsubsection{Repeatability}
+Table~\ref{tab:repeat} reports the three tests of repeatability, how closely an arm returns to
+the same place. The smallest spreads came from dial gauges and dial indicators, an interquartile
+range of 0.006 to 0.034~mm for a Dobot M1 Pro carrying a 96-well microplate
+\cite{harazono2024} and a mean deviation of 0.0109~mm for a UR3 \cite{chajon2026}. The same UR3,
+measured by a Raspberry Pi camera, gave values of $RP_p$, ISO~9283's measure of repeatability,
+from 0.147 to 0.265~mm \cite{chajon2026}. Arm makers state repeatability by ISO~9283
+\cite{chajon2026}, \cite{zhou2025}, which measures an arm ``without holding any object''
+\cite{harazono2024}. Only Harazono \etal\ tested the arm while it carried the labware it moves.
+The UR3 of Chaj\'{o}n \etal\ carried a 3D-printed tool that held its markers \cite{chajon2026}.
+The M1 Pro was less repeatable at half speed than at full speed, and less repeatable in x than in
+y \cite{harazono2024}. Datasheet values sat beside these measurements. The UR3's datasheet gives
+0.03~mm \cite{chajon2026}, and the Dobot Magician is ``advertised with a position repeatability
+of 0.2~mm,'' yet Rupp \etal\ found its repeatability ``severely limited'' once an inoculation
+loop extended it \cite{rupp2022}. The prototype of Quigley \etal\ returned to its home pose
+within 3~mm, and the paper does not say what the arm was holding \cite{quigley2011}.
+
+\begin{table}[tbp]
+\caption{Tests of repeatability}
+\label{tab:repeat}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}L{1.75in} L{0.95in} L{1.55in} Y@{}}
+\toprule
+\textbf{Test, and why} & \textbf{Arm} & \textbf{Method and trials} & \textbf{Result}\\
+\midrule
+Repeatability and accuracy by selected elements of ISO~9283 \cite{chajon2026}, to measure
+  low-cost, self-built arms without the controller's data & UR3 (datasheet 0.03~mm) & Raspberry
+  Pi~4 camera and ArUco markers on a 3D-printed tool, with dial indicators as a reference; 30
+  repetitions at each of 5 poses, by straight-line and joint moves & $RP_p$ 0.147--0.229~mm
+  (straight-line) and 0.195--0.265~mm (joint) by camera; accuracy within 0.488~mm; mean
+  deviation 0.0109~mm by dial indicator\\
+\midrule
+Repeatability carrying a 96-well plate \cite{harazono2024}, because ISO~9283 tests an arm
+  holding nothing & Dobot M1 Pro (SCARA) & Two digital dial gauges on an aluminum-frame stage;
+  125 transfers at full speed and 125 at half speed & Interquartile range 0.020~mm in x and
+  0.006~mm in y at full speed, 0.034 and 0.014~mm at half speed\\
+\midrule
+Return to a home pose \cite{quigley2011}, to show a low-cost arm's repeatability & 7-DOF
+  prototype (\$4,135 in parts) & Optical tracking system; moves between home and 8 distant
+  locations, number not stated & 3~mm\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Accuracy at each station}
+Table~\ref{tab:station} reports four tests of how accurately an arm reaches a station. Without
+recalibrating, the errors were large. The robot of Burger \etal\ stopped within about
+$\pm$10~mm of each station by navigation alone, which ``does not allow fine manipulations, such
+as placement of sample vials'' \cite{burger2020}. When Wattoo \etal\ mapped two arms into one
+coordinate frame, their positions were off by an average of 3~cm, and the approach ``proved to
+be impractical'' \cite{wattoo2024}. Recalibrating against a target at the station reduced the
+error to $\pm$0.12~mm by touch for Burger \etal\ \cite{burger2020} and to mean errors of 0.92 to
+2.42~mm for Zhou \etal\ \cite{zhou2025}. In the tests by Zhou \etal, the error fell as the marker
+grew from 20 to 75~mm and when the camera's readings were filtered, and touching a cube was the
+most accurate method of all \cite{zhou2025}. Touch was also the slowest. Each touch calibration
+took about 53~s, against 5~s for a marker, and the faster method let the robot recalibrate
+before every placement \cite{zhou2025}.
+
+% CHECK: Burger's 100 touch calibrations are from the Supplementary Information, which is not
+% in the Source Material folder.
+\begin{table}[tbp]
+\caption{Tests of accuracy at each station}
+\label{tab:station}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}L{1.75in} L{0.95in} L{1.55in} Y@{}}
+\toprule
+\textbf{Test, and why} & \textbf{Arm} & \textbf{Method and trials} & \textbf{Result}\\
+\midrule
+Navigation alone \cite{burger2020}, to find where the base stops at a station & KUKA mobile
+  robot & Laser scanners; 563 moves & $\pm$10~mm and $\pm$2.5$^\circ$\\
+\midrule
+Touch calibration \cite{burger2020}, to correct the arm's position at each station & KUKA
+  mobile robot & Six touches on a cube fixed to each bench; 100 calibrations & $\pm$0.12~mm and
+  $\pm$0.005$^\circ$\\
+\midrule
+Recalibrating from a marker or by touch \cite{zhou2025}, to compare a faster camera method with
+  touch & KUKA KMR iiwa (rated $\pm$0.15~mm) & Wrist camera with 20 and 75~mm ArUco markers, or
+  a cube by touch, scored by the robot's own pose; 100 repetitions & Mean error 2.42~mm (20~mm
+  marker), 1.51~mm (filtered), 1.02~mm (75~mm marker), 0.92~mm (touch); 5~s per marker
+  calibration, about 53~s by touch\\
+\midrule
+Two arms in one frame \cite{wattoo2024}, so the arms could share a workspace without colliding
+  & ViperX 300, Niryo Ned2 & Transformation matrix to one global frame; trials not stated &
+  Average error 3~cm, ``impractical''\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Tolerance for error}
+Only one source measured a task's tolerance for error, the largest error a task can absorb and
+still succeed. Harazono \etal\ noted that ``there is no quantitative data indicating the
+misalignment threshold that results in transfer failures'' \cite{harazono2024}, so their arm
+lifted the lid off a 96-well microplate and set it back with a deliberate offset, in x along the
+plate's long edge or in y along its short edge, 125 times at each offset \cite{harazono2024}. A
+placement failed if the lid rode up on the plate and did not settle. Figure~\ref{fig:tolerance}
+shows the result. In y, almost every placement succeeded up to an offset of 2.190~mm, and every
+one failed at 2.20~mm. In x, none failed at 1.80~mm, but failures began sooner than in y and
+rose gradually, from about a third of placements at 1.90~mm to nearly all at 2.30~mm
+\cite{harazono2024}. The lid's tolerance was therefore about 1.8~mm in x and 2.19~mm in y. Harazono \etal\ attribute
+the difference to the arm's repeatability, which was poorer in x than in y. Near the failure
+boundary, they explain, a less repeatable axis lands on either side of it by chance
+\cite{harazono2024}. Other sources give limits without numbers. Rupp \etal\ could not use 24- or
+48-well plates ``due to the smaller well size,'' but did not measure the tolerance those plates
+require \cite{rupp2022}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/harazono-fig3b.png}
+\caption[Probability that placing a microplate's lid failed, by offset and axis]{Probability
+that placing a microplate's lid failed, against a deliberate offset in x (red) and y (blue), from
+125 placements at each offset. Reprinted from Harazono \etal\ \cite{harazono2024}.}
+\label{fig:tolerance}
+\end{figure}
+
+\subsubsection{Success rate over repeated trials}
+Table~\ref{tab:success} reports eight tests of how often an arm succeeds. The longest runs
+reported near-perfect counts, 600 of 600 operations for the KUKA arm of Zhou \etal\
+\cite{zhou2025} and 11 of 688 results discarded over the eight days of Burger \etal\
+\cite{burger2020}, but neither stated in advance what counted as the arm's success. The Dobot
+Magician of Rupp \etal\ matched a trained person on three tasks, with no significant difference
+in the results, while taking 1.6 to 3.5 times as long \cite{rupp2022}. Failures were not always
+visible. A ViperX 300 silently ignored a command it could not carry out, and the safety tool
+Wattoo \etal\ built caught at most 13 of 16 bugs introduced by a naive programmer
+\cite{wattoo2024}. Only Vincent \etal\ put a statistical bound on a success rate. With 4 and 38
+successes in 50 trials, the 95\% lower bounds were 0.035 and 0.641, and in simulation, bounds
+set at 95\% confidence held 90 to 97\% of the time \cite{vincent2024}.
+
+\begin{table}[tbp]
+\caption{Tests of success rate over repeated trials}
+\label{tab:success}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}L{1.75in} L{0.95in} L{1.55in} Y@{}}
+\toprule
+\textbf{Test, and why} & \textbf{Arm} & \textbf{Method and trials} & \textbf{Result}\\
+\midrule
+Eight-hour run \cite{zhou2025}, to show recalibration over sustained work & KUKA KMR iiwa &
+  20~mm markers; 100 loops of about 5 min, 600 pickups and insertions; no success rule stated &
+  600 of 600 succeeded\\
+\midrule
+Eight-day run \cite{burger2020}, to run a whole SDL autonomously & KUKA mobile robot & 688
+  experiments in 43 batches, 319 moves between stations; no success rule stated for the arm &
+  11 results discarded for workflow errors or a flagged vial seal\\
+\midrule
+Pipetting \cite{rupp2022}, against a trained person & Dobot Magician (about 1,500 euros) &
+  Plate reader at 635~nm; 12 to 16 samples per condition; Mann--Whitney U test & No significant
+  difference; no errors; 3.5 times slower\\
+\midrule
+Autosampling for atomic absorption \cite{rupp2022}, against a trained person & Dobot Magician &
+  Atomic absorption spectrometer; 8 to 16 samples per condition; Wilcoxon test & No significant
+  difference; no errors; 1.6 times slower\\
+\midrule
+Inoculating bacteria \cite{rupp2022}, against a trained person & Dobot Magician & Plate reader
+  at 600~nm; 12 samples and 12 controls; Levene test & No significant difference; 3.0 times
+  slower; 24- and 48-well plates could not be used\\
+\midrule
+Catching program bugs \cite{wattoo2024}, to test a safety tool & ViperX 300, Niryo Ned2 &
+  Cardboard and toy testbed; 16 changes by a naive programmer & 8 of 16 caught, then 12, then 13
+  with a simulator; the ViperX silently ignored an impossible command\\
+\midrule
+Checking a bound in simulation \cite{vincent2024}, to see whether bounds hold their stated
+  confidence & Simulated & Five simulated tasks; 4,000 rollouts per task & Bounds set at 95\%
+  confidence held 90 to 97\% of the time\\
+\midrule
+Bounding a success rate on hardware \cite{vincent2024}, to bound a real policy's success rate &
+  Not named & One pouring policy in two settings; 50 rollouts each & 4 and 38 of 50; 95\% lower
+  bounds 0.035 and 0.641\\
+\bottomrule
+\end{tabularx}
+\end{table}

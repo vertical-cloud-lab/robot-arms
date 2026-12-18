@@ -1,0 +1,35 @@
+% !TEX root = ../paper.tex
+% The body of the report (8 to 12 pages) opens here. Its heading restates the title, never
+% "Body", with 2 in of white space above it.
+\bodyheading{\papertitle}
+
+\subsection{Methods}
+
+% Rewritten 2026-12-18 from the user's notes ("brief", "how I conducted my research", "what I
+% look for in a benchmark"). The proposal's version is in Proposal/sections/3-research-plan.tex.
+This paper is a literature review, with no experiments of my own. I gathered eleven sources in
+two ways, through Edison Scientific, an AI agent, and through traditional library databases
+provided by the BYU Library, along with Google Scholar. Edison Scientific searched a variety of databases in answer to my
+questions. I skimmed the papers it returned and chose nine of them. I found the
+other two myself, Doloi \etal\ \cite{doloi2025} in Engineering Village and Quigley \etal\
+\cite{quigley2011} in Google Scholar. I read each of the eleven sources I chose, studied its
+figures, and checked every number and quote used here against the original.
+
+For each test of an arm in these sources, I recorded what it measures, the number of trials,
+the success criterion, the equipment, the arm tested and the results. I grouped the tests by
+what they measure (repeatability, accuracy at each station, tolerance for error, and success
+rate over repeated trials). Then I judged each one by three questions that make a benchmark
+useful for an SDL's mobile manipulator. Does it measure what the arm must do at a station? Can a
+small lab afford to run it? Are there industrial results to compare with? The tests that pass
+all three make up the set recommended in the Discussion.
+
+Sources have biases, and so do I. Datasheets are written to sell and report one unloaded
+measurement, so I kept measured and datasheet values apart, as Rupp \etal\ \cite{rupp2022} and
+Chaj\'{o}n \etal\ \cite{chajon2026} do. Published studies tend to report successes, so I looked
+for negative results \cite{wattoo2024} and for the limits inside positive ones
+\cite{rupp2022}. Tom \etal\ \cite{tom2024} is coauthored by Dr.~Sterling Baird, my research
+advisor, so I checked its claims against other sources.
+Having worked only with affordable arms, I lean toward believing they are good enough, so I
+reported every measured result, whichever side it favored.
+
+Citations are in IEEE style \cite{ieeeguide}, whose rules are attached at the end.

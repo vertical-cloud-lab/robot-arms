@@ -1,0 +1,42 @@
+% !TEX root = ../paper.tex
+% Conclusion: 1 to 2 pages.
+% Drafted 2026-12-18 from the user's text in Private/large edits.txt, reworded as its notes
+% asked and checked against the Results. Agreed earlier the same day: "assemble", not "create
+% our own"; the patterns in the sources are the four tests; keep the thesis's second half,
+% hedged.
+\mainheading{Conclusion}
+
+The research reviewed here offers no conclusive, universal test that settles how one robot arm
+compares with another. ISO~9283, the closest thing to one, measures an arm holding nothing
+\cite{harazono2024}, and the sources measure repeatability in different ways. What the sources
+share is a pattern. The tests that tell a lab the most about an arm measure repeatability with an
+instrument independent of the arm, accuracy at each station after recalibrating, each task's
+tolerance for error, and success rate over repeated trials with a confidence bound. These kinds of
+test apply to any arm, but their pass criteria do not, because a task's tolerance differs from
+task to task and even from axis to axis \cite{harazono2024}. Benchmarking must therefore be done
+task by task.
+
+Research groups building SDLs should identify the tasks most crucial to their automation and
+assemble benchmark procedures for those tasks from the tests above. After sourcing a replacement
+arm as carefully as they can, they should publish the results of those tests, failures included,
+so that later groups can learn from their experience. If affordable SDLs grow, it will likely be
+because open-source SDL groups share what works and what does not.
+
+When sourcing a low-cost robot arm, a lab should weigh two things, the arm's accuracy window and
+the task's failure threshold. The accuracy window is the spread of where the arm actually lands,
+and it changes once the arm is loaded. Harazono \etal\ measured it with a plate in the gripper
+because ISO~9283 does not \cite{harazono2024}, and an inoculation loop left the Dobot Magician's
+repeatability ``severely limited'' \cite{rupp2022}. The failure threshold is the error at which
+the task starts to fail. An arm is good enough for a task when its accuracy window sits well
+inside that threshold. In the one study that measured both, a Dobot M1 Pro's spread of a few
+hundredths of a millimeter sat well inside a plate lid's tolerance of about 1.8~mm in x and
+2.19~mm in y \cite{harazono2024}. That arm shows the principle rather than a low-cost result,
+since Doloi \etal\ group it with commercial robots costing \$20{,}000 to \$40{,}000
+\cite{doloi2025}. Low-cost, 3D-printed tooling may also widen
+that margin, by pushing a task's failure threshold farther from a low-cost arm's accuracy
+window.
+% CHECK: the tooling claim needs support in the Results before it stays (see the chat prompt).
+
+\plan{Restate the thesis's second half, hedged. Low-cost arms are good enough for much routine
+transfer work, though the evidence covers few arms and tasks. The Conclusion must reach at least
+one page.}

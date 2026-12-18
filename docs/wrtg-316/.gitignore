@@ -1,5 +1,5 @@
-# Keep drafts local until they're turned in. The proposal and the example-prompts memo are
-# published; the paper (and everything else here) stays local until it is turned in.
+# Keep drafts local until they're published. The proposal, the example-prompts memo and the
+# paper draft are published; everything else here stays local.
 *
 !.gitignore
 !README.md
@@ -14,3 +14,7 @@
 !Example Prompts/
 !Example Prompts/**
 Example Prompts/*.synctex.gz
+# The paper draft (WRTG-Paper-5), published on 2026-12-18 though it will be rewritten. Its build
+# files stay local (Paper/.gitignore).
+!Paper/
+!Paper/**
