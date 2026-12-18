@@ -146,9 +146,9 @@ These limits are why the fixes below look the way they do.
    should be rerun with the lab's 162 mm sleeves and the printer where PR #83 measured it.
 6. **Starting prints:** either keep `@claude-print`, with a person approving each run, or the lab
    switches one printer to LAN-only mode with Developer Mode on, so the cell's own computer can send
-   it prints. Since firmware 01.05.00.00, the A1 mini only takes print commands from other software
-   in Developer Mode, which cuts it off from Bambu's cloud and app, and which Bambu doesn't officially
-   support ([Bambu's wiki](https://wiki.bambulab.com/en/software/third-party-integration)). That
+   it prints. Since firmware 01.05.00.00, the A1 mini refuses most commands from software other than
+   Bambu's own apps unless Developer Mode is on, and Developer Mode cuts it off from Bambu's cloud
+   and app, and isn't officially supported ([Bambu's wiki](https://wiki.bambulab.com/en/software/third-party-integration)). That
    changes how everyone uses that printer, so it's Sterling's call.
 
 **Alternatives, and why they come second**
