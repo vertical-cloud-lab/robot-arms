@@ -214,8 +214,9 @@ added under them.
 How the slices bear this out:
 
 - **Supports allowed anywhere:** Studio still adds 3.0 g (5.6 g on #193's plate). It goes under the
-  pins' flats, which bridge the 13 mm tower gaps, and into the tooth gaps beside the cradles. Ticking
-  *Don't support bridges* doesn't remove it with tree supports. On powder-doser's own settings, 2.8 g.
+  pins' flats, which bridge the 13 mm tower gaps, into the tooth gaps beside the cradles, and under
+  the front of each knuckle's head, where its web stops short. Ticking *Don't support bridges* doesn't
+  remove it with tree supports. On powder-doser's own settings, 2.8 g.
 - **With supports off,** Studio slices it with no warning. It does the same for #193's plate,
   though, so that's no proof by itself.
 - **On the first test print,** look at the pins' bridges and the teeth against the cradles. A 13 mm
