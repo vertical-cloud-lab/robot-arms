@@ -1,0 +1,14 @@
+# slice_doser.py writes these; only the slices of the parts as changed are kept
+cad/print/
+__pycache__/
+sliced/*
+!sliced/plate-arm-cradles-nosupport.gcode.3mf
+!sliced/base-arm.gcode.3mf
+!sliced/c-clip-arm.gcode.3mf
+!sliced/tap-collar-arm.gcode.3mf
+!sliced/cap-arm.gcode.3mf
+!sliced/servo-pinion-arm.gcode.3mf
+!sliced/stepper-pinion-arm.gcode.3mf
+!sliced/hinge-cap.gcode.3mf
+!sliced/solenoid-strap.gcode.3mf
+!sliced/collar-clip.gcode.3mf

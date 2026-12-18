@@ -2,43 +2,43 @@
  "mounting-plate-arm": {
   "replaces": "mounting plate and tap-collar base",
   "frame": "#193's plate",
-  "volume_cm3": 116.71,
+  "volume_cm3": 116.55,
   "watertight": true
  },
  "base-arm": {
   "replaces": "Base",
   "frame": "#193's base",
-  "volume_cm3": 149.84,
+  "volume_cm3": 150.16,
   "watertight": true
  },
  "c-clip-arm-rear": {
   "replaces": "rear C-clip",
   "frame": "#193's c-clip-1",
-  "volume_cm3": 10.72,
+  "volume_cm3": 10.67,
   "watertight": true
  },
  "c-clip-arm-front": {
   "replaces": "front C-clip",
   "frame": "#193's c-clip-2",
-  "volume_cm3": 10.72,
+  "volume_cm3": 10.67,
   "watertight": true
  },
  "tap-collar-arm": {
   "replaces": "tap collar",
   "frame": "#193's tap-collar",
-  "volume_cm3": 12.96,
+  "volume_cm3": 12.7,
   "watertight": true
  },
  "hinge-cap-left": {
   "replaces": "new: left hinge cap",
   "frame": "#193's base",
-  "volume_cm3": 1.49,
+  "volume_cm3": 1.15,
   "watertight": true
  },
  "hinge-cap-right": {
   "replaces": "new: right hinge cap",
   "frame": "#193's base",
-  "volume_cm3": 1.49,
+  "volume_cm3": 1.15,
   "watertight": true
  },
  "auger-cap-arm": {
@@ -53,6 +53,18 @@
   "volume_cm3": 2.91,
   "watertight": true
  },
+ "solenoid-strap": {
+  "replaces": "new: holds the solenoid on (with the pegs, its 2 M3 x 5 screws)",
+  "frame": "#193's tap-collar",
+  "volume_cm3": 0.64,
+  "watertight": true
+ },
+ "collar-clip": {
+  "replaces": "new: the collar's M3 x 20 clamp screw and locknut",
+  "frame": "#193's tap-collar",
+  "volume_cm3": 0.32,
+  "watertight": true
+ },
  "auger-sleeve": {
   "replaces": "new: print aid round each auger",
   "frame": "#193's auger",
@@ -62,7 +74,7 @@
  "gear-cradles": {
   "replaces": "new: print aid under the plate's gears",
   "frame": "#193's plate",
-  "volume_cm3": 10.02,
+  "volume_cm3": 15.83,
   "watertight": true
  },
  "stepper-pinion-20t-arm": {

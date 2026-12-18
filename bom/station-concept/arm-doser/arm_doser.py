@@ -46,14 +46,21 @@ SERVO_TABS = {  # each servo's mounting tabs: x range, the two tabs' y ranges, z
 
 # ----------------------------------------------------------------------------- design values
 PIN_R = 3.0          # the plate's printed hinge pins, radius
+PIN_FLAT = 2.55      # ... flat underneath, this far below the axis, so the plate prints flat without supports
 SEAT_W = 6.2         # the towers' open-top seats, width (0.1 mm a side around the pin)
 CAP_W = 6.0          # the hinge cap's tongue, width along x
+CAP_PRONG_T, CAP_BARB = 1.6, 0.6   # the hinge cap's flexing prong: thickness (y) and barb
 TOWER_EDGE = 1.2     # 45 degree lead-in along the towers' top edges
-HOOK_T, HOOK_W, BARB = 1.5, 6.0, 0.7   # C-clip hooks: thickness (x), width (y), barb depth
+HOOK_T, HOOK_W, BARB = 1.2, 12.0, 0.7  # C-clip hooks: thickness (x), width (y, the clip's whole length), barb depth
 HOOK_XC = (-22.0, -10.4)               # C-clip hooks, x (5.8 mm either side of the auger's axis)
 POCKET_TOP = SLAB_Z[0] + 1.6           # the hooks' barbs catch here, inside a pocket under the slab
 SERVO_HOOK_T, SERVO_BARB = 1.2, 0.9    # servo channel hooks
-PEG_R = 1.25                           # solenoid pegs: 2.5 mm, pressed into the yoke's M3 holes (minor diameter 2.46)
+PEG_R = 1.2                            # solenoid pegs: 2.4 mm, a slip fit in the ears' M3 threads (minor diameter 2.46)
+PEG_KEEP = 0.35                        # the second peg is a diamond, 0.7 mm across along the line between the pegs
+HOVER = 2.5                            # the solenoid slides in this far above its seat, then drops onto the pegs
+STRAP_T, STRAP_W, STRAP_BARB = 1.5, 6.0, 0.7   # solenoid strap: leg thickness, width, barb (catch under the flange)
+CLIP_T, CLIP_W, CLIP_BARB = 1.2, 8.0, 0.6      # collar clip: leg thickness, length along the auger, barb
+CLIP_CLOSE = (0.0, 0.3, 0.6)           # collar clip sizes: how much each closes the collar's split, mm
 SOCKET_R, SOCKET_D = 2.8, 4.7          # servo pinion's socket for the 25T spline (self-broaching), radius and depth
 
 
@@ -172,15 +179,17 @@ def plate() -> cq.Shape:
     p = level("plate", PR_PLATE)
     y0, z0 = HINGE
     # hinge pins, gear to knuckle on each side, filling the M5 holes
-    p = fuse(p, cyl("x", GEARS["left"][0], KNUCKLES["left"][1], HINGE, PIN_R),
-             cyl("x", KNUCKLES["right"][0], GEARS["right"][1], HINGE, PIN_R))
-    # 45 degree web under each knuckle's head, from its front (66.7, 37.8) down to its strut
-    web = [(50.0, 21.1), (52.0, 30.0), (60.0, 36.0), (66.7, 37.8)]
+    flat = box(-200, 200, y0 - 5, y0 + 5, z0 - PIN_FLAT, z0 + 5)
+    p = fuse(p, cyl("x", GEARS["left"][0], KNUCKLES["left"][1], HINGE, PIN_R).intersect(flat),
+             cyl("x", KNUCKLES["right"][0], GEARS["right"][1], HINGE, PIN_R).intersect(flat))
+    # 45 degree web under each knuckle's head, from its front down to its strut (0.2 mm below the head's lowest point)
+    web = [(49.3, 19.8), (52.0, 30.0), (60.0, 36.0), (67.3, 37.8)]
     for x0, x1 in KNUCKLES.values():
         p = fuse(p, yz(web, x0, x1))
     # the tap-collar base, printed with the plate, its two screw holes filled
     p = fuse(p, level("tap-collar-base"), cyl("z", SLAB_Z[0], 22.2, (-40.2, 0.9), 1.85),
              cyl("z", SLAB_Z[0], 29.18, (7.8, 0.9), 1.85))
+    # the base is left as #193 has it: it is the collar's stop (#193's CAD draws the collar's lower ear 3 mm inside it)
     # slots through the slab for the C-clips' hooks, with a pocket underneath for each barb
     for yc in CLIP_Y.values():
         for _, _, _, slot, pocket in _hook_geometry(yc):
@@ -189,14 +198,16 @@ def plate() -> cq.Shape:
 
 
 def gear_cradles() -> cq.Shape:
-    """Two blocks printed under the plate's tilt gears (the plate printed flat), 0.2 mm clear of the teeth.
+    """Two blocks printed under the plate's tilt gears (the plate printed flat), 0.2 mm clear of the teeth, and in
+    front of them up to the gears' axis, so the gears lift straight out.
     The lowest teeth are the ones that mesh, so nothing can be added to the plate under them; these hold
     them up while they print, and stay on the bed when the plate comes off. Level frame."""
     y0, z0 = HINGE
     r_tip = 19.5 + 0.2
     blocks = []
     for x0, x1 in GEARS.values():
-        b = box(x0 + 0.3, x1 - 0.3, y0 - 13.0, y0 + 13.0, SLAB_Z[0], z0 - 6.0)
+        b = box(x0 + 0.3, x1 - 0.3, y0 - 13.0, y0, SLAB_Z[0], z0 - 6.0).fuse(
+            box(x0 + 0.3, x1 - 0.3, y0 - 0.01, y0 + 22.0, SLAB_Z[0], z0))      # in front, up to the axis
         b = b.cut(cyl("x", x0 - 1, x1 + 1, HINGE, r_tip))
         # 0.35 mm clear of the link arm that joins the gear to the slab
         b = b.cut(yz([(43.15, 1.0), (43.15, 8.2), (53.0, 25.83), (53.0, 40.0), (30.0, 40.0), (30.0, 1.0)], x0 - 1, x1 + 1))
@@ -264,6 +275,9 @@ def base() -> cq.Shape:
         b = cut(b, box(xc - CAP_W / 2 - 0.2, xc + CAP_W / 2 + 0.2, y0 - SEAT_W / 2 - 0.9, y0 - SEAT_W / 2 + 0.05,
                        41.9, 43.65),
                 cyl("y", 30.0, y0 - SEAT_W / 2, (xc, 42.8), 1.0))
+        # a 45 degree gusset under the head's front, tangent to it, so the Base prints posts-up without supports
+        arc = [(y0 + 8.9 * np.cos(t), z0 + 8.9 * np.sin(t)) for t in np.radians(np.linspace(-45, -90, 7))]
+        b = fuse(b, yz([(57.0, 22.4), (65.75, 31.15), *arc, (58.6, 26.5)], x0, x1))
         # lead-ins along both top edges, for the plate's gear and knuckle coming down either side
         for xe, s in ((x0, 1), (x1, -1)):
             b = cut(b, prism([(xe - s * 0.01, 30.0, 46.5), (xe + s * TOWER_EDGE, 30.0, 46.5),
@@ -282,7 +296,8 @@ def base() -> cq.Shape:
 def hinge_cap(side: str) -> cq.Shape:
     """A cap pushed down into the top of each tower's seat, over the plate's pin. A rigid front tongue and
     a flexing back prong go down the seat; the prong's barb snaps into the pocket in the seat's back wall.
-    It holds the pin down against the gears' separating force. Print in PETG, lying on its side."""
+    It holds the pin down against the gears' separating force. Print in PETG, lying on its -x side (flush with the
+    tongue), so the prong flexes in the layers and nothing overhangs."""
     x0, x1 = TOWERS[side]
     xc = (x0 + x1) / 2
     y0, z0 = HINGE
@@ -290,33 +305,183 @@ def hinge_cap(side: str) -> cq.Shape:
     zt = 46.45                                           # the towers' top
     bottom = z0 + PIN_R + 0.1                            # 0.1 mm over the pin
     w0, w1 = xc - CAP_W / 2, xc + CAP_W / 2
-    block = box(xc - 5.7, xc + 5.7, yb - 6.0, yf + 0.7, zt, zt + 9.5)
+    block = box(w0, xc + 5.7, yb - 6.0, yf + 0.7, zt, zt + 9.5)        # flush with the tongue on its -x side
     front = box(w0, w1, yf - 3.1, yf - 0.1, bottom, zt + 0.5)
-    prong_back, prong_front = yb + 0.1, yb + 2.1
+    prong_back, prong_front = yb + 0.1, yb + 0.1 + CAP_PRONG_T
     # a cavity in the block around the prong, so it bends from the block's top
-    cavity = box(w0 - 0.4, w1 + 0.4, yb - 0.6, prong_front + 0.9, zt - 0.1, zt + 7.5)
+    # (open on the -x face, so the prong stands on the bed when the cap prints on that face)
+    cavity = box(w0 - 0.01, w1 + 0.4, yb - 0.6, prong_front + 0.9, zt - 0.1, zt + 7.5)
     prong = box(w0, w1, prong_back, prong_front, bottom, zt + 9.0)
-    barb = yz([(prong_back, 43.55), (prong_back - 0.8, 43.55), (prong_back - 0.8, 42.95), (prong_back, 42.15)], w0, w1)
+    barb = yz([(prong_back, 43.55), (prong_back - CAP_BARB, 43.55), (prong_back - CAP_BARB, 42.95),
+               (prong_back, 42.95 - CAP_BARB)], w0, w1)
     c = cut(block, cavity)
     return fuse(c, front, prong, barb)
 
 
 # ----------------------------------------------------------------------------- the tapper
 def tap_collar() -> cq.Shape:
-    """#193's tap collar with two pegs where its two M3 x 5 screws were. The solenoid's yoke presses onto
-    them by its own M3 holes, so it sits exactly where the screws held it. Lead-ins on the bore's ends."""
+    """#193's tap collar with two pegs where its two M3 x 5 screws were. The solenoid's ears drop onto them by
+    their own M3 holes, so it sits where the screws held it, and a strap (solenoid_strap) holds it there. The
+    plunger's window runs on HOVER mm toward the outlet so the solenoid can slide in with its plunger in place.
+    Grooves in the clamp ears take the collar clip's barbs. Lead-ins on the bore's ends."""
     c = level("tap-collar")
     pegs = []
-    for x, z in COLLAR_HOLES:
+    (xa, za), (xb, zb) = COLLAR_HOLES
+    u = np.array([xb - xa, zb - za]) / np.hypot(xb - xa, zb - za)      # along the line from peg A to peg B
+    for k, (x, z) in enumerate(COLLAR_HOLES):
         pegs.append(cyl("y", FLANGE_Y[0], FLANGE_Y[1], (x, z), 1.75))          # fill the screw hole
-        pegs.append(cyl("y", FLANGE_Y[0] + 0.3, FLANGE_Y[1] + 1.4, (x, z), PEG_R))
-        pegs.append(cq.Solid.makeCone(PEG_R, 0.6, 0.8, cq.Vector(x, FLANGE_Y[1] + 1.4, z), cq.Vector(0, 1, 0)))
+        peg = cyl("y", FLANGE_Y[0] + 0.3, FLANGE_Y[1] + 1.4, (x, z), PEG_R)
+        tip = cq.Solid.makeCone(PEG_R, 0.6, 0.8, cq.Vector(x, FLANGE_Y[1] + 1.4, z), cq.Vector(0, 1, 0))
+        if k == 1:
+            # peg B is a diamond, cut to 0.7 mm along the line between the pegs: it locates only across
+            # that line, so the ears' spacing may differ from the collar's holes by about 0.3 mm either way
+            keep = PEG_KEEP
+            ang = np.degrees(np.arctan2(u[1], u[0]))
+            for sgn in (1, -1):
+                f = box(-5, 5, FLANGE_Y[1] + 0.05, FLANGE_Y[1] + 3.0, -5, 5)
+                f = f.rotate(cq.Vector(0, 0, 0), cq.Vector(0, -1, 0), ang)
+                c0 = np.array([x, z]) + sgn * u * (keep + 5.0)
+                f = f.translate(cq.Vector(c0[0], 0, c0[1]))
+                peg, tip = peg.cut(f), tip.cut(f)
+        pegs += [peg, tip]
     c = fuse(c, *pegs)
     # 0.5 mm 45 degree lead-in at each end of the bore (r 12.7), so it finds the tube
     for ye, s in ((-7.15, 1), (9.85, -1)):
         c = cut(c, cq.Solid.makeCone(12.7 + 0.5 + 0.01, 12.7 - 0.01, 0.51, cq.Vector(AUGER_X, ye - s * 0.01, AUGER_Z),
                                      cq.Vector(0, s, 0)))
-    return c
+    return cut(c, window_slot(), *ear_cuts())
+
+
+# ----------------------------------------------------------------------------- the solenoid's seat, slot and strap
+U2 = np.array([0.949, -0.314]) / np.hypot(0.949, -0.314)   # (x, z) along the plunger, toward the tube
+W2 = np.array([-U2[1], U2[0]])                              # (x, z) across it, upward
+E_U, E_W, E_Y = np.array([U2[0], 0, U2[1]]), np.array([W2[0], 0, W2[1]]), np.array([0.0, 1.0, 0.0])
+YOKE_HOLES = [(-65.73, 43.86), (-44.6, 56.76)]              # the ears' M3 holes in #193's CAD, (x, z), at y -5.3
+WINDOW = dict(y=1.35, r=3.45)                               # the collar's window for the plunger: a 6.9 mm bore along it
+
+
+def frame(origin, ex, ey, ez) -> np.ndarray:
+    m = np.eye(4)
+    m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = ex, ey, ez, origin
+    return m
+
+
+SOL = frame((0, 0, 0), E_U, E_Y, E_W)     # local (u, y, w) -> level; right-handed since E_U x E_Y = E_W
+
+
+def solenoid_seat() -> np.ndarray:
+    """Where the solenoid sits once it is on the pegs: its first hole on the first peg and its second hole on
+    the line through both. #193's CAD has the solenoid 0.3 mm off the collar's screw holes and its holes 0.5 mm
+    further apart than the collar's, so the CAD's own screws couldn't both go in."""
+    (ax_, az), (bx, bz) = COLLAR_HOLES
+    (cx, cz), (dx, dz) = YOKE_HOLES
+    rot = np.arctan2(bz - az, bx - ax_) - np.arctan2(dz - cz, dx - cx)
+    c_, s_ = np.cos(rot), np.sin(rot)
+    m = np.eye(4)
+    m[0, 0], m[0, 2], m[2, 0], m[2, 2] = c_, -s_, s_, c_
+    m[0, 3] = ax_ - (c_ * cx - s_ * cz)
+    m[2, 3] = az - (s_ * cx + c_ * cz)
+    return m
+
+
+@functools.cache
+def _seated_yoke():
+    yk = d.placed_at("solenoid-yoke", 0.0).copy()
+    yk.apply_transform(solenoid_seat())
+    P = yk.vertices[:, [0, 2]]
+    return dict(u=((P @ U2).min(), (P @ U2).max()), w=((P @ W2).min(), (P @ W2).max()),
+                y=(float(yk.bounds[0][1]), float(yk.bounds[1][1])))
+
+
+def _flange_edges(u0: float, u1: float) -> tuple[float, float]:
+    """The collar flange's two long edges, as w, over the strip u0..u1."""
+    import shapely
+    sec = d.placed_at("tap-collar", 0.0).section(plane_origin=[0, -6.5, 0], plane_normal=[0, 1, 0])
+    poly = shapely.unary_union([shapely.Polygon(e[:, [0, 2]]) for e in sec.discrete]).buffer(0)
+    q = poly.intersection(shapely.Polygon([u * U2 + w * W2 for u, w in ((u0, -200), (u1, -200), (u1, 200), (u0, 200))]))
+    pts = np.vstack([np.array(g.exterior.coords) for g in getattr(q, "geoms", [q])])
+    return float((pts @ W2).min()), float((pts @ W2).max())
+
+
+def window_slot() -> cq.Shape:
+    """The collar's window, run on HOVER mm toward the outlet, so the solenoid can slide in along its plunger
+    with the plunger already in it, HOVER mm above its seat, and then drop onto the pegs."""
+    w_ax = np.array([AUGER_X, AUGER_Z]) @ W2       # the plunger's line passes through the auger's axis
+    u_ax = np.array([AUGER_X, AUGER_Z]) @ U2
+    u0, u1 = u_ax - 27.0, u_ax - 11.0             # from outside the collar's body to inside its bore
+    r = WINDOW["r"] + 0.1
+    sl = fuse(cyl("x", u0, u1, (WINDOW["y"], w_ax), r), cyl("x", u0, u1, (WINDOW["y"] + HOVER, w_ax), r),
+              box(u0, u1, WINDOW["y"], WINDOW["y"] + HOVER, w_ax - r, w_ax + r))
+    return sl.moved(loc(SOL))
+
+
+def solenoid_strap() -> cq.Shape:
+    """A printed strap over the solenoid's yoke. Its legs pass the collar flange's two long edges and catch behind
+    the flange, so the solenoid can't peel off the pegs when it taps. The arm pushes it straight down onto the
+    flange, like the clips. Print it lying on its side (PETG), so its legs flex in the layers."""
+    yk = _seated_yoke()
+    uc = 0.5 * sum(yk["u"])
+    u0, u1 = uc - STRAP_W / 2, uc + STRAP_W / 2
+    w_lo, w_hi = _flange_edges(u0 - 0.5, u1 + 0.5)
+    yb0 = yk["y"][1] + 0.1                       # 0.1 mm over the yoke's far plate
+    yb1 = yb0 + 2.0
+    catch = FLANGE_Y[0] - 0.1                    # 0.1 mm behind the flange
+    bot = catch - 0.2 - STRAP_BARB
+    gap = 0.1
+    parts = [yz([(yb0, w_lo - gap - STRAP_T), (yb1, w_lo - gap - STRAP_T), (yb1, w_hi + gap + STRAP_T),
+                 (yb0, w_hi + gap + STRAP_T)], u0, u1)]
+    for wf, sg in ((w_hi + gap, 1), (w_lo - gap, -1)):          # each leg's inner face, and which way is outward
+        parts.append(yz([(bot, wf), (yb1, wf), (yb1, wf + sg * STRAP_T), (bot, wf + sg * STRAP_T)], u0, u1))
+        parts.append(yz([(catch, wf), (catch, wf - sg * STRAP_BARB), (catch - 0.2, wf - sg * STRAP_BARB),
+                         (bot, wf)], u0, u1))
+    return fuse(*parts).moved(loc(SOL))
+
+
+# ----------------------------------------------------------------------------- the collar clip (the clamp screw)
+EAR_O = np.array([-11.2, 49.14])                  # (x, z): the right ear's inner face, at the bore
+EAR_N, EAR_T = -U2, W2                            # across the split (toward the left ear), and out along the ears
+EAR_A = (-5.8, 8.0)                               # the ears' outer faces, along EAR_N
+EAR_TOP = 13.3                                    # the ears' tops, along EAR_T
+EAR = frame((EAR_O[0], 0, EAR_O[1]), np.array([EAR_N[0], 0, EAR_N[1]]), np.array([EAR_T[0], 0, EAR_T[1]]), E_Y)
+COLLAR_CLIP_Y = (-1.65, 4.35)                     # the clip's length along the auger (the collar's middle)
+GROOVE_B = (4.0, 5.0)                             # the grooves in the ears' outer faces that the clip's barbs catch
+
+
+def _xy(pts, z0, z1) -> cq.Solid:
+    return cq.Workplane("XY").workplane(offset=z0).polyline(pts).close().extrude(z1 - z0).val()
+
+
+def ear_cuts() -> list[cq.Shape]:
+    """Cut from the collar: a groove in each ear's outer face for the clip's barbs, and a 45 degree lead-in along
+    each ear's outer top edge."""
+    (ar, al), g = EAR_A, CLIP_BARB + 0.1
+    y0, y1 = COLLAR_CLIP_Y[0] - 0.1, COLLAR_CLIP_Y[1] + 0.1
+    cuts = [_xy([(ar - 1, GROOVE_B[0]), (ar + g, GROOVE_B[0]), (ar + g, GROOVE_B[1]), (ar - 1, GROOVE_B[1])], y0, y1),
+            _xy([(al + 1, GROOVE_B[0]), (al - g, GROOVE_B[0]), (al - g, GROOVE_B[1]), (al + 1, GROOVE_B[1])], y0, y1),
+            _xy([(ar - 0.01, EAR_TOP - 0.6), (ar - 0.01, EAR_TOP + 0.01), (ar + 0.6, EAR_TOP + 0.01)], -8, 11),
+            _xy([(al + 0.01, EAR_TOP - 0.6), (al + 0.01, EAR_TOP + 0.01), (al - 0.6, EAR_TOP + 0.01)], -8, 11)]
+    return [c.moved(loc(EAR)) for c in cuts]       # four separate solids: fuse() would keep only the largest
+
+
+def collar_clip(close: float = 0.0) -> cq.Shape:
+    """A printed U over the collar's two ears, in place of the M3 x 20 clamp screw and locknut: it holds the split at
+    its printed width (or closes it by `close` mm), as the screw did once tightened. The arm pushes it straight down
+    over the ears; a barb on each leg snaps into a groove in the ear. Print it flat (PETG), legs flexing in the layers."""
+    (ar, al) = EAR_A
+    gap = 0.05
+    ir, il = ar - gap + close / 2, al + gap - close / 2      # the legs' inner faces
+    b0, b1 = EAR_TOP + 0.3, EAR_TOP + 0.3 + 1.8
+    catch = GROOVE_B[1] - 0.05
+    bot = catch - 0.15 - CLIP_BARB - 0.45
+    y0, y1 = COLLAR_CLIP_Y
+    parts = [_xy([(ir - CLIP_T, b0), (il + CLIP_T, b0), (il + CLIP_T, b1), (ir - CLIP_T, b1)], y0, y1),
+             _xy([(ir - CLIP_T, bot), (ir, bot), (ir, b1), (ir - CLIP_T, b1)], y0, y1),
+             _xy([(il, bot), (il + CLIP_T, bot), (il + CLIP_T, b1), (il, b1)], y0, y1),
+             _xy([(ir, catch), (ir + CLIP_BARB, catch), (ir + CLIP_BARB, catch - 0.15), (ir, catch - 0.15 - CLIP_BARB)],
+                 y0, y1),
+             _xy([(il, catch), (il - CLIP_BARB, catch), (il - CLIP_BARB, catch - 0.15), (il, catch - 0.15 - CLIP_BARB)],
+                 y0, y1)]
+    return fuse(*parts).moved(loc(EAR))
 
 
 # ----------------------------------------------------------------------------- the auger's cap and support sleeve
@@ -392,6 +557,8 @@ PARTS = {  # name -> (builder, #193 part whose frame it is exported in, what it 
     "hinge-cap-right": (lambda: hinge_cap("right"), "base", "new: right hinge cap"),
     "auger-cap-arm": (cap, "cap", "auger cap"),
     "servo-pinion-arm": (servo_pinion, "servo-pinion-2", "servo pinions"),
+    "solenoid-strap": (solenoid_strap, "tap-collar", "new: holds the solenoid on (with the pegs, its 2 M3 x 5 screws)"),
+    "collar-clip": (collar_clip, "tap-collar", "new: the collar's M3 x 20 clamp screw and locknut"),
     "auger-sleeve": (auger_sleeve, "auger", "new: print aid round each auger"),
     "gear-cradles": (gear_cradles, "plate", "new: print aid under the plate's gears"),
 }
