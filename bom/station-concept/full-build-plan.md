@@ -49,6 +49,32 @@ with each label tinted by who could fit that part under this plan.
 | [4i. Wiring](#4i-the-wiring) | Floppy leads and tiny plugs | A person; later, plugs that meet as parts go in | powder-doser | The hardest job here |
 | [5. Testing](#5-testing-it) | Power, powder, and a balance that feels the arm move | A test stand with a dock, a sealed test auger, and a written pass rule | powder-doser: the pass rule | Big |
 
+## Words used here
+
+- **J1 to J6:** the arm's six joints, counted from its base. J1 turns the whole arm, J5 bends the
+  wrist up and down, and J6 twists it.
+- **Keep-out box:** a region the arm's code never moves into; here, the space round the printer.
+- **G-code:** the list of moves a printer follows. The **end G-code** is the last few, run after a
+  print finishes.
+- **Build plate:** the thin, flexible steel sheet a print is made on. It sits on the printer's bed,
+  held by magnets.
+- **Supports:** extra plastic the printer adds under parts of a print that would otherwise hang in
+  the air; they're snapped off afterwards.
+- **Pinion:** the small gear on a motor's shaft. **20T, 44T:** 20 teeth, 44 teeth.
+- **C-clips:** the two printed clips the doser's tube (the **auger**) snaps into.
+- **Locknut:** a nut with a nylon ring inside that grips the screw so vibration can't loosen it.
+- **Dovetail:** a flared tongue that slides into a matching slot and can't pull straight out.
+- **Bayonet (quarter-turn) cap:** a cap that pushes on and locks with a short twist, like a camera
+  lens.
+- **Magazine:** a printed rack that holds many of one part, all the same way round, for the arm to
+  pick from.
+- **Tic, DRV8871:** small ready-made boards on the doser's circuit board: the Tic drives the
+  stepper motor, and the DRV8871 drives the solenoid tapper.
+- **LAN-only mode:** a setting where the printer talks only to computers on the lab's own network,
+  not to Bambu's cloud.
+- **PR #83, PR #114 and so on:** earlier pieces of work in this repo, each a pull request with its
+  own code and notes.
+
 ## What the arm can and can't do
 
 These limits are why the fixes below look the way they do.
@@ -57,13 +83,13 @@ These limits are why the fixes below look the way they do.
 |---|---|---|
 | has one hand with two fingers | | a printed fixture has to be the second hand: it holds the nut, the motor, the plate |
 | twists its wrist (J6) only within a 90° window, because of the wrist camera's cable | [PR #83's `settings.py`](https://github.com/vertical-cloud-lab/robot-arms/blob/459196e/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/settings.py#L161-L164) | no screws, nuts or threads, or else a ratchet at about 40 strokes a screw |
-| can't feel | it only knows its motors' currents ([PR #83's jam check](https://github.com/vertical-cloud-lab/robot-arms/blob/459196e/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/LIMITS.md)) | parts should click against a stop, and a camera checks each step |
+| can't feel | it reads its joint angles, how far its fingers are open, and its motors' currents. PR #83's [spike check](https://github.com/vertical-cloud-lab/robot-arms/blob/459196e/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/LIMITS.md) stops it when a joint's current jumps, but it's off for the pull out of the clips, where contact is expected, and it can't see a very slow push | parts should click against a stop, and a camera checks each step |
 | lands about 10 mm from where it aims, until corrected | [PR #83](https://github.com/vertical-cloud-lab/robot-arms/blob/459196e/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/settings.py#L110-L116) | holders with lead-ins, and poses taught by nudging the arm ([PR #114](https://github.com/vertical-cloud-lab/robot-arms/pull/114)) |
-| points straight down only low and close in. With the lab's 162 mm finger sleeves, its fingers can be at most about 86–92 mm above the table, 200–300 mm out | [PR #114](https://github.com/vertical-cloud-lab/robot-arms/blob/c0ab101/PiPER%20Sandbox%20Scripts/Doser%20Assembly/README.md#straight-down-why-the-clip-is-carried-low) | everything it builds on has to sit low and close; the doser is built without its legs |
-| carries 1.5 kg | AgileX | pressing goes through a lever |
+| points straight down only low and close in. With the lab's 162 mm finger sleeves, and its wrist bent (J5) no more than 69°, its fingertips can be at most about 80–86 mm above the table, 200–300 mm out | [PR #114](https://github.com/vertical-cloud-lab/robot-arms/blob/c0ab101/PiPER%20Sandbox%20Scripts/Doser%20Assembly/README.md#straight-down-why-the-clip-is-carried-low) | everything it builds on has to sit low and close; the doser is built without its legs |
+| carries 1.5 kg | [AgileX](https://global.agilex.ai/products/piper) | pressing goes through a lever |
 | is kept out of the A1 mini's corner: J1 stays within −20° to +70°, and a keep-out box covers the printer | [PR #83](https://github.com/vertical-cloud-lab/robot-arms/blob/459196e/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/settings.py#L166-L183) | it needs a gated way in to unload the printer |
 | works where nothing is hot | [fire safety](README.md#heat-set-inserts-and-the-soldering-station) | no soldering and no heat-set inserts in the cell |
-| has done one assembly move hundreds of times: putting the doser's auger back into a pair of clips, 182 times out of 184 tries | PR #83's cycle tests, in the [trials database](https://github.com/vertical-cloud-lab/robot-arms/blob/841d001/trials_db/README.md) | the tube is the closest step to done |
+| has done one assembly move nearly 200 times: putting the doser's auger back into a pair of clips. The trials database counts 182 of 184 tries as successes, but it counts a try as a success unless the script stopped it or someone marked it failed from the video | PR #83's cycle tests, in the [trials database](https://github.com/vertical-cloud-lab/robot-arms/blob/841d001/trials_db/README.md) | the tube is the closest step to done |
 
 ## 1. Taking prints off the printer, and their supports
 
@@ -76,9 +102,11 @@ These limits are why the fixes below look the way they do.
    and inside its keep-out box, which are there so it never hits the printer.
 2. **It can't reach down onto the bed.** At bed height the arm can point straight down only within
    0.33 m of its base, with the stock fingers ([PR #9's reach study](https://github.com/vertical-cloud-lab/robot-arms/blob/01e5a3e/robot-arm/enclosure/a1-mini/README.md#taking-the-print-off-the-bed-level-or-only-from-above)),
-   and with the lab's long sleeves it can't point down above about 86 mm at 0.3 m out. A level grip,
-   fingers flat and coming in from the side, works from about 0.35 m out, but only on things within
-   35 mm of the bed's edge, because the gripper's body can't go over the bed (also PR #9).
+   and with the lab's long sleeves its fingertips can't point down from higher than about 80 mm at
+   0.3 m out. A level grip, coming in from the side with the fingers flat or tipped down up to 10°,
+   works from about 0.35 m out (0.50 m if they must be dead flat), but only on things within 35 mm of
+   the bed's edge, because the gripper's body can't go over the bed (also PR #9, which used the
+   stock 76 mm fingers, not the lab's sleeves).
 3. **Prints stick to the plate.** A person bends the flexible plate and the parts pop off. Pulling a
    part straight off takes more force than the arm should use, and needs a second hand on the plate.
 4. **Parts that pop off land anywhere.** Picking jumbled parts is much harder for the arm than
@@ -91,13 +119,19 @@ These limits are why the fixes below look the way they do.
 
 **Fixes**
 
-1. **Swap the whole build plate instead of picking parts off it.** End G-code brings the bed
-   to the front when a print finishes. The arm grips the plate's front edge with a level grip,
-   peels it off the magnetic bed, slides it out, and puts in an empty plate from a rack. A printed
-   handle clipped to each plate's front edge gives the fingers something to hold.
+1. **Swap the whole build plate instead of picking parts off it.** When a print finishes, the end
+   G-code (the printer's last commands) parks the bed with the plate's open edge toward the arm: the
+   back edge, in PR #9's best layout (fix 5). The arm grips that edge with a level grip, peels the
+   plate off the magnetic bed, slides it out, and puts in an empty plate from a rack. A printed
+   handle clipped to each plate's edge gives the fingers something to hold. A plate put back a
+   little off still prints: the A1 mini checks that a plate is there and levels the bed before each
+   print, because a magnetic plate never lands in exactly the same place
+   ([Bambu's FAQ](https://wiki.bambulab.com/en/a1-mini/manual/faq),
+   [plate detection](https://wiki.bambulab.com/en/a1-mini/manual/build-plate-detection)).
 2. **Unload at a station beside the arm, not in the printer.** A printed bending station holds one
    end of the plate while the arm presses the other end down over a curved form, as a person bends
-   it by hand. The parts let go but stay about where they were printed. The plate then lies flat in
+   it by hand. The hope, still to test, is that the parts let go but stay about where they were
+   printed. The plate then lies flat in
    a nest, and the arm picks each part from where the slicer put it, with the camera correcting
    for any shift. A low wall round the station catches anything that jumps. This happens while the
    next print runs.
@@ -108,17 +142,32 @@ These limits are why the fixes below look the way they do.
    printer reports idle and cool, and closes it before the next print is sent.
 5. **Move the printer to where the arm can grip the plate's edge.** PR #9 tried five layouts. The
    level grip worked at 6 of 10 spots along the bed's edge with the printer against the wall, and at
-   5 of 5 with the printer at the front middle and the arm 125 mm back. Its check should be rerun
-   with the printer where PR #83 measured it.
+   5 of 5 at the back edge with the printer at the front middle and the arm 125 mm back. Its check
+   should be rerun with the lab's 162 mm sleeves and the printer where PR #83 measured it.
 6. **Starting prints:** either keep `@claude-print`, with a person approving each run, or the lab
-   switches one printer to LAN-only mode, so the cell's own computer can send it prints.
-   That changes how everyone uses that printer, so it's Sterling's call.
+   switches one printer to LAN-only mode with Developer Mode on, so the cell's own computer can send
+   it prints. Since firmware 01.05.00.00, the A1 mini only takes print commands from other software
+   in Developer Mode, which cuts it off from Bambu's cloud and app, and which Bambu doesn't officially
+   support ([Bambu's wiki](https://wiki.bambulab.com/en/software/third-party-integration)). That
+   changes how everyone uses that printer, so it's Sterling's call.
 
 **Alternatives, and why they come second**
 
+- **A bought plate changer.** Mods for the A1 mini slide the finished plate off and feed in a fresh
+  one from a stack behind the printer: SwapMod uses a wedge that peels the plate off the magnets, and
+  Chitu's PlateCycler C1M costs $79 with four spare plates. In Hackaday's test of the C1M, plates
+  with parts on them crashed onto each other in its catch box
+  ([test](https://hackaday.com/2026/01/16/testing-a-continuous-printing-mod-for-the-bambu-lab-a1-mini),
+  [SwapMod](https://hackaday.com/2024/09/30/3d-printer-swaps-build-plates-to-automate-print-jobs)).
+  If it pushed each plate onto a rack the arm can reach instead, the arm would never go into the
+  printer and the printer wouldn't need to move. Worth a look before fixes 1, 4 and 5, but it changes
+  the printer, so it's Sterling's call too.
 - **The printer pushes its own prints off.** End G-code lowers the cooled toolhead and drives the
-  bed so the toolhead sweeps the parts off the front edge, as some print farms do. The arm never
-  goes into the printer, but the parts land jumbled in a bin (problem 4).
+  bed so the toolhead sweeps the parts off, as some print farms do. The arm never goes into the
+  printer, but the parts land jumbled in a bin (problem 4). A kit that does this on the A1 mini
+  skips prints under 5.5 mm tall and the back 30 mm of the bed, and warns that the printer isn't
+  built for forceful pushing
+  ([Infinity Flow](https://infinityflow3d.com/blogs/3d-printer-automation/a1-mini-automatic-bed-clearing-with-print-head)).
 - **Pulling each part straight off the bed.** Only works within 35 mm of the edge, and prints stick.
 
 ### 1b. Snapping off the supports
@@ -147,9 +196,9 @@ These limits are why the fixes below look the way they do.
 1. **Design the supports out.** Each one holds up an overhang that could change. They're
    powder-doser's parts, so it's their call:
    - the plate's tilt gears stand up past the plate's slab as it prints. Printed lying flat, as
-     separate gears that key onto the plate, they need nothing under them. (powder-doser now prints
-     its plate on its side so that the gears come out flat
-     ([Clayton, 13 Nov](https://github.com/vertical-cloud-lab/powder-doser/pull/200#issuecomment-6839800610)).
+     separate gears that key onto the plate, they need nothing under them. (Clayton has asked for
+     the plate to be printed on its side so that the gears come out flat
+     ([powder-doser PR 200, 13 Nov](https://github.com/vertical-cloud-lab/powder-doser/pull/200#issuecomment-6839800610)).
      Printed that way, the changed plate's motor slot would have its top face hanging instead.)
    - a rib or a 45° slope under each hinge knuckle;
    - a 45° slope under the auger's gear, so that each layer sits on the one below, checked against
@@ -172,8 +221,14 @@ These limits are why the fixes below look the way they do.
    on the motor's 5 mm D-shaped shaft
    ([powder-doser PR #170](https://github.com/vertical-cloud-lab/powder-doser/blob/7f5b3b7/cad/full-assembly/README.md#fasteners)),
    so it has to be pressed on. How hard isn't recorded, and depends on how tight the hole prints.
-   The arm carries 1.5 kg, and its jam check stops it on a sudden jump in a motor's current, which
-   is what a hard push looks like.
+   (This is PR #170's module 1.0 pinion, the one the short doser uses; #193's own pinion doesn't
+   mesh with the auger's gear, [as the README says](README.md#the-short-doser).)
+   The arm carries 1.5 kg, and a hard push looks like what PR #83's spike check stops on, so a
+   pushing move needs its own current limit instead, as PR #114's press has.
+   The motor isn't made for a hard push along its shaft either: one NEMA 11 maker rates its 5 mm
+   shaft for 7 N along its length ([Nanotec ST2818](https://www.nanotec.com/fileadmin/files/Datenblaetter/Schrittmotoren/ST2818/L/ST2818L1404-A.pdf)).
+   That's a rating for running, not for one press, but it's a reason to need as little push as
+   possible.
 2. **A second hand.** The motor has to be held still, shaft up, while the gear is pushed down.
 3. **Lining up the flat.** The shaft is D-shaped, and so is the gear's hole. With the power off, the
    shaft turns freely, so its flat can point anywhere.
@@ -185,10 +240,14 @@ These limits are why the fixes below look the way they do.
 
 1. **A printed lever press.** A nest holds the motor shaft-up. The arm drops the gear into a guide
    over the shaft, then pushes down on a lever. A 5 : 1 lever turns a 15 N push into 75 N, and a hard
-   stop sets the depth. The same press can push the hinge pins into the plate (4f).
+   stop sets the depth. The same press can push the hinge pins into the plate (4f). Small crush
+   ribs inside the gear's hole would let it go on with a lighter push and still grip, which spares
+   the motor's bearings; the first test print should measure the push.
 2. **Let the hole line the shaft up.** A short twisted lead-in at the mouth of the gear's D-shaped
    hole turns the shaft into line as the gear starts on. With its power off, a stepper's shaft turns
-   by hand, held only by a slight notchiness. It needs a test print. Or the motor's own test (job 5)
+   by hand, held only by a slight notchiness: for one NEMA 11 that's a tenth of its holding torque,
+   about 2 N at the shaft's surface ([Joy-it NEMA11-01](https://www.electrokit.com/upload/quick/28/8c/c3c3_41032657-tds.pdf)).
+   It needs a test print. Or the motor's own test (job 5)
    can power it and turn the flat to a known angle first.
 3. **Check every one.** The camera reads the gear's height against the motor's face, and the motor's
    spin test shows a wobble.
@@ -244,18 +303,20 @@ that order. Every joint is in powder-doser's
 ### Build it low, legs last
 
 Finished, the doser stands about 34 cm tall on 250 mm legs (from the CAD). With the lab's finger
-sleeves, the arm can't point straight down more than about 9 cm above the table. So the arm builds
-the doser on its Base, lying in a printed cradle on the table, and the stand brackets and legs go on
-last. Before
-relying on this, check the #193 CAD: the tube, the clips and the tapper have to stay under that
-height with the Base in its cradle. If they don't, the cradle can sit lower than the table, or the
-arm can use shorter fingertips for those steps (PR #114 found the same limit for the clip).
+sleeves, the arm's fingertips can't point straight down from more than about 8 cm above the table.
+So the arm builds the doser on its Base, lying in a printed cradle on the table, and the stand
+brackets and legs go on last. Before relying on this, check the #193 CAD: the tube, the clips and
+the tapper have to stay under that height with the Base in its cradle. If they don't, the cradle can
+sit lower than the table, or the arm can use shorter fingertips for those steps (PR #114 found the
+same limit for the clip).
 
 ### 4a. The tube into its clips: the arm has nearly done this already
 
 The C-clips are snap-in: the auger presses down into them and pulls up out of them. In PR #83's cycle
-tests the arm took the auger out of a pair of clips and put it back 182 times out of 184 tries, with
-the camera checking each time that the gear sat between the clips.
+tests the arm took the auger out of a pair of clips and put it back 184 times, and the trials
+database counts 182 of those as successes. That count can't see a push that lands on a clip: the
+failures in it were found by watching the video. The camera aimed each pick, but its check after
+the push is logged and not yet used.
 
 | Problem | Fix |
 |---|---|
@@ -270,7 +331,7 @@ Two M3 × 20 screws and two locknuts each. They print flat with no supports.
 | Problem | Fix |
 |---|---|
 | Each screw takes many turns, and the wrist only turns 90° | **Best:** C-clips with a dovetail foot that slides into a matching slot on the plate and clicks home. Printing them as part of the plate would be simpler still, but they'd stand up on the bed with their layers across the bend, where a flexing part is weakest |
-| The nut under the plate needs a second hand | **Until then:** the nest holds the locknuts in hex pockets while the arm drives the screws from above with the ratchet ([README](README.md#heat-set-inserts-and-the-soldering-station)). At 38 s a screw, that's about 2.5 min for the four, and the builder's note to not overtighten them still applies, which the arm can't judge |
+| The nut under the plate needs a second hand | **Until then:** the nest holds the locknuts in hex pockets while the arm drives the screws from above with the ratchet ([README](README.md#heat-set-inserts-and-the-soldering-station)). Each M3 × 20 takes many more turns than the short M2.5 screws the earlier cell drove at 38 s each, and turns against the locknut's nylon ring, so it's well over 2.5 min for the four, and the builder's note to not overtighten them still applies, which the arm can't judge |
 | The tapper hammers the tube, and vibration already loosened plain nuts on powder-doser's bench rig ([#117](https://github.com/vertical-cloud-lab/powder-doser/issues/117#issuecomment-5097409563)) | Whatever replaces the screws gets a tapping test before it's adopted |
 
 ### 4c. The auger's cap
@@ -306,8 +367,10 @@ pinion is held on its shaft by an M3 × 10, and turns one of the plate's 28-toot
 ### 4f. The hinge
 
 An M5 × 40 from outside each tilt gear, through the gear, the Base's tower and the plate's knuckle.
-The plate turns on the screws' shanks; there's no bearing. The first build used no nuts, and the
-1 Dec plate added pockets for them.
+The plate turns on the screws' shanks; there's no bearing. powder-doser's own notes flag the nut:
+an M5 × 40 leaves 2.2 mm of thread past the knuckle, too little to reach a locknut's nylon ring, and
+there's only 3.7 mm between the knuckle and the tube for a 5 mm nut
+([assembly notes](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ced/docs/new-dosers/assembly/README.md#worth-checking)).
 
 | Problem | Fix |
 |---|---|
@@ -382,7 +445,7 @@ solenoid's tap, the balance's readings, and one dose of salt. Test scripts exist
    If the dock can't line up with today's sockets, a person plugs three cables per doser, which
    takes seconds.
 2. **A sealed test auger.** A person fills one auger with salt, caps it, and keeps it for tests. The
-   arm puts it in for the test and takes it out afterwards, the move PR #83 has made hundreds of
+   arm puts it in for the test and takes it out afterwards, the move PR #83 has made nearly 200
    times. Each doser's own auger is checked separately.
 3. **Quick checks in the cell, the dose test at a balance.** Under the cup in the cell, a cheap load
    cell is enough to show that powder comes out when the auger turns. The dose test itself runs on
@@ -399,6 +462,44 @@ solenoid's tap, the balance's readings, and one dose of salt. Test scripts exist
    Log every doser's test in the trials database, one record per test, so a bad batch of parts shows
    up as a pattern.
 
+## What others have done
+
+From a web search on 18 Dec 2026. The links are to the pages that were read; for the papers, only
+their abstracts.
+
+- **Robot arms swapping build plates.** A research team's arm took prints off a printer's steel
+  sheet and put the sheet back: the prints came off in 20 of 21 tries, and the sheet went back
+  every time ([IEEE Robotics & Automation Magazine, 2022](https://doi.org/10.1109/MRA.2021.3103478)).
+  Voodoo Manufacturing used a UR10 arm to move plates between printers
+  ([3DPrint.com, 2017](https://3dprint.com/167938/project-skywalker-voodoo/)). Both arms are much
+  bigger than the PiPER. Plate changers and push-off kits made for the A1 mini are in 1a.
+- **Supports.** No one turned up with a robot snapping off supports. The one automated line found
+  dissolves them in a heated bath instead, and its authors say a fully automated system for
+  ready-to-use printed parts "does not yet exist"
+  ([KIT, 2024](https://publikationen.bibliothek.kit.edu/1000177515/156124173)). Design guides back
+  1b's fix: slopes of 45° or steeper and bridges under about 5 mm print without supports
+  ([Hubs](https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/)), and holes on
+  their side print best as teardrops ([Pollen AM](https://pollen.am/design_for_3d_printing_holes)).
+- **Press fits.** Nobody seems to have published the force for a printed gear on a 5 mm D-shaft.
+  Crush ribs make printed press fits more forgiving
+  ([Hackaday](https://hackaday.com/2020/10/15/adding-crush-ribs-to-3d-printed-parts-for-a-better-press-fit)),
+  and REV presses pinions onto its motors with an arbor press, the shaft's far end held up by a
+  screw ([REV](https://docs.revrobotics.com/brushless/neo/v1.1/pinion-pressing)).
+- **Plugging in wires:** fitting wiring harnesses "remains a largely manual process" in industry
+  ([Kienle et al., 2025](https://arxiv.org/abs/2503.09409)). Robots that do it well feel the push
+  with a force sensor at the wrist, which the PiPER doesn't have, and learn each plug from many
+  tries: one reached 100% on USB plugs after 1 to 2.5 hours of practice per task
+  ([HIL-SERL, 2024](https://arxiv.org/abs/2410.21845)), and another over 90% on five kinds of
+  connector from up to 300 demonstrations ([Kernbach et al., 2026](https://arxiv.org/abs/2602.22100)).
+  Two things help a robot without one: soft fingers that give (fin-ray fingers plugged in with up
+  to 7.5 mm of error in [a 2023 study](https://arxiv.org/abs/2301.08431)), and spring-loaded
+  pogo pins where two parts can't be lined up exactly
+  ([DigiKey](https://forum.digikey.com/t/contacts-spring-loaded-pogo-pins-and-pressure/32041)).
+  Pogo pins would suit the test stand's dock (job 5).
+- **The PiPER itself:** AgileX rates it to come back to the same pose within 0.1 mm, though PR #83
+  found it lands about 10 mm from where it aims, so poses taught on the real arm should repeat well.
+  It has no obstacle sensing ([AgileX](https://global.agilex.ai/products/piper)).
+
 ## The order to do it in
 
 The rule of thumb: start next to what already works, change the doser before building stations
@@ -409,7 +510,7 @@ around it, and leave the printer for later, because a person takes a plate off i
 | **Now** | The clip step on the real arm ([PR #114](https://github.com/vertical-cloud-lab/robot-arms/pull/114)), the hand test of the printed clips, and finishing the layout that fits the real arm's limits (that run [stopped part-way](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7823017938)) | the arm, a person at the E-stop | Everything after this uses the same teaching, checks and layout |
 | **1. Change the doser** | One list of changes agreed with powder-doser: no supports, pointed tooth tips, dovetail C-clips, #203's tapper on the plate, a quarter-turn cap, drop-in hinge seats; later, a servo pocket and a board ordered assembled | powder-doser's agreement; a test print of each changed region (as the wall test print does for the motor), then one doser built the new way and dose-tested against an old one | Every station is designed around the parts, so the parts come first |
 | **2. Stations** | The Base's cradle, the gear press, magazines, the test station | prints and code | Each is a printed fixture plus a short script, tried on its own before it joins a build |
-| **3. The arm builds the doser's top** | In order: the Base, its servos already on, into its cradle; the plate onto its hinge seats; the motor and its clip; the C-clips; the tube into the clips; the cap. Then the test | stages 1 and 2 | Each step is tried alone, about ten times, then in sequence, as PR #114 plans for the clip |
+| **3. The arm builds the doser's top** | In order: the Base, its servos already on, into its cradle; the plate onto its hinge seats; the motor and its clip; the C-clips; the tube into the clips; the cap. Then the test | stages 1 and 2 | Each step is tried alone, about ten times, then in sequence |
 | **4. The printer** | Plate swaps and the bending station; where the printer sits; how prints get started | Sterling's call on the printer's place and LAN mode | The biggest new piece, and not on the critical path |
 | **A person, for now** | Wiring; the stand and legs; boards, servos and solenoids, in batches; loading the magazines; emptying the catch tray | | The first is a research problem; the rest are minutes, done in batches |
 
