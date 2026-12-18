@@ -5,7 +5,8 @@ level assembly frame of doser193.py: +x across the doser, +y toward the auger's 
 plate level and the auger horizontal. The hinge axis runs along x through (y, z) = (59.2, 37.4).
 
 Nothing that sets how the doser doses moves: every part keeps #193's position, the gears keep their centre
-distances, and the solenoid sits where its two screws put it. check_doser.py checks that.
+distances, and the solenoid sits where its two screws put it. The stand keeps its brackets, legs and every
+adjustment hole; printed push pins go where its bolts went. check_doser.py checks all of that.
 
     python arm_doser.py            # build every changed part, export STEP and STL to cad/
 """
@@ -62,6 +63,10 @@ STRAP_T, STRAP_W, STRAP_BARB = 1.5, 6.0, 0.7   # solenoid strap: leg thickness, 
 CLIP_T, CLIP_W, CLIP_BARB = 1.2, 8.0, 0.6      # collar clip: leg thickness, length along the auger, barb
 CLIP_CLOSE = (0.0, 0.3, 0.6)           # collar clip sizes: how much each closes the collar's split, mm
 SOCKET_R, SOCKET_D = 2.8, 4.7          # servo pinion's socket for the 25T spline (self-broaching), radius and depth
+SPIN_R, SPIN_SLOT, SPIN_BARB = 3.4, 2.4, 0.4   # stand pins: shank radius (the holes are 7.0), split, barb
+SPIN_HEAD = (6.0, 2.0)                 # stand pins' head: radius, thickness
+SPIN_ROOT = 1.5                        # the split ends this far below the head, so the shortest pin goes in at 12 N
+BACK_SINK = 2.2                        # counterbores in the Base's top at the back bracket's holes, under the plate
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -284,6 +289,10 @@ def base() -> cq.Shape:
                               (xe - s * 0.01, 30.0, 46.4 - TOWER_EDGE - 0.01)], (0, 40.0, 0)))
     # the right tower's inner face comes in 0.3 mm, so the plate's knuckle clears it by 0.44 mm (0.14 now)
     b = cut(b, box(TOWERS["right"][0] - 0.5, TOWERS["right"][0] + 0.3, 15.0, 75.0, 0.25, 50.0))
+    # counterbores at the back bracket's eight holes, so the stand pins' heads sit below the Base's top: the plate's
+    # slab is 2.0 mm over it there when level, and rests on it 1 degree further (#193's bolt heads would be in its way)
+    for x, y in BACK_HOLES:
+        b = cut(b, cyl("z", BASE_TOP - BACK_SINK, BASE_TOP + 1.0, (x, y), SPIN_HEAD[0] + 0.3))
     # the servos' channels and hooks
     for name, tab in servo_tabs().items():
         for ytab in tab["y"]:
@@ -546,6 +555,59 @@ def stepper_pinion_20t() -> trimesh.Trimesh:
     return m
 
 
+# ----------------------------------------------------------------------------- the stand's push pins
+BASE_TOP = 0.18                                      # the Base's top face, z
+BACK_HOLES = [(x, y) for x in (-36.391, 3.609) for y in (-50.407, -40.407, -30.407, -20.407)]
+# every stand joint as #193 bolts it: where the pin's head sits, which way the pin goes in, and how far through.
+# The legs are drawn 0.5 mm off their brackets' walls; a bolt pulls them against the wall, and so do these pins.
+STAND_JOINTS = {
+    "side-a front": ((60.809, 21.093, 10.185), (0, 0, -1), 16.0),    # bracket arm 10 + the Base's ear 6
+    "side-a back": ((60.809, 117.093, 10.185), (0, 0, -1), 16.0),
+    "side-b front": ((-93.591, 21.093, 10.185), (0, 0, -1), 16.0),
+    "side-b back": ((-93.591, 117.093, 10.185), (0, 0, -1), 16.0),
+    "back left": ((-36.38, -30.407, BASE_TOP - BACK_SINK), (0, 0, -1), 13.8),   # the Base 6 - 2.2 + the rail 10
+    "back right": ((3.609, -30.407, BASE_TOP - BACK_SINK), (0, 0, -1), 13.8),
+    "leg 1 front": ((115.11, 44.593, -7.315), (-1, 0, 0), 15.5),     # bracket wall 6 + leg 9.5
+    "leg 1 back": ((115.11, 84.593, -7.315), (-1, 0, 0), 15.5),
+    "leg 2 front": ((-147.91, 44.593, -7.315), (1, 0, 0), 15.5),
+    "leg 2 back": ((-147.91, 84.593, -7.315), (1, 0, 0), 15.5),
+    "leg 3 left": ((-36.38, -223.31, -23.315), (0, 1, 0), 15.5),
+    "leg 3 right": ((3.62, -223.31, -23.315), (0, 1, 0), 15.5),
+}
+LEG_SHIFT = {"leg-1": (0.5, 0, 0), "leg-2": (-0.5, 0, 0), "leg-3": (0, -0.5, 0)}   # against the wall, as bolted
+
+
+def stand_pin(grip: float) -> cq.Shape:
+    """A printed push pin in place of a stand bolt and its nut, for #193's 7 mm holes. Own frame: the head's underside
+    at z = 0, the pin going in along -z, split in the y = 0 plane so its two prongs flex along y. The barbs catch 0.1 mm
+    past the far face. Print it standing on its head (PETG); the barbs' 0.4 mm catch faces overhang no more than a bead."""
+    tip = -(grip + 1.5)
+    zc = -(grip + 0.1)
+    head = cyl("z", 0.0, SPIN_HEAD[1], (0, 0), SPIN_HEAD[0])
+    shank = cyl("z", tip + 0.6, 0.01, (0, 0), SPIN_R)
+    nose = cq.Solid.makeCone(SPIN_R - 0.6, SPIN_R, 0.6, cq.Vector(0, 0, tip), cq.Vector(0, 0, 1))
+    r, b = SPIN_R, SPIN_BARB
+    ring = [(r - 1.0, zc), (r + b, zc), (r + b, zc - 0.3), (r, zc - 0.3 - b), (r - 1.0, zc - 0.3 - b)]
+    barbs = []
+    for sg in (1, -1):        # a barb on each prong, the full width of the prong
+        pr = prism([(-5.0, sg * y, z) for y, z in ring], (10.0, 0, 0))
+        barbs.append(pr.intersect(cyl("z", tip - 1, 0, (0, 0), r + b)))
+    pin = fuse(head, shank, nose, *barbs)
+    slot = fuse(box(-5, 5, -SPIN_SLOT / 2, SPIN_SLOT / 2, tip - 1, -SPIN_ROOT),
+                cyl("x", -5, 5, (0, -SPIN_ROOT), SPIN_SLOT / 2))
+    return cut(pin, slot)
+
+
+def stand_pin_place(joint: str) -> np.ndarray:
+    """The pin's own frame -> its place in the level frame at `joint`. Horizontal pins are turned so their split is
+    vertical: the leg's weight then loads both prongs across, and can't close the split."""
+    p, v, _ = STAND_JOINTS[joint]
+    ez = -np.asarray(v, float)
+    ey = np.array([0.0, 1.0, 0.0]) if abs(ez[2]) > 0.9 else np.cross(ez, [0.0, 0.0, 1.0])
+    ey /= np.linalg.norm(ey)
+    return frame(p, np.cross(ey, ez), ey, ez)
+
+
 # ----------------------------------------------------------------------------- build
 PARTS = {  # name -> (builder, #193 part whose frame it is exported in, what it replaces)
     "mounting-plate-arm": (plate, "plate", "mounting plate and tap-collar base"),
@@ -561,6 +623,9 @@ PARTS = {  # name -> (builder, #193 part whose frame it is exported in, what it 
     "collar-clip": (collar_clip, "tap-collar", "new: the collar's M3 x 20 clamp screw and locknut"),
     "auger-sleeve": (auger_sleeve, "auger", "new: print aid round each auger"),
     "gear-cradles": (gear_cradles, "plate", "new: print aid under the plate's gears"),
+    "stand-pin-16": (lambda: stand_pin(16.0), None, "new: 4 of them, the side brackets' bolts and nuts into the Base"),
+    "stand-pin-15.5": (lambda: stand_pin(15.5), None, "new: 6 of them, the legs' bolts and nuts"),
+    "stand-pin-13.8": (lambda: stand_pin(13.8), None, "new: 2 of them, the back bracket's bolts and nuts into the Base"),
 }
 
 
@@ -574,11 +639,12 @@ def export_all() -> dict:
     info = {}
     for name, (_, frame, what) in PARTS.items():
         s = build(name)
-        own = to_own(s, frame)
+        own = to_own(s, frame) if frame else s
         cq.exporters.export(cq.Workplane().add(own), str(OUT / f"{name}.step"))
         m = mesh(own)
         m.export(OUT / f"{name}.stl")
-        info[name] = dict(replaces=what, frame=f"#193's {frame}", volume_cm3=round(s.Volume() / 1000, 2),
+        info[name] = dict(replaces=what, frame=f"#193's {frame}" if frame else "its own: the head's underside at z = 0, going in along -z",
+                          volume_cm3=round(s.Volume() / 1000, 2),
                           watertight=bool(m.is_watertight))
         print(name, info[name], flush=True)
     m = stepper_pinion_20t()

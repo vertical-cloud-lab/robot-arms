@@ -12,3 +12,4 @@ sliced/*
 !sliced/hinge-cap.gcode.3mf
 !sliced/solenoid-strap.gcode.3mf
 !sliced/collar-clip.gcode.3mf
+!sliced/stand-pins.gcode.3mf

@@ -28,7 +28,7 @@ MESHING = {frozenset(p) for p in [("plate", "servo-pinion-1"), ("plate", "servo-
 TILTING_OLD = ("plate", "c-clip-1", "c-clip-2", "auger", "cap", "tap-collar", "tap-collar-base", "stepper-pinion-193",
                "stepper", "solenoid-coil", "solenoid-plunger", "solenoid-yoke")
 TILTING_NEW = ("mounting-plate-arm", "c-clip-1", "c-clip-2", "auger", "cap", "tap-collar", "stepper-pinion-193", "stepper",
-               "solenoid-coil", "solenoid-plunger", "solenoid-yoke", "solenoid-strap", "collar-clip")
+               "motor-clip", "solenoid-coil", "solenoid-plunger", "solenoid-yoke", "solenoid-strap", "collar-clip")
 PLUNGER_REST = 16.0   # #193 draws the plunger's tip on the auger's axis; at rest it sits 3.5 mm off the tube, 16 mm back
 
 # overlaps that are in #193's own CAD, not in the parts: the same before and after unless noted
@@ -103,6 +103,7 @@ def new_parts() -> dict[str, mf.Manifold]:
         P[n] = to_manifold(_plunger_at_rest(m, a.solenoid_seat()) if n == "solenoid-plunger" else m)
     P["solenoid-strap"] = to_manifold(a.mesh(a.build("solenoid-strap")))
     P["collar-clip"] = to_manifold(a.mesh(a.build("collar-clip")))
+    P["motor-clip"] = to_manifold(a.mesh(a.level("plate", a.HERE.parent / "dfa" / "motor-clip.step")))   # this PR's
     P["hinge-cap-left"] = to_manifold(a.mesh(a.build("hinge-cap-left")))
     P["hinge-cap-right"] = to_manifold(a.mesh(a.build("hinge-cap-right")))
     pin = a.mesh(a.build("servo-pinion-arm"))
@@ -111,6 +112,16 @@ def new_parts() -> dict[str, mf.Manifold]:
     own.apply_transform(np.linalg.inv(d.level_transforms()["servo-pinion-2"]))
     own.apply_transform(pinion1_flipped())
     P["servo-pinion-1"] = to_manifold(own)
+    # the stand: brackets and legs as #193 has them, the legs against their brackets' walls as the bolts would pull
+    # them, and a push pin in each joint
+    for leg, sh in a.LEG_SHIFT.items():
+        m = d.placed_at(leg).copy()
+        m.apply_translation(sh)
+        P[leg] = to_manifold(m)
+    for j, (_, _, grip) in a.STAND_JOINTS.items():
+        m = a.mesh(a.build(f"stand-pin-{grip:g}")).copy()
+        m.apply_transform(a.stand_pin_place(j))
+        P[f"pin {j}"] = to_manifold(m)
     return P
 
 
@@ -200,8 +211,12 @@ def insertion_checks(P) -> dict:
     out["C-clips down onto the plate"] = sweep_in(P, ["c-clip-1", "c-clip-2"], ["mounting-plate-arm"], start=20)
     out["stepper down into its cradle"] = sweep_in(P, ["stepper", "stepper-pinion-193"],
                                                    ["mounting-plate-arm", "c-clip-1", "c-clip-2"], start=35)
+    out["motor clip pushed down over the stepper (this PR's clip; clip_press.py simulates its snap)"] = sweep_in(
+        P, ["motor-clip"], ["mounting-plate-arm", "stepper", "stepper-pinion-193", "c-clip-1", "c-clip-2"], start=15,
+        step=0.1)
     out["auger and tapper down into the C-clips"] = sweep_in(
-        P, ["auger", *tapper], ["mounting-plate-arm", "c-clip-1", "c-clip-2", "stepper", "stepper-pinion-193"], start=35)
+        P, ["auger", *tapper], ["mounting-plate-arm", "c-clip-1", "c-clip-2", "stepper", "stepper-pinion-193", "motor-clip"],
+        start=35)
     out["collar clip pushed down over the collar's ears"] = sweep_in(
         P, ["collar-clip"], ["tap-collar", "auger", *solenoid, "solenoid-strap"], direction=t3, start=12, step=0.1)
     out["plate, with everything on it, down onto the towers"] = sweep_in(
@@ -209,6 +224,30 @@ def insertion_checks(P) -> dict:
                          "servo-pinion-2"], start=50)
     out["hinge caps down into the seats"] = sweep_in(P, ["hinge-cap-left", "hinge-cap-right"],
                                                      ["base", "mounting-plate-arm"], start=15)
+    return out
+
+
+def stand_checks(P) -> dict:
+    """The stand, built first in a jig that holds the three legs upright at the chosen height: each step as a
+    straight-line move, in order. The legs are wood, so this is the only part of the doser they touch."""
+    legs = ["leg-1", "leg-2", "leg-3"]
+    pins = {k: f"pin {k}" for k in a.STAND_JOINTS}
+    out = {}
+    out["back bracket down over the back leg"] = sweep_in(P, ["back-bracket"], legs, start=40)
+    out["back leg's pins in through the bracket's wall"] = sweep_in(
+        P, [pins["leg 3 left"], pins["leg 3 right"]], ["back-bracket", *legs], direction=(0, -1, 0), start=25)
+    out["Base down onto the back bracket's rails, between the side legs"] = sweep_in(
+        P, ["base"], ["back-bracket", *legs, pins["leg 3 left"], pins["leg 3 right"]], start=40)
+    out["back pins down through the Base's counterbores into the rails"] = sweep_in(
+        P, [pins["back left"], pins["back right"]], ["base", "back-bracket", *legs], start=25)
+    out["side brackets down over the side legs onto the Base's ears"] = sweep_in(
+        P, ["side-bracket-a", "side-bracket-b"], ["base", "back-bracket", *legs], start=40)
+    out["side pins down through the brackets' arms into the Base"] = sweep_in(
+        P, [pins[k] for k in ("side-a front", "side-a back", "side-b front", "side-b back")],
+        ["base", "side-bracket-a", "side-bracket-b", *legs], start=25)
+    for leg, keys, v in (("leg 1", ("leg 1 front", "leg 1 back"), (1, 0, 0)), ("leg 2", ("leg 2 front", "leg 2 back"), (-1, 0, 0))):
+        out[f"{leg}'s pins in through the bracket's wall"] = sweep_in(
+            P, [pins[k] for k in keys], ["side-bracket-a", "side-bracket-b", "base", *legs], direction=v, start=25)
     return out
 
 
@@ -300,6 +339,8 @@ def main():
     print("insertion ...", flush=True)
     res["insertion"] = insertion_checks(P1)
     print(json.dumps(res["insertion"], indent=1), flush=True)
+    res["stand"] = stand_checks(P1)
+    print(json.dumps(res["stand"], indent=1), flush=True)
     res["transport"] = transport()
     res["servo_pinion_phase"] = pinion_phase(P1)
     res["plate"] = plate_change()

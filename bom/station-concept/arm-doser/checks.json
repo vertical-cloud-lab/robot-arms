@@ -75,7 +75,7 @@
      [
       "mounting-plate-arm",
       "base",
-      18.7
+      18.08
      ]
     ]
    }
@@ -131,6 +131,13 @@
     "max_mm3": 0.07
    }
   },
+  "motor clip pushed down over the stepper (this PR's clip; clip_press.py simulates its snap)": {
+   "motor-clip / mounting-plate-arm": {
+    "from_mm": 12.8,
+    "to_mm": 0.3,
+    "max_mm3": 6.13
+   }
+  },
   "auger and tapper down into the C-clips": {
    "auger / c-clip-1": {
     "from_mm": 20.0,
@@ -166,6 +173,141 @@
     "from_mm": 2.5,
     "to_mm": 0.25,
     "max_mm3": 2.55
+   }
+  }
+ },
+ "stand": {
+  "back bracket down over the back leg": {},
+  "back leg's pins in through the bracket's wall": {
+   "pin leg 3 left / back-bracket": {
+    "from_mm": 16.25,
+    "to_mm": 9.75,
+    "max_mm3": 2.33
+   },
+   "pin leg 3 right / back-bracket": {
+    "from_mm": 16.25,
+    "to_mm": 9.75,
+    "max_mm3": 2.33
+   },
+   "pin leg 3 left / leg-3": {
+    "from_mm": 10.25,
+    "to_mm": 0.25,
+    "max_mm3": 2.34
+   },
+   "pin leg 3 right / leg-3": {
+    "from_mm": 10.25,
+    "to_mm": 0.25,
+    "max_mm3": 2.34
+   }
+  },
+  "Base down onto the back bracket's rails, between the side legs": {},
+  "back pins down through the Base's counterbores into the rails": {
+   "pin back left / base": {
+    "from_mm": 14.5,
+    "to_mm": 10.25,
+    "max_mm3": 2.33
+   },
+   "pin back right / base": {
+    "from_mm": 14.5,
+    "to_mm": 10.25,
+    "max_mm3": 2.33
+   },
+   "pin back left / back-bracket": {
+    "from_mm": 10.75,
+    "to_mm": 0.25,
+    "max_mm3": 2.33
+   },
+   "pin back right / back-bracket": {
+    "from_mm": 10.75,
+    "to_mm": 0.25,
+    "max_mm3": 2.33
+   }
+  },
+  "side brackets down over the side legs onto the Base's ears": {},
+  "side pins down through the brackets' arms into the Base": {
+   "pin side-a front / side-bracket-a": {
+    "from_mm": 16.75,
+    "to_mm": 6.25,
+    "max_mm3": 2.33
+   },
+   "pin side-a back / side-bracket-a": {
+    "from_mm": 16.75,
+    "to_mm": 6.25,
+    "max_mm3": 2.33
+   },
+   "pin side-b front / side-bracket-b": {
+    "from_mm": 16.75,
+    "to_mm": 6.25,
+    "max_mm3": 2.33
+   },
+   "pin side-b back / side-bracket-b": {
+    "from_mm": 16.75,
+    "to_mm": 6.25,
+    "max_mm3": 2.33
+   },
+   "pin side-a front / base": {
+    "from_mm": 6.75,
+    "to_mm": 0.25,
+    "max_mm3": 2.33
+   },
+   "pin side-a back / base": {
+    "from_mm": 6.75,
+    "to_mm": 0.25,
+    "max_mm3": 2.33
+   },
+   "pin side-b front / base": {
+    "from_mm": 6.75,
+    "to_mm": 0.25,
+    "max_mm3": 2.33
+   },
+   "pin side-b back / base": {
+    "from_mm": 6.75,
+    "to_mm": 0.25,
+    "max_mm3": 2.33
+   }
+  },
+  "leg 1's pins in through the bracket's wall": {
+   "pin leg 1 front / side-bracket-a": {
+    "from_mm": 16.25,
+    "to_mm": 9.75,
+    "max_mm3": 2.33
+   },
+   "pin leg 1 back / side-bracket-a": {
+    "from_mm": 16.25,
+    "to_mm": 9.75,
+    "max_mm3": 2.33
+   },
+   "pin leg 1 front / leg-1": {
+    "from_mm": 10.25,
+    "to_mm": 0.25,
+    "max_mm3": 2.34
+   },
+   "pin leg 1 back / leg-1": {
+    "from_mm": 10.25,
+    "to_mm": 0.25,
+    "max_mm3": 2.34
+   }
+  },
+  "leg 2's pins in through the bracket's wall": {
+   "pin leg 2 front / side-bracket-b": {
+    "from_mm": 16.25,
+    "to_mm": 9.75,
+    "max_mm3": 2.33
+   },
+   "pin leg 2 back / side-bracket-b": {
+    "from_mm": 16.25,
+    "to_mm": 9.75,
+    "max_mm3": 2.33
+   },
+   "pin leg 2 front / leg-2": {
+    "from_mm": 10.25,
+    "to_mm": 0.25,
+    "max_mm3": 2.34
+   },
+   "pin leg 2 back / leg-2": {
+    "from_mm": 10.25,
+    "to_mm": 0.25,
+    "max_mm3": 2.34
    }
   }
  },

@@ -30,6 +30,7 @@ SLICED = HERE / "sliced"
 
 # level frame -> print frame (rows), each part the way up it prints
 ID = np.eye(3)
+Z_FLIP = np.diag([1.0, -1.0, -1.0])     # turned over about x: a part's top down
 Y_UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)       # print z = level y: flange, closed end or face down
 Y_DOWN = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)     # print z = -level y: the auger on its outlet end
 X_UP = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)       # print z = level x: on its side
@@ -64,6 +65,16 @@ def two_caps() -> trimesh.Trimesh:
     return trimesh.util.concatenate([left, right])
 
 
+def stand_pins() -> trimesh.Trimesh:
+    """All twelve stand pins in a 4 x 3 grid, 16 mm apart, heads down."""
+    ms = []
+    for k, grip in enumerate([16.0] * 4 + [15.5] * 6 + [13.8] * 2):
+        m = new(f"stand-pin-{grip:g}").copy()
+        m.apply_translation((16.0 * (k % 4), 16.0 * (k // 4), 0))
+        ms.append(m)
+    return trimesh.util.concatenate(ms)
+
+
 def orient(m: trimesh.Trimesh, R: np.ndarray) -> trimesh.Trimesh:
     m = m.copy()
     t = np.eye(4)
@@ -89,6 +100,8 @@ JOBS = [  # name, mesh maker, rotation, printer, material, settings, why
     ("plate-arm-cradles-bridges", lambda: trimesh.util.concatenate([new("mounting-plate-arm"), new("gear-cradles")]),
      ID, "A1 mini", "PLA", BRIDGES, "the changed plate and cradles, powder-doser's settings with Don't support "
                                     "bridges ticked"),
+    ("plate-193-nosupport", lambda: trimesh.util.concatenate([lev("plate"), lev("tap-collar-base")]), ID, "A1 mini",
+     "PLA", NO_SUPPORT, "#193's plate and collar base, powder-doser's settings with supports off, for comparison"),
     ("plate-arm-cradles-nosupport", lambda: trimesh.util.concatenate([new("mounting-plate-arm"), new("gear-cradles")]),
      ID, "A1 mini", "PLA", NO_SUPPORT, "the changed plate and cradles, powder-doser's settings with supports off: "
                                        "how it should be printed"),
@@ -109,6 +122,8 @@ JOBS = [  # name, mesh maker, rotation, printer, material, settings, why
     ("solenoid-strap", lambda: new("solenoid-strap"), U_UP, "A1 mini", "PETG", PETG,
      "the solenoid strap, on its side, PETG, solid"),
     ("collar-clip", lambda: new("collar-clip"), Y_UP, "A1 mini", "PETG", PETG, "the collar clip, flat, PETG, solid"),
+    ("stand-pins", lambda: stand_pins(), Z_FLIP, "A1 mini", "PETG", PETG,
+     "the twelve stand pins (4 x 16, 6 x 15.5, 2 x 13.8 mm grip), standing on their heads, PETG, solid"),
     ("auger-193", lambda: lev("auger"), Y_DOWN, "H2D", "PLA", PROBE, "#193's auger, standing on its outlet end"),
     ("auger-arm-sleeve", lambda: trimesh.util.concatenate([lev("auger"), new("auger-sleeve")]), Y_DOWN, "H2D", "PLA",
      PROBE, "the auger with its slip-off sleeve, standing on its outlet end"),

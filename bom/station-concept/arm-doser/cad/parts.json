@@ -8,7 +8,7 @@
  "base-arm": {
   "replaces": "Base",
   "frame": "#193's base",
-  "volume_cm3": 150.16,
+  "volume_cm3": 148.82,
   "watertight": true
  },
  "c-clip-arm-rear": {
@@ -75,6 +75,24 @@
   "replaces": "new: print aid under the plate's gears",
   "frame": "#193's plate",
   "volume_cm3": 15.83,
+  "watertight": true
+ },
+ "stand-pin-16": {
+  "replaces": "new: 4 of them, the side brackets' bolts and nuts into the Base",
+  "frame": "its own: the head's underside at z = 0, going in along -z",
+  "volume_cm3": 0.59,
+  "watertight": true
+ },
+ "stand-pin-15.5": {
+  "replaces": "new: 6 of them, the legs' bolts and nuts",
+  "frame": "its own: the head's underside at z = 0, going in along -z",
+  "volume_cm3": 0.58,
+  "watertight": true
+ },
+ "stand-pin-13.8": {
+  "replaces": "new: 2 of them, the back bracket's bolts and nuts into the Base",
+  "frame": "its own: the head's underside at z = 0, going in along -z",
+  "volume_cm3": 0.55,
   "watertight": true
  },
  "stepper-pinion-20t-arm": {

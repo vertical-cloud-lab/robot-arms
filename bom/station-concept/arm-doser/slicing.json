@@ -82,11 +82,11 @@
   "why": "the changed Base, posts up",
   "printer": "H2D",
   "material": "PLA",
-  "filament_g": 80.9,
+  "filament_g": 81.03,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 7592.0,
+  "prediction_s": 7708.0,
   "studio_warnings": []
  },
  "c-clip-193": {
@@ -330,6 +330,45 @@
    34.4
   ],
   "prediction_s": 10166.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-arm-cradles-nosupport": {
+  "why": "the changed plate and cradles, powder-doser's settings with supports off: how it should be printed",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 87.7,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 9262.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate-193-nosupport": {
+  "why": "#193's plate and collar base, powder-doser's settings with supports off, for comparison",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 71.78,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 7712.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "stand-pins": {
+  "why": "the twelve stand pins (4 x 16, 6 x 15.5, 2 x 13.8 mm grip), standing on their heads, PETG, solid",
+  "printer": "A1 mini",
+  "material": "PETG",
+  "filament_g": 8.38,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 1931.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
