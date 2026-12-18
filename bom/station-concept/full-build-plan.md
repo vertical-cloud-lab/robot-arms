@@ -284,6 +284,11 @@ These limits are why the fixes below look the way they do.
 
 ## 4. Building the rest of the doser
 
+> **Since this plan:** [`arm-doser/`](arm-doser/README.md) changes #193 so the arm can do all of
+> this section except the board (4h) and the wiring (4i). Snaps, pegs and printed pins replace every
+> screw and nut, the stand's included, and no part needs supports. It builds the stand first, with
+> the legs held in a well below the bench, because the side brackets sit on top of the Base's ears.
+
 powder-doser's [exploded view](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ced/docs/new-dosers/assembly/doser_193_exploded.png)
 and [build guide](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ced/docs/new-dosers/README.md#1-what-youre-building)
 list what's left after the motor: the auger (the tube) and its cap, two C-clips, the tap collar with

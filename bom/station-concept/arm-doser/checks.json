@@ -157,9 +157,9 @@
   },
   "collar clip pushed down over the collar's ears": {
    "collar-clip / tap-collar": {
-    "from_mm": 8.4,
+    "from_mm": 8.2,
     "to_mm": 0.1,
-    "max_mm3": 2.81
+    "max_mm3": 1.68
    }
   },
   "plate, with everything on it, down onto the towers": {},

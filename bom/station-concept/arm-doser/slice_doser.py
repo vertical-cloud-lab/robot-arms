@@ -127,6 +127,10 @@ JOBS = [  # name, mesh maker, rotation, printer, material, settings, why
     ("auger-193", lambda: lev("auger"), Y_DOWN, "H2D", "PLA", PROBE, "#193's auger, standing on its outlet end"),
     ("auger-arm-sleeve", lambda: trimesh.util.concatenate([lev("auger"), new("auger-sleeve")]), Y_DOWN, "H2D", "PLA",
      PROBE, "the auger with its slip-off sleeve, standing on its outlet end"),
+    ("auger-193-lab", lambda: lev("auger"), Y_DOWN, "H2D", "PLA", bs.DOSER_PLATE,
+     "#193's auger on its outlet end, powder-doser's settings (tree supports from the bed only)"),
+    ("auger-arm-sleeve-lab", lambda: trimesh.util.concatenate([lev("auger"), new("auger-sleeve")]), Y_DOWN, "H2D", "PLA",
+     bs.DOSER_PLATE, "the auger with its sleeve, powder-doser's settings: how it should be printed"),
 ]
 
 

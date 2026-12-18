@@ -39,6 +39,8 @@ The whole cell from an empty table, with every fixture and one short doser print
 
 How the arm could take on the rest of the build too (taking prints off, pressing gears, filling holders, the rest of the doser and testing it), with the problems in each and how to fix them: [`full-build-plan.md`](full-build-plan.md).
 
+The doser itself, changed so the arm can build all of it except the soldering and wiring, with no screws, no tools and no supports to snap off: [`arm-doser/`](arm-doser/README.md).
+
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
 three.

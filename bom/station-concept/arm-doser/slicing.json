@@ -132,11 +132,11 @@
   "why": "the changed collar, flange down",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 8.92,
+  "filament_g": 8.91,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 1208.0,
+  "prediction_s": 1204.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -253,7 +253,7 @@
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 259.0,
+  "prediction_s": 258.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -372,5 +372,30 @@
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
+ },
+ "auger-193-lab": {
+  "why": "#193's auger on its outlet end, powder-doser's settings (tree supports from the bed only)",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 62.52,
+  "support_g": 6.58,
+  "support_share": 0.1054,
+  "support_z_mm": [
+   0.2,
+   78.2
+  ],
+  "prediction_s": 10041.0,
+  "studio_warnings": []
+ },
+ "auger-arm-sleeve-lab": {
+  "why": "the auger with its sleeve, powder-doser's settings: how it should be printed",
+  "printer": "H2D",
+  "material": "PLA",
+  "filament_g": 70.51,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 10055.0,
+  "studio_warnings": []
  }
 }
