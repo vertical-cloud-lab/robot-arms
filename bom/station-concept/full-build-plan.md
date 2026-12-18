@@ -23,6 +23,13 @@ Almost every fix is one of three kinds:
 - **Batch the fiddly work for a person.** Some jobs take a person minutes and would take months to
   automate, wiring above all. Those become a chore done ten dosers at a time.
 
+![powder-doser's exploded view of the doser, each part's label tinted by who could fit it under this plan: blue for steps the arm has done, in simulation or on the real arm (the auger and the stepper), orange for the arm once the part changes or a printed station exists, aqua for a person for now](full-build-plan.png)
+
+The picture is powder-doser's own exploded view of the doser
+([`doser_193_exploded.png`](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ced/docs/new-dosers/assembly/doser_193_exploded.png)),
+with each label tinted by who could fit that part under this plan.
+[`full_build_plan_figure.py`](full_build_plan_figure.py) draws it.
+
 ## The plan on one page
 
 | Job | The hardest problem | The fix | Whose call | How big |
@@ -34,7 +41,7 @@ Almost every fix is one of three kinds:
 | [4a. Tube](#4a-the-tube-into-its-clips-the-arm-has-nearly-done-this-already) | Its gear has to mesh with the motor's as it goes in | Pointed tooth tips, so the teeth slide into mesh, and a camera check | | Small: the arm has done the push 182 times |
 | [4b. C-clips](#4b-the-c-clips-onto-the-plate) | Screws with nuts underneath | Dovetail feet that click in | powder-doser | Small |
 | [4c. Cap](#4c-the-augers-cap) | About 7 turns | A quarter-turn cap | powder-doser | Small |
-| [4d. Tapper](#4d-the-tapper-the-solenoid-its-collar-and-the-collars-base) | Five screws, and its fit sets the taps | powder-doser's own plate-mounted tapper (#203), printed with the plate | powder-doser | Medium |
+| [4d. Tapper](#4d-the-tapper-the-solenoid-its-collar-and-the-collars-base) | Five screws, and its fit sets the taps | powder-doser's own plate-mounted tapper ([#203](https://github.com/vertical-cloud-lab/powder-doser/issues/203)), printed with the plate | powder-doser | Medium |
 | [4e. Servos](#4e-the-servos-and-their-pinions) | They must be held rigidly, and nothing reads their angle | A person fits them to the Base in batches, centred; later, a drop-in pocket if it proves as stiff as screws | powder-doser | Medium, and the riskiest change |
 | [4f. Hinge](#4f-the-hinge) | A long screw through three holes held in line | Pins that drop into open seats, and snap caps | powder-doser | Medium |
 | [4g. Stand](#4g-the-stand) | Twelve bolts, and too tall for the arm | A person, last | | |
