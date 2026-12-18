@@ -113,6 +113,7 @@ TALK_POSTERS = {"talk_vertical_lab": 1815}
 # and the talk section's poster (images/talk_title.jpg, 1280x720). i.ytimg.com serves datacenter IPs,
 # so these need no proxy. In the gallery's order.
 THUMBS = [
+    "SLOu14lP1x4",  # auger pick-and-place, autonomous runs and teleoperation (lab channel)
     "M5MEyZLKfgI",  # camera-guided tape pick (lab channel)
     "iP7FLfve1CI",  # teleoperated print removal, first attempt (lab channel)
     "QHEysggd8S4",  # teleoperation and print removal, the longer session (lab channel)
