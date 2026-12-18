@@ -46,12 +46,7 @@
    [
     "solenoid-yoke",
     "tap-collar",
-    0.63
-   ],
-   [
-    "mounting-plate-arm",
-    "tap-collar",
-    331.93
+    1.3
    ]
   ]
  },
@@ -85,9 +80,9 @@
   "tapper station: solenoid slides in along its plunger, 2.5 mm over its seat": {},
   "tapper station: solenoid drops onto the pegs": {
    "solenoid-yoke / tap-collar": {
-    "from_mm": 1.5,
+    "from_mm": 1.7,
     "to_mm": -0.0,
-    "max_mm3": 0.63
+    "max_mm3": 1.3
    }
   },
   "tapper station: strap pushed down over the solenoid": {
@@ -100,28 +95,28 @@
   "auger station: tapper slid along the auger from its outlet end": {},
   "servo, right, down into its channels": {
    "servo-body-1 / base": {
-    "from_mm": 19.75,
+    "from_mm": 20.0,
     "to_mm": 0.25,
-    "max_mm3": 5.39
+    "max_mm3": 10.27
    }
   },
   "servo, left, down into its channels": {
    "servo-body-2 / base": {
-    "from_mm": 19.75,
+    "from_mm": 20.25,
     "to_mm": 0.25,
-    "max_mm3": 5.38
+    "max_mm3": 10.26
    }
   },
   "C-clips down onto the plate": {
    "c-clip-1 / mounting-plate-arm": {
     "from_mm": 5.5,
-    "to_mm": 0.25,
-    "max_mm3": 15.83
+    "to_mm": 0.5,
+    "max_mm3": 12.24
    },
    "c-clip-2 / mounting-plate-arm": {
     "from_mm": 5.5,
-    "to_mm": 0.25,
-    "max_mm3": 14.96
+    "to_mm": 0.5,
+    "max_mm3": 11.56
    }
   },
   "stepper down into its cradle": {
@@ -148,11 +143,6 @@
     "from_mm": 20.0,
     "to_mm": 0.5,
     "max_mm3": 306.1
-   },
-   "tap-collar / mounting-plate-arm": {
-    "from_mm": 3.5,
-    "to_mm": 0.0,
-    "max_mm3": 331.93
    }
   },
   "collar clip pushed down over the collar's ears": {
@@ -182,22 +172,22 @@
    "pin leg 3 left / back-bracket": {
     "from_mm": 16.25,
     "to_mm": 9.75,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin leg 3 right / back-bracket": {
     "from_mm": 16.25,
     "to_mm": 9.75,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin leg 3 left / leg-3": {
     "from_mm": 10.25,
     "to_mm": 0.25,
-    "max_mm3": 2.34
+    "max_mm3": 1.99
    },
    "pin leg 3 right / leg-3": {
     "from_mm": 10.25,
     "to_mm": 0.25,
-    "max_mm3": 2.34
+    "max_mm3": 1.99
    }
   },
   "Base down onto the back bracket's rails, between the side legs": {},
@@ -205,22 +195,22 @@
    "pin back left / base": {
     "from_mm": 14.5,
     "to_mm": 10.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.98
    },
    "pin back right / base": {
     "from_mm": 14.5,
     "to_mm": 10.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.98
    },
    "pin back left / back-bracket": {
     "from_mm": 10.75,
     "to_mm": 0.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin back right / back-bracket": {
     "from_mm": 10.75,
     "to_mm": 0.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    }
   },
   "side brackets down over the side legs onto the Base's ears": {},
@@ -228,92 +218,92 @@
    "pin side-a front / side-bracket-a": {
     "from_mm": 16.75,
     "to_mm": 6.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin side-a back / side-bracket-a": {
     "from_mm": 16.75,
     "to_mm": 6.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin side-b front / side-bracket-b": {
     "from_mm": 16.75,
     "to_mm": 6.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin side-b back / side-bracket-b": {
     "from_mm": 16.75,
     "to_mm": 6.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin side-a front / base": {
     "from_mm": 6.75,
     "to_mm": 0.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.98
    },
    "pin side-a back / base": {
     "from_mm": 6.75,
     "to_mm": 0.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin side-b front / base": {
     "from_mm": 6.75,
     "to_mm": 0.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin side-b back / base": {
     "from_mm": 6.75,
     "to_mm": 0.25,
-    "max_mm3": 2.33
+    "max_mm3": 1.98
    }
   },
   "leg 1's pins in through the bracket's wall": {
    "pin leg 1 front / side-bracket-a": {
     "from_mm": 16.25,
     "to_mm": 9.75,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin leg 1 back / side-bracket-a": {
     "from_mm": 16.25,
     "to_mm": 9.75,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin leg 1 front / leg-1": {
     "from_mm": 10.25,
     "to_mm": 0.25,
-    "max_mm3": 2.34
+    "max_mm3": 1.99
    },
    "pin leg 1 back / leg-1": {
     "from_mm": 10.25,
     "to_mm": 0.25,
-    "max_mm3": 2.34
+    "max_mm3": 1.99
    }
   },
   "leg 2's pins in through the bracket's wall": {
    "pin leg 2 front / side-bracket-b": {
     "from_mm": 16.25,
     "to_mm": 9.75,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin leg 2 back / side-bracket-b": {
     "from_mm": 16.25,
     "to_mm": 9.75,
-    "max_mm3": 2.33
+    "max_mm3": 1.97
    },
    "pin leg 2 front / leg-2": {
     "from_mm": 10.25,
     "to_mm": 0.25,
-    "max_mm3": 2.34
+    "max_mm3": 1.99
    },
    "pin leg 2 back / leg-2": {
     "from_mm": 10.25,
     "to_mm": 0.25,
-    "max_mm3": 2.34
+    "max_mm3": 1.99
    }
   }
  },
  "transport": {
   "tapper_mass_g": 50.4,
-  "tapper_com_off_axis_mm": 28.6,
+  "tapper_com_off_axis_mm": 28.7,
   "tapper_torque_on_tube_Nmm": 14.2,
   "auger_mass_solid_g": 66.1,
   "auger_com_behind_collar_mm": 34.2,
@@ -338,6 +328,231 @@
    "worst_overlap_mm3": 87.208
   }
  },
+ "stepper_pinion_20t": {
+  "centre_distance_mm": 31.958,
+  "nominal_mm": 32.0,
+  "best_deg": 0.5,
+  "best_overlap_mm3": 0.009,
+  "worst_overlap_mm3": 46.919,
+  "tooth_pitch_deg": 18.0,
+  "clear_at_deg": [
+   0.5
+  ],
+  "auger_coming_down": {
+   "worst": {
+    "height_mm": 1.0,
+    "best_deg": 6.0,
+    "overlap_mm3": 0.156
+   },
+   "steps": [
+    {
+     "height_mm": 0.0,
+     "best_deg": 0.5,
+     "overlap_mm3": 0.009
+    },
+    {
+     "height_mm": 0.5,
+     "best_deg": 3.5,
+     "overlap_mm3": 0.115
+    },
+    {
+     "height_mm": 1.0,
+     "best_deg": 6.0,
+     "overlap_mm3": 0.156
+    },
+    {
+     "height_mm": 1.5,
+     "best_deg": 9.0,
+     "overlap_mm3": 0.002
+    },
+    {
+     "height_mm": 2.0,
+     "best_deg": 12.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 2.5,
+     "best_deg": 15.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 3.0,
+     "best_deg": 17.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 3.5,
+     "best_deg": 2.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 4.0,
+     "best_deg": 5.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 4.5,
+     "best_deg": 7.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 5.0,
+     "best_deg": 10.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 5.5,
+     "best_deg": 13.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 6.0,
+     "best_deg": 15.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 6.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 7.0,
+     "best_deg": 2.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 7.5,
+     "best_deg": 5.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 8.0,
+     "best_deg": 7.5,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 8.5,
+     "best_deg": 10.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 9.0,
+     "best_deg": 12.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 9.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 10.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 10.5,
+     "best_deg": 1.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 11.0,
+     "best_deg": 3.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 11.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 12.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 12.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 13.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 13.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 14.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 14.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 15.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 15.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 16.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 16.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 17.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 17.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 18.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 18.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 19.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 19.5,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    },
+    {
+     "height_mm": 20.0,
+     "best_deg": 0.0,
+     "overlap_mm3": 0.0
+    }
+   ]
+  }
+ },
  "plate": {
   "before": {
    "volume_cm3": 107.42,
@@ -349,13 +564,13 @@
    "torque_about_hinge_Nmm": -64.4
   },
   "after": {
-   "volume_cm3": 116.54,
+   "volume_cm3": 115.67,
    "centroid_mm": [
-    -10.77,
-    7.34,
-    17.61
+    -10.7,
+    7.38,
+    17.6
    ],
-   "torque_about_hinge_Nmm": -73.5
+   "torque_about_hinge_Nmm": -72.9
   }
  },
  "play": {
@@ -389,7 +604,7 @@
  "cad_artifacts": {
   "auger / cap": "#193 draws the cap 0.7 mm off the auger's axis, so its thread cuts into the auger's. Unchanged here.",
   "solenoid-coil / solenoid-plunger": "the solenoid's vendor model: coil and plunger overlap. Unchanged here.",
-  "tap-collar / tap-collar-base": "#193 draws the collar's lower ear 3 mm inside its base, which is the collar's stop. After, the base is part of the plate, unchanged, so this is tap-collar / mounting-plate-arm.",
-  "solenoid-yoke / tap-collar": "after only: the solenoid model's ears are 24.76 mm apart, the collar's screw holes 24.23 mm, so #193's own two M3 x 5s couldn't both go in. Here the first hole sits on the first peg and the second on the diamond peg, which takes 0.35 mm of the 0.53. Measure one solenoid."
+  "tap-collar / tap-collar-base": "before only: #193 draws the collar's lower ear 2-3 mm into its base, which is the collar's stop. After, the base is part of the plate, with a pocket 0.3 mm clear of the collar, open upward; it still stops the collar turning, within about 1.5 degrees.",
+  "solenoid-yoke / tap-collar": "after only: the solenoid's vendor model draws the frame's side across each ear's hole, 0.6 mm from its centre, and the 2.4 mm pegs reach into it (1.06 mm3 at the round peg, 0.24 at the diamond). #193's own M3 x 5s would reach 2.14 mm3 into it each, so the real ears must be clear there. Check a peg in a real one."
  }
 }

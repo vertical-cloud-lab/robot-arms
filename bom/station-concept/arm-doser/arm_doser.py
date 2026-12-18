@@ -38,7 +38,7 @@ KNUCKLES = {"left": (-44.84, -32.34), "right": (-0.14, 12.36)}   # the plate's h
 GEARS = {"left": (-70.34, -58.04), "right": (25.56, 37.86)}      # the plate's 28T tilt gears, x
 CLIP_Y = {"c-clip-1": -64.82, "c-clip-2": 16.85}                 # centre of each C-clip's foot, y
 SLAB_Z = (2.17, 8.17)                       # the plate's slab, z
-COLLAR_HOLES = [(-65.6, 44.2), (-44.7, 56.4)]                    # (x, z) of the collar flange's two M3 holes
+COLLAR_HOLES = [(-65.618, 44.186), (-44.708, 56.435)]            # (x, z) of the collar flange's two 3.2 mm holes, fitted
 FLANGE_Y = (-7.15, -6.0)                    # the collar flange, y
 SERVO_TABS = {  # each servo's mounting tabs: x range, the two tabs' y ranges, z range; the post is on the side `post`
     "servo-body-1": dict(x=(47.21, 50.71), y=((42.74, 49.1), (89.1, 95.54)), z=(0.68, 19.68), post=+1),
@@ -54,8 +54,12 @@ CAP_PRONG_T, CAP_BARB = 1.6, 0.6   # the hinge cap's flexing prong: thickness (y
 TOWER_EDGE = 1.2     # 45 degree lead-in along the towers' top edges
 HOOK_T, HOOK_W, BARB = 1.2, 12.0, 0.7  # C-clip hooks: thickness (x), width (y, the clip's whole length), barb depth
 HOOK_XC = (-22.0, -10.4)               # C-clip hooks, x (5.8 mm either side of the auger's axis)
-POCKET_TOP = SLAB_Z[0] + 1.6           # the hooks' barbs catch here, inside a pocket under the slab
-SERVO_HOOK_T, SERVO_BARB = 1.2, 0.9    # servo channel hooks
+POCKET_TOP = SLAB_Z[0] + 1.6           # the pocket under the slab that each hook's barb snaps into: its ceiling
+HOOK_CATCH = POCKET_TOP - 0.25         # the barb's top, 0.25 mm under the ceiling, which prints as an overhang
+HOOK_GAP = 0.4                         # the clip's relief, this far outside each hook
+SERVO_HOOK_T, SERVO_BARB = 1.2, 1.3    # servo channel hooks. The wall clears the case's mid-height rib by 0.1 mm; the
+                                       # rib stands 0.5 mm proud of the tab, so the barb overlaps the tab's top by 0.7
+SERVO_CATCH = 0.15                     # the barb's underside, this far over the tab's top
 PEG_R = 1.2                            # solenoid pegs: 2.4 mm, a slip fit in the ears' M3 threads (minor diameter 2.46)
 PEG_KEEP = 0.35                        # the second peg is a diamond, 0.7 mm across along the line between the pegs
 HOVER = 2.5                            # the solenoid slides in this far above its seat, then drops onto the pegs
@@ -64,6 +68,7 @@ CLIP_T, CLIP_BARB = 1.2, 0.45             # collar clip: leg thickness, barb (0.
 CLIP_CLOSE = (0.0, 0.3, 0.6)           # collar clip sizes: how much each closes the collar's split, mm
 SOCKET_R, SOCKET_D = 2.8, 4.7          # servo pinion's socket for the 25T spline (self-broaching), radius and depth
 SPIN_R, SPIN_SLOT, SPIN_BARB = 3.4, 2.4, 0.4   # stand pins: shank radius (the holes are 7.0), split, barb
+STAND_HOLE_R = 3.5                     # #193's stand holes, 7.0 mm
 SPIN_HEAD = (6.0, 2.0)                 # stand pins' head: radius, thickness
 SPIN_ROOT = 1.5                        # the split ends this far below the head, so the shortest pin goes in at 12 N
 BACK_SINK = 2.2                        # counterbores in the Base's top at the back bracket's holes, under the plate
@@ -157,10 +162,13 @@ def _hook_geometry(yc: float):
         lo, hi = sorted((face, inner))
         arm = box(lo, hi, yc - HOOK_W / 2, yc + HOOK_W / 2, SLAB_Z[0] + 0.1, 20.5)
         barb = xz([(face, SLAB_Z[0] + 0.1), (face + s * BARB, SLAB_Z[0] + 0.1 + BARB),
-                   (face + s * BARB, POCKET_TOP), (face, POCKET_TOP)], yc - HOOK_W / 2, yc + HOOK_W / 2)
+                   (face + s * BARB, HOOK_CATCH), (face, HOOK_CATCH)], yc - HOOK_W / 2, yc + HOOK_W / 2)
         flex = BARB + 0.2                           # room for the arm to bend inward as the barb passes
         r0, r1 = sorted((face + s * 0.1, inner - s * flex))
-        relief = box(r0, r1, yc - HOOK_W / 2 - 0.15, yc + HOOK_W / 2 + 0.15, SLAB_Z[1] - 0.2, 20.0)
+        # in the clip, 0.4 mm clear outside the arm: the clip prints on its side, so this gap is in the layers,
+        # and at 0.1 mm the arm's and the clip's beads would fuse
+        q0, q1 = sorted((face + s * HOOK_GAP, inner - s * flex))
+        relief = box(q0, q1, yc - HOOK_W / 2 - 0.15, yc + HOOK_W / 2 + 0.15, SLAB_Z[1] - 0.2, 20.0)
         slot = box(r0, r1, yc - HOOK_W / 2 - 0.15, yc + HOOK_W / 2 + 0.15, SLAB_Z[0] - 0.1, SLAB_Z[1] + 0.1)
         p0, p1 = sorted((face + s * (BARB + 0.3), inner - s * flex))
         pocket = box(p0, p1, yc - HOOK_W / 2 - 0.4, yc + HOOK_W / 2 + 0.4, SLAB_Z[0] - 0.1, POCKET_TOP)
@@ -194,12 +202,33 @@ def plate() -> cq.Shape:
     # the tap-collar base, printed with the plate, its two screw holes filled
     p = fuse(p, level("tap-collar-base"), cyl("z", SLAB_Z[0], 22.2, (-40.2, 0.9), 1.85),
              cyl("z", SLAB_Z[0], 29.18, (7.8, 0.9), 1.85))
-    # the base is left as #193 has it: it is the collar's stop (#193's CAD draws the collar's lower ear 3 mm inside it)
+    # #193's CAD draws the collar's lower ear 2-3 mm into the base, so as drawn the auger and tapper couldn't go down
+    # into their clips: the base gets a pocket 0.3 mm clear of the collar, open upward. It is still the collar's stop
+    p = cut(p, *collar_pocket())
     # slots through the slab for the C-clips' hooks, with a pocket underneath for each barb
     for yc in CLIP_Y.values():
         for _, _, _, slot, pocket in _hook_geometry(yc):
             p = cut(p, slot, pocket)
     return p
+
+
+def collar_pocket() -> list[cq.Shape]:
+    """The tap collar's lower part (below z 26), 0.3 mm clear all round and swept straight up, as a solid to cut
+    from the plate's copy of the collar's base. Level frame."""
+    import shapely
+    from shapely import affinity
+    col = d.placed_at("tap-collar", 0.0)
+    out = []
+    for y0, y1 in (FLANGE_Y, (FLANGE_Y[1], 9.85)):          # the flange, then the rest of the collar
+        polys = []
+        for y in np.linspace(y0 + 0.05, y1 - 0.05, 6):
+            for e in col.section(plane_origin=[0, y, 0], plane_normal=[0, 1, 0]).discrete:
+                polys.append(shapely.Polygon(e[:, [0, 2]]).buffer(0))
+        u = shapely.unary_union(polys).intersection(shapely.box(-200, -50, 200, 26.0)).buffer(0.3)
+        for g in getattr(u, "geoms", [u]):
+            h = shapely.unary_union([g, affinity.translate(g, 0, 40.0)]).convex_hull
+            out.append(xz(list(h.exterior.coords)[:-1], y0 - 0.3, y1 + 0.3))
+    return out
 
 
 def gear_cradles() -> cq.Shape:
@@ -247,7 +276,7 @@ def _servo_hook(tab, ytab):
     y0, y1 = ytab[0] + 0.15, ytab[1] - 0.15
     z_root, z_top = -3.8, tab["z"][1] + 2.6
     wall = box(*wx, y0, y1, z_root, z_top)
-    catch = tab["z"][1] + 0.1
+    catch = tab["z"][1] + SERVO_CATCH
     barb = xz([(w0, catch), (w0 + s * SERVO_BARB, catch), (w0 + s * SERVO_BARB, catch + 0.5),
                (w0, catch + 0.5 + SERVO_BARB)], y0, y1)
     # room behind the wall to bend away from the tab, down into the slab
@@ -343,7 +372,8 @@ def tap_collar() -> cq.Shape:
         tip = cq.Solid.makeCone(PEG_R, 0.6, 0.8, cq.Vector(x, FLANGE_Y[1] + 1.4, z), cq.Vector(0, 1, 0))
         if k == 1:
             # peg B is a diamond, cut to 0.7 mm along the line between the pegs: it locates only across
-            # that line, so the ears' spacing may differ from the collar's holes by about 0.3 mm either way
+            # that line, so in a tapped M3 ear (2.46 mm) the ears' spacing may differ from the pegs' by up to
+            # 0.09 mm either way. In #193's CAD they differ by 0.04
             keep = PEG_KEEP
             ang = np.degrees(np.arctan2(u[1], u[0]))
             for sgn in (1, -1):
@@ -365,7 +395,8 @@ def tap_collar() -> cq.Shape:
 U2 = np.array([0.949, -0.314]) / np.hypot(0.949, -0.314)   # (x, z) along the plunger, toward the tube
 W2 = np.array([-U2[1], U2[0]])                              # (x, z) across it, upward
 E_U, E_W, E_Y = np.array([U2[0], 0, U2[1]]), np.array([W2[0], 0, W2[1]]), np.array([0.0, 1.0, 0.0])
-YOKE_HOLES = [(-65.73, 43.86), (-44.6, 56.76)]              # the ears' M3 holes in #193's CAD, (x, z), at y -5.3
+YOKE_HOLES = [(-65.624, 44.156), (-44.702, 56.464)]          # the ears' M3 holes in #193's CAD, (x, z): circles fitted at
+                                                            # y -5.6, 3.06 mm. Within 0.03 mm of COLLAR_HOLES
 WINDOW = dict(y=1.35, r=3.45)                               # the collar's window for the plunger: a 6.9 mm bore along it
 
 
@@ -379,18 +410,12 @@ SOL = frame((0, 0, 0), E_U, E_Y, E_W)     # local (u, y, w) -> level; right-hand
 
 
 def solenoid_seat() -> np.ndarray:
-    """Where the solenoid sits once it is on the pegs: its first hole on the first peg and its second hole on
-    the line through both. #193's CAD has the solenoid 0.3 mm off the collar's screw holes and its holes 0.5 mm
-    further apart than the collar's, so the CAD's own screws couldn't both go in."""
+    """Where the solenoid sits once it is on the pegs: where #193 has it. Its ears' holes are within 0.03 mm of the
+    collar's (YOKE_HOLES, COLLAR_HOLES), so on pegs in the collar's holes it doesn't move."""
     (ax_, az), (bx, bz) = COLLAR_HOLES
     (cx, cz), (dx, dz) = YOKE_HOLES
-    rot = np.arctan2(bz - az, bx - ax_) - np.arctan2(dz - cz, dx - cx)
-    c_, s_ = np.cos(rot), np.sin(rot)
-    m = np.eye(4)
-    m[0, 0], m[0, 2], m[2, 0], m[2, 2] = c_, -s_, s_, c_
-    m[0, 3] = ax_ - (c_ * cx - s_ * cz)
-    m[2, 3] = az - (s_ * cx + c_ * cz)
-    return m
+    assert max(np.hypot(ax_ - cx, az - cz), np.hypot(bx - dx, bz - dz)) < 0.05, "the solenoid's holes moved"
+    return np.eye(4)
 
 
 @functools.cache
@@ -589,9 +614,12 @@ def stand_pin(grip: float) -> cq.Shape:
     r, b = SPIN_R, SPIN_BARB
     ring = [(r - 1.0, zc), (r + b, zc), (r + b, zc - 0.3), (r, zc - 0.3 - b), (r - 1.0, zc - 0.3 - b)]
     barbs = []
-    for sg in (1, -1):        # a barb on each prong, the full width of the prong
+    # each barb's outside is the hole's own circle, moved out along y by the barb's reach past the hole (0.3 mm), so
+    # the prong bends the same 0.3 mm to pass whichever part of the barb meets the hole's edge
+    ecc = r + b - STAND_HOLE_R
+    for sg in (1, -1):        # a barb on each prong
         pr = prism([(-5.0, sg * y, z) for y, z in ring], (10.0, 0, 0))
-        barbs.append(pr.intersect(cyl("z", tip - 1, 0, (0, 0), r + b)))
+        barbs.append(pr.intersect(cyl("z", tip - 1, 0, (0, sg * ecc), STAND_HOLE_R)))
     pin = fuse(head, shank, nose, *barbs)
     slot = fuse(box(-5, 5, -SPIN_SLOT / 2, SPIN_SLOT / 2, tip - 1, -SPIN_ROOT),
                 cyl("x", -5, 5, (0, -SPIN_ROOT), SPIN_SLOT / 2))

@@ -2,25 +2,25 @@
  "mounting-plate-arm": {
   "replaces": "mounting plate and tap-collar base",
   "frame": "#193's plate",
-  "volume_cm3": 116.55,
+  "volume_cm3": 115.68,
   "watertight": true
  },
  "base-arm": {
   "replaces": "Base",
   "frame": "#193's base",
-  "volume_cm3": 148.82,
+  "volume_cm3": 148.79,
   "watertight": true
  },
  "c-clip-arm-rear": {
   "replaces": "rear C-clip",
   "frame": "#193's c-clip-1",
-  "volume_cm3": 10.67,
+  "volume_cm3": 10.58,
   "watertight": true
  },
  "c-clip-arm-front": {
   "replaces": "front C-clip",
   "frame": "#193's c-clip-2",
-  "volume_cm3": 10.67,
+  "volume_cm3": 10.58,
   "watertight": true
  },
  "tap-collar-arm": {

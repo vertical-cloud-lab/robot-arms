@@ -32,16 +32,16 @@ TILTING_NEW = ("mounting-plate-arm", "c-clip-1", "c-clip-2", "auger", "cap", "ta
 PLUNGER_REST = 16.0   # #193 draws the plunger's tip on the auger's axis; at rest it sits 3.5 mm off the tube, 16 mm back
 
 # overlaps that are in #193's own CAD, not in the parts: the same before and after unless noted
-CAD_PAIRS = {frozenset(p) for p in [("auger", "cap"), ("solenoid-coil", "solenoid-plunger"), ("tap-collar", "tap-collar-base"),
-                                    ("tap-collar", "mounting-plate-arm"), ("solenoid-yoke", "tap-collar")]}
 CAD_ARTIFACTS = {
     "auger / cap": "#193 draws the cap 0.7 mm off the auger's axis, so its thread cuts into the auger's. Unchanged here.",
     "solenoid-coil / solenoid-plunger": "the solenoid's vendor model: coil and plunger overlap. Unchanged here.",
-    "tap-collar / tap-collar-base": "#193 draws the collar's lower ear 3 mm inside its base, which is the collar's stop. "
-                                    "After, the base is part of the plate, unchanged, so this is tap-collar / mounting-plate-arm.",
-    "solenoid-yoke / tap-collar": "after only: the solenoid model's ears are 24.76 mm apart, the collar's screw holes 24.23 mm, "
-                                  "so #193's own two M3 x 5s couldn't both go in. Here the first hole sits on the first peg and "
-                                  "the second on the diamond peg, which takes 0.35 mm of the 0.53. Measure one solenoid.",
+    "tap-collar / tap-collar-base": "before only: #193 draws the collar's lower ear 2-3 mm into its base, which is the "
+                                    "collar's stop. After, the base is part of the plate, with a pocket 0.3 mm clear of the "
+                                    "collar, open upward; it still stops the collar turning, within about 1.5 degrees.",
+    "solenoid-yoke / tap-collar": "after only: the solenoid's vendor model draws the frame's side across each ear's hole, "
+                                  "0.6 mm from its centre, and the 2.4 mm pegs reach into it (1.06 mm3 at the round peg, 0.24 "
+                                  "at the diamond). #193's own M3 x 5s would reach 2.14 mm3 into it each, so the real ears "
+                                  "must be clear there. Check a peg in a real one.",
 }
 
 
@@ -189,8 +189,8 @@ def insertion_checks(P) -> dict:
     """Each step of the arm's build, in order, as straight-line moves. A snap's barb overlapping the part it
     snaps over, for the length of the barb, is the snap working; anything else is a clash."""
     plate_group = list(TILTING_NEW)
-    servo_r = ["servo-body-1", "servo-spline-1", "servo-pinion-2"]
-    servo_l = ["servo-body-2", "servo-spline-2", "servo-pinion-1"]
+    servo_r = ["servo-body-1", "servo-spline-2", "servo-pinion-2"]
+    servo_l = ["servo-body-2", "servo-spline-1", "servo-pinion-1"]
     solenoid = ["solenoid-coil", "solenoid-plunger", "solenoid-yoke"]
     tapper = ["tap-collar", *solenoid, "solenoid-strap"]
     t3 = np.array([a.EAR_T[0], 0.0, a.EAR_T[1]])
@@ -292,6 +292,43 @@ def pinion_phase(P) -> dict:
     return out
 
 
+SHAFT = (15.758, 37.425)   # the stepper's shaft axis (x, z): its round side and D-flat in #193's CAD
+
+
+def pinion_20t_on_shaft() -> trimesh.Trimesh:
+    """PR #170's 20T, the pinion actually built (#193's CAD carries a module 1.3 placeholder), with this folder's
+    bore lead-ins, on the stepper's shaft where the placeholder is (y -24.25 to -8.15): hub toward the motor, its
+    10 mm of teeth over the 44T's 9.9 mm face."""
+    m = a.stepper_pinion_20t().copy()
+    t = np.eye(4)
+    t[:3, :3] = [[1, 0, 0], [0, 0, -1], [0, 1, 0]]      # own z (teeth end at 0, hub end at 16.1) -> level -y
+    t[:3, 3] = (SHAFT[0], -8.15, SHAFT[1])
+    m.apply_transform(t)
+    return m
+
+
+def stepper_pinion(P) -> dict:
+    """The 20T against the auger's 44T: turned about its shaft at rest, and with the auger coming straight down into
+    its clips. The stepper is unpowered then, so at each height the pinion is taken at its best angle."""
+    pin = to_manifold(pinion_20t_on_shaft())
+    au = P["auger"]
+    rots = {float(g): moved(pin, trimesh.transformations.rotation_matrix(np.radians(g), [0, 1, 0], [SHAFT[0], 0, SHAFT[1]]))
+            for g in np.arange(0, 18, 0.5)}
+    rest = {g: round(overlap(m, au), 3) for g, m in rots.items()}
+    best = min(rest, key=rest.get)
+    down = []
+    for h in np.arange(0.0, 20.01, 0.5):
+        aum = moved(au, trimesh.transformations.translation_matrix([0, 0, h]))
+        v = {g: overlap(m, aum) for g, m in rots.items()}
+        g = min(v, key=v.get)
+        down.append(dict(height_mm=round(float(h), 2), best_deg=g, overlap_mm3=round(v[g], 3)))
+    cd = float(np.hypot(SHAFT[0] - a.AUGER_X, SHAFT[1] - a.AUGER_Z))
+    return dict(centre_distance_mm=round(cd, 3), nominal_mm=32.0, best_deg=best, best_overlap_mm3=rest[best],
+                worst_overlap_mm3=max(rest.values()), tooth_pitch_deg=18.0,
+                clear_at_deg=[g for g, v in rest.items() if v <= EPS],
+                auger_coming_down=dict(worst=max(down, key=lambda r: r["overlap_mm3"]), steps=down))
+
+
 # ----------------------------------------------------------------------------- what the plate carries
 def plate_change() -> dict:
     """Solid volume and centroid of the plate and its collar base, before and after, and what that does to
@@ -343,6 +380,10 @@ def main():
     print(json.dumps(res["stand"], indent=1), flush=True)
     res["transport"] = transport()
     res["servo_pinion_phase"] = pinion_phase(P1)
+    print("stepper pinion ...", flush=True)
+    res["stepper_pinion_20t"] = stepper_pinion(P1)
+    print(json.dumps({k: v for k, v in res["stepper_pinion_20t"].items() if k != "auger_coming_down"}), flush=True)
+    print(json.dumps(res["stepper_pinion_20t"]["auger_coming_down"]["worst"]), flush=True)
     res["plate"] = plate_change()
     res["play"] = play()
     res["cad_artifacts"] = CAD_ARTIFACTS

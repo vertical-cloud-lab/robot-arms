@@ -48,7 +48,7 @@ The first two rows have their own sections below.
 | Servo pinion to the servo | 2 × M3 × 10 into the shaft | A 4.7 mm socket in the pinion, pressed onto the servo's 25T spline, which cuts its own teeth in the plastic. The M3 hole stays | Same pinion and position. The press sets its angle so the plate drops in level |
 | Stepper to the plate | 4 × M2.5 × 8 | This PR's slot, cradle and motor clip ([`../dfa/`](../dfa/)) | Unchanged from the PR: the slot's walls set the centre distance as the bore did |
 | C-clip to the plate | 4 × M3 × 20 + locknut | Two 1.2 mm hooks on each clip snap down through slots in the plate. Their barbs catch in pockets under the slab. The screw holes stay | Clips at #193's positions, so the auger's axis doesn't move |
-| Tap-collar base, 2 holes | M3 × 25 and M3 × 30 + locknuts | Printed as part of the plate, its holes filled | Same shape and position. It is still the collar's stop |
+| Tap-collar base, 2 holes | M3 × 25 and M3 × 30 + locknuts | Printed as part of the plate, its holes filled, with a pocket 0.3 mm clear of the collar's lower ear | Same position. It is still the collar's stop: the collar turns about 1.5° either way before it meets it |
 | Tap-collar clamp | M3 × 20 + locknut | A printed U (PETG) pushed down over the collar's two ears. Its barbs catch in grooves in the ears | Holds the split at its printed width, which sets how the collar fits the turning tube. Also drawn closing 0.3 and 0.6 mm, to tune on the first doser |
 | Solenoid to the tap collar | 2 × M3 × 5 into the solenoid's ears | Two pegs on the collar's flange, in the screws' places. The solenoid's ears drop onto them by their own M3 holes, and a printed strap (PETG) over the solenoid catches behind the flange | The solenoid sits where the screws held it, so the plunger's line and its gap to the tube are unchanged |
 | Side and back stand brackets to the Base | 6 bolts + nuts | Printed push pins (PETG) in the same 7 mm holes. The two under the plate sit in 2.2 mm counterbores | Brackets, Base positions and every adjustment hole unchanged |
@@ -70,7 +70,9 @@ The plate can only go on straight down if the hinge is open at the top:
   the cap off.
 
 The caps are needed because each servo's pinion sits directly under the hinge, so the gears'
-separating force lifts the plate's pin. That is about 40 N a side at the servos' stall.
+separating force lifts the plate's pin. That is about 40 N a side at the servos' stall. The cap's
+barb takes 1.6–2 times that, 64–80 N, because the cap's tongue presses on the pin in front of the
+barb and its block bears on the tower behind it. It would shear at about 165 N.
 
 The plate's x play along the hinge grows from 0.60 to 0.90 mm: the right tower's inner face comes in
 0.3 mm so the knuckle clears it by 0.44 mm on the way down (#193 has 0.14 mm). That axial play
@@ -83,9 +85,14 @@ with tape stripped its gears
 ([July draft](https://github.com/vertical-cloud-lab/powder-doser/blob/8ec8956/BUILD-INSTRUCTIONS.md?plain=1#L325-L348)).
 The channels are built with that in mind:
 
-- **What carries the load:** the gear's reaction pushes each servo down into the Base, not up
-  against its hooks. The channel walls and the end stops take the case's torque.
-- **What the hooks do:** only stop the servo lifting out.
+- **What carries the load:** the case's torque about the servo's shaft is taken at its tabs. One end
+  presses down on its post and the other lifts against its hook, with about 22 N at stall. The
+  channel walls and the end stops hold the case sideways and lengthways.
+- **The hooks:** each barb reaches 0.7 mm over its tab's top, and would shear at about 180 N. The
+  case has a rib 0.5 mm proud at mid-height, which the hook has to clear on the way down, so the
+  barb is 1.3 mm deep.
+- **The play:** the barb sits 0.15 mm over the tab, where a screw clamps it. Lifting that much at
+  one end turns the case about 0.2°, which moves the plate about 0.1°.
 - **The risk:** this is still the change most likely to need a second try, so it gets a stall test
   before it's adopted (see the [risks](#risks-to-check-on-the-first-print)).
 
@@ -93,7 +100,7 @@ The channels are built with that in mind:
 
 ![Each changed joint](figures/joints.png)
 
-Every step is a straight move, and the checks below sweep each one. The stations are small printed
+Every step but the cap's is a straight move, and the checks below sweep each one. The stations are small printed
 fixtures. They are described here but not modelled yet. Four of them do work before the doser
 itself:
 
@@ -127,8 +134,8 @@ Then the doser itself, in the order the storyboard shows. Pushes are straight do
 5. **Servos** pushed down into their channels.
 6. **At the plate station:** the C-clips snap onto the plate, the stepper drops into its cradle, and
    the motor clip goes on.
-7. **Auger and tapper** together into the C-clips, carried by the collar's ears. Then the collar clip
-   goes on.
+7. **Auger and tapper** together into the C-clips, carried by the collar's ears, still at the plate
+   station. Then the collar clip goes on.
 8. **The plate,** with everything on it, down onto the towers.
 9. **The hinge caps.**
 
@@ -149,30 +156,32 @@ Two reasons for the order:
   the teeth in.
 - **The plate's two 28T gears** come down onto the servo pinions. They are phased by the press.
 
-**Force to push each snap home.** Each is a cantilever: strain = 1.5·t·δ/L², and push = 2.08 × the
-bending force (a 45° lead-in, friction 0.35). PLA is taken as E = 3500 MPa and PETG as 2000 MPa.
+**Force to push each snap home.** [`snap_forces.py`](snap_forces.py) works each one out from the
+CAD's own dimensions ([`snaps.json`](snaps.json)). Each flexing member is a cantilever: strain =
+3·δ·c/L², and push = 2.08 × the bending force (a 45° lead-in, friction 0.35). PLA is taken as
+E = 3500 MPa and PETG as 2000 MPa. "Holds" is the barb sheared off at the face it catches behind,
+at 25 MPa.
 
-| Snap | Material | Strain | Push |
-|---|---|---:|---:|
-| C-clip, 2 hooks | PLA | 0.44 % | 10.8 N |
-| Servo, 2 hooks | PLA | 0.28 % | 2.5 N |
-| Hinge cap, 1 prong | PETG | 1.26 % | 12.5 N |
-| Solenoid strap, 2 legs | PETG | 0.54 % | 6.5 N |
-| Collar clip, 2 legs | PETG | 0.87 % | 11.4 N |
-| Stand pin, 16 / 15.5 / 13.8 mm grip | PETG | 0.52 / 0.56 / 0.71 % | 7.7 / 8.5 / 12.4 N |
-| Motor clip (this PR's, from [`clip_press.py`](../clip_press.py)) | PETG | | 4.6 N |
+| Snap | Material | Strain | Push | Holds, each |
+|---|---|---:|---:|---:|
+| C-clip, 2 hooks | PLA | 0.43 % | 10.5 N | 345 N |
+| Servo, 2 hooks | PLA | 0.40 % | 3.5 N | 180 N |
+| Hinge cap, 1 prong | PETG | 1.26 % | 12.5 N | 165 N |
+| Solenoid strap, 2 legs | PETG | 0.54 % | 6.5 N | |
+| Collar clip, 2 legs | PETG | 0.88 % | 11.7 N | |
+| Stand pin, 16 / 15.5 / 13.8 mm grip | PETG | 0.52 / 0.56 / 0.71 % | 7.7 / 8.5 / 12.4 N | 82 N a barb |
+| Motor clip (this PR's, from [`clip_press.py`](../clip_press.py)) | PETG | | 4.6 N | |
 
 How these were tuned:
 
-- **Collar clip:** its barb is 0.45 mm. At 0.6 mm it would need 15.7 N, which is more than the arm
-  should push.
+- **Collar clip:** its barb is 0.45 mm. At 0.6 mm it would need about 16 N, which is more than the
+  arm should push.
 - **Hinge cap:** its prong is 1.6 mm thick. A 2 mm prong with a 0.8 mm barb would need 29 N.
+- **Stand pins:** each barb's outside is the hole's own circle, moved out 0.3 mm, so the prong
+  bends 0.3 mm wherever the barb meets the hole's edge. A plain ring round the pin would need
+  0.51 mm at its ends, and 18–22 N for the shortest pin.
 
-How well each holds, by the barb's shear at a printed 25 MPa:
-
-- **Hinge cap:** about 108 N, against the 40 N stall load.
-- **Servo hook:** about 115 N.
-- **Stand pin:** about 190 N in pull-out. In shear at the joint, about 500 N.
+A stand pin in shear at the joint would take about 500 N.
 
 ## Printing without supports
 
@@ -184,7 +193,7 @@ Sliced in Bambu Studio 02.09.02.62 ([`slicing.json`](slicing.json), [`slice_dose
 
 | Part | Printer, material | #193: support | Changed: support | Filament, #193 → changed |
 |---|---|---:|---:|---:|
-| Plate and collar base (powder-doser's settings) | A1 mini, PLA | 5.48 g | 0 g with the cradles, supports off | 77.3 → 87.7 g |
+| Plate and collar base (powder-doser's settings) | A1 mini, PLA | 5.48 g | 0 g with the cradles, supports off | 77.3 → 87.4 g |
 | Base, posts up | H2D, PLA | 1.36 g | 0 | 80.8 → 81.0 g |
 | Auger, on its outlet end (powder-doser's settings) | H2D, PLA | 6.58 g | 0 with the sleeve | 62.5 → 70.5 g |
 | C-clip, on its side | A1 mini, PLA | 0 | 0 | 6.8 → 7.7 g |
@@ -240,9 +249,9 @@ the plate level. The results are in [`checks.json`](checks.json).
 | Pair | #193 | Changed | Why |
 |---|---:|---:|---|
 | Auger / cap | 595 mm³ | 595 mm³ | #193 draws the cap 0.7 mm off the auger's axis, so the threads cross |
-| Tap collar / its base | 332 mm³ | 332 mm³ (base now part of the plate) | #193 draws the collar's lower ear 3 mm inside the base, which is its stop |
+| Tap collar / its base | 332 mm³ | 0 | #193 draws the collar's lower ear 2–3 mm into its base. The plate's copy of the base has a pocket 0.3 mm clear of it |
 | Solenoid coil / plunger | 0.47 mm³ | 0.47 mm³ | The vendor's model |
-| Solenoid yoke / tap collar | | 0.63 mm³ | The solenoid's ears are 24.76 mm apart in the model, but the collar's holes are 24.23 mm apart (see below) |
+| Solenoid yoke / tap collar | | 1.3 mm³ | The vendor's model draws the frame's side across each ear's hole, 0.6 mm from its centre, and the 2.4 mm pegs reach into it. #193's own M3 screws would reach 2.1 mm³ into it each (see below) |
 | Servo pinion / spline | 34 and 37 mm³ | 0 | The socket |
 | Plate / stepper | 3.7 mm³ | 0 | This PR's slot |
 
@@ -254,10 +263,21 @@ after. That contact is the plate's slab landing on the Base, its rest. Outlet-do
 solenoid's drop onto its pegs):
 
 - **Where a snap passes:** the only overlaps are a barb going past its catch, and #193's own C-clips
-  opening round the tube. At most 1.7–15.8 mm³ of barb, depending on the snap; the C-clips' arms
-  reach 306 mm³: they open round the tube, as #193's do.
-- **Clean:** the solenoid's slide in under its window, the tapper's slide along the auger, the plate
-  onto the towers, the brackets over the legs, and the Base onto its rails.
+  opening round the tube. At most 1.7–12.2 mm³ of barb, depending on the snap; the C-clips' arms
+  reach 306 mm³: they open round the tube, as #193's do. Every snap is clear once it's home.
+- **Two more, both from the vendors' models:** the solenoid's ears onto the pegs (1.3 mm³, above), and
+  the stepper's face sliding flush down the plate's wall (0.07 mm³).
+- **Clean:** the solenoid's slide in under its window, the tapper's slide along the auger, the auger
+  and tapper into their clips (apart from the C-clips opening), the plate onto the towers, the
+  brackets over the legs, and the Base onto its rails.
+
+**The stepper's pinion.** #193's CAD carries a module 1.3 placeholder on the stepper. The pinion
+actually built is PR #170's 20T, module 1.0, like the auger's 44T. On the stepper's shaft it is
+31.96 mm from the auger's axis, where 32.0 is nominal:
+
+- **At rest:** at its best angle it overlaps the 44T by 0.01 mm³.
+- **As the auger comes down into its clips:** the stepper is unpowered, so its pinion can turn. At
+  every height there is an angle where the overlap is at most 0.16 mm³.
 
 **Nothing that sets how it doses moves:**
 
@@ -267,13 +287,14 @@ solenoid's drop onto its pegs):
   - The gears' centre distances: the plate's 28T gears to the servo pinions, the auger's 44T gear to
     the stepper's 20T.
   - The collar's stop.
-  - The solenoid's position. Its first hole sits on the first peg, its second on the line through
-    both.
+  - The solenoid's position: its ears' holes are within 0.03 mm of the collar's, so on pegs in the
+    collar's holes it sits where #193 has it.
   - The stand's brackets, legs and holes.
 - **What does change:**
-  - **The plate's weight:** 8.5 % more plastic, counting the collar's base in both (107.4 → 116.5 cm³).
-    Most of it is this PR's motor cradle; the rest is the hinge pins and the knuckles' webs. Its moment about the hinge goes from 64 to 74 N·mm, about 2 % of what the two servos hold
-    through their gears at stall (about 4000 N·mm).
+  - **The plate's weight:** 7.7 % more plastic, counting the collar's base in both (107.4 → 115.7 cm³).
+    Most of it is this PR's motor cradle; the rest is the hinge pins and the knuckles' webs. Its
+    moment about the hinge goes from 64 to 73 N·mm, about 2 % of what the two servos hold through
+    their gears at stall (about 4000 N·mm).
   - **The hinge's play,** as above.
 
 **Servo pinion phase.** #193's CAD draws the pinions on the 28T gears with no backlash (27.22 mm
@@ -288,33 +309,35 @@ The press sets the pinion's angle on the spline from these.
 
 These turned up along the way. Each one is in #193 itself, not in the changes:
 
-- **The solenoid's two M3 × 5s can't both go in.** The solenoid model's ears are 24.76 mm apart,
-  but the collar's holes are 24.23 mm apart, and the solenoid sits 0.3 mm off them.
-  - Here, the second peg is a diamond that takes up 0.35 mm of the 0.53 mm difference.
-  - Measure one real solenoid. #117 also says its ears may be clearance holes rather than tapped; if
-    so, the pegs grow to 3.1 mm.
+- **The solenoid model's ear holes are cut by its own frame.** The frame's side crosses each hole
+  0.6 mm from its centre, so #193's M3 × 5s couldn't go in as drawn (2.1 mm³ each). The real ears
+  evidently take them. The holes themselves are within 0.03 mm of the collar's.
 - **The back stand bracket's bolt heads would hold the plate up.** Over the back bracket's holes,
   the plate's slab is only 2.0 mm above the Base when level, and 1° further it rests on the Base. A
   bolt head there is at least 2 mm tall. powder-doser's notes measured about 5 mm and asked for a
   check. Here, those two pins sit in counterbores, below the Base's top.
-- **The cap is drawn 0.7 mm off the auger's axis,** and **the collar's ear 3 mm inside its base.**
-  powder-doser's notes report 42 mm³ for the second pair; this model gives 332 mm³. Neither changes
-  here.
+- **The cap is drawn 0.7 mm off the auger's axis.** Unchanged here.
+- **The collar's lower ear is drawn 2–3 mm into its base,** so as drawn the auger couldn't go down
+  into its clips. powder-doser's notes report 42 mm³ for this pair; this model gives 332 mm³. Here
+  the plate's copy of the base has a pocket 0.3 mm clear of the collar, and still stops it turning.
+- **The stepper's pinion is a module 1.3 placeholder.** The auger's 44T is module 1.0, and so is
+  PR #170's 20T, the pinion actually built. The checks above put the 20T on the shaft.
 - **The plunger is drawn with its tip on the tube's axis.** At rest it is 3.5 mm off the tube, so
   the checks draw it 16 mm back.
 
 ## Risks to check on the first print
 
 1. **Servo stiffness.** Test the channels with the servo held at stall, and watch for the case
-   rocking. powder-doser's July draft is the warning here.
-2. **The solenoid's ears.** Measure their spacing, and check whether they're tapped or clearance
-   holes. Then test the tap: the plan asks that anything replacing these screws be tap-tested,
-   because vibration loosened nuts on the bench rig
-   ([#117](https://github.com/vertical-cloud-lab/powder-doser/issues/117#issuecomment-5097409563)).
+   rocking. powder-doser's July draft is the warning here. The hooks leave the tabs 0.15 mm to lift.
+2. **The solenoid's ears.** Check that a 2.4 mm peg goes into a real one, since the model shows the
+   frame's side across the hole. If the holes are tapped M3, the pegs are a slip fit in the
+   thread's 2.46 mm core. If they're 3 mm clear, grow the pegs to 2.9 mm. Then test the tap: the plan
+   asks that anything replacing these screws be tap-tested, because vibration loosened nuts on the
+   bench rig ([#117](https://github.com/vertical-cloud-lab/powder-doser/issues/117#issuecomment-5097409563)).
 3. **The collar clip's fit on the turning tube.** The clamp screw set how tightly the collar holds
    the tube; the clip holds the split at its printed width instead.
    - Print the 0 version first.
-   - The 0.3 and 0.6 mm closing versions push harder, about 15 and 20 N with this barb, if the
+   - The 0.3 and 0.6 mm closing versions push harder, about 16 and 20 N with this barb, if the
      collar's ring doesn't give.
 4. **Printed hinge pins.** The plate turns on Ø6 PLA pins instead of steel screw shanks. Bending at
    stall is about 6 MPa, but look for wear and for the flat's bridge.
@@ -329,7 +352,13 @@ These turned up along the way. Each one is in #193 itself, not in the changes:
      that's up to about 0.8°, so about 3 mm at the foot.
    - **If the stand wobbles:** crush ribs in the brackets' leg slots take that up (not drawn yet), or
      a person bolts the legs, since every hole is unchanged.
-9. **The plate's bridges** under the hinge pins, and the teeth printed against the cradles.
+9. **The plate's bridges** under the hinge pins, and the teeth printed against the cradles. The
+   knuckles' webs stop short of the heads' lower front, so that curve still droops a little with
+   supports off. Nothing bears on it.
+10. **The C-clips' hooks.** Check that each prints free of its clip, with a 0.4 mm gap in the layers,
+    and that its barb snaps in under the pocket's 0.9 mm ceiling, which prints as an overhang. The
+    barb has 0.25 mm of room under it, so a clip can lift that much; the auger's weight holds it
+    down.
 
 ## What powder-doser would need to agree to
 
@@ -353,11 +382,18 @@ adopts #203, the pegs and strap carry over, but the collar clip goes.
 
 ## What this doesn't do
 
-- **Nothing has been printed, assembled or tested.** The forces are beam estimates, and the
-  checks are geometric (straight-line sweeps, no physics). The motor clip, from this PR, is the
+- **Nothing has been printed, assembled or tested.** The forces are beam estimates
+  ([`snap_forces.py`](snap_forces.py)), and the checks are geometric (straight-line sweeps, no
+  physics). The motor clip, from this PR, is the
   exception: [`../clip_press.py`](../clip_press.py) simulates its snap in MuJoCo.
 - **The stations aren't modelled:** the leg jig and its well, the plate, tapper and auger stations,
   and the pinion presses.
+- **The leg well isn't worked out.** The legs reach 23–25 cm below the Base's underside, so the
+  well is about 25 cm deep. With the Base's underside at the bench top, the hinge caps go in about
+  6 cm above the bench, within the arm's reach straight down. But the leg pins then go in below
+  the bench top: the side legs' 1.5 mm under the Base's underside, and the back leg's 17.5 mm under
+  it, from behind. So the well needs openings there, and whether the arm reaches every pin is
+  unchecked.
 - **The arm's moves aren't planned,** and there's no animation of this build yet.
   [`../animate_station.py`](../animate_station.py) builds only the stepper sub-assembly.
 - **The legs are still wood,** cut and drilled by a person or bought cut. Loading the racks of pins
@@ -372,6 +408,7 @@ adopts #203, the pegs and strap carry over, but the collar clip goes.
 | [`doser193.py`](doser193.py) | Places #193's parts as assembled, with the plate level |
 | [`arm_doser.py`](arm_doser.py) | Builds every changed and new part. Writes [`cad/`](cad/): STEP and STL, each in its #193 part's own frame, and [`parts.json`](cad/parts.json) |
 | [`check_doser.py`](check_doser.py) → [`checks.json`](checks.json) | The checks above |
+| [`snap_forces.py`](snap_forces.py) → [`snaps.json`](snaps.json) | The push and holding force of each snap |
 | [`slice_doser.py`](slice_doser.py) → [`slicing.json`](slicing.json), [`sliced/`](sliced/) | The slices |
 | [`figures.py`](figures.py) → [`figures/`](figures/) | The figures |
 | [`render.py`](render.py) | The renderer the figures use (MuJoCo, off-screen) |
@@ -380,7 +417,8 @@ adopts #203, the pegs and strap carry over, but the collar clip goes.
 pip install cadquery trimesh manifold3d mujoco shapely   # with PIP_TIMEOUT=600 PIP_RETRIES=2
 python fetch_193.py          # needs ONSHAPE_ACCESS_KEY / ONSHAPE_SECRET_KEY
 python arm_doser.py          # about 25 s
-python check_doser.py        # about 2 min
+python check_doser.py        # about 3 min
+python snap_forces.py
 python slice_doser.py        # needs Bambu Studio; see ../bambu_slice.py
 python figures.py
 ```
