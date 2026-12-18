@@ -197,7 +197,7 @@ These limits are why the fixes below look the way they do.
    powder-doser's parts, so it's their call:
    - the plate's tilt gears stand up past the plate's slab as it prints. Printed lying flat, as
      separate gears that key onto the plate, they need nothing under them. (Clayton has asked for
-     the plate to be printed on its side so that the gears come out flat
+     the plate to be printed "in an orientation that makes the gears flat"
      ([powder-doser PR 200, 13 Nov](https://github.com/vertical-cloud-lab/powder-doser/pull/200#issuecomment-6839800610)).
      Printed that way, the changed plate's motor slot would have its top face hanging instead.)
    - a rib or a 45° slope under each hinge knuckle;
