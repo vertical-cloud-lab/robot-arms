@@ -192,6 +192,12 @@ deck's spots through it, with the deck's `clip_settings`.
   0.1–0.9° of PR #114's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
   height the wrist is nearly as bent as PR #114 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
   axis (68.1°) and passes 69° nearer than 200 mm or further than 285 mm. C's wall is 241 mm out and its rack 206 mm.
+- **PR #114's own dry run passes with C's settings** ([`pr114-dry-run-c/`](pr114-dry-run-c/README.md)). Its
+  simulated arm and clip cell went through C's plan, teaching (J6 −19.7° at the wall) and five runs.
+  - **The plan:** "plan OK, every path checked", including the carry, the press and PR #114's 5 mm clearances.
+  - **`EASE_MM = -22`:** the ease left the fingers on the fin at 40.70 mm.
+  - **The press:** each run pressed the full 15.7 mm.
+  - **Its grade, C ("tipped"),** comes from the simulator having no held press (try 3).
 - **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by 1 mm, to 87.
   - **The limit.** PR #114 refuses a plan ("NO PLAN") if the travel height is less than 5 mm over the taught
     `clip_release`, or if the carried clip clears the wall's top by less than 5 mm. The let-go is at 81.45 mm, so
@@ -454,6 +460,7 @@ bring those in too.
 | [`layout_search.py`](layout_search.py) | The layout search, with the best six run in MuJoCo |
 | [`deck.py`](deck.py) | The deck drawings, the 1:1 templates, and PR #114's starting spots |
 | [`pr114_check.py`](pr114_check.py) | Each deck's spots through PR #114's solver and PR #83's checks (imports only; no arm) |
+| [`pr114-dry-run-c/`](pr114-dry-run-c/README.md) | Version C through PR #114's own dry run: plan, teach, repeat and runs on its simulated arm |
 | [`fixtures.py`](fixtures.py) | The cradle, the turned clip and its rack in CadQuery, sliced in Bambu Studio |
 | [`torques.py`](torques.py) | Joint torques along the plan and for the press, and the grip against slip |
 | [`ways.py`](ways.py) | The versions side by side |

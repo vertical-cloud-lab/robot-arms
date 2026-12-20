@@ -1,0 +1,8 @@
+DRY RUN: simulated arm and clip cell (sim_clip.py)
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 88 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (204.1, 28.4, 30.00) mm, fingers +169.2 deg: J5 53.7 there, 68.7 at the travel height
+  wall  TCP (163.6, 177.2, 81.45) mm, fingers -139.0 deg: J5 66.6 there, 68.1 at the travel height
+saved poses: none yet in /tmp/c-dry/poses.json (teach them: clip_step.py teach --go)
+the run: NO PLAN: no saved clip_pick or clip_release: teach them first (clip_step.py teach)
+read-only (no --go): nothing was sent to the arm
