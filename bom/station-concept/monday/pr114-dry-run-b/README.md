@@ -17,6 +17,7 @@ run, even in the simulator.
 
 | Check | Result |
 |---|---|
+| [`settings_check.py --version B`](0_settings_check.txt) on this copy | Every setting `ok`: "everything that changes a run is set". |
 | [`plan`](1_plan.txt) | plan OK, every path checked, the auger holder's box included. J6 is 4.0° at the rack and 48.2° at the let-go. |
 | [`plan`](2_plan_j6_38.txt) with PR #83's own J6 window, −52..38 | **NO PLAN**: the let-go needs J6 = 48.2°. B needs the window opened to +60, which needs the camera cable check first. |
 | [J5 along every path](3_j5_along_paths.txt), `SLOW_LAST_MM = 5` | J5 is at most 68.41°, on the carry 215 mm out: 0.59° of room. |
@@ -34,6 +35,7 @@ so a few millimetres shouldn't matter. Check it with `plan` after teaching, as f
     # in clip_settings.py here: B's spots (above), WALL_BASE_MM = 4.0, SLOW_LAST_MM = 5.0
     # in ../Powder-Doser Workflow 1/settings.py: J6_RANGE_DEG = (-52.0, 60.0), and in KEEP_OUT_BOXES
     #   "auger holder": (255.0, 80.0, -10.0, 410.0, 390.0, 80.0),
+    python3 <this folder>/../settings_check.py --version B --pr114 /tmp/pr114b/"PiPER Sandbox Scripts"
     python -B <this folder>/make_poses.py /tmp/b-dry/poses.json
     python -B clip_step.py plan --dry-run --poses /tmp/b-dry/poses.json
     python -B <this folder>/../pr114-dry-run-a/j5_along_paths.py . /tmp/b-dry/poses.json [SLOW_LAST_MM=10]

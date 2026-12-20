@@ -1,0 +1,13 @@
+version B (j6-to-60; from deck-j6-to-60.json), PR #114's clip_settings.py:
+  ok   EASE_MM = 1.0
+  ok   CLIP_TAB_MM = (8.0, 6.0, 12.0)
+  ok   TRAVEL_Z_MM = 88.0
+  ok   WALL_EXPECTED = (172.9, 184.7, -27.0)
+  ok   WALL_BASE_MM = 4.0
+  ok   RACK_EXPECTED = (220.3, 10.0, -27.1)
+  ok   RACK_CAP_MM = 20.0
+  ok   SLOW_LAST_MM = 5.0
+PR #83's settings.py:
+  ok   J6_RANGE_DEG = (-52.0, 60.0)
+  ok   KEEP_OUT_BOXES['auger holder'] = (255.0, 80.0, -10.0, 410.0, 390.0, 80.0) (the runbook's guess: measure it); take it out again for PR #83's auger runs
+everything that changes a run is set

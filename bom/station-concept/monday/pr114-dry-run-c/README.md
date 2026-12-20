@@ -52,3 +52,5 @@ kept here (1.4 MB).
     python clip_step.py plan $O
     python clip_step.py run $O --go --yes --until release
     python clip_step.py run $O --go --yes --runs 1
+    # then, with the auger box in PR #83's settings.py and MOVE_MM_S = 20.0, on a copy of poses.json:
+    python clip_step.py run --dry-run --poses /tmp/c20-dry/poses.json --results /tmp/c20-dry/results --go --yes --runs 1
