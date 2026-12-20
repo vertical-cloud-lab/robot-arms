@@ -255,7 +255,28 @@ trials_db/refresh.sh` once the arm is off).
     1.4 N·m.
   - **The 162 mm sleeves** bend 0.07–0.08 mm at a full 40 N grip, because they wrap the aluminium finger (safety
     factor 10).
-- **The doser still doses**: [`doser_sim.py`](doser_sim.py) and [`doser-sim/`](doser-sim).
+- **The doser still doses** ([`doser_sim.py`](doser_sim.py), [`doser-sim/RESULTS.md`](doser-sim/RESULTS.md)). A
+  MuJoCo model of the moving parts, with every play and compliance as a parameter, ran as #193 and as changed with
+  the same inputs.
+  - **Tilt: no change.** The plate settles within 0.015° of the command (#193: 0.035°), with no hysteresis: the
+    plate's weight holds every play to one side. A snap move overshoots 1.14° instead of 0.92°, and at the
+    firmware's 30°/s ramp that doesn't show.
+  - **Stepper: a small change.** At 60 and 240 rpm the outlet moves 0.008 mm, against 0.003 mm for #193, and the
+    auger lags 0.26° instead of 0.12° (about 0.2 mg at 0.5 g a turn). Against a jammed auger it lifts 0.25 mm and
+    drops back, and the teeth stay in mesh.
+  - **Taps: the same tap, but the tube bounces.** The same peak reaches the outlet (408 g against 400 g). But the
+    collar's 0.20 mm gap and the C-clips' 0.25 mm lift let each tap bounce the tube up to 0.18 mm. Fix it either way:
+    - hold the collar snug on the tube;
+    - or cut the C-clips' lift to 0.05 mm.
+
+    The U-clip's 0.3 and 0.6 mm versions don't fix it reliably.
+  - **Worst loads: nothing unseats.** With the servos stalled on the Base, the hinge caps carry 38 N each from the
+    pins, so their barbs carry 61–76 N. That is past the 52–57 N at which CalculiX breaks the prong (above). Keep
+    the servos off stall.
+  - **The stand: worse.** On pins with 0.1 mm of play, a 2 N knock can move the outlet 3.0 mm over the balance
+    (bolted: 0.02 mm). Making one side leg's two joints tight cuts that to 0.02 mm across and 0.5 mm along.
+  - **The turned clip** changes nothing here: its tongue, legs and barbs are the clip's own, and it weighs 0.7 g
+    more on a 409 g plate group.
 
 ## Files
 

@@ -19,7 +19,7 @@ plate group's mass.
 | 2. Stepper turning, 60 and 240 rpm | outlet moves 0.003 mm | 0.008 mm; backlash +0.11 mm | Small change |
 | 2. Stepper against a jammed auger | outlet 0.03 mm | 0.42 mm (auger lifts 0.25 mm) | Small change, drops back after |
 | 3. Taps at 15° | 400 g peak; outlet moves 0.12 mm | 408 g; 0.31 mm (tube lifts 0.18 mm) | Same tap, but the tube bounces: fix |
-| 4. Worst loads | bolts take 237 N | caps 38 N each, hooks 30 N | Nothing unseats |
+| 4. Worst loads | bolts take 237 N | caps 38 N each, hooks 30 N | Nothing unseats, but at a stall the hinge caps' prongs are past their strength (section 4) |
 | 5. The stand | bolted: 0.024 mm | pinned: up to 3.0 mm across | Worse: tighten one side leg |
 
 - The plate tilts the same, and the auger turns the same. No change matters for dosing.
@@ -30,7 +30,9 @@ plate group's mass.
 - On pins, the stand has no stiffness inside its play. A bump or a tilt move can leave the outlet up to 3.0 mm
   across and 1.2 mm along from where it was over the balance. Making one side leg's two joints tight cuts that to
   0.02 mm across and 0.5 mm along.
-- Under the worst loads every play is reached and none is passed. Every snap holds with margin.
+- Under the worst loads every play is reached and none is passed. Every snap holds with margin except the hinge
+  caps at a servo stall: their barbs then carry more than CalculiX's prong can take in bending (section 4). Keep
+  the servos off stall.
 
 ## 1. Tilt
 
@@ -143,8 +145,11 @@ both dosers, plus two fixes on the changed doser.
   - #193: the plate's holes slide 1.16 mm across the M5 bolts, their whole clearance, with 237 N on the bolts. The
     outlet moves 1.35 mm.
   - Changed: the pins slide 0.20 mm in their seats. The caps hold them down with 76 N in all, 38 N a cap. The
-    README gives the cap's barb 64–80 N (1.7–2.1 times that) and 165 N to shear. The servo cases rock 0.19° onto
-    their hooks, with 30 N on a hook, which shears at about 180 N. (The README's 22 N leaves out the separating
+    arm-doser README has the barb carry 1.6–2 times the pin's force, because the cap's block bears on the tower
+    behind it: 61–76 N here. That is past the 52–57 N at which CalculiX breaks the prong in bending
+    ([`../fea/RESULTS.md`](../fea/RESULTS.md)), though short of the barb's 165 N in shear. (An earlier draft of this
+    file read the README's 64–80 N as what the barb holds. It is what the barb carries at 40 N of lift.)
+    The servo cases rock 0.19° onto their hooks, with 30 N on a hook, which shears at about 180 N. (The README's 22 N leaves out the separating
     force's moment about the tabs.) The outlet moves 0.62 mm. All of it comes back when the servos stop pushing.
 - **Servos stalled against a jammed outlet at 15°.** The same forces. The outlet moves 0.11 mm (#193) and 0.004 mm
   (changed). The changed doser's hook carries 13 N.
