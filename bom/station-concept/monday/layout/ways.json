@@ -78,7 +78,7 @@
    }
   },
   "clip tab turned": {
-   "needs": "the turned clip and its rack (fixtures.py: 52 min, 28 g on the A1 mini); PR #114's clip step without the ease (EASE_MM 0): it presses the clip on while gripping it",
+   "needs": "the turned clip and its rack (fixtures.py: 52 min, 28 g on the A1 mini); PR #114's clip step with EASE_MM = -22, so that it presses the clip on while still gripping it",
    "spots": {
     "nest": [
      0.215,

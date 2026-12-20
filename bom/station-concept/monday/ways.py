@@ -23,7 +23,7 @@ import layout_search as ls                    # noqa: E402
 SEARCHES = {"as drawn": "search.json", "clip tab turned": "search-turned-tab.json", "J6 to +60": "search-j6-60.json"}
 NEEDS = {"as drawn": "nothing new but the motor cradle",
          "clip tab turned": "the turned clip and its rack (fixtures.py: 52 min, 28 g on the A1 mini); PR #114's "
-                            "clip step without the ease (EASE_MM 0): it presses the clip on while gripping it",
+                            "clip step with EASE_MM = -22, so that it presses the clip on while still gripping it",
          "J6 to +60": "a check that the camera's cable lets J6 reach +60 deg (PR #83's window stops at +38)",
          "shorter sleeves": "135 mm assembly sleeves, and a new TCP in PR #83 and PR #114 (FINGERTIP_MM)",
          "arm does all four steps": "a tray and an outbox inside the ring, and the plate gripped by its wall"}

@@ -40,9 +40,9 @@ MuJoCo, and the best one that runs with no collision is drawn. [`ways.py`](ways.
 
 | A person puts the plate in the nest, and the arm... | Needs | J6 room at the nest | J1 room | Reach room | Closest gap | MuJoCo |
 |---|---|---|---|---|---|---|
-| **A.** brings the motor and the clip as drawn | only the motor cradle | 1.2° | 3.6° | 1.5 mm | 9 mm | both seat within 0.2 mm |
+| **A.** brings the motor and the clip as drawn | only the motor cradle | 1.2° | 3.6° | 1.5 mm | 9 mm | both seat, the clip within 0.3 mm |
 | **C.** does the same with the clip's tab turned 90° | the turned clip and its rack (52 min of printing) | **26.6°** | 9.7° | 2.5 mm | 10.5 mm | both seat within 0.2 mm |
-| **B.** does A with J6 allowed to +60° | a check that the camera's cable allows it | 4.8° | 5.5° | 3.4 mm | 14.6 mm | both seat within 0.2 mm |
+| **B.** does A with J6 allowed to +60° | a check that the camera's cable allows it | 4.8° | 5.5° | 3.4 mm | 14.6 mm | both seat, the clip within 0.3 mm |
 | **D.** does A with the sleeves off (the stock fingers end 135 mm from the flange) | new TCP numbers in PR #83 and #114 | 1.2° | 3.6° | **28.5 mm** | 9 mm | both seat |
 | ...does all four steps (plate from a tray, outbox) | a tray and an outbox where the sleeves reach | – | – | – | – | fails: the tray and outbox overlap the auger holder |
 
@@ -466,7 +466,8 @@ bring those in too.
    - **Set up.** Set out the deck (the section above), with try 1's `poses.json` renamed. Then teach `clip_pick`
      and `clip_release` afresh (`clip_step.py teach --go`, through `arm_power.py run` as PR #114's README shows),
      since a run goes only to taught poses. Redo PR #114's `--until above`, `--until grip` and `--until release`
-     steps on the new poses before a full run.
+     steps on the new poses before a full run, and for A also `--until ease`, which lets the clip go onto the wall
+     without pressing.
    - **Check `clip_release` with `clip_step.py repeat --name clip_release`, not teach mode's `k`.** `k` lifts a
      fixed 10 mm, which A's let-go refuses and C's passes by only 0.14° ([why](#k-check)). Before a run, check that
      `clip_settings.py` has `SLOW_LAST_MM = 5` (and `TRAVEL_Z_MM = 87` for A).
