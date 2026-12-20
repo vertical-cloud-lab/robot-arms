@@ -263,12 +263,19 @@ deck's spots through it, with the deck's `clip_settings`.
   - **With `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`, every step passes:** plan OK, `repeat` 0.000 mm, the three
     `--until` steps, and two runs that `sim_clip.py` graded A, "on and snapped".
   - **J6 at A's taught let-go was −51.1°,** 0.9° from the end of PR #83's window.
+- **B's plan passes too** ([`pr114-dry-run-b/`](pr114-dry-run-b/README.md)). B wasn't taught: its poses are the
+  ones a perfect teach would save on the template's spots, from PR #114's own solver.
+  - **With `SLOW_LAST_MM = 5` and J6 to +60:** plan OK, auger holder included. J5 is at most 68.41°, on the carry,
+    and J6 is 48.2° at the let-go.
+  - **With PR #114's `SLOW_LAST_MM = 10`:** still OK, but the climb to 91.4 mm leaves J5 0.01° of room.
+  - **With PR #83's J6 window, −52..38:** NO PLAN, as expected.
+  - Teach mode, `repeat` and runs haven't been tried for B, even in the simulator.
 - <a name="slow-last"></a>**Set `SLOW_LAST_MM = 5` in every version.**
   - **What it fixes.** PR #114's run makes its last `SLOW_LAST_MM` (10 mm) onto the let-go pose slowly. It starts
     that part at the taught let-go + 10 mm, about 91 mm up. That is 3 mm *above* the 88 mm travel height, so the
     run climbs 3 mm before it comes down; its printout calls this "down to the wall: 3 mm".
-  - **What the climb costs.** Up there J5 is about 0.25° per mm higher: 69.7° over A's let-go, and 68.86° over
-    C's, 0.14° under 69°.
+  - **What the climb costs.** Up there J5 is about 0.25° per mm higher: 69.7° over A's let-go, 68.86° over C's
+    (0.14° under 69°), and 68.99° over B's.
   - **What doesn't fix it.** Lowering the travel height leaves that point where it is. So does moving A's wall 5 mm
     further out: still 69.2°.
   - **Why 5 works.** PR #114 already refuses a let-go less than 5 mm under the travel height, so a 5 mm slow part
@@ -569,6 +576,7 @@ bring those in too.
 | [`settings_check.py`](settings_check.py) | Monday's check that PR #114's and PR #83's settings files are set for the chosen version (reads them; no arm) |
 | [`pr114-dry-run-c/`](pr114-dry-run-c/README.md) | Version C through PR #114's own dry run: plan, teach, repeat and runs on its simulated arm |
 | [`pr114-dry-run-a/`](pr114-dry-run-a/README.md) | Version A through the same dry run: no plan at PR #114's defaults, every step with `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`; `j5_along_paths.py` finds the climb |
+| [`pr114-dry-run-b/`](pr114-dry-run-b/README.md) | Version B through the same plan, untaught: its poses at the template's spots, from PR #114's solver; plan OK with J6 to +60 |
 | [`fixtures.py`](fixtures.py) | The cradle, the turned clip and its rack in CadQuery, sliced in Bambu Studio |
 | [`torques.py`](torques.py) | Joint torques along the plan and for the press, and the grip against slip |
 | [`ways.py`](ways.py) | The versions side by side |

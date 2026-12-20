@@ -37,7 +37,7 @@ kept here (1.4 MB).
 
 **To repeat it**, on a copy of PR #114's folder, never the one the arm uses:
 
-    cp -r "<PR #114's checkout>/PiPER Sandbox Scripts" /tmp/pr114c
+    mkdir -p /tmp/pr114c && cp -r "<PR #114's checkout>/PiPER Sandbox Scripts" /tmp/pr114c/
     # in /tmp/pr114c/PiPER Sandbox Scripts/Doser Assembly/clip_settings.py: C's values (above)
     cd "/tmp/pr114c/PiPER Sandbox Scripts/Doser Assembly"
     O="--dry-run --poses /tmp/c-dry/poses.json --results /tmp/c-dry/results"

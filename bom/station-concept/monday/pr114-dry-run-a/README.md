@@ -56,7 +56,7 @@ The `--until` runs are numbered 1–3, so the runs in `7_runs.txt` are 4 and 5.
 
 **To repeat it**, on a copy of PR #114's folder, never the one the arm uses:
 
-    cp -r "<PR #114's checkout>/PiPER Sandbox Scripts" /tmp/pr114a
+    mkdir -p /tmp/pr114a && cp -r "<PR #114's checkout>/PiPER Sandbox Scripts" /tmp/pr114a/
     # in /tmp/pr114a/PiPER Sandbox Scripts/Doser Assembly/clip_settings.py: A's spots (above), WALL_BASE_MM = 4.0
     cd "/tmp/pr114a/PiPER Sandbox Scripts/Doser Assembly"
     O="--dry-run --poses /tmp/a-dry/poses.json --results /tmp/a-dry/results"
