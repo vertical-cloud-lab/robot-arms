@@ -125,6 +125,23 @@ The last number in PR #114's spots is the line the fingers close along, which is
 motor's axis for the clip as drawn, and along the wall for the turned tab. In every version, `WALL_BASE_MM = 4` (the
 nest) and `RACK_CAP_MM = 20`.
 
+**Checked with PR #114's own code.** [`pr114_check.py`](pr114_check.py) imports PR #114's `poses` and runs each
+deck's spots through it, with the deck's `clip_settings`.
+- **What it runs.** PR #114's straight-down solver, then every check PR #83's code makes before a move: the joint
+  limits, J1's −20..70°, J6's −52..38°, the table, the keep-out boxes, J5 under 69° and the tilt.
+- **Where.** The rack pick, the let-go over the wall, both at the travel height, and the bottom of the press.
+  Nothing talks to an arm.
+- **All three decks pass.** B passes only with J6 opened to +60°; under PR #83's window its fingers would need
+  J6 = 48°.
+- **It agrees with MuJoCo.** J6 has 1.2° of room at the wall for A and 32.6° for C
+  ([`layout/pr114_check.json`](layout/pr114_check.json)).
+- **One thing it adds: J5 at the travel height.** At PR #114's travel height (`TRAVEL_Z_MM = 88`), J5 is within
+  0.1–0.9° of PR #83's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
+  height the wrist is nearly as bent as PR #83 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
+  axis (68.1°) and passes 69° nearer than 200 mm or further than 285 mm. C's wall is 241 mm out and its rack 206 mm.
+- **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by 2 mm, which gives J5 about 0.5° more room. The
+  clip's legs still clear the wall's top by 4.6 mm.
+
 ## Checks before the arm moves
 
 None of these moves the arm.
@@ -286,6 +303,7 @@ trials_db/refresh.sh` once the arm is off).
 | [`cell.py`](cell.py) | The cell in MuJoCo as the lab has it: sleeves, J5 ≤ 69°, PR #83's windows, the auger holder, the cradle, the turned tab, and an exact straight-down IK |
 | [`layout_search.py`](layout_search.py) | The layout search, with the best six run in MuJoCo |
 | [`deck.py`](deck.py) | The deck drawings, the 1:1 templates, and PR #114's starting spots |
+| [`pr114_check.py`](pr114_check.py) | Each deck's spots through PR #114's solver and PR #83's checks (imports only; no arm) |
 | [`fixtures.py`](fixtures.py) | The cradle, the turned clip and its rack in CadQuery, sliced in Bambu Studio |
 | [`torques.py`](torques.py) | Joint torques along the plan and for the press, and the grip against slip |
 | [`ways.py`](ways.py) | The versions side by side |
