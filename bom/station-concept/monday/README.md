@@ -75,9 +75,13 @@ runs use.
   press `g` again before saving a pose (`p`) or nudging. `e` marks the gripper as not holding, so a pose saved
   after it is refused, and nudges skip the clip's legs-over-the-table check.
 - **The run's printout** still says "eased … the clip drops onto the wall". Ignore that: nothing opens.
-- **To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's clip has to be let go,
-  so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; keep `SLOW_LAST_MM = 5` in every
-  version.
+- <a name="back-to-a"></a>**To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's
+  clip has to be let go, so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; keep
+  `SLOW_LAST_MM = 5` in every version.
+- **A and B each need their own deck.** At C's nest, PR #114's solver says the drawn clip's grasp needs J6 = −109°
+  or +71°. Both are outside PR #83's −52..38° window, and +71° is outside B's +60° too. So going back means
+  re-taping that version's template, moving the nest, the cradle and the drawn clip's rack onto its outlines,
+  copying its spots from the table, and teaching both poses again.
 - **A cleaner fix for PR #114** is a hold option that skips the ease.
 
 Why C works: with the tab turned into a fin along the wall, the fingers close on the clip the same way they close on
@@ -138,6 +142,9 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **Then save try 1's poses under another name** (for example `mv poses.json poses-wall-test.json` in PR #114's
      folder). Every `clip_step.py` mode reads `poses.json` unless given `--poses`. Try 1's rack spot falls inside C's
      rack, so a run on try 1's poses would come straight down onto C's clips.
+   - **Then choose the version,** C or A, before taping anything down. Choose C unless try 2 found the arm 50 N/mm
+     or stiffer across the wall; then choose A. Changing later means moving every fixture
+     ([why](#back-to-a)).
 1. **Print the template** for the version you're building at actual size (`layout/template-turned-tab.pdf` for C,
    `layout/template-as-drawn.pdf` for A, `layout/template-j6-to-60.pdf` for B). It is one 490 × 480 mm page, so tile
    it (a poster or tiling option, such as Acrobat's Poster), and check the 100 mm bar with a ruler.
@@ -349,7 +356,7 @@ the turned fin held by a hand on springs.
   [`insertion/held_press.json`](insertion/held_press.json)). Spread over the fin's side, 32 N is about 0.2 MPa, far below what printed PETG takes.
 - **The clip as drawn (A) doesn't depend on the arm's stiffness.** It is let go first, so the lead-ins centre it:
   clip_press.py's window is ±1 mm along the wall and ±0.5 mm across. If the arm measures 50 N/mm or stiffer, or
-  C's clip wedges on Monday, go back to A.
+  C's clip wedges on Monday, go back to A, on A's own deck ([why](#back-to-a)).
 - **The clip's own friction on the wall.** At 0.2 and 0.5 instead of 0.35, the window's corners at 10 N/mm still
   went on, except 1.0 mm along and 0.5 mm toward the pinion at 0.5 (`wall_friction_k10` in the JSON).
 - **A softer arm up and down.** At 6 N/mm instead of 30 N/mm, PR #114's 0.6 mm past seated never gets the sleeves'
