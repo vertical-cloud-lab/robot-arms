@@ -65,7 +65,8 @@ runs use.
   nothing holds the fin.
 - **Why −22 works.** On the 6 mm fin the reading is about 51.6 mm, so −22 puts the target back at about 30 mm. The
   gripper keeps squeezing at `GRIP_EFFORT_NM`, as when it closed on the fin.
-- **Test it in teach mode before a run:** `g` on the fin, then `e`, then tug the clip. It should stay held.
+- **Test it in teach mode before a run:** `g` on the fin, then `e`, then tug the clip. It should stay held. The run's
+  printout still says "eased … the clip drops onto the wall"; ignore that, since nothing opens.
 - **A cleaner fix for PR #114** is a hold option that skips the ease.
 
 Why C works: with the tab turned into a fin along the wall, the fingers close on the clip the same way they close on
