@@ -72,19 +72,37 @@ def box_v(x0, x1, y0, y1, z0, z1):
     return [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
 
 
-def plate_pieces() -> dict[str, list]:
+def chamfered_wall(pts, y0, y1, z1, c):
+    """A wall piece (an (x, z) outline from y0 to y1) with its top back edge (y1, z1) chamfered c at 45 degrees:
+    the front outline, the back outline cut off at z1 - c, and the top edge moved forward to y1 - c. MuJoCo takes
+    the convex hull, which is exactly the chamfered piece."""
+    if c <= 0:
+        return prism_xz(pts, y0, y1)
+    zc = z1 - c
+    back = []
+    for (xa, za), (xb, zb) in zip(pts, pts[1:] + pts[:1]):        # the outline cut at zc (Sutherland-Hodgman)
+        if za <= zc + 1e-12:
+            back.append((xa, za))
+        if (za - zc) * (zb - zc) < 0:
+            back.append((xa + (xb - xa) * (zc - za) / (zb - za), zc))
+    top = [(x, y1 - c, z) for x, z in pts if z >= z1 - 1e-12]
+    return [(x, y0, z) for x, z in pts] + [(x, y1, z) for x, z in back] + top
+
+
+def plate_pieces(back_chamfer: float = 0.0) -> dict[str, list]:
     """The motor's side of the changed plate, as convex pieces (plate frame, m), from animate_station's numbers and
-    doser_dfa.py's lead-ins."""
+    doser_dfa.py's lead-ins. back_chamfer: a 45-degree chamfer that size on the wall's top back edge (a proposed
+    change; the plate as drawn has none)."""
     w, (bx, bz) = st.WALL, st.BORE
     r = st.SLOT_W / 2
     z1, y0, y1 = w["z1"], w["y0"], w["y1"]
     outer, ext, lip, stop, inner = st.RAIL_BOXES
     P = {
         # the wall either side of the slot, each with its half of the lead-in
-        "wall_l": prism_xz([(w["x0"], 0.006), (bx - r, 0.006), (bx - r, z1 - LEAD_DZ), (bx - r - LEAD_DX, z1),
-                            (w["x0"], z1)], y0, y1),
-        "wall_r": prism_xz([(bx + r, 0.006), (w["x1"], 0.006), (w["x1"], z1), (bx + r + LEAD_DX, z1),
-                            (bx + r, z1 - LEAD_DZ)], y0, y1),
+        "wall_l": chamfered_wall([(w["x0"], 0.006), (bx - r, 0.006), (bx - r, z1 - LEAD_DZ), (bx - r - LEAD_DX, z1),
+                                  (w["x0"], z1)], y0, y1, z1, back_chamfer),
+        "wall_r": chamfered_wall([(bx + r, 0.006), (w["x1"], 0.006), (w["x1"], z1), (bx + r + LEAD_DX, z1),
+                                  (bx + r, z1 - LEAD_DZ)], y0, y1, z1, back_chamfer),
         # under the bore: its round bottom as a flat one at the same depth
         "wall_b": box_v(bx - r, bx + r, y0, y1, 0.006, bz - r),
         "rail_o": box_v(*outer),
@@ -100,10 +118,10 @@ def plate_pieces() -> dict[str, list]:
     return P
 
 
-def scene_xml() -> str:
+def scene_xml(back_chamfer: float = 0.0) -> str:
     W, L = st.MOTOR_W, st.MOTOR_L
     assets, geoms = [], []
-    for name, verts in plate_pieces().items():
+    for name, verts in plate_pieces(back_chamfer).items():
         v = " ".join(f"{a:.6f}" for p in verts for a in p)
         assets.append(f'<mesh name="{name}" vertex="{v}"/>')
         geoms.append(f'<geom name="{name}" type="mesh" mesh="{name}" rgba="0.85 0.55 0.2 1"/>')
@@ -340,6 +358,10 @@ def main() -> None:
                             "lip_and_stop_chamfer": CHAMFER * 1000,
                             "stop_clearance": round((st.STOP_Y - st.WALL["y1"] - st.MOTOR_L) * 1000, 2)},
            "across": [], "along": [], "turned": []}
+    def window(rows, key):
+        ok = [r[key] for r in rows if r["seated"]]
+        return [min(ok), max(ok)] if ok else None
+
     BACK = 0.0005                                      # across and turned: 0.5 mm back from flush (see along)
     for k in ks:
         for x in xs:
@@ -356,11 +378,18 @@ def main() -> None:
     for yw in (yaws if not a.quick else []):
         for y in ys:
             res["map_turned"].append(run(m, 0.0, y / 1000, yw, 10.0))
+    # the change this suggests: a chamfer on the wall's top back edge, where the motor's front face comes down
+    if not a.quick:
+        for c in (0.001,):
+            mc = mujoco.MjModel.from_xml_string(scene_xml(c))
+            key = f"wall_back_chamfer_{c * 1000:g}mm"
+            res[key] = {"along": [run(mc, 0.0, y / 1000, 0.0, 10.0) for y in ys],
+                        "map_turned": [run(mc, 0.0, y / 1000, yw, 10.0) for yw in yaws for y in ys]}
+            res[key]["window_k10"] = {"along_mm": window(res[key]["along"], "dy_mm"),
+                                      "turned_deg (0.5 mm back)": window([r for r in res[key]["map_turned"]
+                                                                          if r["dy_mm"] == 0.5], "dyaw_deg")}
+            print(key, json.dumps(res[key]["window_k10"]), flush=True)
     res["wall_s"] = round(time.time() - t0, 1)
-
-    def window(rows, key):
-        ok = [r[key] for r in rows if r["seated"]]
-        return [min(ok), max(ok)] if ok else None
 
     res["windows"] = {f"k {k:g} N/mm": {
         "across_mm (0.5 mm back)": window([r for r in res["across"] if r["k_n_mm"] == k], "dx_mm"),

@@ -58,6 +58,22 @@ the motor. The two grasps at the nest are then parallel, and the nest can be tur
 window. The fingers' ends also land on the cap close to the legs, instead of one on the tongue and one past the
 wall's front face, so the press goes straight into the legs.
 
+**Not checked: the turned fin against the rest of the doser.**
+- **Where the fin is.** It stands 12 mm over the cap and the tongue, so it reaches 10 mm further back than the drawn
+  tab, over the motor's front end.
+- **Why it wasn't checked.** [`../arm-doser/check_doser.py`](../arm-doser/check_doser.py) checks each changed part
+  against the whole doser, at rest and through the tilt. It needs #193's CAD, which comes only from Onshape, so the
+  turned clip hasn't been through it.
+- **Why a clash is unlikely.** Nothing sits over the motor in the assembled doser (arm-doser's figure), and the
+  same check found nothing near the drawn tab.
+- **Check it by hand.** Put a turned clip on the first doser and tilt the plate through its range.
+
+The fin shouldn't change what the clip does.
+- The legs, barbs and tongue are the same.
+- The fin sits in the middle of the cap, where the drawn tab was, 15 mm from each leg. Along the wall it is
+  narrower than the tab (6 mm against 8 mm).
+- The hand test compares the two clips directly: both are on the same print plate.
+
 | Clip as drawn (A) | Clip with its tab turned (C) |
 |---|---|
 | ![A](layout/deck-as-drawn.png) | ![C](layout/deck-turned-tab.png) |
@@ -119,6 +135,59 @@ None of these moves the arm.
 - **The camera's side.** Three sources disagree about where PR #10's camera pod points (`CAMERA` in
   [`cell.py`](cell.py)). It doesn't matter for these steps: with the sleeves on, the pod rides 135–160 mm above the
   fingertips, and in MuJoCo it touches nothing in any of the three.
+- **The arm's stiffness sideways.** With the arm holding a pose over the plate (in teach mode, motors on), push the
+  sleeves sideways with a luggage scale to 5 N and then 10 N, and read how far they move with calipers against the
+  table or a dial gauge. Do it across the motor's line (along the wall). How accurately the motor has to be taught
+  depends on this number (next section): 10 N/mm is assumed.
+
+## How accurately to teach the motor
+
+The motor is the tight step. Its 22 mm boss runs 29 mm down a slot only 0.15 mm wider than it on each side. Its
+front face lands flush against the wall's back face, and the outer rail's lip stands 0.2 mm off its side.
+[`insertion.py`](insertion.py) lowers it about 300 times into a MuJoCo model of exactly that: the wall, slot,
+rails, lip and stop, with doser_dfa.py's lead-ins (2 mm a side over 4 mm on the slot, 1.5 mm chamfers on the lip
+and the stop). The motor hangs from a hand on springs as stiff as an arm.
+
+- **Across the motor**, the hand gives only as much as the arm bends, because the two fingers close together.
+- **Along it and up**, the motor slides in the fingers once a force passes what PR #114's grip holds: 9.6 N, at
+  16 N a side and friction 0.3.
+
+![Where the motor can be let go, and the push it takes](insertion/insertion.png)
+
+| The arm's stiffness sideways | Across the motor | Back from flush with the wall | Turned | Push down, at most |
+|---|---|---|---|---|
+| 2 N/mm (soft) | ±2 mm | 0 to 2 mm | ±2° | 5.5 N |
+| **10 N/mm (assumed)** | **±1 mm** | **0 to 1 mm** | **±1°** | 7–10 N |
+| 50 N/mm (stiff) | ±0.25 mm | 0 to 0.75 mm | −1° to 0° | 9.6 N |
+
+- **Never let it go toward the wall.** Even 0.25 mm forward of flush, the bottom edge of its front face lands on the
+  wall's top, and it stays up there.
+- **Teach the let-go pose 0.5 mm back from flush, square to the wall within 1°.** It then comes down between the
+  wall and the stop, which sits 0.7 mm behind it by design. If it lands further back, the stop's chamfer pushes it
+  forward.
+- **Past these windows the motor slides up in the fingers.** The sleeves' tips pass only 2.0 mm over the outer
+  rail's lip at the let-go height. So more than 2 mm of slide puts the tips on the lip, and the run counts as a
+  failure even when the motor then falls into place.
+- **A change to consider after Monday, not before:** a 1 mm chamfer on the wall's top back edge.
+  - In the same model it lets the motor be let go 0.25 mm toward the wall too (at 10 N/mm). A stiffer arm, not the
+    chamfer's size, limits how far back the chamfer can push the motor.
+  - It sits above the motor's top, so the motor doesn't notice it. It cuts the clip tongue's bearing on the wall
+    from 3.1 to 2.1 mm high.
+  - It's in `insertion.json` as `wall_back_chamfer_1mm`.
+
+**The cradle** ([`cradle_pick.py`](cradle_pick.py), MuJoCo again).
+- **Across the motor, the cradle is forgiving.** The sleeves close together, so they centre the motor wherever the
+  hand is across it. The motor slides between the lips by itself. Past the lips, the closing sleeves push the arm
+  over instead.
+- **The lips are now 1.0 mm off the motor's sides, not 0.4 mm** (`SIDE_CLEAR` in [`fixtures.py`](fixtures.py); the
+  cradle is re-sliced, 26 min, 13 g).
+  - For a hand 2 mm off at 10 N/mm, the arm's side load drops from 14 N to 8 N.
+  - A stiff arm (50 N/mm) can be 1.5 mm off instead of 1.0 mm.
+- **How far off the hand can be:** the motor came up level for a hand up to 3 mm off at 2 and 10 N/mm. The flat
+  sleeves keep it from tipping over a lip.
+- **Along its axis, nothing centres it.** So the end stops stay at 0.4 mm, and where the motor sits there is where
+  it lands in the plate. **Push each motor back against the tall stop behind it when you set it in the cradle**,
+  for teaching as for every run.
 
 ## Tries, in order
 
@@ -132,7 +201,8 @@ trials_db/refresh.sh` once the arm is off).
    For version C, also set `EASE_MM = 0` and `CLIP_TAB_MM = (6, 16, 12)`.
 3. **The motor, by hand-guided teaching or teleop first.** Grip it across its sides with the sleeves' tips 5.6 mm
    above its underside (the TCP 11.5 mm above its axis). Carry it with the TCP at 92.5 mm (the tips at 72.5 mm, the
-   motor 9.5 mm over the wall), and let it go 0.3 mm above its seat. The SO-101 leader (PR #47) is the quickest way
+   motor 9.5 mm over the wall), and let it go 0.3 mm above its seat, 0.5 mm back from flush with the wall and
+   square to it within 1° (the section above). The SO-101 leader (PR #47) is the quickest way
    to try the cradle and the slot. A motor step that is taught and repeated like PR #114's clip step is the next
    piece of code to write, once the clip step's numbers are known.
 4. **The motor, then the clip, in one go.**
@@ -145,6 +215,8 @@ trials_db/refresh.sh` once the arm is off).
   presses the same clip. That turns the 2 A press stop into newtons. Here, a 20 N press needs 4–5 N·m on J2 and J3
   ([`torques.py`](torques.py)).
 - How far each landing is from its taught pose (PR #114's `repeat` mode).
+- The arm's stiffness sideways (N/mm), and for each motor try: how far back from flush it was let go, whether it
+  went down, and whether it slid up in the fingers.
 - The auger holder's real footprint.
 
 ## Forces, torques and the doser
@@ -157,8 +229,27 @@ trials_db/refresh.sh` once the arm is off).
 - **Gripping without slipping.** At PR #114's grip (effort 2 of 5, about 16 N) and a low friction of 0.3, the
   sleeves hold the motor with a safety factor of 4.6 through the plan's fastest moves (1.7 m/s² peak), and the 5 g
   clip with a factor of over 100.
-- **Snap fits, press fits, screws and gears, with Shigley's formulas**, and **CalculiX on the printed parts**: see
-  [`shigley.py`](shigley.py) and [`fea/`](fea).
+- **Snap fits, press fits, screws and gears** ([`shigley.py`](shigley.py) and CalculiX in [`fea/`](fea/RESULTS.md)).
+  The parts are modelled as they print, with the walls and infill of their own Bambu Studio slices.
+  - **Every snap goes on with under 15 N**, so the arm can push each one. The motor clip's legs reach 0.99 % strain
+    at their printed inside corner. That is inside PETG's limit even for clips that come off and go on again.
+  - **The hinge cap's prong** reaches 1.76 % as fitted, just under PETG's one-time limit of 1.88 %. Snap each cap on
+    once and leave it.
+    - The next print fixes it: 0.5 mm root fillets and a 12.2 mm prong bring it to 1.02 %. That version is
+      re-meshed, re-run and re-sliced in [`fea/iterations/`](fea/iterations), still with no supports.
+  - **The printed Ø6 hinge pins** have a safety factor of 1.3 at the servos' stall and are fine in normal running.
+    - Set the servos' end points so the plate never drives onto the Base. Driven onto it, the stop's reaction puts
+      63 N on the hinge cap's barb, and its prong breaks in bending at 52–57 N.
+    - A steel dowel would give a safety factor of 10 or more. A Ø8 printed pin would give about 1.8, estimated from
+      the pin-only results, not run in the plate model.
+  - **Two press fits are beyond the arm.** The servo pinions need 280–490 N, so press them on by hand. The 20T
+    stepper pinion needs a 10:1 lever press with crush ribs.
+  - **The auger cap's thread** takes 7 turns, about 32 wrist strokes and 6 minutes in J6's 90° window. A
+    quarter-turn bayonet would take one stroke.
+  - **#193's screws** would take about 1,500 wrist strokes, and its nylon locknuts need more torque than J6's
+    1.4 N·m.
+  - **The 162 mm sleeves** bend 0.07–0.08 mm at a full 40 N grip, because they wrap the aluminium finger (safety
+    factor 10).
 - **The doser still doses**: [`doser_sim.py`](doser_sim.py) and [`doser-sim/`](doser-sim).
 
 ## Files
@@ -172,5 +263,7 @@ trials_db/refresh.sh` once the arm is off).
 | [`fixtures.py`](fixtures.py) | The cradle, the turned clip and its rack in CadQuery, sliced in Bambu Studio |
 | [`torques.py`](torques.py) | Joint torques along the plan and for the press, and the grip against slip |
 | [`ways.py`](ways.py) | The versions side by side |
-| [`shigley.py`](shigley.py), [`fea/`](fea) | Hand calculations and CalculiX |
+| [`insertion.py`](insertion.py) | The motor let down into the plate's slot, from a hand as stiff as an arm: where it can be let go |
+| [`cradle_pick.py`](cradle_pick.py) | The motor picked out of its cradle with the hand off to one side |
+| [`shigley.py`](shigley.py), [`fea/`](fea/RESULTS.md) | Shigley's formulas and CalculiX on every snap, pin, press fit and the sleeves, with the weak parts redesigned and re-sliced |
 | [`doser_sim.py`](doser_sim.py) | The doser's function with the changes |

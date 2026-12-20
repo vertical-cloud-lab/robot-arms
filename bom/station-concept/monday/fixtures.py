@@ -37,6 +37,14 @@ def blk(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
     return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
 
 
+# The lips either side of the motor stand this far off its sides (mm). They only keep it from sliding off: the
+# sleeves close together and centre it, so its place across doesn't matter, but past the lips the closing sleeves
+# push the arm sideways instead. 1.0 mm (it was 0.4) roughly halves that side load for a hand 1-2 mm off, and lets
+# a stiff arm be 1.5 mm off instead of 1.0 (cradle_pick.py). The end stops stay at 0.4 mm: along its axis nothing
+# centres the motor, and where it sits there is where it lands in the plate (insertion.py).
+SIDE_CLEAR = 1.0
+
+
 def motor_cradle() -> cq.Workplane:
     """Holder frame, mm: x along the motor's axis, its middle at HOLDER_PICK, z up from the table."""
     hx, hy = (v * MM for v in cell.HOLDER_HALF)
@@ -52,9 +60,9 @@ def motor_cradle() -> cq.Workplane:
     c = base
     for x0, x1 in (sup_f, sup_b):
         c = c.union(blk(x0, x1, -W / 2 + 1, W / 2 - 1, 3, z_bot))
-        for s in (-1, 1):                       # lips either side, 0.4 mm off the body
-            y0 = s * (W / 2 + 0.4)
-            y1 = s * (W / 2 + 0.4 + 2.5)
+        for s in (-1, 1):                       # lips either side, SIDE_CLEAR off the body
+            y0 = s * (W / 2 + SIDE_CLEAR)
+            y1 = s * (W / 2 + SIDE_CLEAR + 2.5)
             c = c.union(blk(x0, x1, min(y0, y1), max(y0, y1), 3, z_bot + 4))
     # the stops: behind the back face, and in front under the boss (which starts 3 mm above the body's underside)
     c = c.union(blk(back + 0.4, back + 2.9, -W / 2 + 2, W / 2 - 2, 3, z_bot + 6))
