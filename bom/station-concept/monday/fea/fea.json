@@ -1,0 +1,2039 @@
+{
+ "_method": "CalculiX finite elements on the arm-built doser's snaps, hinge pin and the arm's finger sleeves, as they print (#94).\n\nEvery case is meshed in gmsh (10-node tetrahedra, C3D10), written as a CalculiX deck, solved by ccx (linear\nstatics, plus one linear buckling step) and read back into fea.json. Run from anywhere:\n\n    OMP_NUM_THREADS=2 python fea_parts.py                 # every case\n    OMP_NUM_THREADS=2 python fea_parts.py hinge-cap pin   # only cases whose names start with these\n\n\"As printed\", the region route (not as_printed.py's voxels): each element gets the effective modulus of the region\nof the print it falls in, from the part's own Bambu Studio settings (bambu_slice.py's presets, the ones\narm-doser/slice_doser.py sliced it with):\n\n- walls: within n_walls x line width of a side face (0.42 mm outer wall + 0.407 mm spacing per inner wall,\n  so 2 walls = 0.83 mm, 3 walls = 1.23 mm), measured in the print frame;\n- top and bottom shells: within 5 x 0.2 = 1.0 mm of an up-facing face, 3 x 0.2 = 0.6 mm of a down-facing one;\n- solid infill (100 % parts): everything;\n- sparse infill: the rest, at E_s * rho^2 (grid infill; Gibson & Ashby's scaling for a bending-dominated lattice,\n  which a +-45 degree grid is along the part's axes), rho = the slice's infill density.\n\nWalls, shells and solid infill get Bambu's TDS in-layer modulus (printed bars) times 0.90: as_printed.py's\nbead-by-bead CalculiX model of the motor clip's sliced leg came out 0.90 as stiff as the same CAD solid at the\nsame modulus (1.433 N/mm against 1.593), from the beads' round edges and the gaps between them. Every flexing\nmember here bends in its layers (the parts print on their sides), so the in-layer modulus is the one that bends.\n\nSnaps are loaded by a force spread over the barb's contact face (so the barb can turn as it would against the\nramp), the rest of the part held where the arm or the part it sits in holds it, and the linear result is scaled\nuntil the barb has moved its full depth. That force is the force at the barb; the push to seat is that times\n(mu + tan a) / (1 - mu tan a) per member (45 degree lead-in, mu = 0.35), as snap_forces.py. Strain is reported\ntwo ways: the peak max-principal strain at any integration point (at a sharp re-entrant root this grows as the\nmesh is refined, so it is given with the mesh size, and the two highest are re-run with the printed 0.21 mm\ncorner), and the bending strain along the member at its surface 0.5 mm or more from the root, which is what the\ncantilever formula predicts. The hinge cap, collar clip and C-clip also give them at their net deflection (the barb\nless the clearance it stands off its seat).\n\nAlso: the hinge cap holding the pin down (case_hinge_cap_hold); the hinge pin alone under the 28T gear's force\nat the servos' stall (case_hinge_pin) and in the half of the plate that carries it (case_plate_hinge, from the\nplate's STEP, the tower's seat holding it radially); the finger sleeves as plain 8 x 28 mm bars (case_sleeve,\nwith linear buckling), and a closed form for the 162 mm sleeve on AgileX's aluminium finger (sleeve_on_finger).",
+ "_materials_MPa": {
+  "PLA": {
+   "E_xy": 2580.0,
+   "E_z": 2060.0,
+   "nu": 0.35,
+   "ten_xy": 35.0,
+   "ten_z": 31.0
+  },
+  "PETG": {
+   "E_xy": 1810.0,
+   "E_z": 1540.0,
+   "nu": 0.35,
+   "ten_xy": 34.0,
+   "ten_z": 23.0
+  }
+ },
+ "_allowable_strain_pct": {
+  "PLA": {
+   "once_pct": 1.36,
+   "repeated_pct": 0.81,
+   "across_layers_pct": 1.5
+  },
+  "PETG": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  }
+ },
+ "_slice_settings": {
+  "PETG 3 walls 100 %": {
+   "walls": 3,
+   "infill": 1.0,
+   "top": 5,
+   "bottom": 3,
+   "wall_thickness_mm": 1.234
+  },
+  "PLA 2 walls 15 % grid": {
+   "walls": 2,
+   "infill": 0.15,
+   "top": 5,
+   "bottom": 3,
+   "wall_thickness_mm": 0.827
+  },
+  "PLA 3 walls 25 % grid": {
+   "walls": 3,
+   "infill": 0.25,
+   "top": 5,
+   "bottom": 3,
+   "wall_thickness_mm": 1.234
+  },
+  "PLA 4 walls 40 % grid": {
+   "walls": 4,
+   "infill": 0.4,
+   "top": 5,
+   "bottom": 3,
+   "wall_thickness_mm": 1.641
+  }
+ },
+ "hinge-cap": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 55719,
+  "nodes": 87317,
+  "mesh_mm": {
+   "max": 0.8,
+   "refined": [
+    0.15,
+    0.3
+   ]
+  },
+  "ccx_seconds": 45.9,
+  "solid_elements_share": 1.0,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.6,
+  "stiffness_at_barb_N_per_mm": 7.27,
+  "force_at_barb_N": 4.362,
+  "members": 1,
+  "push_N": 9.06,
+  "peak_principal_pct": 2.462,
+  "peak_principal_at": [
+   -48.46,
+   56.21,
+   53.9
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 1.056,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 4.902,
+   "push_N": 10.18,
+   "root_strain_pct": 1.258,
+   "as": "snaps.json's cantilever with L = 10.70 mm (cavity top to the barb's middle), E = 1629 MPa"
+  },
+  "prong_t_mm": 1.6,
+  "barb_mm": 0.6,
+  "free_length_mm": 10.7,
+  "root_fillet_mm": 0.0,
+  "at_net_deflection": {
+   "delta_mm": 0.5,
+   "force_at_barb_N": 3.635,
+   "push_N": 7.55,
+   "peak_principal_pct": 2.052,
+   "bending_strain_pct": 0.88
+  },
+  "verdict": "strain OVER the one-time allowable; over the repeated-assembly allowable; push within 15 N",
+  "note": "block's top face held (the fingertip); barb tip pushed +y",
+  "wall_seconds": 47.1
+ },
+ "collar-clip": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 63422,
+  "nodes": 99801,
+  "mesh_mm": {
+   "max": 0.5,
+   "refined": [
+    0.15
+   ]
+  },
+  "ccx_seconds": 44.5,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.45,
+  "force_at_barb_N": 2.355,
+  "members": 2,
+  "push_N": 9.78,
+  "peak_principal_pct": 1.838,
+  "peak_principal_at": [
+   -5.87,
+   13.58,
+   -0.26
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.781,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 2.585,
+   "push_N": 10.74,
+   "root_strain_pct": 0.994,
+   "as": "snaps.json's cantilever, L = 9.03 mm (bridge's underside to the barb's middle), rigid bridge, E = 1629"
+  },
+  "leg_t_mm": 1.2,
+  "barb_mm": 0.45,
+  "bridge_t_mm": 1.8,
+  "free_length_mm": 9.03,
+  "at_net_deflection": {
+   "delta_mm": 0.4,
+   "force_at_barb_N": 2.093,
+   "push_N": 8.7,
+   "peak_principal_pct": 1.634
+  },
+  "note": "both barbs pushed out by the barb's depth; the bridge's top held in y (the fingertip), its middle in x; the bridge bends too, which the formula leaves out",
+  "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+  "wall_seconds": 45.7
+ },
+ "motor-clip": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 107363,
+  "nodes": 165030,
+  "mesh_mm": {
+   "max": 0.6,
+   "refined": [
+    0.15,
+    0.3
+   ]
+  },
+  "ccx_seconds": 32.9,
+  "solid_elements_share": 1.0,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.6,
+  "stiffness_at_barb_N_per_mm": 1.389,
+  "force_at_barb_N": 0.833,
+  "members": 2,
+  "push_N": 3.46,
+  "peak_principal_pct": 1.173,
+  "peak_principal_at": [
+   -48.72,
+   31.12,
+   53.3
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.558,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 0.975,
+   "push_N": 4.05,
+   "root_strain_pct": 0.654,
+   "as": "14 x 1.2 x 4.90 mm leg, a = 12.85 mm to the barb's working faces, E = 1629"
+  },
+  "as_printed_voxel_FE": {
+   "as sliced, force for 0.6 mm (N)": 0.86,
+   "as sliced, peak strain near the root (%)": 0.588,
+   "as sliced, bending strain 0.4-1.2 mm below the root (%)": 0.514,
+   "solid CAD at 2.0 GPa, force (N)": 1.056,
+   "solid CAD, peak strain near the root (%)": 0.836
+  },
+  "clip_press_mujoco_peak_press_N": {
+   "PETG mu 0.35": 4.6
+  },
+  "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+  "note": "cap and tongue held from 6 mm in; outer barb pushed out 0.6 mm (barb 0.7 less the 0.1 mm gap)",
+  "wall_seconds": 34.8
+ },
+ "stand-pin-13.8": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 71896,
+  "nodes": 110354,
+  "mesh_mm": {
+   "max": 0.5,
+   "refined": [
+    0.15,
+    0.3
+   ]
+  },
+  "ccx_seconds": 88.1,
+  "solid_elements_share": 1.0,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.2999999999999998,
+  "stiffness_at_barb_N_per_mm": 6.074,
+  "force_at_barb_N": 1.822,
+  "members": 2,
+  "push_N": 7.57,
+  "peak_principal_pct": 0.497,
+  "peak_principal_at": [
+   -2.73,
+   2.45,
+   -13.92
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.464,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 2.427,
+   "push_N": 10.1,
+   "root_strain_pct": 0.71,
+   "as": "snaps.json's D-section prong, L = 12.75 mm, scaled to E = 1629"
+  },
+  "grip_mm": 13.8,
+  "verdict": "strain ok for one-time assembly; ok to take apart and refit; push within 15 N",
+  "note": "head held; one prong's barb pushed in 0.30 mm (the other prong is the same)",
+  "wall_seconds": 89.9
+ },
+ "pin": {
+  "d_mm": 6.0,
+  "flat_below_axis_mm": 2.55,
+  "slice": "PLA 3 walls 25 % grid",
+  "elements": 27475,
+  "nodes": 42315,
+  "solid_elements_share": 0.657,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 161.2
+  },
+  "cases": {
+   "stall: 110 N along y + 40 N up (117 N), gear end only": {
+    "section at the gap by the gear (x = 12.52): moment (N mm)": 549.2,
+    "section at the gap by the gear: peak axial stress in it (MPa)": 175.68,
+    "safety_factor_vs_35MPa at that section": 0.2,
+    "sections": {
+     "x = 11.30": {
+      "M_Nmm": 0.0,
+      "peak_sigma_MPa": 0.0
+     },
+     "x = 12.52": {
+      "M_Nmm": 549.2,
+      "peak_sigma_MPa": 175.68
+     },
+     "x = 13.74": {
+      "M_Nmm": 343.6,
+      "peak_sigma_MPa": 31.39
+     },
+     "x = 15.74": {
+      "M_Nmm": 229.9,
+      "peak_sigma_MPa": 23.22
+     },
+     "x = 18.89": {
+      "M_Nmm": 116.3,
+      "peak_sigma_MPa": 15.43
+     },
+     "x = 24.04": {
+      "M_Nmm": 22.1,
+      "peak_sigma_MPa": 17.95
+     },
+     "x = 25.27": {
+      "M_Nmm": 11.8,
+      "peak_sigma_MPa": 12.27
+     }
+    },
+    "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 175.68,
+    "peak_principal_strain_pct": 3.73,
+    "ccx_seconds": 25.6,
+    "seat_nodes": 357
+   },
+   "stall: 110 N along y + 40 N up (117 N), rigid plate": {
+    "section at the gap by the gear (x = 12.52): moment (N mm)": 4.6,
+    "section at the gap by the gear: peak axial stress in it (MPa)": 9.92,
+    "safety_factor_vs_35MPa at that section": 3.53,
+    "sections": {
+     "x = 11.30": {
+      "M_Nmm": 0.0,
+      "peak_sigma_MPa": 0.0
+     },
+     "x = 12.52": {
+      "M_Nmm": 4.6,
+      "peak_sigma_MPa": 9.92
+     },
+     "x = 13.74": {
+      "M_Nmm": 6.3,
+      "peak_sigma_MPa": 2.65
+     },
+     "x = 15.74": {
+      "M_Nmm": 3.6,
+      "peak_sigma_MPa": 0.87
+     },
+     "x = 18.89": {
+      "M_Nmm": 5.4,
+      "peak_sigma_MPa": 0.81
+     },
+     "x = 24.04": {
+      "M_Nmm": 5.7,
+      "peak_sigma_MPa": 5.32
+     },
+     "x = 25.27": {
+      "M_Nmm": 6.7,
+      "peak_sigma_MPa": 10.05
+     }
+    },
+    "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 11.79,
+    "peak_principal_strain_pct": 0.866,
+    "ccx_seconds": 22.3,
+    "seat_nodes": 357
+   },
+   "lift only, 40 N up (the README's case), gear end only": {
+    "section at the gap by the gear (x = 12.52): moment (N mm)": 189.0,
+    "section at the gap by the gear: peak axial stress in it (MPa)": 60.8,
+    "safety_factor_vs_35MPa at that section": 0.58,
+    "sections": {
+     "x = 11.30": {
+      "M_Nmm": 0.0,
+      "peak_sigma_MPa": 0.0
+     },
+     "x = 12.52": {
+      "M_Nmm": 189.0,
+      "peak_sigma_MPa": 60.8
+     },
+     "x = 13.74": {
+      "M_Nmm": 114.3,
+      "peak_sigma_MPa": 13.0
+     },
+     "x = 15.74": {
+      "M_Nmm": 80.2,
+      "peak_sigma_MPa": 11.24
+     },
+     "x = 18.89": {
+      "M_Nmm": 34.4,
+      "peak_sigma_MPa": 6.6
+     },
+     "x = 24.04": {
+      "M_Nmm": 6.3,
+      "peak_sigma_MPa": 6.69
+     },
+     "x = 25.27": {
+      "M_Nmm": 6.0,
+      "peak_sigma_MPa": 5.22
+     }
+    },
+    "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 61.51,
+    "peak_principal_strain_pct": 1.848,
+    "ccx_seconds": 31.7,
+    "seat_nodes": 220
+   },
+   "lift only, 40 N up (the README's case), rigid plate": {
+    "section at the gap by the gear (x = 12.52): moment (N mm)": 3.7,
+    "section at the gap by the gear: peak axial stress in it (MPa)": 4.41,
+    "safety_factor_vs_35MPa at that section": 7.94,
+    "sections": {
+     "x = 11.30": {
+      "M_Nmm": 0.0,
+      "peak_sigma_MPa": 0.0
+     },
+     "x = 12.52": {
+      "M_Nmm": 3.7,
+      "peak_sigma_MPa": 4.41
+     },
+     "x = 13.74": {
+      "M_Nmm": 4.8,
+      "peak_sigma_MPa": 1.98
+     },
+     "x = 15.74": {
+      "M_Nmm": 2.1,
+      "peak_sigma_MPa": 0.77
+     },
+     "x = 18.89": {
+      "M_Nmm": 3.7,
+      "peak_sigma_MPa": 0.48
+     },
+     "x = 24.04": {
+      "M_Nmm": 4.5,
+      "peak_sigma_MPa": 1.79
+     },
+     "x = 25.27": {
+      "M_Nmm": 4.9,
+      "peak_sigma_MPa": 3.95
+     }
+    },
+    "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 4.56,
+    "peak_principal_strain_pct": 0.354,
+    "ccx_seconds": 22.3,
+    "seat_nodes": 220
+   }
+  },
+  "closed_form": {
+   "section": {
+    "A": 27.322,
+    "Iy": 56.244,
+    "Iz": 63.129,
+    "cz": 2.905,
+    "cy": 3.0,
+    "zc": 0.095
+   },
+   "y (110 N), cantilever from the gear: sigma (MPa)": 34.45,
+   "y (110 N), clevis: sigma (MPa)": 25.26,
+   "y (110 N), fixed-fixed (rigid plate): sigma (MPa)": 5.74,
+   "z (40 N), cantilever from the gear: sigma (MPa)": 13.61,
+   "z (40 N), clevis: sigma (MPa)": 9.98,
+   "z (40 N), fixed-fixed (rigid plate): sigma (MPa)": 2.27,
+   "resultant 117 N, cantilever from the gear: sigma (MPa)": 36.66,
+   "resultant 117 N, clevis: sigma (MPa)": 26.88,
+   "resultant 117 N, fixed-fixed (rigid plate): sigma (MPa)": 6.11
+  },
+  "wall_seconds": 106.6
+ },
+ "c-clip-hook": {
+  "material": "PLA",
+  "slice": "PLA 2 walls 15 % grid",
+  "elements": 78026,
+  "nodes": 120965,
+  "mesh_mm": {
+   "max": 0.6,
+   "refined": [
+    0.15,
+    0.35
+   ]
+  },
+  "ccx_seconds": 82.0,
+  "solid_elements_share": 0.921,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 58.0
+  },
+  "delta_mm": 0.7,
+  "stiffness_at_barb_N_per_mm": 2.333,
+  "force_at_barb_N": 1.633,
+  "members": 2,
+  "push_N": 6.78,
+  "peak_principal_pct": 1.093,
+  "peak_principal_at": [
+   -22.59,
+   22.83,
+   19.95
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.41,
+  "allowable_pct": {
+   "once_pct": 1.36,
+   "repeated_pct": 0.81,
+   "across_layers_pct": 1.5
+  },
+  "closed_form": {
+   "force_at_barb_N": 1.684,
+   "push_N": 7.0,
+   "root_strain_pct": 0.431,
+   "as": "snaps.json's cantilever, L = 17.11 mm, E = 2322"
+  },
+  "at_net_deflection": {
+   "delta_mm": 0.6,
+   "force_at_barb_N": 1.4,
+   "push_N": 5.82,
+   "peak_principal_pct": 0.937,
+   "bending_strain_pct": 0.351
+  },
+  "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+  "note": "hook plus a 5 mm block of the clip's body over its root (held at its top)",
+  "wall_seconds": 88.4
+ },
+ "servo-hook": {
+  "material": "PLA",
+  "slice": "PLA 2 walls 15 % grid",
+  "elements": 54968,
+  "nodes": 88844,
+  "mesh_mm": {
+   "max": 0.7,
+   "refined": [
+    0.15,
+    0.35
+   ]
+  },
+  "ccx_seconds": 48.2,
+  "solid_elements_share": 0.931,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 58.0
+  },
+  "delta_mm": 1.3,
+  "stiffness_at_barb_N_per_mm": 0.43,
+  "force_at_barb_N": 0.559,
+  "members": 2,
+  "push_N": 2.32,
+  "peak_principal_pct": 0.752,
+  "peak_principal_at": [
+   47.1,
+   48.93,
+   -3.75
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.362,
+  "allowable_pct": {
+   "once_pct": 1.36,
+   "repeated_pct": 0.81,
+   "across_layers_pct": 1.5
+  },
+  "closed_form": {
+   "force_at_barb_N": 0.562,
+   "push_N": 2.34,
+   "root_strain_pct": 0.402,
+   "as": "snaps.json's cantilever, L = 24.13 mm rooted 3.8 mm down in the slab, E = 2322"
+  },
+  "verdict": "strain ok for one-time assembly; ok to take apart and refit; push within 15 N",
+  "note": "hook and a block of the Base's slab with its relief; slab's underside held",
+  "wall_seconds": 57.0
+ },
+ "hinge-cap-printed-corner": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 66853,
+  "nodes": 108115,
+  "mesh_mm": {
+   "max": 0.8,
+   "refined": [
+    0.15,
+    0.3,
+    0.06,
+    0.06
+   ]
+  },
+  "ccx_seconds": 94.3,
+  "solid_elements_share": 1.0,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.6,
+  "stiffness_at_barb_N_per_mm": 7.435,
+  "force_at_barb_N": 4.461,
+  "members": 1,
+  "push_N": 9.26,
+  "peak_principal_pct": 2.111,
+  "peak_principal_at": [
+   -48.46,
+   56.25,
+   53.94
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 1.072,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 4.902,
+   "push_N": 10.18,
+   "root_strain_pct": 1.258,
+   "as": "snaps.json's cantilever with L = 10.70 mm (cavity top to the barb's middle), E = 1629 MPa"
+  },
+  "prong_t_mm": 1.6,
+  "barb_mm": 0.6,
+  "free_length_mm": 10.7,
+  "root_fillet_mm": 0.21,
+  "mesh_at_corner_mm": 0.06,
+  "at_net_deflection": {
+   "delta_mm": 0.5,
+   "force_at_barb_N": 3.717,
+   "push_N": 7.72,
+   "peak_principal_pct": 1.759,
+   "bending_strain_pct": 0.893
+  },
+  "verdict": "strain OVER the one-time allowable; over the repeated-assembly allowable; push within 15 N",
+  "note": "block's top face held (the fingertip); barb tip pushed +y",
+  "wall_seconds": 96.1
+ },
+ "hinge-cap-hold": {
+  "catch_nodes": 172,
+  "overlap_mm": 0.5,
+  "frictionless, at 80 N: peak principal strain in the prong, 0.5 mm or more from the root and above the barb (%)": 2.936,
+  "frictionless, at 80 N: that as stress, E x strain (MPa)": 47.8,
+  "frictionless, at 80 N: peak principal strain anywhere in the prong incl. the root corner (%)": 6.445,
+  "barb slides out per newton held, frictionless (mm/N)": 0.02145,
+  "barb moves per newton of friction (mm/N)": -0.13212,
+  "frictionless: lets go at (N)": 23.3,
+  "friction at the catch that stops it sliding out (self-locking above)": 0.162,
+  "mu 0.1: lets go at (N)": 60.7,
+  "mu 0.2: lets go at (N)": "never (self-locking)",
+  "mu 0.35: lets go at (N)": "never (self-locking)",
+  "E_MPa": 1629.0,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "wall_seconds": 164.0
+ },
+ "sleeve-162": {
+  "tip_from_flange_mm": 162.0,
+  "free_length_mm": 92.5,
+  "section_mm": [
+   8.0,
+   28.0
+  ],
+  "slice": "PLA 4 walls 40 % grid",
+  "elements": 30513,
+  "solid_elements_share": 0.567,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 412.8
+  },
+  "cases": {
+   "grip 40 N across the 8 mm (at the tip)": {
+    "tip_deflection_mm": [
+     -0.0,
+     -0.001,
+     -4.49
+    ],
+    "peak_bending_stress_MPa": 14.57,
+    "safety_factor_vs_35MPa": 2.4,
+    "ccx_seconds": 30.1
+   },
+   "push 15 N along, at the tip face's edge (4 mm off), 5 deg off axis": {
+    "tip_deflection_mm": [
+     -0.005,
+     -0.001,
+     -0.039
+    ],
+    "peak_bending_stress_MPa": 0.42,
+    "safety_factor_vs_35MPa": 82.7,
+    "ccx_seconds": 29.1
+   }
+  },
+  "buckling": {
+   "first_factor_on_15N": 44.7,
+   "critical_push_N": 671.0
+  },
+  "closed_form_solid_bar": {
+   "grip 40 N: tip deflection (mm)": 4.523,
+   "grip 40 N: root stress (MPa)": 14.73,
+   "Euler buckling, free end (N)": 673.0,
+   "E used (MPa)": 2322.0,
+   "I as sliced (mm4)": 1004.8,
+   "I solid (mm4)": 1194.7,
+   "push 15 N at 4 mm off the axis: tip deflection (mm)": 0.11
+  },
+  "wall_seconds": 127.6
+ },
+ "collar-clip-printed-corner": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 75752,
+  "nodes": 122592,
+  "mesh_mm": {
+   "max": 0.5,
+   "refined": [
+    0.15
+   ]
+  },
+  "ccx_seconds": 103.5,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.45,
+  "force_at_barb_N": 2.414,
+  "members": 2,
+  "push_N": 10.03,
+  "peak_principal_pct": 1.612,
+  "peak_principal_at": [
+   -5.84,
+   13.46,
+   0.57
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.787,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 2.585,
+   "push_N": 10.74,
+   "root_strain_pct": 0.994,
+   "as": "snaps.json's cantilever, L = 9.03 mm (bridge's underside to the barb's middle), rigid bridge, E = 1629"
+  },
+  "leg_t_mm": 1.2,
+  "barb_mm": 0.45,
+  "bridge_t_mm": 1.8,
+  "free_length_mm": 9.03,
+  "root_fillet_mm": 0.21,
+  "mesh_at_corner_mm": 0.06,
+  "at_net_deflection": {
+   "delta_mm": 0.4,
+   "force_at_barb_N": 2.146,
+   "push_N": 8.91,
+   "peak_principal_pct": 1.433
+  },
+  "note": "both barbs pushed out by the barb's depth; the bridge's top held in y (the fingertip), its middle in x; the bridge bends too, which the formula leaves out",
+  "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+  "wall_seconds": 107.4
+ },
+ "sleeve-115": {
+  "tip_from_flange_mm": 115.0,
+  "free_length_mm": 45.5,
+  "section_mm": [
+   8.0,
+   28.0
+  ],
+  "slice": "PLA 4 walls 40 % grid",
+  "elements": 19355,
+  "solid_elements_share": 0.574,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 412.8
+  },
+  "cases": {
+   "grip 40 N across the 8 mm (at the tip)": {
+    "tip_deflection_mm": [
+     -0.0,
+     0.001,
+     -0.554
+    ],
+    "peak_bending_stress_MPa": 6.94,
+    "safety_factor_vs_35MPa": 5.0,
+    "ccx_seconds": 12.8
+   },
+   "push 15 N along, at the tip face's edge (4 mm off), 5 deg off axis": {
+    "tip_deflection_mm": [
+     -0.002,
+     -0.0,
+     0.008
+    ],
+    "peak_bending_stress_MPa": 0.44,
+    "safety_factor_vs_35MPa": 80.4,
+    "ccx_seconds": 11.8
+   }
+  },
+  "buckling": {
+   "first_factor_on_15N": 177.3,
+   "critical_push_N": 2660.0
+  },
+  "closed_form_solid_bar": {
+   "grip 40 N: tip deflection (mm)": 0.538,
+   "grip 40 N: root stress (MPa)": 7.25,
+   "Euler buckling, free end (N)": 2781.0,
+   "E used (MPa)": 2322.0,
+   "I as sliced (mm4)": 1004.8,
+   "I solid (mm4)": 1194.7,
+   "push 15 N at 4 mm off the axis: tip deflection (mm)": 0.027
+  },
+  "wall_seconds": 49.3
+ },
+ "iterations": {
+  "hinge-cap-original": {
+   "what": "as arm_doser.py has it (sharp root)",
+   "parameters": {
+    "prong_t": 1.6,
+    "barb": 0.6,
+    "cavity_top": 7.5,
+    "root_r": 0.0
+   },
+   "files": [
+    "iterations/hinge-cap-original.step",
+    "iterations/hinge-cap-original.stl",
+    "iterations/hinge-cap-original-both-print.stl",
+    "iterations/hinge-cap-original-both.gcode.3mf"
+   ],
+   "volume_cm3": 1.152,
+   "slice_both_caps_A1mini_PETG": {
+    "filament_g": 2.79,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 533.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "wall_seconds": 0.7
+  },
+  "collar-clip-original": {
+   "what": "as arm_doser.py has it (sharp roots)",
+   "files": [
+    "iterations/collar-clip-original.step",
+    "iterations/collar-clip-original.stl",
+    "iterations/collar-clip-original-print.stl",
+    "iterations/collar-clip-original.gcode.3mf"
+   ],
+   "volume_cm3": 0.318,
+   "slice_A1mini_PETG": {
+    "filament_g": 0.46,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 258.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "wall_seconds": 0.6
+  },
+  "collar-clip-fillet0.5": {
+   "what": "0.5 mm fillets where the legs meet the bridge",
+   "files": [
+    "iterations/collar-clip-fillet0.5.step",
+    "iterations/collar-clip-fillet0.5.stl",
+    "iterations/collar-clip-fillet0.5-print.stl",
+    "iterations/collar-clip-fillet0.5.gcode.3mf"
+   ],
+   "volume_cm3": 0.318,
+   "slice_A1mini_PETG": {
+    "filament_g": 0.46,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 260.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "material": "PETG",
+   "slice": "PETG 3 walls 100 %",
+   "elements": 76015,
+   "nodes": 121485,
+   "mesh_mm": {
+    "max": 0.5,
+    "refined": [
+     0.15
+    ]
+   },
+   "ccx_seconds": 118.6,
+   "E_MPa": {
+    "solid": 1629.0,
+    "infill": 1810.0
+   },
+   "delta_mm": 0.45,
+   "force_at_barb_N": 2.532,
+   "members": 2,
+   "push_N": 10.52,
+   "peak_principal_pct": 1.217,
+   "peak_principal_at": [
+    -5.84,
+    13.23,
+    2.29
+   ],
+   "bending_strain_0.5mm_or_more_from_root_pct": 1.011,
+   "allowable_pct": {
+    "once_pct": 1.88,
+    "repeated_pct": 1.13,
+    "across_layers_pct": 1.49
+   },
+   "closed_form": {
+    "force_at_barb_N": 2.585,
+    "push_N": 10.74,
+    "root_strain_pct": 0.994,
+    "as": "snaps.json's cantilever, L = 9.03 mm (bridge's underside to the barb's middle), rigid bridge, E = 1629"
+   },
+   "leg_t_mm": 1.2,
+   "barb_mm": 0.45,
+   "bridge_t_mm": 1.8,
+   "free_length_mm": 9.03,
+   "root_fillet_mm": 0.5,
+   "mesh_at_corner_mm": 0.08,
+   "at_net_deflection": {
+    "delta_mm": 0.4,
+    "force_at_barb_N": 2.251,
+    "push_N": 9.35,
+    "peak_principal_pct": 1.082
+   },
+   "note": "both barbs pushed out by the barb's depth; the bridge's top held in y (the fingertip), its middle in x; the bridge bends too, which the formula leaves out",
+   "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+   "wall_seconds": 121.8
+  },
+  "hinge-cap-fillet0.5": {
+   "what": "0.5 mm fillets at the prong's root",
+   "parameters": {
+    "prong_t": 1.6,
+    "barb": 0.6,
+    "cavity_top": 7.5,
+    "root_r": 0.5
+   },
+   "files": [
+    "iterations/hinge-cap-fillet0.5.step",
+    "iterations/hinge-cap-fillet0.5.stl",
+    "iterations/hinge-cap-fillet0.5-both-print.stl",
+    "iterations/hinge-cap-fillet0.5-both.gcode.3mf"
+   ],
+   "volume_cm3": 1.153,
+   "slice_both_caps_A1mini_PETG": {
+    "filament_g": 2.8,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 554.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "material": "PETG",
+   "slice": "PETG 3 walls 100 %",
+   "elements": 69515,
+   "nodes": 112241,
+   "mesh_mm": {
+    "max": 0.8,
+    "refined": [
+     0.15,
+     0.3,
+     0.08,
+     0.08
+    ]
+   },
+   "ccx_seconds": 115.7,
+   "solid_elements_share": 1.0,
+   "E_MPa": {
+    "solid": 1629.0,
+    "infill": 1810.0
+   },
+   "delta_mm": 0.6,
+   "stiffness_at_barb_N_per_mm": 7.777,
+   "force_at_barb_N": 4.666,
+   "members": 1,
+   "push_N": 9.69,
+   "peak_principal_pct": 1.689,
+   "peak_principal_at": [
+    -48.47,
+    56.22,
+    53.93
+   ],
+   "bending_strain_0.5mm_or_more_from_root_pct": 1.28,
+   "allowable_pct": {
+    "once_pct": 1.88,
+    "repeated_pct": 1.13,
+    "across_layers_pct": 1.49
+   },
+   "closed_form": {
+    "force_at_barb_N": 4.902,
+    "push_N": 10.18,
+    "root_strain_pct": 1.258,
+    "as": "snaps.json's cantilever with L = 10.70 mm (cavity top to the barb's middle), E = 1629 MPa"
+   },
+   "prong_t_mm": 1.6,
+   "barb_mm": 0.6,
+   "free_length_mm": 10.7,
+   "root_fillet_mm": 0.5,
+   "mesh_at_corner_mm": 0.08,
+   "at_net_deflection": {
+    "delta_mm": 0.5,
+    "force_at_barb_N": 3.888,
+    "push_N": 8.08,
+    "peak_principal_pct": 1.408,
+    "bending_strain_pct": 1.067
+   },
+   "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+   "note": "block's top face held (the fingertip); barb tip pushed +y",
+   "holding": {
+    "catch_nodes": 174,
+    "overlap_mm": 0.5,
+    "frictionless, at 80 N: peak principal strain in the prong, 0.5 mm or more from the root and above the barb (%)": 3.191,
+    "frictionless, at 80 N: that as stress, E x strain (MPa)": 52.0,
+    "frictionless, at 80 N: peak principal strain anywhere in the prong incl. the root corner (%)": 3.607,
+    "frictionless, at 40 N (the lift alone): peak principal strain in the prong, as above (%)": 1.596,
+    "load at which the prong's strain reaches PETG's 34 MPa / E (frictionless) (N)": 52.3,
+    "barb slides out per newton held, frictionless (mm/N)": 0.02046,
+    "barb moves per newton of friction (mm/N)": -0.12325,
+    "frictionless: lets go at (N)": 24.4,
+    "friction at the catch that stops it sliding out (self-locking above)": 0.166,
+    "mu 0.1: lets go at (N)": 61.5,
+    "mu 0.2: lets go at (N)": "never (self-locking)",
+    "mu 0.35: lets go at (N)": "never (self-locking)",
+    "E_MPa": 1629.0,
+    "allowable_pct": {
+     "once_pct": 1.88,
+     "repeated_pct": 1.13,
+     "across_layers_pct": 1.49
+    }
+   },
+   "wall_seconds": 262.8
+  },
+  "hinge-pin-d8": {
+   "what": "a 8 mm printed pin, flat 3.4 mm below the axis (chord 4.2 mm), in place of the 6 mm one; the towers' seats become 8.2 mm and the caps' tongue and prong move out 1 mm",
+   "files": [
+    "iterations/hinge-pin-d8.step",
+    "iterations/hinge-pin-d8.stl",
+    "iterations/hinge-pin-d8-feature.step",
+    "iterations/hinge-pin-d8-feature.stl",
+    "iterations/hinge-pin-d8-feature.gcode.3mf"
+   ],
+   "slice_feature_A1mini_PLA_plate_settings": {
+    "filament_g": 9.07,
+    "support_g": 0.19,
+    "support_z_mm": [
+     0.2,
+     16.4
+    ],
+    "prediction_s": 1367.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "slice_same_feature_with_the_6mm_pin": {
+    "filament_g": 8.9,
+    "support_g": 0.16,
+    "support_z_mm": [
+     0.2,
+     17.2
+    ],
+    "prediction_s": 1349.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "d_mm": 8.0,
+   "flat_below_axis_mm": 3.4,
+   "slice": "PLA 3 walls 25 % grid",
+   "elements": 47599,
+   "nodes": 70966,
+   "solid_elements_share": 0.53,
+   "E_MPa": {
+    "solid": 2322.0,
+    "infill": 161.2
+   },
+   "cases": {
+    "stall: 110 N along y + 40 N up (117 N), gear end only": {
+     "section at the gap by the gear (x = 12.52): moment (N mm)": 541.8,
+     "section at the gap by the gear: peak axial stress in it (MPa)": 94.05,
+     "safety_factor_vs_35MPa at that section": 0.37,
+     "sections": {
+      "x = 11.30": {
+       "M_Nmm": 0.0,
+       "peak_sigma_MPa": 0.0
+      },
+      "x = 12.52": {
+       "M_Nmm": 541.8,
+       "peak_sigma_MPa": 94.05
+      },
+      "x = 13.74": {
+       "M_Nmm": 324.3,
+       "peak_sigma_MPa": 22.84
+      },
+      "x = 15.74": {
+       "M_Nmm": 254.0,
+       "peak_sigma_MPa": 18.5
+      },
+      "x = 18.89": {
+       "M_Nmm": 138.9,
+       "peak_sigma_MPa": 9.55
+      },
+      "x = 24.04": {
+       "M_Nmm": 44.9,
+       "peak_sigma_MPa": 11.07
+      },
+      "x = 25.27": {
+       "M_Nmm": 23.6,
+       "peak_sigma_MPa": 10.97
+      }
+     },
+     "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 94.05,
+     "peak_principal_strain_pct": 2.752,
+     "ccx_seconds": 65.8,
+     "seat_nodes": 481
+    },
+    "stall: 110 N along y + 40 N up (117 N), rigid plate": {
+     "section at the gap by the gear (x = 12.52): moment (N mm)": 2.3,
+     "section at the gap by the gear: peak axial stress in it (MPa)": 7.63,
+     "safety_factor_vs_35MPa at that section": 4.59,
+     "sections": {
+      "x = 11.30": {
+       "M_Nmm": 0.0,
+       "peak_sigma_MPa": 0.0
+      },
+      "x = 12.52": {
+       "M_Nmm": 2.3,
+       "peak_sigma_MPa": 7.63
+      },
+      "x = 13.74": {
+       "M_Nmm": 10.1,
+       "peak_sigma_MPa": 2.76
+      },
+      "x = 15.74": {
+       "M_Nmm": 2.8,
+       "peak_sigma_MPa": 0.69
+      },
+      "x = 18.89": {
+       "M_Nmm": 6.6,
+       "peak_sigma_MPa": 0.6
+      },
+      "x = 24.04": {
+       "M_Nmm": 9.4,
+       "peak_sigma_MPa": 3.01
+      },
+      "x = 25.27": {
+       "M_Nmm": 2.7,
+       "peak_sigma_MPa": 7.46
+      }
+     },
+     "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 10.53,
+     "peak_principal_strain_pct": 0.692,
+     "ccx_seconds": 38.6,
+     "seat_nodes": 481
+    },
+    "lift only, 40 N up (the README's case), gear end only": {
+     "section at the gap by the gear (x = 12.52): moment (N mm)": 183.9,
+     "section at the gap by the gear: peak axial stress in it (MPa)": 33.06,
+     "safety_factor_vs_35MPa at that section": 1.06,
+     "sections": {
+      "x = 11.30": {
+       "M_Nmm": 0.0,
+       "peak_sigma_MPa": 0.0
+      },
+      "x = 12.52": {
+       "M_Nmm": 183.9,
+       "peak_sigma_MPa": 33.06
+      },
+      "x = 13.74": {
+       "M_Nmm": 102.6,
+       "peak_sigma_MPa": 9.08
+      },
+      "x = 15.74": {
+       "M_Nmm": 82.4,
+       "peak_sigma_MPa": 5.91
+      },
+      "x = 18.89": {
+       "M_Nmm": 41.8,
+       "peak_sigma_MPa": 3.93
+      },
+      "x = 24.04": {
+       "M_Nmm": 17.4,
+       "peak_sigma_MPa": 3.7
+      },
+      "x = 25.27": {
+       "M_Nmm": 12.1,
+       "peak_sigma_MPa": 4.65
+      }
+     },
+     "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 35.64,
+     "peak_principal_strain_pct": 1.323,
+     "ccx_seconds": 75.1,
+     "seat_nodes": 294
+    },
+    "lift only, 40 N up (the README's case), rigid plate": {
+     "section at the gap by the gear (x = 12.52): moment (N mm)": 1.0,
+     "section at the gap by the gear: peak axial stress in it (MPa)": 3.64,
+     "safety_factor_vs_35MPa at that section": 9.62,
+     "sections": {
+      "x = 11.30": {
+       "M_Nmm": 0.0,
+       "peak_sigma_MPa": 0.0
+      },
+      "x = 12.52": {
+       "M_Nmm": 1.0,
+       "peak_sigma_MPa": 3.64
+      },
+      "x = 13.74": {
+       "M_Nmm": 6.2,
+       "peak_sigma_MPa": 1.56
+      },
+      "x = 15.74": {
+       "M_Nmm": 1.4,
+       "peak_sigma_MPa": 0.35
+      },
+      "x = 18.89": {
+       "M_Nmm": 4.5,
+       "peak_sigma_MPa": 0.29
+      },
+      "x = 24.04": {
+       "M_Nmm": 6.2,
+       "peak_sigma_MPa": 1.75
+      },
+      "x = 25.27": {
+       "M_Nmm": 0.7,
+       "peak_sigma_MPa": 3.71
+      }
+     },
+     "peak_axial_stress_anywhere_MPa (at the seat's edge, a singular corner of the model)": 3.91,
+     "peak_principal_strain_pct": 0.32,
+     "ccx_seconds": 51.8,
+     "seat_nodes": 294
+    }
+   },
+   "closed_form": {
+    "section": {
+     "A": 48.571,
+     "Iy": 177.756,
+     "Iz": 199.516,
+     "cz": 3.873,
+     "cy": 4.0,
+     "zc": 0.127
+    },
+    "y (110 N), cantilever from the gear: sigma (MPa)": 14.53,
+    "y (110 N), clevis: sigma (MPa)": 10.66,
+    "y (110 N), fixed-fixed (rigid plate): sigma (MPa)": 2.42,
+    "z (40 N), cantilever from the gear: sigma (MPa)": 5.74,
+    "z (40 N), clevis: sigma (MPa)": 4.21,
+    "z (40 N), fixed-fixed (rigid plate): sigma (MPa)": 0.96,
+    "resultant 117 N, cantilever from the gear: sigma (MPa)": 15.46,
+    "resultant 117 N, clevis: sigma (MPa)": 11.34,
+    "resultant 117 N, fixed-fixed (rigid plate): sigma (MPa)": 2.58
+   },
+   "wall_seconds": 244.7
+  },
+  "hinge-cap-long-fillet0.5": {
+   "what": "0.5 mm root fillets and the cavity 1.5 mm taller, so the prong is 12.2 mm long (the cap 1.5 mm taller)",
+   "parameters": {
+    "prong_t": 1.6,
+    "barb": 0.6,
+    "cavity_top": 9.0,
+    "root_r": 0.5
+   },
+   "files": [
+    "iterations/hinge-cap-long-fillet0.5.step",
+    "iterations/hinge-cap-long-fillet0.5.stl",
+    "iterations/hinge-cap-long-fillet0.5-both-print.stl",
+    "iterations/hinge-cap-long-fillet0.5-both.gcode.3mf"
+   ],
+   "volume_cm3": 1.305,
+   "slice_both_caps_A1mini_PETG": {
+    "filament_g": 3.17,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 589.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "material": "PETG",
+   "slice": "PETG 3 walls 100 %",
+   "elements": 73464,
+   "nodes": 118695,
+   "mesh_mm": {
+    "max": 0.8,
+    "refined": [
+     0.15,
+     0.3,
+     0.08,
+     0.08
+    ]
+   },
+   "ccx_seconds": 152.5,
+   "solid_elements_share": 1.0,
+   "E_MPa": {
+    "solid": 1629.0,
+    "infill": 1810.0
+   },
+   "delta_mm": 0.6,
+   "stiffness_at_barb_N_per_mm": 5.292,
+   "force_at_barb_N": 3.175,
+   "members": 1,
+   "push_N": 6.59,
+   "peak_principal_pct": 1.224,
+   "peak_principal_at": [
+    -48.46,
+    56.22,
+    55.44
+   ],
+   "bending_strain_0.5mm_or_more_from_root_pct": 1.025,
+   "allowable_pct": {
+    "once_pct": 1.88,
+    "repeated_pct": 1.13,
+    "across_layers_pct": 1.49
+   },
+   "closed_form": {
+    "force_at_barb_N": 3.307,
+    "push_N": 6.87,
+    "root_strain_pct": 0.967,
+    "as": "snaps.json's cantilever with L = 12.20 mm (cavity top to the barb's middle), E = 1629 MPa"
+   },
+   "prong_t_mm": 1.6,
+   "barb_mm": 0.6,
+   "free_length_mm": 12.2,
+   "root_fillet_mm": 0.5,
+   "mesh_at_corner_mm": 0.08,
+   "at_net_deflection": {
+    "delta_mm": 0.5,
+    "force_at_barb_N": 2.646,
+    "push_N": 5.5,
+    "peak_principal_pct": 1.02,
+    "bending_strain_pct": 0.854
+   },
+   "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+   "note": "block's top face held (the fingertip); barb tip pushed +y",
+   "holding": {
+    "catch_nodes": 174,
+    "overlap_mm": 0.5,
+    "frictionless, at 80 N: peak principal strain in the prong, 0.5 mm or more from the root and above the barb (%)": 3.138,
+    "frictionless, at 80 N: that as stress, E x strain (MPa)": 51.1,
+    "frictionless, at 80 N: peak principal strain anywhere in the prong incl. the root corner (%)": 3.613,
+    "frictionless, at 40 N (the lift alone): peak principal strain in the prong, as above (%)": 1.569,
+    "load at which the prong's strain reaches PETG's 34 MPa / E (frictionless) (N)": 53.2,
+    "barb slides out per newton held, frictionless (mm/N)": 0.02657,
+    "barb moves per newton of friction (mm/N)": -0.18211,
+    "frictionless: lets go at (N)": 18.8,
+    "friction at the catch that stops it sliding out (self-locking above)": 0.146,
+    "mu 0.1: lets go at (N)": 59.8,
+    "mu 0.2: lets go at (N)": "never (self-locking)",
+    "mu 0.35: lets go at (N)": "never (self-locking)",
+    "E_MPa": 1629.0,
+    "allowable_pct": {
+     "once_pct": 1.88,
+     "repeated_pct": 1.13,
+     "across_layers_pct": 1.49
+    }
+   },
+   "wall_seconds": 328.2
+  },
+  "hinge-cap-long3-fillet0.5": {
+   "what": "0.5 mm root fillets and the cavity 3 mm taller, so the prong is 13.7 mm long (the cap 3 mm taller)",
+   "parameters": {
+    "prong_t": 1.6,
+    "barb": 0.6,
+    "cavity_top": 10.5,
+    "root_r": 0.5
+   },
+   "files": [
+    "iterations/hinge-cap-long3-fillet0.5.step",
+    "iterations/hinge-cap-long3-fillet0.5.stl",
+    "iterations/hinge-cap-long3-fillet0.5-both-print.stl",
+    "iterations/hinge-cap-long3-fillet0.5-both.gcode.3mf"
+   ],
+   "volume_cm3": 1.457,
+   "slice_both_caps_A1mini_PETG": {
+    "filament_g": 3.55,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 618.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "material": "PETG",
+   "slice": "PETG 3 walls 100 %",
+   "elements": 78416,
+   "nodes": 126544,
+   "mesh_mm": {
+    "max": 0.8,
+    "refined": [
+     0.15,
+     0.3,
+     0.08,
+     0.08
+    ]
+   },
+   "ccx_seconds": 142.0,
+   "solid_elements_share": 1.0,
+   "E_MPa": {
+    "solid": 1629.0,
+    "infill": 1810.0
+   },
+   "delta_mm": 0.6,
+   "stiffness_at_barb_N_per_mm": 3.763,
+   "force_at_barb_N": 2.258,
+   "members": 1,
+   "push_N": 4.69,
+   "peak_principal_pct": 0.972,
+   "peak_principal_at": [
+    -48.46,
+    56.22,
+    56.94
+   ],
+   "bending_strain_0.5mm_or_more_from_root_pct": 0.837,
+   "allowable_pct": {
+    "once_pct": 1.88,
+    "repeated_pct": 1.13,
+    "across_layers_pct": 1.49
+   },
+   "closed_form": {
+    "force_at_barb_N": 2.335,
+    "push_N": 4.85,
+    "root_strain_pct": 0.767,
+    "as": "snaps.json's cantilever with L = 13.70 mm (cavity top to the barb's middle), E = 1629 MPa"
+   },
+   "prong_t_mm": 1.6,
+   "barb_mm": 0.6,
+   "free_length_mm": 13.7,
+   "root_fillet_mm": 0.5,
+   "mesh_at_corner_mm": 0.08,
+   "at_net_deflection": {
+    "delta_mm": 0.5,
+    "force_at_barb_N": 1.881,
+    "push_N": 3.91,
+    "peak_principal_pct": 0.81,
+    "bending_strain_pct": 0.698
+   },
+   "verdict": "strain ok for one-time assembly; ok to take apart and refit; push within 15 N",
+   "note": "block's top face held (the fingertip); barb tip pushed +y",
+   "holding": {
+    "catch_nodes": 174,
+    "overlap_mm": 0.5,
+    "frictionless, at 80 N: peak principal strain in the prong, 0.5 mm or more from the root and above the barb (%)": 3.147,
+    "frictionless, at 80 N: that as stress, E x strain (MPa)": 51.3,
+    "frictionless, at 80 N: peak principal strain anywhere in the prong incl. the root corner (%)": 3.672,
+    "frictionless, at 40 N (the lift alone): peak principal strain in the prong, as above (%)": 1.574,
+    "load at which the prong's strain reaches PETG's 34 MPa / E (frictionless) (N)": 53.1,
+    "barb slides out per newton held, frictionless (mm/N)": 0.03346,
+    "barb moves per newton of friction (mm/N)": -0.25729,
+    "frictionless: lets go at (N)": 14.9,
+    "friction at the catch that stops it sliding out (self-locking above)": 0.13,
+    "mu 0.1: lets go at (N)": 64.7,
+    "mu 0.2: lets go at (N)": "never (self-locking)",
+    "mu 0.35: lets go at (N)": "never (self-locking)",
+    "E_MPa": 1629.0,
+    "allowable_pct": {
+     "once_pct": 1.88,
+     "repeated_pct": 1.13,
+     "across_layers_pct": 1.49
+    }
+   },
+   "wall_seconds": 345.9
+  },
+  "hinge-cap-t2-long3-fillet0.5": {
+   "what": "a 2.0 mm prong (was 1.6), 13.7 mm long, 0.5 mm root fillets (the cap 3 mm taller): for the holding load",
+   "parameters": {
+    "prong_t": 2.0,
+    "barb": 0.6,
+    "cavity_top": 10.5,
+    "root_r": 0.5
+   },
+   "files": [
+    "iterations/hinge-cap-t2-long3-fillet0.5.step",
+    "iterations/hinge-cap-t2-long3-fillet0.5.stl",
+    "iterations/hinge-cap-t2-long3-fillet0.5-both-print.stl",
+    "iterations/hinge-cap-t2-long3-fillet0.5-both.gcode.3mf"
+   ],
+   "volume_cm3": 1.469,
+   "slice_both_caps_A1mini_PETG": {
+    "filament_g": 3.57,
+    "support_g": 0.0,
+    "support_z_mm": null,
+    "prediction_s": 629.0,
+    "studio_warnings": [
+     "not_support_traditional_timelapse"
+    ]
+   },
+   "material": "PETG",
+   "slice": "PETG 3 walls 100 %",
+   "elements": 87843,
+   "nodes": 139493,
+   "mesh_mm": {
+    "max": 0.8,
+    "refined": [
+     0.15,
+     0.3,
+     0.08,
+     0.08
+    ]
+   },
+   "ccx_seconds": 169.2,
+   "solid_elements_share": 1.0,
+   "E_MPa": {
+    "solid": 1629.0,
+    "infill": 1810.0
+   },
+   "delta_mm": 0.6,
+   "stiffness_at_barb_N_per_mm": 7.109,
+   "force_at_barb_N": 4.266,
+   "members": 1,
+   "push_N": 8.86,
+   "peak_principal_pct": 1.499,
+   "peak_principal_at": [
+    -48.46,
+    56.22,
+    56.94
+   ],
+   "bending_strain_0.5mm_or_more_from_root_pct": 1.043,
+   "allowable_pct": {
+    "once_pct": 1.88,
+    "repeated_pct": 1.13,
+    "across_layers_pct": 1.49
+   },
+   "closed_form": {
+    "force_at_barb_N": 4.561,
+    "push_N": 9.47,
+    "root_strain_pct": 0.959,
+    "as": "snaps.json's cantilever with L = 13.70 mm (cavity top to the barb's middle), E = 1629 MPa"
+   },
+   "prong_t_mm": 2.0,
+   "barb_mm": 0.6,
+   "free_length_mm": 13.7,
+   "root_fillet_mm": 0.5,
+   "mesh_at_corner_mm": 0.08,
+   "at_net_deflection": {
+    "delta_mm": 0.5,
+    "force_at_barb_N": 3.555,
+    "push_N": 7.38,
+    "peak_principal_pct": 1.249,
+    "bending_strain_pct": 0.869
+   },
+   "verdict": "strain ok for one-time assembly; over the repeated-assembly allowable; push within 15 N",
+   "note": "block's top face held (the fingertip); barb tip pushed +y",
+   "holding": {
+    "catch_nodes": 174,
+    "overlap_mm": 0.5,
+    "frictionless, at 80 N: peak principal strain in the prong, 0.5 mm or more from the root and above the barb (%)": 2.569,
+    "frictionless, at 80 N: that as stress, E x strain (MPa)": 41.8,
+    "frictionless, at 80 N: peak principal strain anywhere in the prong incl. the root corner (%)": 3.175,
+    "frictionless, at 40 N (the lift alone): peak principal strain in the prong, as above (%)": 1.284,
+    "load at which the prong's strain reaches PETG's 34 MPa / E (frictionless) (N)": 65.0,
+    "barb slides out per newton held, frictionless (mm/N)": 0.02041,
+    "barb moves per newton of friction (mm/N)": -0.13616,
+    "frictionless: lets go at (N)": 24.5,
+    "friction at the catch that stops it sliding out (self-locking above)": 0.15,
+    "mu 0.1: lets go at (N)": 73.6,
+    "mu 0.2: lets go at (N)": "never (self-locking)",
+    "mu 0.35: lets go at (N)": "never (self-locking)",
+    "E_MPa": 1629.0,
+    "allowable_pct": {
+     "once_pct": 1.88,
+     "repeated_pct": 1.13,
+     "across_layers_pct": 1.49
+    }
+   },
+   "wall_seconds": 386.0
+  }
+ },
+ "plate-hinge": {
+  "what": "Which way the 28T gear's mesh force gets to the Base: straight through the pin's 6",
+  "slice": "PLA 3 walls 25 % grid",
+  "elements": 83971,
+  "nodes": 129587,
+  "solid_elements_share": 0.52,
+  "seat_nodes": 975,
+  "stop_nodes": 207,
+  "symmetry_nodes": 497,
+  "tooth_nodes": 59,
+  "frame": "the plate STEP's own; see PF in fea_parts.py",
+  "cases": {
+   "stall, W_t toward +y": {
+    "load_N": [
+     0.0,
+     110.0,
+     40.0
+    ],
+    "sections": {
+     "gap by the gear": {
+      "x_mm": 41.58,
+      "M_Nmm": 217.4,
+      "shear_N": 82.5,
+      "peak_sigma_MPa": 58.19,
+      "peak_at_x_mm": 41.75,
+      "peak_at_angle_deg": -121.0,
+      "peak_at_radius_mm": 2.93
+     },
+     "1 mm into the seat, gear side": {
+      "x_mm": 40.36,
+      "M_Nmm": 285.5,
+      "shear_N": 35.5,
+      "peak_sigma_MPa": 27.01,
+      "peak_at_x_mm": 40.55,
+      "peak_at_angle_deg": 49.0,
+      "peak_at_radius_mm": 2.95
+     },
+     "middle of the seat": {
+      "x_mm": 35.21,
+      "M_Nmm": 174.4,
+      "shear_N": 34.0,
+      "peak_sigma_MPa": 11.7,
+      "peak_at_x_mm": 35.37,
+      "peak_at_angle_deg": -107.0,
+      "peak_at_radius_mm": 2.46
+     },
+     "1 mm into the seat, knuckle side": {
+      "x_mm": 30.06,
+      "M_Nmm": 68.5,
+      "shear_N": 8.3,
+      "peak_sigma_MPa": 9.16,
+      "peak_at_x_mm": 30.1,
+      "peak_at_angle_deg": -37.0,
+      "peak_at_radius_mm": 2.95
+     },
+     "gap by the knuckle": {
+      "x_mm": 28.83,
+      "M_Nmm": 39.8,
+      "shear_N": 33.5,
+      "peak_sigma_MPa": 10.77,
+      "peak_at_x_mm": 28.92,
+      "peak_at_angle_deg": -36.0,
+      "peak_at_radius_mm": 2.82
+     }
+    },
+    "peak_sigma_x_along_the_pin_by_the_gear_MPa (x_mm: MPa; seat edge 41.36, gear face 41.8)": {
+     "39.5": 21.8,
+     "39.7": 22.5,
+     "39.9": 23.1,
+     "40.1": 23.5,
+     "40.3": 24.8,
+     "40.5": 27.0,
+     "40.7": 29.5,
+     "40.9": 36.4,
+     "41.1": 42.7,
+     "41.3": 56.3,
+     "41.5": 48.4,
+     "41.7": 58.2,
+     "41.9": 57.2,
+     "42.1": 26.5,
+     "42.3": 24.5,
+     "42.5": 19.9,
+     "42.7": 18.2,
+     "42.9": 20.3
+    },
+    "share_through_the_gear_stub": 0.705,
+    "share_through_the_knuckle_end": 0.286,
+    "reactions_N": {
+     "SEAT": [
+      0.0,
+      -110.0,
+      -16.7
+     ],
+     "STOP": [
+      -4.6,
+      -0.0,
+      -23.3
+     ],
+     "SYM": [
+      0.0,
+      -0.0,
+      -8.2
+     ]
+    },
+    "ccx_seconds": 133.5,
+    "seat_nodes": 387
+   },
+   "stall, W_t toward -y": {
+    "load_N": [
+     0.0,
+     -110.0,
+     40.0
+    ],
+    "sections": {
+     "gap by the gear": {
+      "x_mm": 41.58,
+      "M_Nmm": 96.7,
+      "shear_N": 89.9,
+      "peak_sigma_MPa": 22.26,
+      "peak_at_x_mm": 41.77,
+      "peak_at_angle_deg": -118.0,
+      "peak_at_radius_mm": 2.84
+     },
+     "1 mm into the seat, gear side": {
+      "x_mm": 40.36,
+      "M_Nmm": 132.1,
+      "shear_N": 10.8,
+      "peak_sigma_MPa": 13.63,
+      "peak_at_x_mm": 40.53,
+      "peak_at_angle_deg": -166.0,
+      "peak_at_radius_mm": 2.95
+     },
+     "middle of the seat": {
+      "x_mm": 35.21,
+      "M_Nmm": 109.5,
+      "shear_N": 19.9,
+      "peak_sigma_MPa": 6.0,
+      "peak_at_x_mm": 35.39,
+      "peak_at_angle_deg": 0.0,
+      "peak_at_radius_mm": 2.91
+     },
+     "1 mm into the seat, knuckle side": {
+      "x_mm": 30.06,
+      "M_Nmm": 69.5,
+      "shear_N": 21.1,
+      "peak_sigma_MPa": 8.62,
+      "peak_at_x_mm": 29.86,
+      "peak_at_angle_deg": -142.0,
+      "peak_at_radius_mm": 2.94
+     },
+     "gap by the knuckle": {
+      "x_mm": 28.83,
+      "M_Nmm": 57.5,
+      "shear_N": 36.1,
+      "peak_sigma_MPa": 15.5,
+      "peak_at_x_mm": 28.65,
+      "peak_at_angle_deg": -58.0,
+      "peak_at_radius_mm": 2.94
+     }
+    },
+    "peak_sigma_x_along_the_pin_by_the_gear_MPa (x_mm: MPa; seat edge 41.36, gear face 41.8)": {
+     "39.5": 10.4,
+     "39.7": 10.4,
+     "39.9": 10.5,
+     "40.1": 11.3,
+     "40.3": 13.4,
+     "40.5": 13.6,
+     "40.7": 16.6,
+     "40.9": 22.1,
+     "41.1": 24.7,
+     "41.3": 32.7,
+     "41.5": 20.8,
+     "41.7": 20.6,
+     "41.9": 22.3,
+     "42.1": 9.0,
+     "42.3": 7.8,
+     "42.5": 10.8,
+     "42.7": 10.3,
+     "42.9": 9.6
+    },
+    "share_through_the_gear_stub": 0.768,
+    "share_through_the_knuckle_end": 0.308,
+    "reactions_N": {
+     "SEAT": [
+      0.0,
+      110.0,
+      -63.3
+     ],
+     "STOP": [
+      4.6,
+      -0.0,
+      23.3
+     ],
+     "SYM": [
+      -0.0,
+      0.0,
+      8.2
+     ]
+    },
+    "ccx_seconds": 96.1,
+    "seat_nodes": 385
+   },
+   "lift only, 40 N up": {
+    "load_N": [
+     0.0,
+     0.0,
+     40.0
+    ],
+    "sections": {
+     "gap by the gear": {
+      "x_mm": 41.58,
+      "M_Nmm": 75.7,
+      "shear_N": 39.1,
+      "peak_sigma_MPa": 18.71,
+      "peak_at_x_mm": 41.75,
+      "peak_at_angle_deg": -121.0,
+      "peak_at_radius_mm": 2.93
+     },
+     "1 mm into the seat, gear side": {
+      "x_mm": 40.36,
+      "M_Nmm": 104.2,
+      "shear_N": 11.6,
+      "peak_sigma_MPa": 10.3,
+      "peak_at_x_mm": 40.55,
+      "peak_at_angle_deg": 49.0,
+      "peak_at_radius_mm": 2.95
+     },
+     "middle of the seat": {
+      "x_mm": 35.21,
+      "M_Nmm": 50.3,
+      "shear_N": 19.8,
+      "peak_sigma_MPa": 4.69,
+      "peak_at_x_mm": 35.37,
+      "peak_at_angle_deg": -107.0,
+      "peak_at_radius_mm": 2.46
+     },
+     "1 mm into the seat, knuckle side": {
+      "x_mm": 30.06,
+      "M_Nmm": 38.3,
+      "shear_N": 11.1,
+      "peak_sigma_MPa": 3.84,
+      "peak_at_x_mm": 29.91,
+      "peak_at_angle_deg": -54.0,
+      "peak_at_radius_mm": 2.95
+     },
+     "gap by the knuckle": {
+      "x_mm": 28.83,
+      "M_Nmm": 33.3,
+      "shear_N": 0.9,
+      "peak_sigma_MPa": 9.84,
+      "peak_at_x_mm": 28.65,
+      "peak_at_angle_deg": -58.0,
+      "peak_at_radius_mm": 2.94
+     }
+    },
+    "peak_sigma_x_along_the_pin_by_the_gear_MPa (x_mm: MPa; seat edge 41.36, gear face 41.8)": {
+     "39.5": 9.1,
+     "39.7": 9.3,
+     "39.9": 9.0,
+     "40.1": 9.4,
+     "40.3": 9.7,
+     "40.5": 10.3,
+     "40.7": 12.2,
+     "40.9": 15.1,
+     "41.1": 16.6,
+     "41.3": 22.9,
+     "41.5": 18.9,
+     "41.7": 18.7,
+     "41.9": 17.8,
+     "42.1": 8.6,
+     "42.3": 8.2,
+     "42.5": 6.7,
+     "42.7": 5.9,
+     "42.9": 7.9
+    },
+    "share_through_the_gear_stub": 0.978,
+    "share_through_the_knuckle_end": 0.022,
+    "reactions_N": {
+     "SEAT": [
+      0.0,
+      0.0,
+      -40.0
+     ],
+     "STOP": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "SYM": [
+      -0.0,
+      -0.0,
+      0.0
+     ]
+    },
+    "ccx_seconds": 87.1,
+    "seat_nodes": 377
+   }
+  },
+  "cantilever_moment_at_the_tower_face_Nmm": 771.3,
+  "wall_seconds": 350.1
+ },
+ "sleeve-162-on-finger": {
+  "tip_from_flange_mm": 162.0,
+  "grip_N": 40.0,
+  "plastic_past_the_finger_mm": 21.5,
+  "tip_deflection_mm": 0.07,
+  "moment_where_the_finger_ends_Nmm": 860.0,
+  "stress_in_the_plastic_there_MPa": 3.42,
+  "safety_factor_vs_35MPa": 10.2,
+  "assumed": "finger solid aluminium (E 69 GPa), tapering linearly; I of the PLA bar as sliced",
+  "I_PLA_bar_as_sliced_mm4": 1004.8,
+  "with the finger 0.6 as stiff (its back channel): tip deflection (mm)": 0.079
+ },
+ "motor-clip-printed-corner": {
+  "material": "PETG",
+  "slice": "PETG 3 walls 100 %",
+  "elements": 127418,
+  "nodes": 192963,
+  "mesh_mm": {
+   "max": 0.6,
+   "refined": [
+    0.15,
+    0.3,
+    0.06
+   ]
+  },
+  "ccx_seconds": 68.2,
+  "solid_elements_share": 1.0,
+  "E_MPa": {
+   "solid": 1629.0,
+   "infill": 1810.0
+  },
+  "delta_mm": 0.6,
+  "stiffness_at_barb_N_per_mm": 1.409,
+  "force_at_barb_N": 0.846,
+  "members": 2,
+  "push_N": 3.51,
+  "peak_principal_pct": 0.993,
+  "peak_principal_at": [
+   -48.71,
+   31.12,
+   53.34
+  ],
+  "bending_strain_0.5mm_or_more_from_root_pct": 0.558,
+  "allowable_pct": {
+   "once_pct": 1.88,
+   "repeated_pct": 1.13,
+   "across_layers_pct": 1.49
+  },
+  "closed_form": {
+   "force_at_barb_N": 0.975,
+   "push_N": 4.05,
+   "root_strain_pct": 0.654,
+   "as": "14 x 1.2 x 4.90 mm leg, a = 12.85 mm to the barb's working faces, E = 1629"
+  },
+  "as_printed_voxel_FE": {
+   "as sliced, force for 0.6 mm (N)": 0.86,
+   "as sliced, peak strain near the root (%)": 0.588,
+   "as sliced, bending strain 0.4-1.2 mm below the root (%)": 0.514,
+   "solid CAD at 2.0 GPa, force (N)": 1.056,
+   "solid CAD, peak strain near the root (%)": 0.836
+  },
+  "clip_press_mujoco_peak_press_N": {
+   "PETG mu 0.35": 4.6
+  },
+  "root_fillet_mm": 0.21,
+  "mesh_at_corner_mm": 0.06,
+  "verdict": "strain ok for one-time assembly; ok to take apart and refit; push within 15 N",
+  "note": "cap and tongue held from 6 mm in; outer barb pushed out 0.6 mm (barb 0.7 less the 0.1 mm gap)",
+  "wall_seconds": 72.0
+ },
+ "plate-hinge-finer-mesh": {
+  "what": "Which way the 28T gear's mesh force gets to the Base: straight through the pin's 6",
+  "slice": "PLA 3 walls 25 % grid",
+  "elements": 86325,
+  "mesh_mm": {
+   "max": 3.0,
+   "pin": 0.6,
+   "gaps": 0.3,
+   "gear_link_knuckle": 1.8,
+   "the seat's last 1.5 mm and the gap by the gear": 0.3
+  },
+  "nodes": 133022,
+  "solid_elements_share": 0.523,
+  "seat_nodes": 1108,
+  "stop_nodes": 207,
+  "symmetry_nodes": 497,
+  "tooth_nodes": 59,
+  "frame": "the plate STEP's own; see PF in fea_parts.py",
+  "cases": {
+   "stall, W_t toward +y": {
+    "load_N": [
+     0.0,
+     110.0,
+     40.0
+    ],
+    "sections": {
+     "gap by the gear": {
+      "x_mm": 41.58,
+      "M_Nmm": 221.0,
+      "shear_N": 81.8,
+      "peak_sigma_MPa": 60.33,
+      "peak_at_x_mm": 41.72,
+      "peak_at_angle_deg": -121.0,
+      "peak_at_radius_mm": 2.92
+     },
+     "1 mm into the seat, gear side": {
+      "x_mm": 40.36,
+      "M_Nmm": 287.5,
+      "shear_N": 36.1,
+      "peak_sigma_MPa": 26.08,
+      "peak_at_x_mm": 40.54,
+      "peak_at_angle_deg": -122.0,
+      "peak_at_radius_mm": 2.98
+     },
+     "middle of the seat": {
+      "x_mm": 35.21,
+      "M_Nmm": 168.5,
+      "shear_N": 33.4,
+      "peak_sigma_MPa": 10.0,
+      "peak_at_x_mm": 35.34,
+      "peak_at_angle_deg": -146.0,
+      "peak_at_radius_mm": 2.89
+     },
+     "1 mm into the seat, knuckle side": {
+      "x_mm": 30.06,
+      "M_Nmm": 66.5,
+      "shear_N": 8.4,
+      "peak_sigma_MPa": 8.14,
+      "peak_at_x_mm": 29.87,
+      "peak_at_angle_deg": -24.0,
+      "peak_at_radius_mm": 2.94
+     },
+     "gap by the knuckle": {
+      "x_mm": 28.83,
+      "M_Nmm": 38.5,
+      "shear_N": 35.1,
+      "peak_sigma_MPa": 12.04,
+      "peak_at_x_mm": 29.03,
+      "peak_at_angle_deg": -9.0,
+      "peak_at_radius_mm": 2.95
+     }
+    },
+    "peak_sigma_x_along_the_pin_by_the_gear_MPa (x_mm: MPa; seat edge 41.36, gear face 41.8)": {
+     "39.5": 21.6,
+     "39.7": 22.1,
+     "39.9": 25.0,
+     "40.1": 25.1,
+     "40.3": 25.2,
+     "40.5": 26.1,
+     "40.7": 31.2,
+     "40.9": 36.3,
+     "41.1": 46.1,
+     "41.3": 50.2,
+     "41.5": 50.7,
+     "41.7": 60.3,
+     "41.9": 48.9,
+     "42.1": 26.5,
+     "42.3": 21.7,
+     "42.5": 20.0,
+     "42.7": 18.8,
+     "42.9": 18.9
+    },
+    "share_through_the_gear_stub": 0.699,
+    "share_through_the_knuckle_end": 0.3,
+    "reactions_N": {
+     "SEAT": [
+      -0.0,
+      -110.0,
+      -16.6
+     ],
+     "STOP": [
+      -4.5,
+      -0.0,
+      -23.4
+     ],
+     "SYM": [
+      0.0,
+      -0.0,
+      -8.0
+     ]
+    },
+    "ccx_seconds": 98.8,
+    "seat_nodes": 436
+   }
+  },
+  "cantilever_moment_at_the_tower_face_Nmm": 771.3,
+  "wall_seconds": 119.4
+ }
+}
