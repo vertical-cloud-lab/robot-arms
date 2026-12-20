@@ -1,0 +1,3052 @@
+{
+ "_method": "Where Monday's fixtures go (#94): a search over the nest's, the clip rack's and the motor holder's spots on the\ntable, inside the real PiPER's limits, then the best few run through the whole plan in MuJoCo (cell.py).\n\nMonday's job is steps 2 and 3: a person puts the plate in the nest, the arm brings a motor from the holder and a\nclip from the rack. For every spot (5 mm and 2 deg apart) the search turns each fixture the way cell.configure\ndoes and scores it on\n\n- J6: room left in PR #83's window (-52..+38 deg) for the grasps at the nest (the motor's and the clip's are 90\n  deg apart, so this is the tight one); at the rack and the holder the fixture is turned to put J6 mid-window;\n- J1: room inside -20..+70 deg at every pick and place;\n- reach: how far the lab sleeves' ends can rise above the height each part is carried at, pointing straight down\n  with J5 at most 69 deg (reach.py's ceiling, piper_sdk's DH): 72.5 mm with a motor, 81.5 mm with a clip;\n- gaps between the fixtures, and to PR #83's keep-out boxes (the A1 mini, the black shelf).\n\nA layout's score is its worst margin, each divided by what counts as comfortable (3 deg of J6, 5 deg of J1, 4 mm of\nreach, 20 mm of gap). The top layouts, at least 15 mm apart, then run in MuJoCo.\n\n    python monday/layout_search.py            # writes monday/layout/search.json\n",
+ "tab": "turned",
+ "j6_window_deg": [
+  -52.0,
+  38.0
+ ],
+ "comfort": {
+  "j6": 3.0,
+  "j1": 5.0,
+  "reach": 4.0,
+  "gap": 20.0,
+  "path": 10.0
+ },
+ "counts": {
+  "nests": 971,
+  "racks": 553,
+  "holders": 626
+ },
+ "ranked": [
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.32,
+     62.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -139.0,
+    "clip rack": 169.2,
+    "motor holder": -48.4
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 9.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 33.8
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 22.7,
+     "reach": 4.2,
+     "ko": 37.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 9.7,
+     "reach": 4.3,
+     "ko": 59.9
+    },
+    "gaps_mm": {
+     "nest/rack": 13.6,
+     "nest/holder": 10.8,
+     "rack/holder": 118.7
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 33.8,
+     "motor": 56.6
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.315,
+     58.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -139.0,
+    "clip rack": 169.2,
+    "motor holder": -52.4
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 13.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 33.8
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 22.7,
+     "reach": 4.2,
+     "ko": 37.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 13.7,
+     "reach": 5.5,
+     "ko": 44.8
+    },
+    "gaps_mm": {
+     "nest/rack": 13.6,
+     "nest/holder": 10.9,
+     "rack/holder": 99.7
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 33.8,
+     "motor": 54.8
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.315,
+     54.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -139.0,
+    "clip rack": 169.2,
+    "motor holder": -56.4
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 17.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 33.8
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 22.7,
+     "reach": 4.2,
+     "ko": 37.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 17.7,
+     "reach": 5.5,
+     "ko": 28.3
+    },
+    "gaps_mm": {
+     "nest/rack": 13.6,
+     "nest/holder": 13.6,
+     "rack/holder": 85.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 33.8,
+     "motor": 46.1
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.315,
+     50.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -139.0,
+    "clip rack": 169.2,
+    "motor holder": -60.4
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 21.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 29.6
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 22.7,
+     "reach": 4.2,
+     "ko": 37.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 21.7,
+     "reach": 5.5,
+     "ko": 12.9
+    },
+    "gaps_mm": {
+     "nest/rack": 13.6,
+     "nest/holder": 14.9,
+     "rack/holder": 71.7
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 33.8,
+     "motor": 29.6
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.325,
+     66.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -129.0,
+    "clip rack": 169.2,
+    "motor holder": -44.4
+   },
+   "margins": {
+    "nest J6 (deg)": 18.0,
+    "J1 (deg)": 5.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 32.7
+   },
+   "detail": {
+    "nest": {
+     "j6": 18.0,
+     "j1": 21.4,
+     "reach": 4.2,
+     "ko": 34.8
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 5.7,
+     "reach": 3.0,
+     "ko": 76.7
+    },
+    "gaps_mm": {
+     "nest/rack": 15.8,
+     "nest/holder": 15.6,
+     "rack/holder": 138.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 32.7,
+     "motor": 54.3
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.325,
+     56.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -119.0,
+    "clip rack": 169.2,
+    "motor holder": -54.4
+   },
+   "margins": {
+    "nest J6 (deg)": 9.7,
+    "J1 (deg)": 15.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 31.8
+   },
+   "detail": {
+    "nest": {
+     "j6": 9.7,
+     "j1": 20.0,
+     "reach": 4.1,
+     "ko": 35.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 15.7,
+     "reach": 3.0,
+     "ko": 30.8
+    },
+    "gaps_mm": {
+     "nest/rack": 15.1,
+     "nest/holder": 12.2,
+     "rack/holder": 100.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.8,
+     "motor": 48.3
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.325,
+     60.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -119.0,
+    "clip rack": 169.2,
+    "motor holder": -50.4
+   },
+   "margins": {
+    "nest J6 (deg)": 9.7,
+    "J1 (deg)": 11.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 31.8
+   },
+   "detail": {
+    "nest": {
+     "j6": 9.7,
+     "j1": 20.0,
+     "reach": 4.1,
+     "ko": 35.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 11.7,
+     "reach": 3.0,
+     "ko": 48.4
+    },
+    "gaps_mm": {
+     "nest/rack": 15.1,
+     "nest/holder": 15.7,
+     "rack/holder": 114.8
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.8,
+     "motor": 53.5
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.315,
+     68.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -109.0,
+    "clip rack": 169.2,
+    "motor holder": -42.4
+   },
+   "margins": {
+    "nest J6 (deg)": 1.6,
+    "J1 (deg)": 3.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 31.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 1.6,
+     "j1": 18.5,
+     "reach": 4.1,
+     "ko": 39.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 3.7,
+     "reach": 5.5,
+     "ko": 90.3
+    },
+    "gaps_mm": {
+     "nest/rack": 11.5,
+     "nest/holder": 10.7,
+     "rack/holder": 139.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.1,
+     "motor": 54.8
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.215,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.32,
+     64.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -109.0,
+    "clip rack": 169.2,
+    "motor holder": -46.4
+   },
+   "margins": {
+    "nest J6 (deg)": 1.6,
+    "J1 (deg)": 7.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 31.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 1.6,
+     "j1": 18.5,
+     "reach": 4.1,
+     "ko": 39.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 7.7,
+     "reach": 4.3,
+     "ko": 69.2
+    },
+    "gaps_mm": {
+     "nest/rack": 11.5,
+     "nest/holder": 11.5,
+     "rack/holder": 126.6
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.1,
+     "motor": 54.8
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.225,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.325,
+     52.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -153.0,
+    "clip rack": 169.2,
+    "motor holder": -58.4
+   },
+   "margins": {
+    "nest J6 (deg)": 39.7,
+    "J1 (deg)": 19.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 31.7
+   },
+   "detail": {
+    "nest": {
+     "j6": 39.7,
+     "j1": 23.8,
+     "reach": 4.2,
+     "ko": 39.4
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 19.7,
+     "reach": 3.0,
+     "ko": 14.3
+    },
+    "gaps_mm": {
+     "nest/rack": 10.6,
+     "nest/holder": 14.2,
+     "rack/holder": 86.5
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 33.0,
+     "motor": 31.7
+    }
+   }
+  },
+  {
+   "score": 0.524,
+   "spots": {
+    "nest": [
+     0.23,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.325,
+     52.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -140.0,
+    "clip rack": 169.2,
+    "motor holder": -58.4
+   },
+   "margins": {
+    "nest J6 (deg)": 28.3,
+    "J1 (deg)": 19.7,
+    "reach (mm)": 2.5,
+    "gap (mm)": 10.5,
+    "carry path past keep-outs (mm)": 29.5
+   },
+   "detail": {
+    "nest": {
+     "j6": 28.3,
+     "j1": 22.3,
+     "reach": 4.1,
+     "ko": 29.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 19.7,
+     "reach": 3.0,
+     "ko": 14.3
+    },
+    "gaps_mm": {
+     "nest/rack": 17.3,
+     "nest/holder": 10.5,
+     "rack/holder": 86.5
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 29.5,
+     "motor": 31.7
+    }
+   }
+  },
+  {
+   "score": 0.472,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.325,
+     52.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -121.0,
+    "clip rack": 167.1,
+    "motor holder": -58.4
+   },
+   "margins": {
+    "nest J6 (deg)": 9.7,
+    "J1 (deg)": 19.7,
+    "reach (mm)": 1.9,
+    "gap (mm)": 9.9,
+    "carry path past keep-outs (mm)": 31.7
+   },
+   "detail": {
+    "nest": {
+     "j6": 9.7,
+     "j1": 22.0,
+     "reach": 4.1,
+     "ko": 29.2
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 19.7,
+     "reach": 3.0,
+     "ko": 14.3
+    },
+    "gaps_mm": {
+     "nest/rack": 11.5,
+     "nest/holder": 9.9,
+     "rack/holder": 94.5
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 32.6,
+     "motor": 31.7
+    }
+   }
+  },
+  {
+   "score": 0.467,
+   "spots": {
+    "nest": [
+     0.22,
+     56.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.305,
+     48.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -156.0,
+    "clip rack": 167.1,
+    "motor holder": -62.5
+   },
+   "margins": {
+    "nest J6 (deg)": 41.9,
+    "J1 (deg)": 23.8,
+    "reach (mm)": 1.9,
+    "gap (mm)": 9.3,
+    "carry path past keep-outs (mm)": 28.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 41.9,
+     "j1": 24.2,
+     "reach": 4.2,
+     "ko": 44.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 7.8,
+     "ko": 12.4
+    },
+    "gaps_mm": {
+     "nest/rack": 13.1,
+     "nest/holder": 9.3,
+     "rack/holder": 65.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 37.2,
+     "motor": 28.3
+    }
+   }
+  },
+  {
+   "score": 0.466,
+   "spots": {
+    "nest": [
+     0.22,
+     56.0
+    ],
+    "clip rack": [
+     0.22,
+     16.0
+    ],
+    "motor bin": [
+     0.325,
+     52.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -126.0,
+    "clip rack": 171.4,
+    "motor holder": -58.4
+   },
+   "margins": {
+    "nest J6 (deg)": 15.8,
+    "J1 (deg)": 19.7,
+    "reach (mm)": 3.0,
+    "gap (mm)": 9.3,
+    "carry path past keep-outs (mm)": 28.9
+   },
+   "detail": {
+    "nest": {
+     "j6": 15.8,
+     "j1": 20.9,
+     "reach": 4.1,
+     "ko": 32.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 30.1,
+     "reach": 3.0,
+     "ko": 9.9
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 19.7,
+     "reach": 3.0,
+     "ko": 14.3
+    },
+    "gaps_mm": {
+     "nest/rack": 11.5,
+     "nest/holder": 9.3,
+     "rack/holder": 78.3
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 28.9,
+     "motor": 31.7
+    }
+   }
+  },
+  {
+   "score": 0.464,
+   "spots": {
+    "nest": [
+     0.215,
+     50.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.325,
+     68.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 165.0,
+    "clip rack": 167.1,
+    "motor holder": -42.4
+   },
+   "margins": {
+    "nest J6 (deg)": 10.3,
+    "J1 (deg)": 3.7,
+    "reach (mm)": 1.9,
+    "gap (mm)": 9.3,
+    "carry path past keep-outs (mm)": 37.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 10.3,
+     "j1": 31.6,
+     "reach": 2.5,
+     "ko": 38.1
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 3.7,
+     "reach": 3.0,
+     "ko": 86.5
+    },
+    "gaps_mm": {
+     "nest/rack": 9.9,
+     "nest/holder": 9.3,
+     "rack/holder": 153.2
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 37.3,
+     "motor": 72.2
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     52.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -141.0,
+    "clip rack": 167.1,
+    "motor holder": -58.3
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 19.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 11.2,
+    "carry path past keep-outs (mm)": 28.6
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 24.7,
+     "reach": 4.2,
+     "ko": 31.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 19.6,
+     "reach": 1.6,
+     "ko": 11.2
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 28.3,
+     "rack/holder": 98.7
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 35.1,
+     "motor": 28.6
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     56.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -141.0,
+    "clip rack": 167.1,
+    "motor holder": -54.3
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 15.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 11.4,
+    "carry path past keep-outs (mm)": 35.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 24.7,
+     "reach": 4.2,
+     "ko": 31.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 15.6,
+     "reach": 1.6,
+     "ko": 28.0
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 25.3,
+     "rack/holder": 112.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 35.1,
+     "motor": 42.9
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.22,
+     56.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     56.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -156.0,
+    "clip rack": 167.1,
+    "motor holder": -54.3
+   },
+   "margins": {
+    "nest J6 (deg)": 41.9,
+    "J1 (deg)": 15.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.2,
+    "carry path past keep-outs (mm)": 37.2
+   },
+   "detail": {
+    "nest": {
+     "j6": 41.9,
+     "j1": 24.2,
+     "reach": 4.2,
+     "ko": 44.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 15.6,
+     "reach": 1.6,
+     "ko": 28.0
+    },
+    "gaps_mm": {
+     "nest/rack": 13.1,
+     "nest/holder": 8.2,
+     "rack/holder": 112.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 37.2,
+     "motor": 45.8
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.225,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     16.0
+    ],
+    "motor bin": [
+     0.33,
+     56.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -133.0,
+    "clip rack": 171.2,
+    "motor holder": -54.3
+   },
+   "margins": {
+    "nest J6 (deg)": 22.0,
+    "J1 (deg)": 15.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 9.0,
+    "carry path past keep-outs (mm)": 31.7
+   },
+   "detail": {
+    "nest": {
+     "j6": 22.0,
+     "j1": 21.7,
+     "reach": 4.1,
+     "ko": 29.8
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 29.9,
+     "reach": 2.5,
+     "ko": 14.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 15.6,
+     "reach": 1.6,
+     "ko": 28.0
+    },
+    "gaps_mm": {
+     "nest/rack": 9.0,
+     "nest/holder": 15.2,
+     "rack/holder": 97.2
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.7,
+     "motor": 44.2
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.23,
+     56.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     56.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -140.0,
+    "clip rack": 167.1,
+    "motor holder": -54.3
+   },
+   "margins": {
+    "nest J6 (deg)": 28.3,
+    "J1 (deg)": 15.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 11.4,
+    "carry path past keep-outs (mm)": 31.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 28.3,
+     "j1": 22.3,
+     "reach": 4.1,
+     "ko": 29.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 15.6,
+     "reach": 1.6,
+     "ko": 28.0
+    },
+    "gaps_mm": {
+     "nest/rack": 23.0,
+     "nest/holder": 12.8,
+     "rack/holder": 112.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.1,
+     "motor": 43.6
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     60.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -141.0,
+    "clip rack": 167.1,
+    "motor holder": -50.3
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 11.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 11.4,
+    "carry path past keep-outs (mm)": 35.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 24.7,
+     "reach": 4.2,
+     "ko": 31.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 11.6,
+     "reach": 1.6,
+     "ko": 45.9
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 20.2,
+     "rack/holder": 126.4
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 35.1,
+     "motor": 49.1
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.23,
+     56.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     60.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -140.0,
+    "clip rack": 167.1,
+    "motor holder": -50.3
+   },
+   "margins": {
+    "nest J6 (deg)": 28.3,
+    "J1 (deg)": 11.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.7,
+    "carry path past keep-outs (mm)": 31.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 28.3,
+     "j1": 22.3,
+     "reach": 4.1,
+     "ko": 29.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 11.6,
+     "reach": 1.6,
+     "ko": 45.9
+    },
+    "gaps_mm": {
+     "nest/rack": 23.0,
+     "nest/holder": 8.7,
+     "rack/holder": 126.4
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.1,
+     "motor": 48.4
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.23,
+     56.0
+    ],
+    "clip rack": [
+     0.215,
+     16.0
+    ],
+    "motor bin": [
+     0.33,
+     60.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -140.0,
+    "clip rack": 171.2,
+    "motor holder": -50.3
+   },
+   "margins": {
+    "nest J6 (deg)": 28.3,
+    "J1 (deg)": 11.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.7,
+    "carry path past keep-outs (mm)": 31.2
+   },
+   "detail": {
+    "nest": {
+     "j6": 28.3,
+     "j1": 22.3,
+     "reach": 4.1,
+     "ko": 29.0
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 29.9,
+     "reach": 2.5,
+     "ko": 14.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 11.6,
+     "reach": 1.6,
+     "ko": 45.9
+    },
+    "gaps_mm": {
+     "nest/rack": 9.3,
+     "nest/holder": 8.7,
+     "rack/holder": 111.2
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 31.2,
+     "motor": 48.4
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     50.0
+    ],
+    "clip rack": [
+     0.215,
+     14.0
+    ],
+    "motor bin": [
+     0.33,
+     64.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 165.0,
+    "clip rack": 169.2,
+    "motor holder": -46.3
+   },
+   "margins": {
+    "nest J6 (deg)": 10.3,
+    "J1 (deg)": 7.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.4,
+    "carry path past keep-outs (mm)": 43.2
+   },
+   "detail": {
+    "nest": {
+     "j6": 10.3,
+     "j1": 31.6,
+     "reach": 2.5,
+     "ko": 38.1
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 27.9,
+     "reach": 2.5,
+     "ko": 10.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 7.6,
+     "reach": 1.6,
+     "ko": 64.8
+    },
+    "gaps_mm": {
+     "nest/rack": 8.4,
+     "nest/holder": 8.6,
+     "rack/holder": 133.9
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 43.2,
+     "motor": 65.6
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     64.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -141.0,
+    "clip rack": 167.1,
+    "motor holder": -46.3
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 7.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 11.4,
+    "carry path past keep-outs (mm)": 35.1
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 24.7,
+     "reach": 4.2,
+     "ko": 31.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 7.6,
+     "reach": 1.6,
+     "ko": 64.8
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 11.6,
+     "rack/holder": 141.4
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 35.1,
+     "motor": 51.2
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.23,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     64.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -122.0,
+    "clip rack": 167.1,
+    "motor holder": -46.3
+   },
+   "margins": {
+    "nest J6 (deg)": 11.2,
+    "J1 (deg)": 7.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.2,
+    "carry path past keep-outs (mm)": 27.9
+   },
+   "detail": {
+    "nest": {
+     "j6": 11.2,
+     "j1": 21.8,
+     "reach": 3.6,
+     "ko": 20.2
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 7.6,
+     "reach": 1.6,
+     "ko": 64.8
+    },
+    "gaps_mm": {
+     "nest/rack": 10.8,
+     "nest/holder": 8.2,
+     "rack/holder": 141.4
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 27.9,
+     "motor": 38.6
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.225,
+     18.0
+    ],
+    "motor bin": [
+     0.33,
+     66.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 167.0,
+    "clip rack": 173.5,
+    "motor holder": -44.3
+   },
+   "margins": {
+    "nest J6 (deg)": 10.3,
+    "J1 (deg)": 5.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.6,
+    "carry path past keep-outs (mm)": 34.8
+   },
+   "detail": {
+    "nest": {
+     "j6": 10.3,
+     "j1": 29.6,
+     "reach": 2.5,
+     "ko": 46.2
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 32.2,
+     "reach": 3.4,
+     "ko": 9.7
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 5.6,
+     "reach": 1.6,
+     "ko": 74.6
+    },
+    "gaps_mm": {
+     "nest/rack": 10.7,
+     "nest/holder": 8.6,
+     "rack/holder": 126.3
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 34.8,
+     "motor": 72.1
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.225,
+     56.0
+    ],
+    "clip rack": [
+     0.22,
+     16.0
+    ],
+    "motor bin": [
+     0.33,
+     66.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -113.0,
+    "clip rack": 171.4,
+    "motor holder": -44.3
+   },
+   "margins": {
+    "nest J6 (deg)": 5.2,
+    "J1 (deg)": 5.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.4,
+    "carry path past keep-outs (mm)": 27.0
+   },
+   "detail": {
+    "nest": {
+     "j6": 5.2,
+     "j1": 18.9,
+     "reach": 3.7,
+     "ko": 32.1
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 30.1,
+     "reach": 3.0,
+     "ko": 9.9
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 5.6,
+     "reach": 1.6,
+     "ko": 74.6
+    },
+    "gaps_mm": {
+     "nest/rack": 8.4,
+     "nest/holder": 14.1,
+     "rack/holder": 134.1
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 27.0,
+     "motor": 48.5
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.23,
+     56.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     66.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -110.0,
+    "clip rack": 167.1,
+    "motor holder": -44.3
+   },
+   "margins": {
+    "nest J6 (deg)": 3.0,
+    "J1 (deg)": 5.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 9.3,
+    "carry path past keep-outs (mm)": 28.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 3.0,
+     "j1": 18.4,
+     "reach": 3.2,
+     "ko": 30.7
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 5.6,
+     "reach": 1.6,
+     "ko": 74.6
+    },
+    "gaps_mm": {
+     "nest/rack": 10.5,
+     "nest/holder": 9.3,
+     "rack/holder": 149.1
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 28.3,
+     "motor": 46.2
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.33,
+     68.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 169.0,
+    "clip rack": 167.1,
+    "motor holder": -42.3
+   },
+   "margins": {
+    "nest J6 (deg)": 10.3,
+    "J1 (deg)": 3.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.6,
+    "carry path past keep-outs (mm)": 37.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 10.3,
+     "j1": 27.6,
+     "reach": 2.5,
+     "ko": 54.5
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 25.8,
+     "reach": 1.9,
+     "ko": 11.4
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 3.6,
+     "reach": 1.6,
+     "ko": 84.6
+    },
+    "gaps_mm": {
+     "nest/rack": 19.5,
+     "nest/holder": 8.6,
+     "rack/holder": 156.9
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 37.3,
+     "motor": 78.6
+    }
+   }
+  },
+  {
+   "score": 0.405,
+   "spots": {
+    "nest": [
+     0.215,
+     54.0
+    ],
+    "clip rack": [
+     0.24,
+     24.0
+    ],
+    "motor bin": [
+     0.33,
+     68.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 169.0,
+    "clip rack": 179.9,
+    "motor holder": -42.3
+   },
+   "margins": {
+    "nest J6 (deg)": 10.3,
+    "J1 (deg)": 3.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.6,
+    "carry path past keep-outs (mm)": 18.4
+   },
+   "detail": {
+    "nest": {
+     "j6": 10.3,
+     "j1": 27.6,
+     "reach": 2.5,
+     "ko": 54.5
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 38.6,
+     "reach": 4.1,
+     "ko": 11.6
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 3.6,
+     "reach": 1.6,
+     "ko": 84.6
+    },
+    "gaps_mm": {
+     "nest/rack": 9.7,
+     "nest/holder": 8.6,
+     "rack/holder": 110.2
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 18.4,
+     "motor": 78.6
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     50.0
+    ],
+    "clip rack": [
+     0.21,
+     12.0
+    ],
+    "motor bin": [
+     0.32,
+     50.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 24.0,
+    "clip rack": -0.5,
+    "motor holder": 123.0
+   },
+   "margins": {
+    "nest J6 (deg)": 21.0,
+    "J1 (deg)": 3.3,
+    "reach (mm)": 2.2,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 32.9
+   },
+   "detail": {
+    "nest": {
+     "j6": 21.0,
+     "j1": 3.3,
+     "reach": 2.2,
+     "ko": 29.4
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 38.2,
+     "reach": 3.4,
+     "ko": 12.5
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 18.3,
+     "reach": 2.6,
+     "ko": 8.0
+    },
+    "gaps_mm": {
+     "nest/rack": 11.6,
+     "nest/holder": 8.6,
+     "rack/holder": 112.9
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 32.9,
+     "motor": 36.8
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     50.0
+    ],
+    "clip rack": [
+     0.225,
+     12.0
+    ],
+    "motor bin": [
+     0.32,
+     50.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 24.0,
+    "clip rack": -0.9,
+    "motor holder": 123.0
+   },
+   "margins": {
+    "nest J6 (deg)": 21.0,
+    "J1 (deg)": 3.3,
+    "reach (mm)": 2.2,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 17.7
+   },
+   "detail": {
+    "nest": {
+     "j6": 21.0,
+     "j1": 3.3,
+     "reach": 2.2,
+     "ko": 29.4
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 37.8,
+     "reach": 4.1,
+     "ko": 10.3
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 18.3,
+     "reach": 2.6,
+     "ko": 8.0
+    },
+    "gaps_mm": {
+     "nest/rack": 14.6,
+     "nest/holder": 8.6,
+     "rack/holder": 109.6
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 17.7,
+     "motor": 36.8
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     48.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.33,
+     64.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": 163.0,
+    "clip rack": 165.1,
+    "motor holder": -46.3
+   },
+   "margins": {
+    "nest J6 (deg)": 10.3,
+    "J1 (deg)": 7.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 30.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 10.3,
+     "j1": 33.6,
+     "reach": 2.5,
+     "ko": 30.4
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 7.6,
+     "reach": 1.6,
+     "ko": 64.8
+    },
+    "gaps_mm": {
+     "nest/rack": 9.9,
+     "nest/holder": 11.6,
+     "rack/holder": 149.1
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 62.2
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.31,
+     48.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -143.0,
+    "clip rack": 165.1,
+    "motor holder": -62.5
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 23.8,
+    "reach (mm)": 1.9,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 24.9
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 26.7,
+     "reach": 4.2,
+     "ko": 26.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 6.8,
+     "ko": 9.0
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 9.5,
+     "rack/holder": 75.5
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 24.9
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.315,
+     52.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -143.0,
+    "clip rack": 165.1,
+    "motor holder": -58.4
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 19.7,
+    "reach (mm)": 1.9,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 30.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 26.7,
+     "reach": 4.2,
+     "ko": 26.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 19.7,
+     "reach": 5.5,
+     "ko": 20.5
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 12.4,
+     "rack/holder": 93.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 36.8
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.315,
+     56.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -143.0,
+    "clip rack": 165.1,
+    "motor holder": -54.4
+   },
+   "margins": {
+    "nest J6 (deg)": 26.6,
+    "J1 (deg)": 15.7,
+    "reach (mm)": 1.9,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 30.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 26.6,
+     "j1": 26.7,
+     "reach": 4.2,
+     "ko": 26.6
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 15.7,
+     "reach": 5.5,
+     "ko": 36.4
+    },
+    "gaps_mm": {
+     "nest/rack": 11.4,
+     "nest/holder": 9.1,
+     "rack/holder": 107.5
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 44.0
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.32,
+     62.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -133.0,
+    "clip rack": 165.1,
+    "motor holder": -48.4
+   },
+   "margins": {
+    "nest J6 (deg)": 18.0,
+    "J1 (deg)": 9.7,
+    "reach (mm)": 1.9,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 30.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 18.0,
+     "j1": 25.4,
+     "reach": 4.2,
+     "ko": 23.2
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 9.7,
+     "reach": 4.3,
+     "ko": 59.9
+    },
+    "gaps_mm": {
+     "nest/rack": 12.9,
+     "nest/holder": 10.8,
+     "rack/holder": 134.0
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 43.0
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.33,
+     68.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -133.0,
+    "clip rack": 165.1,
+    "motor holder": -42.3
+   },
+   "margins": {
+    "nest J6 (deg)": 18.0,
+    "J1 (deg)": 3.6,
+    "reach (mm)": 1.6,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 30.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 18.0,
+     "j1": 25.4,
+     "reach": 4.2,
+     "ko": 23.2
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 3.6,
+     "reach": 1.6,
+     "ko": 84.6
+    },
+    "gaps_mm": {
+     "nest/rack": 12.9,
+     "nest/holder": 14.1,
+     "rack/holder": 164.7
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 43.0
+    }
+   }
+  },
+  {
+   "score": 0.401,
+   "spots": {
+    "nest": [
+     0.215,
+     52.0
+    ],
+    "clip rack": [
+     0.21,
+     10.0
+    ],
+    "motor bin": [
+     0.32,
+     66.0
+    ]
+   },
+   "yaw_deg": {
+    "nest": -123.0,
+    "clip rack": 165.1,
+    "motor holder": -44.4
+   },
+   "margins": {
+    "nest J6 (deg)": 9.7,
+    "J1 (deg)": 5.7,
+    "reach (mm)": 1.9,
+    "gap (mm)": 8.0,
+    "carry path past keep-outs (mm)": 30.3
+   },
+   "detail": {
+    "nest": {
+     "j6": 9.7,
+     "j1": 24.0,
+     "reach": 4.1,
+     "ko": 22.9
+    },
+    "clip rack": {
+     "j6": 45.0,
+     "j1": 23.8,
+     "reach": 1.9,
+     "ko": 8.0
+    },
+    "motor holder": {
+     "j6": 45.0,
+     "j1": 5.7,
+     "reach": 4.3,
+     "ko": 78.7
+    },
+    "gaps_mm": {
+     "nest/rack": 11.5,
+     "nest/holder": 13.4,
+     "rack/holder": 149.6
+    },
+    "carry_clear_of_keep_outs_mm": {
+     "clip": 30.3,
+     "motor": 41.5
+    }
+   }
+  }
+ ],
+ "simulated": [
+  {
+   "layout": "S0",
+   "camera": "as modelled",
+   "sleeve_mm": 162.0,
+   "steps": [
+    2,
+    3
+   ],
+   "nest_yaw_deg": -139.0,
+   "nest_j6_margin_deg": 26.58,
+   "overlaps": [],
+   "ok": true,
+   "arm_time_s": 14.4,
+   "joints_real_deg": {
+    "J1": [
+     7.5,
+     60.0
+    ],
+    "J2": [
+     74.5,
+     103.9
+    ],
+    "J3": [
+     -72.9,
+     -41.1
+    ],
+    "J4": [
+     0.0,
+     0.0
+    ],
+    "J5": [
+     34.4,
+     68.5
+    ],
+    "J6": [
+     -25.8,
+     -7.3
+    ]
+   },
+   "contacts_mm": {},
+   "seated": {
+    "motor": {
+     "off_mm": [
+      0.02,
+      0.04,
+      -0.01
+     ],
+     "turned_deg": 0.03
+    },
+    "clip": {
+     "off_mm": [
+      0.06,
+      0.12,
+      0.03
+     ],
+     "turned_deg": 0.11
+    }
+   },
+   "wall_s": 7.7,
+   "search": {
+    "score": 0.524,
+    "spots": {
+     "nest": [
+      0.215,
+      56.0
+     ],
+     "clip rack": [
+      0.215,
+      14.0
+     ],
+     "motor bin": [
+      0.32,
+      62.0
+     ]
+    },
+    "yaw_deg": {
+     "nest": -139.0,
+     "clip rack": 169.2,
+     "motor holder": -48.4
+    },
+    "margins": {
+     "nest J6 (deg)": 26.6,
+     "J1 (deg)": 9.7,
+     "reach (mm)": 2.5,
+     "gap (mm)": 10.5,
+     "carry path past keep-outs (mm)": 33.8
+    },
+    "detail": {
+     "nest": {
+      "j6": 26.6,
+      "j1": 22.7,
+      "reach": 4.2,
+      "ko": 37.0
+     },
+     "clip rack": {
+      "j6": 45.0,
+      "j1": 27.9,
+      "reach": 2.5,
+      "ko": 10.5
+     },
+     "motor holder": {
+      "j6": 45.0,
+      "j1": 9.7,
+      "reach": 4.3,
+      "ko": 59.9
+     },
+     "gaps_mm": {
+      "nest/rack": 13.6,
+      "nest/holder": 10.8,
+      "rack/holder": 118.7
+     },
+     "carry_clear_of_keep_outs_mm": {
+      "clip": 33.8,
+      "motor": 56.6
+     }
+    }
+   }
+  },
+  {
+   "layout": "S1",
+   "camera": "as modelled",
+   "sleeve_mm": 162.0,
+   "steps": [
+    2,
+    3
+   ],
+   "nest_yaw_deg": -139.0,
+   "nest_j6_margin_deg": 26.58,
+   "overlaps": [],
+   "ok": true,
+   "arm_time_s": 14.4,
+   "joints_real_deg": {
+    "J1": [
+     7.5,
+     56.0
+    ],
+    "J2": [
+     74.5,
+     103.0
+    ],
+    "J3": [
+     -71.6,
+     -41.1
+    ],
+    "J4": [
+     0.0,
+     0.0
+    ],
+    "J5": [
+     34.4,
+     68.5
+    ],
+    "J6": [
+     -25.8,
+     -7.3
+    ]
+   },
+   "contacts_mm": {},
+   "seated": {
+    "motor": {
+     "off_mm": [
+      0.02,
+      0.04,
+      -0.01
+     ],
+     "turned_deg": 0.03
+    },
+    "clip": {
+     "off_mm": [
+      0.06,
+      0.12,
+      0.03
+     ],
+     "turned_deg": 0.11
+    }
+   },
+   "wall_s": 8.3,
+   "search": {
+    "score": 0.524,
+    "spots": {
+     "nest": [
+      0.215,
+      56.0
+     ],
+     "clip rack": [
+      0.215,
+      14.0
+     ],
+     "motor bin": [
+      0.315,
+      58.0
+     ]
+    },
+    "yaw_deg": {
+     "nest": -139.0,
+     "clip rack": 169.2,
+     "motor holder": -52.4
+    },
+    "margins": {
+     "nest J6 (deg)": 26.6,
+     "J1 (deg)": 13.7,
+     "reach (mm)": 2.5,
+     "gap (mm)": 10.5,
+     "carry path past keep-outs (mm)": 33.8
+    },
+    "detail": {
+     "nest": {
+      "j6": 26.6,
+      "j1": 22.7,
+      "reach": 4.2,
+      "ko": 37.0
+     },
+     "clip rack": {
+      "j6": 45.0,
+      "j1": 27.9,
+      "reach": 2.5,
+      "ko": 10.5
+     },
+     "motor holder": {
+      "j6": 45.0,
+      "j1": 13.7,
+      "reach": 5.5,
+      "ko": 44.8
+     },
+     "gaps_mm": {
+      "nest/rack": 13.6,
+      "nest/holder": 10.9,
+      "rack/holder": 99.7
+     },
+     "carry_clear_of_keep_outs_mm": {
+      "clip": 33.8,
+      "motor": 54.8
+     }
+    }
+   }
+  },
+  {
+   "layout": "S2",
+   "camera": "as modelled",
+   "sleeve_mm": 162.0,
+   "steps": [
+    2,
+    3
+   ],
+   "nest_yaw_deg": -139.0,
+   "nest_j6_margin_deg": 26.58,
+   "overlaps": [],
+   "ok": true,
+   "arm_time_s": 14.4,
+   "joints_real_deg": {
+    "J1": [
+     7.5,
+     52.0
+    ],
+    "J2": [
+     74.5,
+     103.0
+    ],
+    "J3": [
+     -71.6,
+     -41.1
+    ],
+    "J4": [
+     0.0,
+     0.0
+    ],
+    "J5": [
+     34.4,
+     68.5
+    ],
+    "J6": [
+     -25.8,
+     -7.3
+    ]
+   },
+   "contacts_mm": {},
+   "seated": {
+    "motor": {
+     "off_mm": [
+      0.02,
+      0.04,
+      -0.01
+     ],
+     "turned_deg": 0.03
+    },
+    "clip": {
+     "off_mm": [
+      0.06,
+      0.12,
+      0.03
+     ],
+     "turned_deg": 0.11
+    }
+   },
+   "wall_s": 8.3,
+   "search": {
+    "score": 0.524,
+    "spots": {
+     "nest": [
+      0.215,
+      56.0
+     ],
+     "clip rack": [
+      0.215,
+      14.0
+     ],
+     "motor bin": [
+      0.315,
+      54.0
+     ]
+    },
+    "yaw_deg": {
+     "nest": -139.0,
+     "clip rack": 169.2,
+     "motor holder": -56.4
+    },
+    "margins": {
+     "nest J6 (deg)": 26.6,
+     "J1 (deg)": 17.7,
+     "reach (mm)": 2.5,
+     "gap (mm)": 10.5,
+     "carry path past keep-outs (mm)": 33.8
+    },
+    "detail": {
+     "nest": {
+      "j6": 26.6,
+      "j1": 22.7,
+      "reach": 4.2,
+      "ko": 37.0
+     },
+     "clip rack": {
+      "j6": 45.0,
+      "j1": 27.9,
+      "reach": 2.5,
+      "ko": 10.5
+     },
+     "motor holder": {
+      "j6": 45.0,
+      "j1": 17.7,
+      "reach": 5.5,
+      "ko": 28.3
+     },
+     "gaps_mm": {
+      "nest/rack": 13.6,
+      "nest/holder": 13.6,
+      "rack/holder": 85.0
+     },
+     "carry_clear_of_keep_outs_mm": {
+      "clip": 33.8,
+      "motor": 46.1
+     }
+    }
+   }
+  },
+  {
+   "layout": "S3",
+   "camera": "as modelled",
+   "sleeve_mm": 162.0,
+   "steps": [
+    2,
+    3
+   ],
+   "nest_yaw_deg": -139.0,
+   "nest_j6_margin_deg": 26.58,
+   "overlaps": [],
+   "ok": true,
+   "arm_time_s": 14.4,
+   "joints_real_deg": {
+    "J1": [
+     7.5,
+     48.0
+    ],
+    "J2": [
+     74.5,
+     103.0
+    ],
+    "J3": [
+     -71.6,
+     -41.1
+    ],
+    "J4": [
+     0.0,
+     0.0
+    ],
+    "J5": [
+     34.4,
+     68.5
+    ],
+    "J6": [
+     -25.8,
+     -7.3
+    ]
+   },
+   "contacts_mm": {},
+   "seated": {
+    "motor": {
+     "off_mm": [
+      0.02,
+      0.04,
+      -0.01
+     ],
+     "turned_deg": 0.03
+    },
+    "clip": {
+     "off_mm": [
+      0.06,
+      0.12,
+      0.03
+     ],
+     "turned_deg": 0.11
+    }
+   },
+   "wall_s": 8.0,
+   "search": {
+    "score": 0.524,
+    "spots": {
+     "nest": [
+      0.215,
+      56.0
+     ],
+     "clip rack": [
+      0.215,
+      14.0
+     ],
+     "motor bin": [
+      0.315,
+      50.0
+     ]
+    },
+    "yaw_deg": {
+     "nest": -139.0,
+     "clip rack": 169.2,
+     "motor holder": -60.4
+    },
+    "margins": {
+     "nest J6 (deg)": 26.6,
+     "J1 (deg)": 21.7,
+     "reach (mm)": 2.5,
+     "gap (mm)": 10.5,
+     "carry path past keep-outs (mm)": 29.6
+    },
+    "detail": {
+     "nest": {
+      "j6": 26.6,
+      "j1": 22.7,
+      "reach": 4.2,
+      "ko": 37.0
+     },
+     "clip rack": {
+      "j6": 45.0,
+      "j1": 27.9,
+      "reach": 2.5,
+      "ko": 10.5
+     },
+     "motor holder": {
+      "j6": 45.0,
+      "j1": 21.7,
+      "reach": 5.5,
+      "ko": 12.9
+     },
+     "gaps_mm": {
+      "nest/rack": 13.6,
+      "nest/holder": 14.9,
+      "rack/holder": 71.7
+     },
+     "carry_clear_of_keep_outs_mm": {
+      "clip": 33.8,
+      "motor": 29.6
+     }
+    }
+   }
+  },
+  {
+   "layout": "S4",
+   "camera": "as modelled",
+   "sleeve_mm": 162.0,
+   "steps": [
+    2,
+    3
+   ],
+   "nest_yaw_deg": -129.0,
+   "nest_j6_margin_deg": 18.04,
+   "overlaps": [],
+   "ok": true,
+   "arm_time_s": 14.4,
+   "joints_real_deg": {
+    "J1": [
+     7.5,
+     64.1
+    ],
+    "J2": [
+     74.5,
+     104.8
+    ],
+    "J3": [
+     -74.2,
+     -41.1
+    ],
+    "J4": [
+     0.0,
+     0.0
+    ],
+    "J5": [
+     34.4,
+     68.6
+    ],
+    "J6": [
+     -34.3,
+     -7.3
+    ]
+   },
+   "contacts_mm": {},
+   "seated": {
+    "motor": {
+     "off_mm": [
+      0.06,
+      0.1,
+      -0.01
+     ],
+     "turned_deg": 0.01
+    },
+    "clip": {
+     "off_mm": [
+      0.07,
+      0.14,
+      0.03
+     ],
+     "turned_deg": 0.14
+    }
+   },
+   "wall_s": 8.1,
+   "search": {
+    "score": 0.524,
+    "spots": {
+     "nest": [
+      0.215,
+      56.0
+     ],
+     "clip rack": [
+      0.215,
+      14.0
+     ],
+     "motor bin": [
+      0.325,
+      66.0
+     ]
+    },
+    "yaw_deg": {
+     "nest": -129.0,
+     "clip rack": 169.2,
+     "motor holder": -44.4
+    },
+    "margins": {
+     "nest J6 (deg)": 18.0,
+     "J1 (deg)": 5.7,
+     "reach (mm)": 2.5,
+     "gap (mm)": 10.5,
+     "carry path past keep-outs (mm)": 32.7
+    },
+    "detail": {
+     "nest": {
+      "j6": 18.0,
+      "j1": 21.4,
+      "reach": 4.2,
+      "ko": 34.8
+     },
+     "clip rack": {
+      "j6": 45.0,
+      "j1": 27.9,
+      "reach": 2.5,
+      "ko": 10.5
+     },
+     "motor holder": {
+      "j6": 45.0,
+      "j1": 5.7,
+      "reach": 3.0,
+      "ko": 76.7
+     },
+     "gaps_mm": {
+      "nest/rack": 15.8,
+      "nest/holder": 15.6,
+      "rack/holder": 138.0
+     },
+     "carry_clear_of_keep_outs_mm": {
+      "clip": 32.7,
+      "motor": 54.3
+     }
+    }
+   }
+  },
+  {
+   "layout": "S5",
+   "camera": "as modelled",
+   "sleeve_mm": 162.0,
+   "steps": [
+    2,
+    3
+   ],
+   "nest_yaw_deg": -119.0,
+   "nest_j6_margin_deg": 9.74,
+   "overlaps": [],
+   "ok": true,
+   "arm_time_s": 14.4,
+   "joints_real_deg": {
+    "J1": [
+     7.5,
+     54.1
+    ],
+    "J2": [
+     74.5,
+     104.8
+    ],
+    "J3": [
+     -74.2,
+     -41.1
+    ],
+    "J4": [
+     0.0,
+     0.0
+    ],
+    "J5": [
+     34.4,
+     68.6
+    ],
+    "J6": [
+     -42.6,
+     -7.3
+    ]
+   },
+   "contacts_mm": {},
+   "seated": {
+    "motor": {
+     "off_mm": [
+      0.07,
+      0.11,
+      -0.01
+     ],
+     "turned_deg": 0.01
+    },
+    "clip": {
+     "off_mm": [
+      0.07,
+      0.14,
+      0.03
+     ],
+     "turned_deg": 0.17
+    }
+   },
+   "wall_s": 8.2,
+   "search": {
+    "score": 0.524,
+    "spots": {
+     "nest": [
+      0.215,
+      56.0
+     ],
+     "clip rack": [
+      0.215,
+      14.0
+     ],
+     "motor bin": [
+      0.325,
+      56.0
+     ]
+    },
+    "yaw_deg": {
+     "nest": -119.0,
+     "clip rack": 169.2,
+     "motor holder": -54.4
+    },
+    "margins": {
+     "nest J6 (deg)": 9.7,
+     "J1 (deg)": 15.7,
+     "reach (mm)": 2.5,
+     "gap (mm)": 10.5,
+     "carry path past keep-outs (mm)": 31.8
+    },
+    "detail": {
+     "nest": {
+      "j6": 9.7,
+      "j1": 20.0,
+      "reach": 4.1,
+      "ko": 35.7
+     },
+     "clip rack": {
+      "j6": 45.0,
+      "j1": 27.9,
+      "reach": 2.5,
+      "ko": 10.5
+     },
+     "motor holder": {
+      "j6": 45.0,
+      "j1": 15.7,
+      "reach": 3.0,
+      "ko": 30.8
+     },
+     "gaps_mm": {
+      "nest/rack": 15.1,
+      "nest/holder": 12.2,
+      "rack/holder": 100.0
+     },
+     "carry_clear_of_keep_outs_mm": {
+      "clip": 31.8,
+      "motor": 48.3
+     }
+    }
+   }
+  }
+ ]
+}

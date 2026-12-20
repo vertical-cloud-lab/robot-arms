@@ -1,0 +1,70 @@
+{
+ "parts": {
+  "motor-cradle": {
+   "size_mm": [
+    90.0,
+    40.0,
+    18.0
+   ],
+   "volume_cm3": 16.03,
+   "solids": 1
+  },
+  "motor-clip-turned": {
+   "size_mm": [
+    36.0,
+    29.0,
+    16.0
+   ],
+   "volume_cm3": 4.6,
+   "solids": 1
+  },
+  "clip-rack-turned": {
+   "size_mm": [
+    48.0,
+    106.0,
+    20.0
+   ],
+   "volume_cm3": 43.08,
+   "solids": 1
+  }
+ },
+ "bambu_studio": "02.09.02.62",
+ "slices": {
+  "motor-cradle": {
+   "printer": "A1 mini",
+   "material": "PLA",
+   "why": "fixture, stock 0.20 mm Standard",
+   "prediction_s": 1571.0,
+   "filament_g": 13.02,
+   "support_g": 0.0,
+   "layers": 90,
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ]
+  },
+  "motor-clip-turned": {
+   "printer": "A1 mini",
+   "material": "PETG",
+   "why": "the clip's own settings (bambu_slice.CLIP): PETG HF, 3 walls, solid",
+   "prediction_s": 891.0,
+   "filament_g": 5.63,
+   "support_g": 0.0,
+   "layers": 80,
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ]
+  },
+  "clip-rack-turned": {
+   "printer": "A1 mini",
+   "material": "PLA",
+   "why": "fixture, stock 0.20 mm Standard",
+   "prediction_s": 2233.0,
+   "filament_g": 22.78,
+   "support_g": 0.0,
+   "layers": 100,
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ]
+  }
+ }
+}

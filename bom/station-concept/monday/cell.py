@@ -34,6 +34,54 @@ sys.path.insert(0, str(HERE.parent))
 import animate_station as st  # noqa: E402
 import mujoco  # noqa: E402
 
+# The clip's grip tab. As drawn (doser_dfa.py) it is 8 mm along the wall and 6 mm across it, and the fingers close
+# across the wall; the motor is gripped across its sides, along the wall: 90 deg apart, which is the whole of J6's
+# window. "turned": a fin 6 mm thick along the wall, over the cap and the tongue (16 mm), so the fingers close
+# along the wall as they do on the motor. Their ends then sit over the cap, near the legs, and press it straight
+# on while still gripping it; the rack's pitch grows to 28 mm so the 28 mm wide sleeves clear the next clip.
+_CLIP0 = dict(parts=dict(st.CLIP_PARTS), boxes=dict(st.CLIP_BOXES), pitch=st.CLIP_PITCH,
+              slots=[s.copy() for s in st.CLIP_SLOTS], rack=list(st.CLIP_RACK_BOXES))
+CLIP_A = math.pi / 2          # the fingers' closing line, from the clip's x (along the wall)
+
+# Monday's motor holder: one motor, lying on its side as in the plate, in a cradle that holds its ends and leaves
+# its sides free for the sleeves (monday/fixtures.py). animate_station's bin is a 90 x 180 mm pad for three.
+HOLDER_HALF = (0.045, 0.020)          # m: along the motor's axis (the holder's x), across it
+HOLDER_PICK = np.array([0.010, 0.0])  # the motor's middle, in the holder's frame: its shaft and pinion point to -x
+
+# PR #83's auger holder, the test clamp on its wood blocks with the auger in it, and tag 12 beyond it: settings.py's
+# HOLDER_EXPECTED (304.2, 233.4, -92.5) is the auger's middle, the auger is 250 mm long and 46 mm across its gear,
+# its clips reach 69 mm up, and tag 12 (50 mm) is at about (378, 187). Moving any of it means measuring it again
+# (find_auger.py), so Monday's fixtures stay clear of it. The block's size is a guess: MEASURE.
+st.REAL_KEEP_OUT["auger holder"] = (0.255, 0.080, -0.010, 0.410, 0.390, 0.080)
+
+
+def set_tab(kind: str = "as drawn") -> None:
+    global CLIP_A
+    st.CLIP_PARTS.clear()
+    st.CLIP_PARTS.update(_CLIP0["parts"])
+    st.CLIP_BOXES.clear()
+    st.CLIP_BOXES.update(_CLIP0["boxes"])
+    st.CLIP_PITCH, st.CLIP_SLOTS, st.CLIP_RACK_BOXES = _CLIP0["pitch"], list(_CLIP0["slots"]), list(_CLIP0["rack"])
+    CLIP_A = math.pi / 2
+    if kind == "as drawn":
+        return
+    assert kind == "turned", kind
+    w, o = st.WALL, st.CLIP_ORIGIN
+    cap_top = w["z1"] + st.CLIP_BAR
+    b = (st.BORE[0] - 0.003, st.BORE[0] + 0.003, w["y0"], w["y1"] + 0.010, cap_top, cap_top + st.TAB_H)
+    st.CLIP_PARTS["tab"] = b
+    st.CLIP_BOXES["tab"] = (b[0] - o[0], b[1] - o[0], b[2] - o[1], b[3] - o[1], b[4] - o[2], b[5] - o[2])
+    st.CLIP_PITCH = 0.028
+    st.CLIP_SLOTS = [np.array([0.0, 0.024 - st.CLIP_PITCH * k, st.CLIP_RACK_H]) for k in range(4)]
+    rib, jig, h = 0.0156, st.JIG_H, st.CLIP_RACK_H          # animate_station's rack, at the new pitch
+    st.CLIP_RACK_BOXES = [(-0.024, 0.024, 0.024 - 3 * st.CLIP_PITCH - 0.006, 0.040, 0.0, jig)] + [
+        b for c in st.CLIP_SLOTS for b in (
+            (-rib, rib, c[1] - 0.003, c[1] + 0.003, jig, h - 0.0043),
+            (-rib, -0.0133, c[1] - 0.003, c[1] + 0.0025, h - 0.0043, h),
+            (0.0133, rib, c[1] - 0.003, c[1] + 0.0025, h - 0.0043, h),
+            (-rib, rib, c[1] + 0.003, c[1] + 0.012, jig, h - 0.0039))]
+    CLIP_A = 0.0
+
 OUT = HERE / "layout"
 SLEEVE_MM = 162.0
 MODEL_TIP_MM = 135.0            # Menagerie's fingertips, from the flange (link6's origin)
@@ -62,10 +110,6 @@ LAYOUTS = {
                spots={"nest": (0.245, 30.0), "tray": (0.230, -8.0), "motor bin": (0.300, 64.0),
                       "clip rack": (0.200, 52.0), "outbox": (0.330, 4.0)},
                steps=(1, 2, 3, 4), z_safe=0.098),
-    "L3": dict(name="L1 on the Gridfinity grid (every fixture 10.75 mm higher)",
-               spots={"nest": (0.245, 28.0), "tray": (0.300, 2.0), "motor bin": (0.300, 62.0),
-                      "clip rack": (0.215, -5.0), "outbox": (0.355, 32.0)},
-               steps=(2, 3), z_safe=0.108, lift=0.01075),
 }
 
 
@@ -132,8 +176,54 @@ def _ik(self, p, R, q0, iters=400):
 st.Arm.ik = _ik
 
 
+def nest_grasps(steps) -> list:
+    """The grasps the arm makes at the nest, in the plate's frame: (point, the fingers' yaw from the plate's x)."""
+    used = [(np.r_[st.WALL_GRASP_DFA[:2]], math.pi / 2)] if 1 in steps else []
+    return used + [(st.MOTOR_IN_PLATE[:2], 0.0), (st.CLIP_ORIGIN[:2], CLIP_A)]
+
+
+def best_nest_yaw(nest: np.ndarray, steps, yaw_deg: float | None = None) -> tuple[float, float, dict]:
+    """The plate's yaw in the nest that leaves the most room in J6's window for every grasp there (or the yaw
+    given, deg), that room (deg), and which way round the fingers then hold the motor and the clip."""
+    used = nest_grasps(steps)
+
+    def margin(yaw):
+        R = st.rotz(yaw)[:2, :2]
+        return min(st.finger_margin(nest + R @ q, yaw + a) for q, a in used)
+    if yaw_deg is None:
+        yaws = np.radians(np.arange(-180.0, 180.0, 0.25))
+        yaw = float(yaws[int(np.argmax([margin(y) for y in yaws]))])
+    else:
+        yaw = math.radians(yaw_deg)
+    Rn = st.rotz(yaw)[:2, :2]
+    way = {name: max((1, -1), key=lambda F, gp=nest + Rn @ q, a=a: st.window_margin(st.j6_real(gp, yaw + a, F)))
+           for name, (q, a) in zip(("motor", "clip"), used[-2:])}
+    return yaw, margin(yaw), way
+
+
+def centred_yaw(c: np.ndarray, offset: np.ndarray, a0: float, F: int, turn: float = 0.0) -> float:
+    """A fixture's yaw that puts the J6 of the grasp it holds (offset from its centre c in its own frame, turned
+    by `turn`, the fingers at a0 from its x) in the middle of the window."""
+    mid = sum(st.REAL_J6) / 2
+    yaw = 0.0
+    for _ in range(6):
+        gp = c + st.rotz(yaw + turn)[:2, :2] @ offset
+        yaw += math.radians(st.j6_real(gp, yaw + a0, F) - mid)
+    return math.atan2(math.sin(yaw), math.cos(yaw))
+
+
+def rack_yaw(cr: np.ndarray, way_clip: int) -> float:
+    return centred_yaw(cr, st.CLIP_SLOTS[0][:2], CLIP_A, way_clip)
+
+
+def bin_yaw(mb: np.ndarray, way_motor: int) -> float:
+    """The motor's yaw in the holder (the holder's own frame is turned 90 deg more: the motor's x is its -y)."""
+    return centred_yaw(mb, HOLDER_PICK, 0.0, way_motor, turn=math.pi / 2)
+
+
 def configure(layout: dict) -> None:
     """Set animate_station's globals for this layout (as use_real_cell does, with this layout's spots)."""
+    set_tab(layout.get("tab", "as drawn"))
     st.REAL_SPOTS = dict(layout["spots"])
     # fixtures this layout doesn't use go off the table, behind the arm, where they can't touch anything
     if 1 not in layout["steps"]:
@@ -142,23 +232,18 @@ def configure(layout: dict) -> None:
         st.REAL_SPOTS["outbox"] = (0.80, -160.0)
     st.REAL_J6 = tuple(layout.get("j6", (-52.0, 38.0)))
     st.use_real_cell()
-    # the nest's yaw for the grasps this layout makes there (use_real_cell counts the plate's too)
-    used = [(np.r_[st.WALL_GRASP_DFA[:2]], math.pi / 2)] if 1 in layout["steps"] else []
-    used += [(st.MOTOR_IN_PLATE[:2], 0.0), (st.CLIP_ORIGIN[:2], math.pi / 2)]
-    nest = st.NEST
-
-    def margin(yaw):
-        R = st.rotz(yaw)[:2, :2]
-        return min(st.finger_margin(nest + R @ q, yaw + a) for q, a in used)
     if 1 not in layout["steps"]:
-        yaws = np.radians(np.arange(-180.0, 180.0, 0.25))
-        st.NEST_YAW = float(yaws[int(np.argmax([margin(y) for y in yaws]))])
-        st.NEST_MARGIN = margin(st.NEST_YAW)
+        # use_real_cell turns the plate for the plate's grasp too, and the clip rack and the motor holder for the
+        # way round the fingers then hold each part at the nest: redo both for the grasps this layout makes
+        st.NEST_YAW, st.NEST_MARGIN, st.WAY = best_nest_yaw(st.NEST, layout["steps"], layout.get("nest_yaw"))
+        st.CLIP_RACK_YAW = rack_yaw(st.CLIP_RACK, st.WAY["clip"])
+        st.BIN_YAW = bin_yaw(st.MOTOR_BIN, st.WAY["motor"])
+        st.BIN_FRAME_YAW = st.BIN_YAW + math.pi / 2
     # the motor holder: the arm takes the middle motor (animate_station's bin starts at its far end, which can put
     # the first pick past J1's +70)
     Rb = st.rotz(st.BIN_FRAME_YAW)
-    st.BIN_SLOTS = [np.r_[st.MOTOR_BIN, 0.0] + Rb @ np.array([0.010, dy, 0.0])
-                    + np.array([0, 0, st.BIN_H + st.MOTOR_W / 2 + 0.0002]) for dy in (0.0, 0.045, -0.045)]
+    st.BIN_SLOTS = [np.r_[st.MOTOR_BIN, 0.0] + Rb @ np.r_[HOLDER_PICK, 0.0]
+                    + np.array([0, 0, st.BIN_H + st.MOTOR_W / 2 + 0.0002])]
     # animate_station.Arm keeps 0.03 rad inside J6's model range: widen it by that, so the arm's own window
     # is exactly PR #83's
     st.J6_RANGE = (st.J6_RANGE[0] - 0.03, st.J6_RANGE[1] + 0.03)
@@ -167,17 +252,7 @@ def configure(layout: dict) -> None:
     # each step's TCP height for its moves (the TCP is 20 mm above the fingertips): high enough that what it
     # carries clears the plate's wall (57.35 mm on the nest) by about 6 mm, and no higher, because pointing
     # straight down the sleeves' ends can't go above about 80-86 mm (reach.py)
-    lift = layout.get("lift", 0.0)
-    st.Z_STEP = {"plate": 0.090 + lift, "motor": 0.0925 + lift, "clip": 0.1015 + lift, "out": 0.0925 + lift}
-    if lift:
-        st.NEST_H = 0.004 + lift
-        st.NEST_BOXES = [(-0.060, 0.060, -0.080, 0.080, 0.0, st.NEST_H)] + [
-            (px - 0.004, px + 0.004, py - 0.004, py + 0.004, st.NEST_H, st.NEST_H + 0.012)
-            for px, py in st.NEST_POSTS]
-        st.CLIP_RACK_H += lift
-        st.CLIP_SLOTS = [np.array([0.0, 0.024 - st.CLIP_PITCH * k, st.CLIP_RACK_H]) for k in range(4)]
-        st.BIN_H += lift
-        st.BIN_SLOTS = [s + np.array([0, 0, lift]) for s in st.BIN_SLOTS]
+    st.Z_STEP = {"plate": 0.090, "motor": 0.0925, "clip": 0.1015, "out": 0.0925}
     st.J5_RANGE = math.radians(J5_MAX_DEG)
 
 
@@ -210,6 +285,9 @@ def build(sleeve_mm: float, camera_deg: float) -> mujoco.MjModel:
     md = st.fetch_assets()
     mount = json.loads((md / "assets" / "mount_parts.json").read_text())
     xml = st.scene_xml(md, mount, "dfa")
+    pad = 'size="0.04500 0.09000 0.00600"'                 # animate_station's motor bin -> Monday's cradle
+    assert xml.count(pad) == 1
+    xml = xml.replace(pad, f'size="{HOLDER_HALF[0]:.5f} {HOLDER_HALF[1]:.5f} 0.00600"')
     pc = md / "piper_cell.xml"
     arm = patch(pc.read_text(), sleeve_mm, camera_deg)
     assert arm.count("sleeve_link") == 2 and "joint5" in arm
@@ -230,7 +308,8 @@ def footprints() -> dict:
     n = st.NEST_BOXES[0]
     r = st.CLIP_RACK_BOXES[0]
     fp = {"nest": rect(st.NEST, n[0], n[1], n[2], n[3], st.NEST_YAW),
-          "motor holder": rect(st.MOTOR_BIN, -0.045, 0.045, -0.09, 0.09, st.BIN_FRAME_YAW),
+          "motor holder": rect(st.MOTOR_BIN, -HOLDER_HALF[0], HOLDER_HALF[0], -HOLDER_HALF[1], HOLDER_HALF[1],
+                               st.BIN_FRAME_YAW),
           "clip rack": rect(st.CLIP_RACK, r[0], r[1], r[2], r[3], st.CLIP_RACK_YAW),
           "tray": rect(st.TRAY, -0.085, 0.085, -0.065, 0.065, st.TRAY_FRAME_YAW),
           "outbox": rect(st.OUTBOX, -st.OUT_HALF[0], st.OUT_HALF[0], -st.OUT_HALF[1], st.OUT_HALF[1], st.OUT_A)}
@@ -317,7 +396,7 @@ def plan(sim: st.Sim, steps: tuple[int, ...]) -> st.Sim:
         cg = p + np.array([0, 0, st.CLIP_TCP])
         pp, _ = sim.body_pose("plate")
         seat_c = pp + Rn @ st.CLIP_ORIGIN + np.array([0, 0, 0.0002])
-        Rg = sim.choose_grasp("clip", cg, st.topdown(st.CLIP_RACK_YAW + math.pi / 2), [(seat_c, Rn)], z_app=Z)
+        Rg = sim.choose_grasp("clip", cg, st.topdown(st.CLIP_RACK_YAW + CLIP_A), [(seat_c, Rn)], z_app=Z)
         sim.grip(0.010, 0.2)
         sim.go(at(cg, Z), Rg, 1.4, flip=False)
         sim.line(cg, None, 0.5)
@@ -327,6 +406,14 @@ def plan(sim: st.Sim, steps: tuple[int, ...]) -> st.Sim:
         up = lambda h: c_fix + np.array([0, 0, h])                   # noqa: E731
         sim.go(at(c_fix, Z), Rc, 1.4, flip=False)
         sim.line(up(st.LET_GO - 0.0002), None, 0.5)
+        if CLIP_A == 0.0:
+            # the turned tab: the fingers' ends are over the cap, so they press the clip straight on, gripping it
+            sim.line(up(-0.0002), None, 1.1)
+            sim._weld("snap", "plate", "clip", True)
+            sim.release(0.010, 0.2)
+            sim.hold(0.2)
+            sim.line(at(c_fix, Z), None, 0.5)
+    if 3 in steps and CLIP_A != 0.0:
         sim._weld("snap", "plate", "clip", True)
         sim.release(0.006 + 2 * st.EASE, 0.25)
         e = sim.m.equality("snap").id
