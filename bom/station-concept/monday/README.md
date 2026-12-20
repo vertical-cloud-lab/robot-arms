@@ -202,7 +202,12 @@ deck's spots through it, with the deck's `clip_settings`.
 - **One thing it adds: J5 at the travel height.** At the travel height (PR #114's `TRAVEL_Z_MM = 88`; 87 for A),
   J5 is within 0.3–0.9° of PR #114's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
   height the wrist is nearly as bent as PR #114 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
-  axis (68.1°) and passes 69° nearer than 200 mm or further than 285 mm. C's wall is 241 mm out and its rack 206 mm.
+  axis (68.1°), and stays under 69° from 196 to 288 mm out (191 to 294 mm at 87). C's wall is 241 mm out and its
+  rack 206 mm.
+  - **In millimetres of placement,** C's rack is about 8 mm inside that band's inner edge: the carry passes 2 mm
+    nearer the arm than the rack does. A's nest is 7 mm inside, and every other spot about 19 mm or more.
+  - **So tape C's rack and A's nest no nearer the arm than the template.** A few millimetres further out only gives
+    J5 more room.
 - **PR #114's own dry run passes with C's settings** ([`pr114-dry-run-c/`](pr114-dry-run-c/README.md)). Its
   simulated arm and clip cell went through C's plan, teaching (J6 −19.7° at the wall) and seven runs.
   - **The plan:** "plan OK, every path checked", including the carry, the press and PR #114's 5 mm clearances.

@@ -40,7 +40,10 @@ down to the let-go at `APPROACH_MM_S`.
 - **A cleaner fix for PR #114:** start the slow part at the lower of the travel height and the let-go +
   `SLOW_LAST_MM`, as `teach.py` does.
 
-[`j5_along_paths.py`](j5_along_paths.py) builds PR #114's plan from a dry run's saved poses with the checks off. It
+![the climb before the let-go](climb.png)
+
+[`climb_figure.py`](climb_figure.py) draws this from the same saved poses. [`j5_along_paths.py`](j5_along_paths.py)
+builds PR #114's plan from a dry run's saved poses with the checks off. It
 then prints the highest J5 on each path. [`j5_along_paths.txt`](j5_along_paths.txt) is its output for A and C at
 each setting.
 
