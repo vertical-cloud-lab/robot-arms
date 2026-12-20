@@ -1,7 +1,8 @@
 """The turned clip pressed on while the fingers still hold it (#94): MuJoCo, with clip_press.py's snap-fit model.
 
 Version C turns the clip's tab into a fin along the wall, and the fingers close on the fin along the wall. PR #114
-runs it with EASE_MM = 0, so the fingers hold the fin all the way down instead of easing off it first.
+runs it with EASE_MM = -22, so the fingers keep squeezing the fin all the way down instead of easing off it first
+(0 would move the gripper's target onto the fin and stop the squeeze: monday/README.md).
 clip_press.py checked the drawn clip let go between eased fingers. There the clip is free, so the lead-ins can
 centre it. Held, the hand has to move to centre it. This checks how far off the hand can be and the clip still
 go on, and how hard the arm then pushes.
@@ -27,6 +28,7 @@ Went on: seated (the barbs snapped in), within 0.5 mm of its place and 2 degrees
 
     MUJOCO_GL=egl python monday/held_press.py           # about 20 min on 4 cores: insertion/held_press.{json,png}
     MUJOCO_GL=egl python monday/held_press.py --grippy     # 3 min: the failures again, sleeve faces at friction 0.6
+    MUJOCO_GL=egl python monday/held_press.py --friction   # 4 min: k 10's window edges, the clip on the wall at 0.2, 0.5
     MUJOCO_GL=egl python monday/held_press.py --one 0.5 0 10
 """
 from __future__ import annotations
@@ -264,6 +266,7 @@ KS = (2.0, 10.0, 50.0)
 SOFT_Z = ((0.0, 0.0), (0.0, 0.5), (0.0, -0.5), (1.0, 0.0))   # at k 2 N/mm and 6 N/mm up
 GRIPPY = ((0.0, 0.5, 10.0), (0.5, 0.5, 10.0), (1.0, 0.5, 10.0), (0.0, 0.25, 50.0), (0.0, 0.5, 50.0),
           (0.0, -0.5, 50.0), (1.0, 0.0, 50.0), (0.5, 0.25, 50.0))   # where it failed, with sleeve faces at friction 0.6
+EDGES = ((0.0, 0.0), (1.0, 0.0), (0.0, 0.25), (0.0, -0.5), (1.0, 0.25), (1.0, -0.5))   # k 10's window, its corners
 
 
 def main() -> None:
@@ -273,7 +276,19 @@ def main() -> None:
     ap.add_argument("--figure", action="store_true", help="only redraw the figure from held_press.json")
     ap.add_argument("--grippy", action="store_true", help="only rerun the failures with grippier sleeve faces, "
                                                           "into held_press.json")
+    ap.add_argument("--friction", action="store_true", help="only rerun k 10's window edges with the clip on the "
+                                                            "wall at friction 0.2 and 0.5, into held_press.json")
     a = ap.parse_args()
+    if a.friction:
+        res = json.loads((OUT / "held_press.json").read_text())
+        jobs = [(dx / 1000, dy / 1000, 10.0, KZ, MU_GRIP, mu) for mu in (0.2, 0.5) for dx, dy in EDGES]
+        with concurrent.futures.ProcessPoolExecutor(a.workers, mp_context=multiprocessing.get_context("fork")) as ex:
+            res["wall_friction_k10"] = list(ex.map(case, jobs))
+        (OUT / "held_press.json").write_text(json.dumps(res, indent=1) + "\n")
+        for r in res["wall_friction_k10"]:
+            print({kk: r.get(kk) for kk in ("mu", "dx_mm", "dy_mm", "went_on", "height_left_mm",
+                                            "most_push_before_snap_N", "turned_in_fingers_deg")})
+        return
     if a.grippy:
         res = json.loads((OUT / "held_press.json").read_text())
         jobs = [(dx / 1000, dy / 1000, k, KZ, 0.6) for dx, dy, k in GRIPPY]

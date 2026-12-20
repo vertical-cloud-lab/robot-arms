@@ -147,9 +147,11 @@ def main() -> None:
              "RACK_EXPECTED": [round(cap[0] * 1000, 1), round(cap[1] * 1000, 1), deg(st.CLIP_RACK_YAW + a)],
              "RACK_CAP_MM": round(st.CLIP_RACK_H * 1000, 2)}
     if tab == "turned":
-        # the fingers hold the fin through the press (no ease), and PR #114's code takes CLIP_TAB_MM[1] as the
-        # thickness they close on: the fin's 6 mm along the wall; [0] is its 16 mm along the fingers' faces
-        pr114.update({"EASE_MM": 0.0, "CLIP_TAB_MM": [16.0, 6.0, 12.0]})
+        # the fingers hold the fin through the press, and PR #114's code takes CLIP_TAB_MM[1] as the thickness they
+        # close on: the fin's 6 mm along the wall; [0] is its 16 mm along the fingers' faces. Its let-go step moves
+        # the gripper's target to the reading plus EASE_MM: 0 would leave the target on the fin (about 51.6 mm, the
+        # sleeves meet at 45.6) and stop the squeeze, so -22 puts it back near GRIP_CLOSE_TO_MM (30) and it squeezes on
+        pr114.update({"EASE_MM": -22.0, "CLIP_TAB_MM": [16.0, 6.0, 12.0]})
     info = {"name": name, "tab": tab, "j6_window_deg": list(j6), "spots": row["spots"], "margins": m,
             "centres_mm": {k: [round(v * 1000) for v in fp[k].centroid.coords[0]] for k in FIX_COL},
             "fixture_x_deg": {"nest": deg(st.NEST_YAW), "clip rack": deg(st.CLIP_RACK_YAW),
