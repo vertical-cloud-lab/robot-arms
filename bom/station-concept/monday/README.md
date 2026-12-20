@@ -117,6 +117,15 @@ The fin shouldn't change what the clip does.
 All on the A1 mini, sliced in Bambu Studio 02.09.02.62 on its own presets (0.20 mm Standard, textured PEI). The
 `.gcode.3mf` files open in Studio as they are.
 
+**The A1 mini as read on 20 Dec 2026, 11:12 UTC** (its LAN status through mpzy, read-only):
+- **Nozzle:** 0.4 mm stainless steel, the size these are sliced for.
+- **AMS lite:** PLA in slots 1 (blue) and 3 (black), PETG in slot 4 (white), slot 2 empty.
+- **State:** `FINISH`, with no HMS alerts, so its last print may still be on the plate.
+
+Read the nozzle again before sending. To print from here, comment `@claude-print` naming the printer and each file
+on branch `claude/issue-94-20261201-2147` (the table's files, under `bom/station-concept/`). A member of
+`bambu-print-approvers` approves the run.
+
 | Part | File | Material | Time | Filament | Needed for |
 |---|---|---|---|---|---|
 | The changed plate | [`../sliced/mounting-plate-dfa.gcode.3mf`](../sliced/mounting-plate-dfa.gcode.3mf) | PLA | 2 h 32 min | 74 g (5 g of it support) | all |
