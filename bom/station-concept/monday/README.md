@@ -241,9 +241,11 @@ the turned fin held by a hand on springs.
 - **Teach it 0.1–0.2 mm toward the pinion from centred.** Keep it within 0.5 mm along the wall and square to it.
   With PR #114's 0.1 mm nudges and 0.1 mm repeatability, that sits inside the window at 10 N/mm with room both
   ways. At 50 N/mm it leaves only about ±0.1 mm across.
-- **Grippier sleeve faces help a little.** At friction 0.6 instead of 0.3 (a strip of rubber tape on each
-  sleeve's face), 3 of the 8 failures re-run went on. That widens the window toward the motor by about 0.25 mm
-  (`grippy_sleeves_mu_0.6` in [`insertion/held_press.json`](insertion/held_press.json)).
+- **A firmer grip helps a little.** Doubling the grip's hold, either with friction 0.6 on the sleeves' faces
+  (rubber tape) or with PR #114's `GRIP_EFFORT_NM` at 4 instead of 2 (about 32 N; 5 is about 40 N), put 3 of the 8
+  failures on. In this model the two are the same, because the slip force and the turning torque both scale with
+  friction times grip. That widens the window toward the motor by about 0.25 mm (`grippy_sleeves_mu_0.6` in
+  [`insertion/held_press.json`](insertion/held_press.json)). Spread over the fin's side, 32 N is about 0.2 MPa, far below what printed PETG takes.
 - **The clip as drawn (A) doesn't depend on the arm's stiffness.** It is let go first, so the lead-ins centre it:
   clip_press.py's window is ±1 mm along the wall and ±0.5 mm across. If the arm measures 50 N/mm or stiffer, or
   C's clip wedges on Monday, go back to A.
