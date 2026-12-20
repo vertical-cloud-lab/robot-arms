@@ -45,7 +45,9 @@ WHY_TRAVEL = {  # (the deck's value, a different one in 87..88): why the other o
     ("A", 87.5): "only if PR #114 says A's let-go is less than 5 mm under 87",
     ("A", 88.0): "only if PR #114 says A's let-go is less than 5 mm under 87; at 88 A has 0.04 deg of J5 to spare",
     ("B", 87.0): "the fallback if a taught spot trips the J5 check",
+    ("B", 87.5): "the fallback if a taught spot trips the J5 check",
     ("C", 87.0): "the fallback if a taught spot trips the J5 check",
+    ("C", 87.5): "the fallback if a taught spot trips the J5 check",
 }
 
 
