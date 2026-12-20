@@ -141,8 +141,9 @@ deck's spots through it, with the deck's `clip_settings`.
   0.1–0.9° of PR #83's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
   height the wrist is nearly as bent as PR #83 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
   axis (68.1°) and passes 69° nearer than 200 mm or further than 285 mm. C's wall is 241 mm out and its rack 206 mm.
-- **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by 2 mm, which gives J5 about 0.5° more room. The
-  clip's legs still clear the wall's top by 4.6 mm.
+- **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by 2 mm, which gives J5 about 0.5° more room. At
+  86 mm, PR #114's solver gives C's rack 0.8° and its wall 1.4° (0.3° and 0.9° at 88 mm). The clip's legs still
+  clear the wall's top by 4.6 mm.
 
 ## Checks before the arm moves
 
@@ -241,6 +242,11 @@ the turned fin held by a hand on springs.
 - **Teach it 0.1–0.2 mm toward the pinion from centred.** Keep it within 0.5 mm along the wall and square to it.
   With PR #114's 0.1 mm nudges and 0.1 mm repeatability, that sits inside the window at 10 N/mm with room both
   ways. At 50 N/mm it leaves only about ±0.1 mm across.
+  - **Finding centred by eye.** Look from the side, along the wall. Line up the tongue's front face with the wall's
+    back face, then nudge one or two 0.1 mm steps toward the pinion, so the tongue's front edge just overhangs the
+    wall's back edge.
+  - **Why that works.** On the way down, the tongue's lead-in meets the wall's back edge and pushes the clip back
+    onto the wall.
 - **A firmer grip helps a little.** Doubling the grip's hold, either with friction 0.6 on the sleeves' faces
   (rubber tape) or with PR #114's `GRIP_EFFORT_NM` at 4 instead of 2 (about 32 N; 5 is about 40 N), put 3 of the 8
   failures on. In this model the two are the same, because the slip force and the turning torque both scale with
@@ -286,6 +292,9 @@ trials_db/refresh.sh` once the arm is off).
 - How far each landing is from its taught pose (PR #114's `repeat` mode).
 - The arm's stiffness sideways (N/mm), and for each motor try: how far back from flush it was let go, whether it
   went down, and whether it slid up in the fingers.
+- For each turned-clip try: how far toward the pinion or the motor the press was taught, whether it went on, and
+  whether the fin turned in the fingers (a photo from the side shows it). That checks
+  [`held_press.py`](held_press.py)'s window.
 - The auger holder's real footprint.
 
 ## Forces, torques and the doser
