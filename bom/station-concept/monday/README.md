@@ -76,6 +76,12 @@ runs use.
   press `g` again before saving a pose (`p`) or nudging. `e` marks the gripper as not holding, so a pose saved
   after it is refused, and nudges skip the clip's legs-over-the-table check.
 - **The run's printout** still says "eased … the clip drops onto the wall". Ignore that: nothing opens.
+- **The fingers do open before the arm rises,** so it doesn't pull the clip back off.
+  - **After a press:** the run first opens them to the taught grip + `OPEN_MARGIN_MM` (8 mm) (`clip_step.py`,
+    line 339). That holds whether the press went the full depth or stopped on the 2 A rise.
+  - **After a fault or a stall:** the run is left holding, still gripping the fin. PR #114's recovery
+    (`clip_step.py --recover`, or `/tmp/clip_step.recover` while it waits) opens the gripper 8 mm before it goes
+    straight up (`back_up`, line 467).
 - <a name="back-to-a"></a>**To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's
   clip has to be let go, so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; for B, open J6
   as in step 5 below. Keep `SLOW_LAST_MM = 5` in every version, and set `TRAVEL_Z_MM` back to 88 when leaving A.
