@@ -2387,7 +2387,7 @@
       0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.01
     },
     "clip": {
      "off_mm": [
@@ -2395,10 +2395,10 @@
       0.12,
       0.03
      ],
-     "turned_deg": 0.11
+     "turned_deg": 0.12
     }
    },
-   "wall_s": 7.7,
+   "wall_s": 8.3,
    "search": {
     "score": 0.524,
     "spots": {
@@ -2505,7 +2505,7 @@
       0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.01
     },
     "clip": {
      "off_mm": [
@@ -2513,7 +2513,7 @@
       0.12,
       0.03
      ],
-     "turned_deg": 0.11
+     "turned_deg": 0.12
     }
    },
    "wall_s": 8.3,
@@ -2623,7 +2623,7 @@
       0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.01
     },
     "clip": {
      "off_mm": [
@@ -2631,10 +2631,10 @@
       0.12,
       0.03
      ],
-     "turned_deg": 0.11
+     "turned_deg": 0.12
     }
    },
-   "wall_s": 8.3,
+   "wall_s": 8.2,
    "search": {
     "score": 0.524,
     "spots": {
@@ -2741,7 +2741,7 @@
       0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.01
     },
     "clip": {
      "off_mm": [
@@ -2749,10 +2749,10 @@
       0.12,
       0.03
      ],
-     "turned_deg": 0.11
+     "turned_deg": 0.12
     }
    },
-   "wall_s": 8.0,
+   "wall_s": 5.4,
    "search": {
     "score": 0.524,
     "spots": {
@@ -2856,10 +2856,10 @@
     "motor": {
      "off_mm": [
       0.06,
-      0.1,
+      0.11,
       -0.01
      ],
-     "turned_deg": 0.01
+     "turned_deg": 0.04
     },
     "clip": {
      "off_mm": [
@@ -2867,10 +2867,10 @@
       0.14,
       0.03
      ],
-     "turned_deg": 0.14
+     "turned_deg": 0.16
     }
    },
-   "wall_s": 8.1,
+   "wall_s": 5.1,
    "search": {
     "score": 0.524,
     "spots": {
@@ -2977,7 +2977,7 @@
       0.11,
       -0.01
      ],
-     "turned_deg": 0.01
+     "turned_deg": 0.04
     },
     "clip": {
      "off_mm": [
@@ -2985,10 +2985,10 @@
       0.14,
       0.03
      ],
-     "turned_deg": 0.17
+     "turned_deg": 0.18
     }
    },
-   "wall_s": 8.2,
+   "wall_s": 5.0,
    "search": {
     "score": 0.524,
     "spots": {

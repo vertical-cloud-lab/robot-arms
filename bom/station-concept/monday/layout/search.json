@@ -2385,11 +2385,11 @@
    "seated": {
     "motor": {
      "off_mm": [
-      0.0,
-      0.03,
+      0.01,
+      0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.02
     },
     "clip": {
      "off_mm": [
@@ -2400,7 +2400,7 @@
      "turned_deg": 0.34
     }
    },
-   "wall_s": 11.1,
+   "wall_s": 5.1,
    "search": {
     "score": 0.375,
     "spots": {
@@ -2503,11 +2503,11 @@
    "seated": {
     "motor": {
      "off_mm": [
-      0.0,
-      0.03,
+      0.01,
+      0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.02
     },
     "clip": {
      "off_mm": [
@@ -2518,7 +2518,7 @@
      "turned_deg": 0.34
     }
    },
-   "wall_s": 10.8,
+   "wall_s": 5.2,
    "search": {
     "score": 0.375,
     "spots": {
@@ -2621,11 +2621,11 @@
    "seated": {
     "motor": {
      "off_mm": [
-      0.0,
-      0.03,
+      0.01,
+      0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.02
     },
     "clip": {
      "off_mm": [
@@ -2636,7 +2636,7 @@
      "turned_deg": 0.34
     }
    },
-   "wall_s": 9.6,
+   "wall_s": 6.1,
    "search": {
     "score": 0.375,
     "spots": {
@@ -2739,11 +2739,11 @@
    "seated": {
     "motor": {
      "off_mm": [
-      0.0,
-      0.03,
+      0.01,
+      0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.02
     },
     "clip": {
      "off_mm": [
@@ -2754,7 +2754,7 @@
      "turned_deg": 0.34
     }
    },
-   "wall_s": 11.4,
+   "wall_s": 5.1,
    "search": {
     "score": 0.375,
     "spots": {
@@ -2857,11 +2857,11 @@
    "seated": {
     "motor": {
      "off_mm": [
-      0.0,
-      0.03,
+      0.01,
+      0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.02
     },
     "clip": {
      "off_mm": [
@@ -2872,7 +2872,7 @@
      "turned_deg": 0.34
     }
    },
-   "wall_s": 11.0,
+   "wall_s": 8.5,
    "search": {
     "score": 0.375,
     "spots": {
@@ -2975,11 +2975,11 @@
    "seated": {
     "motor": {
      "off_mm": [
-      0.0,
-      0.03,
+      0.01,
+      0.04,
       -0.01
      ],
-     "turned_deg": 0.03
+     "turned_deg": 0.02
     },
     "clip": {
      "off_mm": [
@@ -2990,7 +2990,7 @@
      "turned_deg": 0.34
     }
    },
-   "wall_s": 12.2,
+   "wall_s": 8.4,
    "search": {
     "score": 0.375,
     "spots": {

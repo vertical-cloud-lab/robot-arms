@@ -146,6 +146,22 @@
      "J5_deg": 56.4
     }
    },
+   "grip_slip": {
+    "motor": {
+     "peak_accel_m_s2": 1.68,
+     "force_to_hold_N": 2.067,
+     "grip_N": 16.0,
+     "friction": 0.3,
+     "safety_factor": 4.6
+    },
+    "clip": {
+     "peak_accel_m_s2": 1.76,
+     "force_to_hold_N": 0.059,
+     "grip_N": 16.0,
+     "friction": 0.3,
+     "safety_factor": 162.8
+    }
+   },
    "series": {
     "t": [
      0.0,
@@ -11030,6 +11046,22 @@
      "J5_deg": 55.7
     }
    },
+   "grip_slip": {
+    "motor": {
+     "peak_accel_m_s2": 1.68,
+     "force_to_hold_N": 2.067,
+     "grip_N": 16.0,
+     "friction": 0.3,
+     "safety_factor": 4.6
+    },
+    "clip": {
+     "peak_accel_m_s2": 1.76,
+     "force_to_hold_N": 0.059,
+     "grip_N": 16.0,
+     "friction": 0.3,
+     "safety_factor": 162.8
+    }
+   },
    "series": {
     "t": [
      0.0,
@@ -21282,6 +21314,22 @@
       31.1
      ],
      "J5_deg": 56.2
+    }
+   },
+   "grip_slip": {
+    "motor": {
+     "peak_accel_m_s2": 1.68,
+     "force_to_hold_N": 2.067,
+     "grip_N": 16.0,
+     "friction": 0.3,
+     "safety_factor": 4.6
+    },
+    "clip": {
+     "peak_accel_m_s2": 1.76,
+     "force_to_hold_N": 0.059,
+     "grip_N": 16.0,
+     "friction": 0.3,
+     "safety_factor": 162.8
     }
    },
    "series": {

@@ -521,21 +521,60 @@ def run(key: str, camera: str, sleeve_mm: float = SLEEVE_MM, fps: int = 25) -> t
     return res, sim
 
 
+def gif(sim: st.Sim, out: pathlib.Path, title: str, W: int = 640, H: int = 400, every: int = 2) -> None:
+    """The run from animate_station's main camera, a caption on each frame (no labels: the fixtures moved)."""
+    from PIL import Image, ImageDraw, ImageFont
+    m = sim.m
+    d = mujoco.MjData(m)
+    r = mujoco.Renderer(m, H, W)
+    font = ImageFont.truetype(st.FONT, 15)
+    steps = {"2": "step 2: the motor, from its cradle into the plate", "3": "step 3: the clip, from its rack onto the wall",
+             "": "a person has put the plate in the nest", "end": "done"}
+    frames = []
+    for fr in sim.frames[::every]:
+        d.qpos[:] = fr["qpos"]
+        d.mocap_pos[:] = fr["mpos"]
+        d.mocap_quat[:] = fr["mquat"]
+        mujoco.mj_forward(m, d)
+        r.update_scene(d, camera="main")
+        img = Image.fromarray(r.render()).convert("RGB")
+        dr = ImageDraw.Draw(img)
+        txt = f"{title}\n{steps.get(fr['ui'].get('step', ''), '')}"
+        bb = dr.multiline_textbbox((10, 8), txt, font=font, spacing=3)
+        dr.rounded_rectangle((bb[0] - 5, bb[1] - 4, bb[2] + 5, bb[3] + 4), radius=4, fill=(255, 255, 255))
+        dr.multiline_text((10, 8), txt, font=font, fill=(25, 28, 33), spacing=3)
+        frames.append(img)
+    st.save_gif(frames, str(out), max(1, round(sim.fps / every * st.SPEED)), 80)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--layout", nargs="*", default=list(LAYOUTS))
     ap.add_argument("--camera", nargs="*", default=list(CAMERA))
     ap.add_argument("--sleeve-mm", type=float, nargs="*", default=[SLEEVE_MM])
     ap.add_argument("--out", default=str(OUT / "results.json"))
+    ap.add_argument("--search", default=None, help="run a layout_search result's chosen layout instead")
+    ap.add_argument("--gif", default=None, help="write a GIF of the (first) run here")
     a = ap.parse_args()
+    if a.search:
+        import layout_search as ls
+        _, lay = ls.chosen(a.search)
+        LAYOUTS["search"] = dict(lay, name=f"the chosen layout of {a.search}")
+        a.layout = ["search"]
     OUT.mkdir(parents=True, exist_ok=True)
     results = []
     for key in a.layout:
         for cam in a.camera:
             for sl in a.sleeve_mm:
-                r, _ = run(key, cam, sl)
+                r, sim = run(key, cam, sl)
                 results.append(r)
                 print(json.dumps(r), flush=True)
+                if a.gif and sim is not None:
+                    lay = LAYOUTS[key]
+                    gif(sim, pathlib.Path(a.gif), f"#94 Monday, MuJoCo: clip tab {lay.get('tab', 'as drawn')}, J6 window "
+                                                  f"{lay.get('j6', (-52, 38))[0]:+.0f}..{lay.get('j6', (-52, 38))[1]:+.0f} deg, "
+                                                  f"{sl:.0f} mm sleeves")
+                    a.gif = None
     pathlib.Path(a.out).write_text(json.dumps(results, indent=1))
 
 

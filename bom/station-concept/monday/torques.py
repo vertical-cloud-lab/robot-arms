@@ -28,6 +28,7 @@ import animate_station as st                  # noqa: E402
 import mujoco                                 # noqa: E402
 
 PRESS_N = (10.0, 20.0, 40.0)
+GRIP_N = 16.0          # PR #114's GRIP_EFFORT_NM 2.0 of piper_sdk's 0-5, where 5 is about 40 N
 G = 9.81
 
 
@@ -132,6 +133,29 @@ def analyse(layout: dict, label: str, fps: int = 50) -> dict:
         press[part]["gravity at that pose"] = [round(float(v), 2) for v in tau_static[k0]]
         press[part]["tip_xyz_mm"] = [round(float(v) * 1000, 1) for v in p]
         press[part]["J5_deg"] = round(math.degrees(sim.frames[k0]["qpos"][qadr[4]]), 1)
+    # grip against slip: the hand's peak acceleration while it holds each part, and the friction the sleeves must
+    # give. PR #114 grips at piper_sdk effort 2 of 5 (5 is about 40 N, so about 16 N), friction 0.3 is a low guess
+    # for printed PLA on the motor's steel and on PETG.
+    P = np.zeros((n, 3))
+    for k, f in enumerate(sim.frames):
+        d2.qpos[:] = f["qpos"]
+        d2.qpos[qadr] = Qs[k]
+        mujoco.mj_kinematics(m2, d2)
+        P[k] = d2.site_xpos[m2.site("tcp").id]
+    from scipy.signal import savgol_filter
+    w = max(5, int(round(0.2 / dt)) | 1)
+    Acc = savgol_filter(P, w, 3, deriv=2, delta=dt, axis=0)
+    slip = {}
+    for part in ("motor", "clip"):
+        idx = [k for k, f in enumerate(sim.frames) if f.get("held") == part]
+        if not idx:
+            continue
+        a = Acc[idx]
+        need = mass[part] * np.linalg.norm(a + np.array([0, 0, G]), axis=1).max()
+        grip_n, mu = GRIP_N, 0.3
+        slip[part] = {"peak_accel_m_s2": round(float(np.linalg.norm(a, axis=1).max()), 2),
+                      "force_to_hold_N": round(float(need), 3), "grip_N": grip_n, "friction": mu,
+                      "safety_factor": round(2 * mu * grip_n / float(need), 1)}
     by_step = {}
     for s in sorted(set(steps) - {"", None, "end"}):
         idx = [k for k, x in enumerate(steps) if x == s]
@@ -139,7 +163,7 @@ def analyse(layout: dict, label: str, fps: int = 50) -> dict:
                       "with_motion_max_Nm": [round(float(v), 2) for v in np.abs(tau_dyn[idx]).max(0)],
                       "peak_speed_deg_s": [round(float(v), 1) for v in np.degrees(np.abs(V[idx])).max(0)]}
     return {"layout": label, "fps": fps, "frames": n, "masses_kg": {k: round(v, 4) for k, v in mass.items()},
-            "by_step": by_step, "press_Nm_per_joint": press,
+            "by_step": by_step, "press_Nm_per_joint": press, "grip_slip": slip,
             "series": {"t": [round(k * dt, 3) for k in range(n)], "static": tau_static.round(3).tolist(),
                        "dyn": tau_dyn.round(3).tolist(), "step": steps}}
 
@@ -183,7 +207,8 @@ def main() -> None:
         layout["name"] = rel
         r = analyse(layout, f"clip tab {layout['tab']}, J6 to {layout['j6'][1]:+.0f}")
         results.append(r)
-        print(json.dumps({k: r[k] for k in ("layout", "masses_kg", "by_step", "press_Nm_per_joint")}), flush=True)
+        print(json.dumps({k: r[k] for k in ("layout", "masses_kg", "by_step", "press_Nm_per_joint", "grip_slip")}),
+              flush=True)
     out = HERE / "torques"
     out.mkdir(exist_ok=True)
     (out / "torques.json").write_text(json.dumps({"_method": __doc__, "results": results}, indent=1))

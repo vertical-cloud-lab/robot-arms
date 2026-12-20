@@ -29,6 +29,7 @@ import animate_station as st                  # noqa: E402
 import cadquery as cq                         # noqa: E402
 
 OUT = HERE / "fixtures"
+CACHE = pathlib.Path("/tmp/station-concept-cache")
 MM = 1000.0
 
 
@@ -93,7 +94,8 @@ def to_bed(w: cq.Workplane) -> cq.Workplane:
 
 def export(w: cq.Workplane, name: str, print_pose: cq.Workplane | None = None) -> dict:
     OUT.mkdir(parents=True, exist_ok=True)
-    cq.exporters.export(w, str(OUT / f"{name}.step"))
+    import doser_dfa as dd
+    dd.step_of(w, OUT / f"{name}.step")               # a fixed header, so an unchanged part makes no diff
     cq.exporters.export(w, str(OUT / f"{name}.stl"), tolerance=0.02, angularTolerance=0.2)
     p = to_bed(print_pose if print_pose is not None else w)
     cq.exporters.export(p, str(OUT / f"{name}-print.stl"), tolerance=0.02, angularTolerance=0.2)
@@ -117,12 +119,29 @@ def main() -> None:
     for k, v in parts.items():
         assert v["solids"] == 1, (k, v)
     res = {"parts": parts}
+    old = OUT / "fixtures.json"
+    if a.no_slice and old.exists():                      # keep the slices already made
+        res.update({k: v for k, v in json.loads(old.read_text()).items() if k != "parts"})
     if not a.no_slice:
         import bambu_slice as bs
         jobs = [("motor-cradle", "A1 mini", "PLA", {}, "fixture, stock 0.20 mm Standard"),
                 ("motor-clip-turned", "A1 mini", "PETG", bs.CLIP, "the clip's own settings (bambu_slice.CLIP): "
                                                                "PETG HF, 3 walls, solid"),
                 ("clip-rack-turned", "A1 mini", "PLA", {}, "fixture, stock 0.20 mm Standard")]
+        # two print jobs for Monday: the PLA fixtures on one A1 mini plate (the cradle turned 90 deg to fit), and
+        # the two clips, as drawn and turned, together in PETG for the hand test
+        import trimesh
+        m = trimesh.load(OUT / "motor-cradle-print.stl")
+        m.apply_transform(trimesh.transformations.rotation_matrix(1.5707963, (0, 0, 1)))
+        m.export(CACHE / "motor-cradle-turned90.stl")
+        bs.side_by_side([CACHE / "motor-cradle-turned90.stl", HERE.parent / "dfa" / "tooling" / "clip_rack.stl",
+                         OUT / "clip-rack-turned-print.stl"], OUT / "plate-fixtures-print.stl")
+        bs.side_by_side([HERE.parent / "dfa" / "motor-clip-print.stl", OUT / "motor-clip-turned-print.stl"],
+                        OUT / "plate-clips-print.stl")
+        jobs += [("plate-fixtures", "A1 mini", "PLA", {}, "one plate: the motor cradle, the clip rack as drawn "
+                                                          "(dfa/tooling) and the rack for the turned clip"),
+                 ("plate-clips", "A1 mini", "PETG", bs.CLIP, "one plate: the clip as drawn (dfa/motor-clip) and "
+                                                            "the turned one, for the hand test")]
         res["bambu_studio"] = bs.studio_version()
         res["slices"] = {}
         for name, printer, mat, over, why in jobs:

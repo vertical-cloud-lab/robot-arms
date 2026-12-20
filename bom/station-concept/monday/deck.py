@@ -134,9 +134,26 @@ def main() -> None:
             fontsize=10, va="top")
     fig.savefig(OUT / f"template-{name}.pdf")
     plt.close(fig)
-    print(json.dumps({"name": name, "spots": row["spots"], "margins": m,
-                      "centres_mm": {k: [round(v * 1000) for v in fp[k].centroid.coords[0]] for k in FIX_COL},
-                      "pick_place_mm": {k: [round(v * 1000, 1) for v in p] for k, p in points().items()}}))
+    # where PR #114's teaching starts (clip_settings.py, read by its poses.guesses): the middle of the wall's top and
+    # the first clip's cap in the rack, each with the line the fingers close along (deg, arm frame): the motor's
+    # axis for the clip as drawn, along the wall for the turned tab
+    Rn, Rr = st.rotz(st.NEST_YAW), st.rotz(st.CLIP_RACK_YAW)
+    wall = np.r_[st.NEST, 0.0] + Rn @ st.CLIP_ORIGIN
+    cap = np.r_[st.CLIP_RACK, 0.0] + Rr @ st.CLIP_SLOTS[0]
+    deg = lambda a: round((math.degrees(a) + 180) % 360 - 180, 1)          # noqa: E731
+    a = cell.CLIP_A
+    pr114 = {"WALL_EXPECTED": [round(wall[0] * 1000, 1), round(wall[1] * 1000, 1), deg(st.NEST_YAW + a)],
+             "WALL_BASE_MM": round(st.NEST_H * 1000, 2),
+             "RACK_EXPECTED": [round(cap[0] * 1000, 1), round(cap[1] * 1000, 1), deg(st.CLIP_RACK_YAW + a)],
+             "RACK_CAP_MM": round(st.CLIP_RACK_H * 1000, 2)}
+    info = {"name": name, "tab": tab, "j6_window_deg": list(j6), "spots": row["spots"], "margins": m,
+            "centres_mm": {k: [round(v * 1000) for v in fp[k].centroid.coords[0]] for k in FIX_COL},
+            "fixture_x_deg": {"nest": deg(st.NEST_YAW), "clip rack": deg(st.CLIP_RACK_YAW),
+                              "motor holder": deg(st.BIN_FRAME_YAW)},
+            "pick_place_mm": {k: [round(v * 1000, 1) for v in p] for k, p in points().items()},
+            "pr114_clip_settings": pr114}
+    (OUT / f"deck-{name}.json").write_text(json.dumps(info, indent=1))
+    print(json.dumps(info))
 
 
 if __name__ == "__main__":
