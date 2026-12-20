@@ -8,12 +8,13 @@ real arm. This runs the fallback, version A (the clip as drawn), through it:
 
 Nothing here touched an arm.
 
-**At PR #114's defaults, A gets no plan. Two settings fix it: `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`.**
+**At PR #114's defaults, A gets no plan. `SLOW_LAST_MM = 5` fixes that, and `TRAVEL_Z_MM = 87` gives J5 some room
+(0.29° instead of 0.04°).**
 
 | Step | Result |
 |---|---|
 | [`plan`](1_plan_before_teaching.txt), before teaching | Both places can be reached pointing straight down. J5 is 53.6° at the rack and 67.3° at the wall, and 68.4° and 68.9° at the 88 mm travel height. |
-| [`teach`](2_teach.txt) ([its commands](teach_commands_a.txt)) | 42 moves. `clip_release` was saved at (162.37, 111.94, 81.10) mm, 197 mm out, with J6 at −51.1°: 0.9° from the end of PR #83's window. |
+| [`teach`](2_teach.txt) ([its commands](teach_commands_a.txt)) | 42 moves. `clip_release` was saved at (162.37, 111.94, 81.10) mm, 197 mm out, with J6 at −51.1°: 0.9° from the end of PR #83's window. Its `check clip_release` was refused (line 110: J5 = 69.1), because teach mode's check lifts a fixed 10 mm ([what to do instead](../README.md#k-check)). |
 | [`plan`](3_plan_after_teaching.txt), after | **NO PLAN**: "down to the let-go pose: J5 = 69.2 is over J5_MAX_DEG 69". |
 | [`plan`](3b_plan_travel_87.txt), `TRAVEL_Z_MM = 87` | Still NO PLAN (J5 = 69.1). |
 | [`plan`](3c_plan_wall_5mm_further_out.txt), the wall 5 mm further out and taught again | Still NO PLAN (J5 = 69.2). |

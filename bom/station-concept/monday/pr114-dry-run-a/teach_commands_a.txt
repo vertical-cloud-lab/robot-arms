@@ -3,7 +3,7 @@
 # WALL_BASE_MM 4 and RACK_CAP_MM 20; EASE_MM and CLIP_TAB_MM stay PR #114's (1.0 and (8, 6, 12)).
 # sim_clip.py's offsets are PR #114's own; the wall's top is 4 mm higher than in PR #114's (the nest).
 
-# ---- clip_pick: the fingers on the first turned clip's fin, in the rack
+# ---- clip_pick: the fingers on the first clip's tab (as drawn), in the rack
 goto rack
 gripper 50
 sim

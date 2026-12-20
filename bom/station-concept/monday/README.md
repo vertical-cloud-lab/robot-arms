@@ -48,8 +48,9 @@ MuJoCo, and the best one that runs with no collision is drawn. [`ways.py`](ways.
 
 **Recommended: C, with A as the fallback.** A works as drawn and follows PR #114's procedure as written, but 1.2° of
 J6 is within the error of PR #83's J6 calibration (`FINGERS_ALONG_REACH_J6_DEG` came from a photo). A also needs
-two of PR #114's settings changed, `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`: at PR #114's defaults, its own dry
-run finds no plan for A ([`pr114-dry-run-a/`](pr114-dry-run-a/README.md)). C costs one PETG clip
+`SLOW_LAST_MM = 5` in PR #114: at PR #114's defaults, its own dry run finds no plan for A
+([`pr114-dry-run-a/`](pr114-dry-run-a/README.md)). `TRAVEL_Z_MM = 87` gives A's J5 some room: 0.29° instead of
+0.04°. C costs one PETG clip
 (15 min) and a PLA rack (37 min). It changes the clip step in one way: the fingers press the clip on while still
 gripping it, instead of easing open first. In PR #114 that means `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`.
 Its code takes the second number as the thickness the fingers close on, which for the fin is its 6 mm along the
@@ -76,8 +77,8 @@ runs use.
   after it is refused, and nudges skip the clip's legs-over-the-table check.
 - **The run's printout** still says "eased … the clip drops onto the wall". Ignore that: nothing opens.
 - <a name="back-to-a"></a>**To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's
-  clip has to be let go, so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; keep
-  `SLOW_LAST_MM = 5` in every version.
+  clip has to be let go, so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; for B, open J6
+  as in step 5 below. Keep `SLOW_LAST_MM = 5` in every version, and set `TRAVEL_Z_MM` back to 88 when leaving A.
 - **A and B each need their own deck.** At C's nest, PR #114's solver says the drawn clip's grasp needs J6 = −109°
   or +71°. Both are outside PR #83's −52..38° window, and +71° is outside B's +60° too. So going back means
   re-taping that version's template, moving the nest, the cradle and the drawn clip's rack onto its outlines,
@@ -143,8 +144,8 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
      folder). Every `clip_step.py` mode reads `poses.json` unless given `--poses`. Try 1's rack spot falls inside C's
      rack, so a run on try 1's poses would come straight down onto C's clips.
    - **Then choose the version,** C or A, before taping anything down. Choose C unless try 2 found the arm 50 N/mm
-     or stiffer across the wall; then choose A. Changing later means moving every fixture
-     ([why](#back-to-a)).
+     or stiffer across the wall; then choose A, or B if the cable check passed. Changing later means moving every
+     fixture ([why](#back-to-a)).
 1. **Print the template** for the version you're building at actual size (`layout/template-turned-tab.pdf` for C,
    `layout/template-as-drawn.pdf` for A, `layout/template-j6-to-60.pdf` for B). It is one 490 × 480 mm page, so tile
    it (a poster or tiling option, such as Acrobat's Poster), and check the 100 mm bar with a ruler.
@@ -232,10 +233,25 @@ deck's spots through it, with the deck's `clip_settings`.
     further out: still 69.2°.
   - **Why 5 works.** PR #114 already refuses a let-go less than 5 mm under the travel height, so a 5 mm slow part
     never starts above it. The travel height is then the highest the wrist goes.
-  - **Only the run climbs.** Teach mode's `goto` already stays under the travel height (`teach.py`, line 226); the
-    run's plan (`clip_step.py`, line 106) doesn't.
-  - **For PR #114:** start the slow part at the lower of the travel height and the let-go + `SLOW_LAST_MM`, as
-    teach mode does. Then this setting can go back to 10.
+  - **Teach mode's `goto` doesn't climb** (`teach.py`, line 226); the run's plan does (`clip_step.py`, line 106).
+  - <a name="k-check"></a>**Teach mode's `k` check climbs too, and 5 doesn't change it.** `k` and the `check`
+    command lift a fixed 10 mm (`teach.py`, line 313), whatever `SLOW_LAST_MM` is. On A's let-go that is refused
+    ("not moving: check clip_release: up: J5 = 69.1", line 110 of
+    [A's teach log](pr114-dry-run-a/2_teach.txt)); on C's it has 0.14° to spare.
+    - **What to do instead:** check `clip_release` with `clip_step.py repeat --name clip_release`, which lifts
+      `SLOW_LAST_MM`. It passed for both, 0.000 mm each time.
+    - `k` is fine on `clip_pick`.
+    - A refused `k` on `clip_release` is not a reason to teach the pose again.
+  - **What 5 changes at the rack.** `SLOW_LAST_MM` also sets the slow part of the way down onto a clip in the rack.
+    - **The speed past the tab tops.** With 5, the open fingertips pass the tab tops while still on the fast leg:
+      at about 25 mm/s instead of 11 mm/s (PR #83's raised-cosine profile), and 6 mm before its end instead of 1.
+    - **What it means.** A well-taught pick doesn't touch the tab, so watch the first `--until grip` closely.
+    - **To keep the old speed,** set `MOVE_MM_S = 20` instead of 40: the fingers then pass the tab tops at about
+      13 mm/s, and every carry takes twice as long. That setting hasn't been through the dry run.
+    - **`repeat` changes too:** it now comes back from 5 mm up, not the 10 mm PR #114's README says.
+  - **For PR #114:** start the run's slow part at the lower of the travel height and the let-go +
+    `SLOW_LAST_MM`, as `goto` does. Also cap the check's lift (`k`'s 10 mm, `repeat`'s `SLOW_LAST_MM`) at the
+    travel height. Then `SLOW_LAST_MM` can go back to 10.
 - **If a taught spot still trips the J5 check,** lower `TRAVEL_Z_MM` by 1 mm, to 87, for B or C. A starts at 87.
   - **The limit.** PR #114 refuses a plan ("NO PLAN") if the travel height is less than 5 mm over the taught
     `clip_release`, or if the carried clip clears the wall's top by less than 5 mm. The let-go is at 81.45 mm, so
@@ -246,6 +262,9 @@ deck's spots through it, with the deck's `clip_settings`.
     leave only 0.05 mm, less than a teaching nudge.
   - **If that isn't enough,** move the fixture a few mm toward 240 mm out and teach it again. For A that is the
     next step after 87.
+  - **If A's plan says the let-go is less than 5 mm under the travel height,** the wall sits 0.55 mm or more
+    higher than modelled (81.45 mm against 87 − 5 = 82). Raise `TRAVEL_Z_MM` to 87.5 or 88. With
+    `SLOW_LAST_MM = 5`, A still plans at 88, with 0.04–0.07° of J5 to spare.
 
 ## Checks before the arm moves
 
@@ -396,6 +415,9 @@ bring those in too.
      and `clip_release` afresh (`clip_step.py teach --go`, through `arm_power.py run` as PR #114's README shows),
      since a run goes only to taught poses. Redo PR #114's `--until above`, `--until grip` and `--until release`
      steps on the new poses before a full run.
+   - **Check `clip_release` with `clip_step.py repeat --name clip_release`, not teach mode's `k`.** `k` lifts a
+     fixed 10 mm, which A's let-go refuses and C's passes by only 0.14° ([why](#k-check)). Before a run, check that
+     `clip_settings.py` has `SLOW_LAST_MM = 5` (and `TRAVEL_Z_MM = 87` for A).
    - **For version C,** also set `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`. Check that the grip holds in
      teach mode, and teach the press 0.1–0.2 mm toward the pinion from centred (`a`, the section above).
    - **Skip `--until ease` for C.** Go from `--until release` straight to a full run. That step opens the fingers

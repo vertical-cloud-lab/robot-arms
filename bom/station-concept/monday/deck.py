@@ -150,7 +150,7 @@ def main() -> None:
              # height, so it climbs 3 mm first, where J5 is 0.25 deg/mm higher: A's plan fails on that (69.2 deg) and
              # C's passes by 0.14 deg. PR #114 keeps the let-go 5 mm under the travel height, so 5 never climbs
              "SLOW_LAST_MM": 5.0}
-    if name == "as-drawn":
+    if tab != "turned" and j6[1] <= 38.0:  # A: the clip as drawn, in PR #83's J6 window (not B's +60)
         # A's let-go, about 197 mm out, has 0.04 deg of J5 left at 88 mm in PR #114's dry run, 0.29 at 87
         pr114["TRAVEL_Z_MM"] = 87.0
     if tab == "turned":
