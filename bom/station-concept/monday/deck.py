@@ -145,7 +145,14 @@ def main() -> None:
     pr114 = {"WALL_EXPECTED": [round(wall[0] * 1000, 1), round(wall[1] * 1000, 1), deg(st.NEST_YAW + a)],
              "WALL_BASE_MM": round(st.NEST_H * 1000, 2),
              "RACK_EXPECTED": [round(cap[0] * 1000, 1), round(cap[1] * 1000, 1), deg(st.CLIP_RACK_YAW + a)],
-             "RACK_CAP_MM": round(st.CLIP_RACK_H * 1000, 2)}
+             "RACK_CAP_MM": round(st.CLIP_RACK_H * 1000, 2),
+             # PR #114's run starts its slow last SLOW_LAST_MM (10) at the let-go + 10 = 91 mm, above the 88 mm travel
+             # height, so it climbs 3 mm first, where J5 is 0.25 deg/mm higher: A's plan fails on that (69.2 deg) and
+             # C's passes by 0.14 deg. PR #114 keeps the let-go 5 mm under the travel height, so 5 never climbs
+             "SLOW_LAST_MM": 5.0}
+    if name == "as-drawn":
+        # A's let-go, about 197 mm out, has 0.04 deg of J5 left at 88 mm in PR #114's dry run, 0.29 at 87
+        pr114["TRAVEL_Z_MM"] = 87.0
     if tab == "turned":
         # the fingers hold the fin through the press, and PR #114's code takes CLIP_TAB_MM[1] as the thickness they
         # close on: the fin's 6 mm along the wall; [0] is its 16 mm along the fingers' faces. Its let-go step moves

@@ -33,7 +33,7 @@ def main() -> None:
     import poses as P            # PR #114 (it puts PR #83's folder on the path)
     from poses import C, K, S
     base = {k: getattr(C, k) for k in ("WALL_EXPECTED", "WALL_BASE_MM", "RACK_EXPECTED", "RACK_CAP_MM", "EASE_MM",
-                                       "CLIP_TAB_MM")}
+                                       "CLIP_TAB_MM", "TRAVEL_Z_MM", "SLOW_LAST_MM")}
     j6_pr83 = tuple(S.J6_RANGE_DEG)
     out = {"_method": __doc__.split("\n\n")[1].replace("\n", " "), "pr114_tcp_mm": C.TCP_MM,
            "travel_z_mm": C.TRAVEL_Z_MM, "j5_max_deg": C.J5_MAX_DEG, "decks": {}}
@@ -67,8 +67,10 @@ def main() -> None:
                 rows[name] = {"tcp_mm": [round(x, 1), round(y, 1), round(z, 2)], "fingers_deg": round(yaw, 1),
                               "error": str(e)}
         ok = all(not r.get("error") and not r.get("problems") for r in rows.values())
-        out["decks"][deck] = {"settings": st, "j6_window_deg": list(S.J6_RANGE_DEG), "ok": ok, "places": rows}
-        print(f"== {deck} (J6 window {S.J6_RANGE_DEG[0]:+.0f}..{S.J6_RANGE_DEG[1]:+.0f}): "
+        out["decks"][deck] = {"settings": st, "j6_window_deg": list(S.J6_RANGE_DEG), "travel_z_mm": C.TRAVEL_Z_MM,
+                              "ok": ok, "places": rows}
+        print(f"== {deck} (J6 window {S.J6_RANGE_DEG[0]:+.0f}..{S.J6_RANGE_DEG[1]:+.0f}, travel height "
+              f"{C.TRAVEL_Z_MM:g} mm): "
               f"{'every place solves and passes' if ok else 'PROBLEMS'}")
         for name, r in rows.items():
             if "error" in r:
@@ -77,6 +79,8 @@ def main() -> None:
                 print(f"  {name:28s} {r['tcp_mm']} fingers {r['fingers_deg']:+.1f}  J {r['joints_deg']}  "
                       f"room: J6 {r['j6_room_deg']} J5 {r['j5_room_deg']} J1 {r['j1_room_deg']}  {r['problems'] or ''}")
     S.J6_RANGE_DEG = j6_pr83
+    for k, v in base.items():  # PR #114's own settings again (A's deck lowers TRAVEL_Z_MM)
+        setattr(C, k, v)
     # J5 pointing straight down at the travel height, by distance out: where a fixture can move to on Monday if its
     # spot turns out to be off (the fingers' direction doesn't change J5)
     scan = {}

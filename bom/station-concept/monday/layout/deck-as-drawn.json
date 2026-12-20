@@ -75,6 +75,8 @@
    37.1,
    171.1
   ],
-  "RACK_CAP_MM": 20.0
+  "RACK_CAP_MM": 20.0,
+  "SLOW_LAST_MM": 5.0,
+  "TRAVEL_Z_MM": 87.0
  }
 }

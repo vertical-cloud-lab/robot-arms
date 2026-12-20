@@ -5,7 +5,8 @@ real arm. This runs version C's settings through it:
 - the turned-tab deck's spots;
 - `WALL_BASE_MM = 4`;
 - `EASE_MM = -22`;
-- `CLIP_TAB_MM = (16, 6, 12)`.
+- `CLIP_TAB_MM = (16, 6, 12)`;
+- and, for the last three steps, `SLOW_LAST_MM = 5`.
 
 [`../README.md`](../README.md) explains each one. Nothing here touched an arm.
 
@@ -17,6 +18,8 @@ real arm. This runs version C's settings through it:
 | [`repeat --times 3`](4_repeat.txt) | 0.000 mm each time |
 | `run --until` [`above`](5_until_above.txt), [`grip`](5_until_grip.txt), [`release`](5_until_release.txt) | Each stopped after its step and went back to READY. |
 | [`run --runs 2`](6_runs.txt) | Both pressed the full 15.70 mm with the fin still gripped at 40.70 mm, 52 s a run. `sim_clip.py` grades both C, "tipped". It has no held press, so a clip still in the fingers at the press counts as never let go. Grade C's real runs by eye. |
+| [`plan`](7_plan_slow_last_5.txt) with `SLOW_LAST_MM = 5` | plan OK. J5 is now at most 68.7°, on the carry. With PR #114's 10 mm, the run's way down to the let-go first climbed to 91.1 mm, where J5 reached 68.86°, 0.14° under 69° ([why](../pr114-dry-run-a/README.md)). |
+| [`run --until release`](8_until_release_slow_last_5.txt) and [`run`](9_run_slow_last_5.txt), with `SLOW_LAST_MM = 5` | The way down is now 2 mm down to the end of the fast part, then 5 mm slow. Before it was 3 mm *up*, then 10 mm slow ([`5_until_release.txt`](5_until_release.txt)). The run pressed the full 15.70 mm; graded C, "tipped", as before. |
 
 **What this checks that [`../pr114_check.py`](../pr114_check.py) doesn't:**
 - every path of the plan through PR #114's checks: the carry, both descents, the press and the rise;
@@ -27,7 +30,8 @@ real arm. This runs version C's settings through it:
 **What it can't check:** the simulated arm has no contact forces. The currents barely rise (0.03 A), so the 2 A
 press stop is never tested.
 
-The runs in `6_runs.txt` are numbered 4 and 5 because the `--until` runs count as 1–3. The joint traces aren't
+The runs in `6_runs.txt` are numbered 4 and 5 because the `--until` runs count as 1–3; `8_…` and `9_…` are runs 6
+and 7. The joint traces aren't
 kept here (1.4 MB).
 
 **To repeat it**, on a copy of PR #114's folder, never the one the arm uses:
@@ -42,3 +46,7 @@ kept here (1.4 MB).
     python clip_step.py repeat $O --go --yes --times 3
     for u in above grip release; do python clip_step.py run $O --go --yes --until $u; done
     python clip_step.py run $O --go --yes --runs 2
+    # then SLOW_LAST_MM = 5.0
+    python clip_step.py plan $O
+    python clip_step.py run $O --go --yes --until release
+    python clip_step.py run $O --go --yes --runs 1

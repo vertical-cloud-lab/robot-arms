@@ -46,8 +46,10 @@ MuJoCo, and the best one that runs with no collision is drawn. [`ways.py`](ways.
 | **D.** does A with the sleeves off (the stock fingers end 135 mm from the flange) | new TCP numbers in PR #83 and #114 | 1.2° | 3.6° | **28.5 mm** | 9 mm | both seat |
 | ...does all four steps (plate from a tray, outbox) | a tray and an outbox where the sleeves reach | – | – | – | – | fails: the tray and outbox overlap the auger holder |
 
-**Recommended: C, with A as the fallback.** A works as drawn and is exactly PR #114's procedure, but 1.2° of J6 is
-within the error of PR #83's J6 calibration (`FINGERS_ALONG_REACH_J6_DEG` came from a photo). C costs one PETG clip
+**Recommended: C, with A as the fallback.** A works as drawn and follows PR #114's procedure as written, but 1.2° of
+J6 is within the error of PR #83's J6 calibration (`FINGERS_ALONG_REACH_J6_DEG` came from a photo). A also needs
+two of PR #114's settings changed, `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`: at PR #114's defaults, its own dry
+run finds no plan for A ([`pr114-dry-run-a/`](pr114-dry-run-a/README.md)). C costs one PETG clip
 (15 min) and a PLA rack (37 min). It changes the clip step in one way: the fingers press the clip on while still
 gripping it, instead of easing open first. In PR #114 that means `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`.
 Its code takes the second number as the thickness the fingers close on, which for the fin is its 6 mm along the
@@ -74,7 +76,8 @@ runs use.
   after it is refused, and nudges skip the clip's legs-over-the-table check.
 - **The run's printout** still says "eased … the clip drops onto the wall". Ignore that: nothing opens.
 - **To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's clip has to be let go,
-  so that the lead-ins can centre it.
+  so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; keep `SLOW_LAST_MM = 5` in every
+  version.
 - **A cleaner fix for PR #114** is a hold option that skips the ease.
 
 Why C works: with the tab turned into a fin along the wall, the fingers close on the clip the same way they close on
@@ -161,7 +164,8 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **Fixing them:** screw the cradle down through its two holes (#4 wood screws), and tape or clamp the nest and
      the rack.
 5. **Copy the spots into PR #114's `clip_settings.py`** (the table below, and `pr114_clip_settings` in each
-   `layout/deck-*.json`). They are only where teaching starts. For B, also set `J6_RANGE_DEG = (-52.0, 60.0)` in
+   `layout/deck-*.json`). They are only where teaching starts. Also set `SLOW_LAST_MM = 5.0` in every version, and
+   `TRAVEL_Z_MM = 87.0` for A ([why](#slow-last)). For B, also set `J6_RANGE_DEG = (-52.0, 60.0)` in
    PR #83's `settings.py`, and only if the cable check passed.
 
 Fixture centres, in mm in the arm frame, and the direction of each fixture's own x:
@@ -174,7 +178,7 @@ Fixture centres, in mm in the arm frame, and the direction of each fixture's own
 
 The last number in PR #114's spots is the line the fingers close along, which is what its `poses.places()` reads: the
 motor's axis for the clip as drawn, and along the wall for the turned tab. In every version, `WALL_BASE_MM = 4` (the
-nest) and `RACK_CAP_MM = 20`.
+nest), `RACK_CAP_MM = 20` and `SLOW_LAST_MM = 5`. A also has `TRAVEL_Z_MM = 87`.
 
 **Checked with PR #114's own code.** [`pr114_check.py`](pr114_check.py) imports PR #114's `poses` and runs each
 deck's spots through it, with the deck's `clip_settings`.
@@ -188,25 +192,47 @@ deck's spots through it, with the deck's `clip_settings`.
 - **It agrees with MuJoCo.** J6 has 1.2° of room at the wall for A and 32.6° for C
   ([`layout/pr114_check.json`](layout/pr114_check.json)). That is the clip alone. The 26.6° in the table above is
   the tighter of C's two grasps at the nest, which is the motor's.
-- **One thing it adds: J5 at the travel height.** At PR #114's travel height (`TRAVEL_Z_MM = 88`), J5 is within
-  0.1–0.9° of PR #114's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
+- **One thing it adds: J5 at the travel height.** At the travel height (PR #114's `TRAVEL_Z_MM = 88`; 87 for A),
+  J5 is within 0.3–0.9° of PR #114's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
   height the wrist is nearly as bent as PR #114 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
   axis (68.1°) and passes 69° nearer than 200 mm or further than 285 mm. C's wall is 241 mm out and its rack 206 mm.
 - **PR #114's own dry run passes with C's settings** ([`pr114-dry-run-c/`](pr114-dry-run-c/README.md)). Its
-  simulated arm and clip cell went through C's plan, teaching (J6 −19.7° at the wall) and five runs.
+  simulated arm and clip cell went through C's plan, teaching (J6 −19.7° at the wall) and seven runs.
   - **The plan:** "plan OK, every path checked", including the carry, the press and PR #114's 5 mm clearances.
+    With PR #114's `SLOW_LAST_MM = 10`, J5 came within 0.14° of 69° on the way down to the let-go
+    ([below](#slow-last)). With 5, the closest is 0.33°, on the carry.
   - **`EASE_MM = -22`:** the ease left the fingers on the fin at 40.70 mm.
   - **The press:** each run pressed the full 15.7 mm.
   - **Its grade, C ("tipped"),** comes from the simulator having no held press (try 3).
-- **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by 1 mm, to 87.
+- **At PR #114's defaults, its dry run finds no plan for A** ([`pr114-dry-run-a/`](pr114-dry-run-a/README.md)).
+  - **The message:** "down to the let-go pose: J5 = 69.2 is over J5_MAX_DEG 69".
+  - **With `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`, every step passes:** plan OK, `repeat` 0.000 mm, the three
+    `--until` steps, and two runs that `sim_clip.py` graded A, "on and snapped".
+  - **J6 at A's taught let-go was −51.1°,** 0.9° from the end of PR #83's window.
+- <a name="slow-last"></a>**Set `SLOW_LAST_MM = 5` in every version.**
+  - **What it fixes.** PR #114's run makes its last `SLOW_LAST_MM` (10 mm) onto the let-go pose slowly. It starts
+    that part at the taught let-go + 10 mm, about 91 mm up. That is 3 mm *above* the 88 mm travel height, so the
+    run climbs 3 mm before it comes down; its printout calls this "down to the wall: 3 mm".
+  - **What the climb costs.** Up there J5 is about 0.25° per mm higher: 69.7° over A's let-go, and 68.86° over
+    C's, 0.14° under 69°.
+  - **What doesn't fix it.** Lowering the travel height leaves that point where it is. So does moving A's wall 5 mm
+    further out: still 69.2°.
+  - **Why 5 works.** PR #114 already refuses a let-go less than 5 mm under the travel height, so a 5 mm slow part
+    never starts above it. The travel height is then the highest the wrist goes.
+  - **Only the run climbs.** Teach mode's `goto` already stays under the travel height (`teach.py`, line 226); the
+    run's plan (`clip_step.py`, line 106) doesn't.
+  - **For PR #114:** start the slow part at the lower of the travel height and the let-go + `SLOW_LAST_MM`, as
+    teach mode does. Then this setting can go back to 10.
+- **If a taught spot still trips the J5 check,** lower `TRAVEL_Z_MM` by 1 mm, to 87, for B or C. A starts at 87.
   - **The limit.** PR #114 refuses a plan ("NO PLAN") if the travel height is less than 5 mm over the taught
     `clip_release`, or if the carried clip clears the wall's top by less than 5 mm. The let-go is at 81.45 mm, so
-    both are about 6.6 mm at 88.
+    both are about 6.6 mm at 88 and 5.6 mm at 87.
   - **What 87 gains.** J5 gets about 0.25° more room: C's rack 0.6° and its wall 1.1°, against 0.3° and 0.9° at
-    88 mm.
+    88 mm. A's let-go went from 0.04° to 0.29° in its dry run, which is why A starts at 87.
   - **Never go below the taught `clip_release` height + 5 mm.** The read-only plan prints that height. 86.5 would
     leave only 0.05 mm, less than a teaching nudge.
-  - **If that isn't enough,** move the fixture a few mm toward 240 mm out and teach it again.
+  - **If that isn't enough,** move the fixture a few mm toward 240 mm out and teach it again. For A that is the
+    next step after 87.
 
 ## Checks before the arm moves
 
@@ -461,6 +487,7 @@ bring those in too.
 | [`deck.py`](deck.py) | The deck drawings, the 1:1 templates, and PR #114's starting spots |
 | [`pr114_check.py`](pr114_check.py) | Each deck's spots through PR #114's solver and PR #83's checks (imports only; no arm) |
 | [`pr114-dry-run-c/`](pr114-dry-run-c/README.md) | Version C through PR #114's own dry run: plan, teach, repeat and runs on its simulated arm |
+| [`pr114-dry-run-a/`](pr114-dry-run-a/README.md) | Version A through the same dry run: no plan at PR #114's defaults, every step with `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`; `j5_along_paths.py` finds the climb |
 | [`fixtures.py`](fixtures.py) | The cradle, the turned clip and its rack in CadQuery, sliced in Bambu Studio |
 | [`torques.py`](torques.py) | Joint torques along the plan and for the press, and the grip against slip |
 | [`ways.py`](ways.py) | The versions side by side |
