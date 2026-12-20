@@ -441,6 +441,10 @@ bring those in too.
 1. **PR #114's clip step on its own wall test print, before the deck is set out**, with its settings as they are.
    Follow its "First runs, in order" exactly: teach, check repeatability, run one step at a time, then 10 runs. This
    is the first thing the arm does on its own, and it uses the clip as drawn.
+   - **mpzy isn't on PR #114's branch yet.** On 20 Dec its `~/robot-arms` was on PR #83's branch (`fdd9e61`, from
+     12 Dec), with no local changes under `PiPER Sandbox Scripts`, and it hadn't fetched PR #114's branch. So begin
+     with PR #114's "On the arm Pi (mpzy)" step: `cd ~/robot-arms && git fetch origin && git checkout
+     claude/clip-step-real-arm && git pull`.
 2. **The arm's stiffness, while it is enabled.**
    - **Set up.** In PR #114's teach mode (motors on, not drag-teach), hold the arm at try 1's `wall` spot. It is
      249 mm out, against C's 241. Teach mode won't travel from there to C's wall: nudges stop 80 mm from the last
