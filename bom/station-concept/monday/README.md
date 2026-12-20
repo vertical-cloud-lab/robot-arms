@@ -302,6 +302,8 @@ deck's spots through it, with the deck's `clip_settings`.
     `SLOW_LAST_MM`, as `goto` does. Also cap the check's lift (`k`'s 10 mm, `repeat`'s `SLOW_LAST_MM`) at the
     travel height. Then `SLOW_LAST_MM` can go back to 10.
 - **If a taught spot still trips the J5 check,** lower `TRAVEL_Z_MM` by 1 mm, to 87, for B or C. A starts at 87.
+  In C's dry run, 87 gave plan OK (J5 at most 68.4°) and a full press
+  ([its log](pr114-dry-run-c/12_run_travel_87.txt)).
   - **The limit.** PR #114 refuses a plan ("NO PLAN") if the travel height is less than 5 mm over the taught
     `clip_release`, or if the carried clip clears the wall's top by less than 5 mm. The let-go is at 81.45 mm, so
     both are about 6.6 mm at 88 and 5.6 mm at 87.

@@ -22,6 +22,7 @@ real arm. This runs version C's settings through it:
 | [`run --until release`](8_until_release_slow_last_5.txt) and [`run`](9_run_slow_last_5.txt), with `SLOW_LAST_MM = 5` | The way down is now 2 mm down to the end of the fast part, then 5 mm slow. Before it was 3 mm *up*, then 10 mm slow ([`5_until_release.txt`](5_until_release.txt)). The run pressed the full 15.70 mm; graded C, "tipped", as before. |
 | [`plan`](10_plan_with_auger_box.txt) with the auger holder added to PR #83's `KEEP_OUT_BOXES`, as `(255, 80, -10, 410, 390, 80)` | plan OK: on no path does any point PR #83 checks along the arm and gripper enter it. |
 | [`run`](11_run_move_mm_s_20.txt) with `MOVE_MM_S = 20` as well (and the auger box), on a copy of the same poses | Pressed the full 15.70 mm, graded C as before. 82 s instead of 51 s ([run 7](9_run_slow_last_5.txt)): the moves at `MOVE_MM_S` (down to the clip, the carry, up from the wall, back to READY) each took twice as long. |
+| [`run`](12_run_travel_87.txt) with `TRAVEL_Z_MM = 87` (`MOVE_MM_S` back to 40), the fallback if a taught spot trips the J5 check | plan OK, J5 at most 68.4° carried (68.7° at 88). Pressed the full 15.70 mm, 51 s, graded C as before. |
 
 **What this checks that [`../pr114_check.py`](../pr114_check.py) doesn't:**
 - every path of the plan through PR #114's checks: the carry, both descents, the press and the rise;
@@ -54,3 +55,5 @@ kept here (1.4 MB).
     python clip_step.py run $O --go --yes --runs 1
     # then, with the auger box in PR #83's settings.py and MOVE_MM_S = 20.0, on a copy of poses.json:
     python clip_step.py run --dry-run --poses /tmp/c20-dry/poses.json --results /tmp/c20-dry/results --go --yes --runs 1
+    # then MOVE_MM_S = 40.0 and TRAVEL_Z_MM = 87.0, on another copy of poses.json:
+    python clip_step.py run --dry-run --poses /tmp/c87-dry/poses.json --results /tmp/c87-dry/results --go --yes --runs 1
