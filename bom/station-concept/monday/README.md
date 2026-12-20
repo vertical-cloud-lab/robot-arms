@@ -295,7 +295,8 @@ deck's spots through it, with the deck's `clip_settings`.
     - **What it means.** A well-taught pick doesn't touch the tab. Still, watch the first fast descent into the
       rack closely: teach mode's `m clip_pick` comes before any `--until grip`.
     - **To keep the old speed,** set `MOVE_MM_S = 20` instead of 40: the fingers then pass the tab tops at about
-      13 mm/s. Every move that uses `MOVE_MM_S` takes twice as long. That setting hasn't been through the dry run.
+      13 mm/s. Every move that uses `MOVE_MM_S` takes twice as long: in C's dry run, a run took 82 s instead of 51 s
+      and pressed the full 15.7 mm as before ([its log](pr114-dry-run-c/11_run_move_mm_s_20.txt)).
     - **`repeat` changes too:** it now comes back from 5 mm up, not the 10 mm PR #114's README says.
   - **For PR #114:** start the run's slow part at the lower of the travel height and the let-go +
     `SLOW_LAST_MM`, as `goto` does. Also cap the check's lift (`k`'s 10 mm, `repeat`'s `SLOW_LAST_MM`) at the
