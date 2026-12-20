@@ -51,7 +51,9 @@ within the error of PR #83's J6 calibration (`FINGERS_ALONG_REACH_J6_DEG` came f
 (15 min) and a PLA rack (37 min). It changes the clip step in one way: the fingers press the clip on while still
 gripping it, instead of easing open first. In PR #114 that means `EASE_MM = 0` and `CLIP_TAB_MM = (16, 6, 12)`.
 Its code takes the second number as the thickness the fingers close on, which for the fin is its 6 mm along the
-wall. The first is the length along the fingers' faces, 16 mm. D gives the most reach, but changes the TCP that PR #83's auger
+wall. The first is the length along the fingers' faces, 16 mm. Held, the clip can't centre itself, so C has to
+be taught more closely across the wall than A: 0.1–0.2 mm toward the pinion, and never toward the motor
+([below](#how-accurately-to-teach-the-turned-clip)). D gives the most reach, but changes the TCP that PR #83's auger
 runs use.
 
 Why C works: with the tab turned into a fin along the wall, the fingers close on the clip the same way they close on
@@ -207,6 +209,48 @@ and the stop). The motor hangs from a hand on springs as stiff as an arm.
   it lands in the plate. **Push each motor back against the tall stop behind it when you set it in the cradle**,
   for teaching as for every run.
 
+## How accurately to teach the turned clip
+
+With version C the fingers hold the fin all the way down (`EASE_MM = 0`). Let go, the clip as drawn can centre
+itself on the wall's lead-ins, but a held clip goes only where the hand lets it.
+[`held_press.py`](held_press.py) runs PR #114's press (15.7 mm at 3 mm/s) on clip_press.py's snap-fit model, with
+the turned fin held by a hand on springs.
+- **The clip.** The legs sit on sprung hinges as stiff as the printed cantilevers. The model has the barbs, the
+  channels with their closed ends and lead-ins, the tongue and the motor under it.
+- **Along the wall,** the fingers' closing line, the hand gives as much as the arm bends.
+- **Across the wall and up,** the clip slides in the fingers past the grip's 9.6 N. After 1 mm up, the sleeves'
+  tips are on the cap and push it directly.
+- **Turning in the fingers.** The fin turns in its own plane between the sleeves once about 0.05 N·m is passed,
+  which is all the grip's friction holds against.
+
+![Where the held clip goes on, and the push it takes](insertion/held_press.png)
+
+| The arm's stiffness sideways | Along the wall | Across (+ toward the motor) | Push before the snap |
+|---|---|---|---|
+| 2 N/mm (soft) | ±1.0 mm (±1.5 mm centred across) | −0.5 to +0.5 mm | 4–5 N |
+| **10 N/mm (assumed)** | **±1.0 mm** | **−0.5 to +0.25 mm** | 4–9 N |
+| 50 N/mm (stiff) | ±0.5 mm | −0.25 to 0 mm | 5–10 N |
+
+- **Centred, the grip alone puts it on.** The barbs snap in at 4.8 N, half what the grip holds, before the sleeves
+  slide down the fin. That matches clip_press.py's 4.6 N for the drawn clip.
+- **Toward the motor is the side that fails.** The legs' back ends land on the channels' closed ends. Their 45°
+  lead-in pushes the legs forward from 23 mm below the grip, which turns the fin 3–8° in the fingers, tongue down.
+  The clip then wedges 0.5–1.8 mm short of the snap. The stiffer the arm, the sooner it happens.
+- **Toward the pinion, the tongue's lead-in pushes the clip back.** That works at 10 N/mm. At 50 N/mm it can't
+  move the arm 0.5 mm, and the clip stops 3.2 mm up, on the wall's back edge.
+- **Teach it 0.1–0.2 mm toward the pinion from centred.** Keep it within 0.5 mm along the wall and square to it.
+  With PR #114's 0.1 mm nudges and 0.1 mm repeatability, that sits inside the window at 10 N/mm with room both
+  ways. At 50 N/mm it leaves only about ±0.1 mm across.
+- **Grippier sleeve faces help a little.** At friction 0.6 instead of 0.3 (a strip of rubber tape on each
+  sleeve's face), 3 of the 8 failures re-run went on. That widens the window toward the motor by about 0.25 mm
+  (`grippy_sleeves_mu_0.6` in [`insertion/held_press.json`](insertion/held_press.json)).
+- **The clip as drawn (A) doesn't depend on the arm's stiffness.** It is let go first, so the lead-ins centre it:
+  clip_press.py's window is ±1 mm along the wall and ±0.5 mm across. If the arm measures 50 N/mm or stiffer, or
+  C's clip wedges on Monday, go back to A.
+- **A softer arm up and down.** At 6 N/mm instead of 30 N/mm, PR #114's 0.6 mm past seated never gets the sleeves'
+  tips onto the cap. The grip alone still put the clip on in 3 of 4 runs; the fourth was 0.5 mm toward the motor
+  and wedged as above. If the clip stops just short on Monday, raise `PRESS_PAST_SEATED_MM`.
+
 ## Tries, in order
 
 Each try that moves the arm needs the workspace clear except for the fixtures, someone at the E-stop, and PR #83's
@@ -216,7 +260,8 @@ trials_db/refresh.sh` once the arm is off).
 1. **PR #114's clip step on the wall test print, at its own spot**, exactly as its "First runs, in order" says:
    teach, check repeatability, run one step at a time, then 10 runs. This is the first thing the arm does on its own.
 2. **The clip step on the plate in the nest**, with a motor put in the slot by hand. Use the spots from step 5 above.
-   For version C, also set `EASE_MM = 0` and `CLIP_TAB_MM = (16, 6, 12)`. The fingers then hold the fin all the
+   For version C, also set `EASE_MM = 0` and `CLIP_TAB_MM = (16, 6, 12)`, and teach the press 0.1–0.2 mm toward
+   the pinion from centred (the section above). The fingers then hold the fin all the
    way down, and the grip's friction on it (9.6 N) carries the snap, which needs 3.5 N
    ([`fea/`](fea/RESULTS.md)). So the clip is on before anything slips. The last 1.6 mm of `PRESS_MM` then slides
    the sleeves 1 mm down the fin onto the cap and presses 0.6 mm past seated. If the 2 A press stop trips while the
@@ -309,5 +354,6 @@ trials_db/refresh.sh` once the arm is off).
 | [`ways.py`](ways.py) | The versions side by side |
 | [`insertion.py`](insertion.py) | The motor let down into the plate's slot, from a hand as stiff as an arm: where it can be let go |
 | [`cradle_pick.py`](cradle_pick.py) | The motor picked out of its cradle with the hand off to one side |
+| [`held_press.py`](held_press.py) | The turned clip pressed on while the fingers still hold it: where it goes on, by the arm's stiffness |
 | [`shigley.py`](shigley.py), [`fea/`](fea/RESULTS.md) | Shigley's formulas and CalculiX on every snap, pin, press fit and the sleeves, with the weak parts redesigned and re-sliced |
 | [`doser_sim.py`](doser_sim.py) | The doser's function with the changes |
