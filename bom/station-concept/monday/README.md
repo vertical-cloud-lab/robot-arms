@@ -176,6 +176,12 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    `layout/deck-*.json`). They are only where teaching starts. Also set `SLOW_LAST_MM = 5.0` in every version, and
    `TRAVEL_Z_MM = 87.0` for A ([why](#slow-last)). For B, also set `J6_RANGE_DEG = (-52.0, 60.0)` in
    PR #83's `settings.py`, and only if the cable check passed.
+6. **Check the settings** before teaching:
+   `python monday/settings_check.py --version C --pr114 "<PR #114's checkout>/PiPER Sandbox Scripts"` (or
+   `--version A` / `B`). It reads both settings files without running any of the arm's code, compares them with the
+   version's `layout/deck-*.json`, and checks for the auger holder's box. It ends "everything that changes a run is
+   set", or names what is off and exits 1. It also catches C's `EASE_MM` and `CLIP_TAB_MM` left in after a switch
+   back to A.
 
 Fixture centres, in mm in the arm frame, and the direction of each fixture's own x:
 
@@ -521,6 +527,7 @@ bring those in too.
 | [`layout_search.py`](layout_search.py) | The layout search, with the best six run in MuJoCo |
 | [`deck.py`](deck.py) | The deck drawings, the 1:1 templates, and PR #114's starting spots |
 | [`pr114_check.py`](pr114_check.py) | Each deck's spots through PR #114's solver and PR #83's checks (imports only; no arm) |
+| [`settings_check.py`](settings_check.py) | Monday's check that PR #114's and PR #83's settings files are set for the chosen version (reads them; no arm) |
 | [`pr114-dry-run-c/`](pr114-dry-run-c/README.md) | Version C through PR #114's own dry run: plan, teach, repeat and runs on its simulated arm |
 | [`pr114-dry-run-a/`](pr114-dry-run-a/README.md) | Version A through the same dry run: no plan at PR #114's defaults, every step with `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87`; `j5_along_paths.py` finds the climb |
 | [`fixtures.py`](fixtures.py) | The cradle, the turned clip and its rack in CadQuery, sliced in Bambu Studio |
