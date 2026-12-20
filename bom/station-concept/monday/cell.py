@@ -122,8 +122,14 @@ _orig_ik = st.Arm.ik
 
 
 def _ik(self, p, R, q0, iters=400):
-    if R[2, 2] > -0.9999:                                       # not straight down: the general solver
-        return _orig_ik(self, p, R, q0, iters)
+    if R[2, 2] > -0.999:                                        # more than 2.6 deg off straight down: the general
+        return _orig_ik(self, p, R, q0, iters)                  # solver
+    # line() keeps the hand's current orientation, which drifts a hair off straight down: square it up, keeping
+    # the fingers' heading, so the exact solver takes it
+    x = np.array([R[0, 0], R[1, 0], 0.0])
+    x /= np.linalg.norm(x)
+    z = np.array([0.0, 0.0, -1.0])
+    R = np.column_stack([x, np.cross(z, x), z])
     q = np.array(q0, float)
     for _ in range(3):                                          # J1: the arm's plane through p (its TCP is 1.4 mm
         self.d.qpos[self.qadr] = q                              # off that plane), refined by FK
@@ -151,18 +157,27 @@ def _ik(self, p, R, q0, iters=400):
             dq = np.linalg.lstsq(J, e, rcond=None)[0]
             q[1] += np.clip(dq[0], -0.2, 0.2)
             q[2] += np.clip(dq[1], -0.2, 0.2)
-    # J6: turn the fingers to R's x axis
-    self.d.qpos[self.qadr] = q
-    mujoco.mj_kinematics(self.m, self.d)
-    Rc = self.d.site_xmat[self.site].reshape(3, 3)
-    turn = math.atan2(R[1, 0], R[0, 0]) - math.atan2(Rc[1, 0], Rc[0, 0])
-    q[5] += math.atan2(math.sin(turn), math.cos(turn))
-    self.d.qpos[self.qadr] = q
-    mujoco.mj_kinematics(self.m, self.d)
-    Rc = self.d.site_xmat[self.site].reshape(3, 3)
-    if np.trace(Rc.T @ R) < 2.999:                              # J6 turns the other way in this model
-        q[5] -= 2 * math.atan2(math.sin(turn), math.cos(turn))
-    pc = self.d.site_xpos[self.site]
+    # J6: turn the fingers to R's x axis. Which way J6 turns them, seen from above, comes from a small step (a trace
+    # test can't tell for turns under a degree or so, and those are most of a line's)
+    def heading(qq):
+        self.d.qpos[self.qadr] = qq
+        mujoco.mj_kinematics(self.m, self.d)
+        Rc = self.d.site_xmat[self.site].reshape(3, 3)
+        return math.atan2(Rc[1, 0], Rc[0, 0])
+    want = math.atan2(R[1, 0], R[0, 0])
+    for _ in range(3):
+        h = heading(q)
+        dh = math.atan2(math.sin(want - h), math.cos(want - h))
+        if abs(dh) < 1e-10:
+            break
+        qq = q.copy()
+        qq[5] += 1e-4
+        h2 = heading(qq)
+        q[5] += dh * (1.0 if math.atan2(math.sin(h2 - h), math.cos(h2 - h)) > 0 else -1.0)
+    # the window: J6 may need a whole turn either way
+    for k in (-1, 1):
+        if not (self.lo[5] - 1e-9 <= q[5] <= self.hi[5] + 1e-9) and self.lo[5] <= q[5] + k * 2 * math.pi <= self.hi[5]:
+            q[5] += k * 2 * math.pi
     inside = bool(np.all(q >= self.lo - 1e-9) and np.all(q <= self.hi + 1e-9))
     self.d.qpos[self.qadr] = q
     mujoco.mj_kinematics(self.m, self.d)
