@@ -20,6 +20,7 @@ Nothing here touched an arm.
 | [`plan`](4_plan_slow_last_5_travel_87.txt), `SLOW_LAST_MM = 5` and `TRAVEL_Z_MM = 87` | plan OK, every path checked. J5 is at most 68.7° carried. |
 | [`repeat --times 3`](5_repeat.txt) | 0.000 mm each time |
 | `run --until` [`above`](6_until_above.txt), [`grip`](6_until_grip.txt), [`release`](6_until_release.txt) | Each stopped after its step and went back to READY. The descent to the let-go is 1 mm down to the end of the fast part, then 5 mm slow. |
+| [`plan`](8_plan_with_auger_box.txt) with the auger holder added to PR #83's `KEEP_OUT_BOXES`, as `(255, 80, -10, 410, 390, 80)` | plan OK: on no path does any point PR #83 checks along the arm and gripper enter it. |
 | [`run --runs 2`](7_runs.txt) | Both graded A, "on and snapped": each pressed the full 15.70 mm, 47 s a run. J2's current rose 1.53 A and J3's 1.48 A at the press, under the 2 A stop. |
 
 **Why A had no plan: the run climbs before the let-go.** PR #114's run makes its last `SLOW_LAST_MM` of the way

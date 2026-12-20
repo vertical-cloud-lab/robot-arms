@@ -162,7 +162,8 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **The real arm doesn't know the holder is there.** PR #83's `KEEP_OUT_BOXES` has only the A1 mini and the black
      shelf, and teleop checks no boxes. For Monday's runs, add `"auger holder": (255.0, 80.0, -10.0, 410.0, 390.0,
      80.0)` (mm) to it, so that every taught pose is checked against it. Take it out again for PR #83's auger runs:
-     their grasp, at (304, 233), is inside the box.
+     their grasp, at (304, 233), is inside the box. With it added, PR #114's dry-run plans for C and A still pass
+     ([C](pr114-dry-run-c/10_plan_with_auger_box.txt), [A](pr114-dry-run-a/8_plan_with_auger_box.txt)).
 4. **Put each fixture on its outline.** The outlines are rectangles, so check which way round each goes: the short
    line runs from its + toward its own +x.
    - **The motor cradle:** its tall stop goes at that end, with the motor's shaft pointing the other way.
