@@ -134,7 +134,7 @@ def main() -> None:
             fontsize=10, va="top")
     fig.savefig(OUT / f"template-{name}.pdf")
     plt.close(fig)
-    # where PR #114's teaching starts (clip_settings.py, read by its poses.guesses): the middle of the wall's top and
+    # where PR #114's teaching starts (clip_settings.py, read by its poses.places()): the middle of the wall's top and
     # the first clip's cap in the rack, each with the line the fingers close along (deg, arm frame): the motor's
     # axis for the clip as drawn, along the wall for the turned tab
     Rn, Rr = st.rotz(st.NEST_YAW), st.rotz(st.CLIP_RACK_YAW)
@@ -149,8 +149,8 @@ def main() -> None:
     if tab == "turned":
         # the fingers hold the fin through the press, and PR #114's code takes CLIP_TAB_MM[1] as the thickness they
         # close on: the fin's 6 mm along the wall; [0] is its 16 mm along the fingers' faces. Its let-go step moves
-        # the gripper's target to the reading plus EASE_MM: 0 would leave the target on the fin (about 51.6 mm, the
-        # sleeves meet at 45.6) and stop the squeeze, so -22 puts it back near GRIP_CLOSE_TO_MM (30) and it squeezes on
+        # the gripper's target to the reading plus EASE_MM: 0 would leave the target on the fin (about 41 mm) and stop
+        # the squeeze, so -22 puts it 22 mm past the fin, like GRIP_CLOSE_TO_MM (30), and it squeezes on
         pr114.update({"EASE_MM": -22.0, "CLIP_TAB_MM": [16.0, 6.0, 12.0]})
     info = {"name": name, "tab": tab, "j6_window_deg": list(j6), "spots": row["spots"], "margins": m,
             "centres_mm": {k: [round(v * 1000) for v in fp[k].centroid.coords[0]] for k in FIX_COL},

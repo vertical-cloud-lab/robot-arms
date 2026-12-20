@@ -60,13 +60,21 @@ runs use.
 - **What the let-go step does.** It moves the gripper's target to its reading on the fin plus `EASE_MM`
   (`arm.gripper_to(w + C.EASE_MM, …)` in `clip_step.py`).
 - **Where the squeeze comes from.** Only a target past the fin squeezes it. The grasp closes toward
-  `GRIP_CLOSE_TO_MM = 30`, well past the 45.6 mm reading where the sleeves meet.
+  `GRIP_CLOSE_TO_MM = 30`, below the 34.7 mm PR #83 read with the sleeves shut on nothing under power.
 - **Why 0 fails.** With `EASE_MM = 0`, the target becomes the reading itself, so the 16 N squeeze stops and
   nothing holds the fin.
-- **Why −22 works.** On the 6 mm fin the reading is about 51.6 mm, so −22 puts the target back at about 30 mm. The
-  gripper keeps squeezing at `GRIP_EFFORT_NM`, as when it closed on the fin.
-- **Test it in teach mode before a run:** `g` on the fin, then `e`, then tug the clip. It should stay held. The run's
-  printout still says "eased … the clip drops onto the wall"; ignore that, since nothing opens.
+- **Why −22 works.** On the 6 mm fin the reading `g` prints should be about 41 mm (PR #114 expects 40.7 on its
+  6 mm tab), so −22 sets the target near 19 mm, 22 mm past where the fingers stop. The gripper keeps squeezing at
+  `GRIP_EFFORT_NM`, as when it closed on the fin. Nothing in PR #114 or PR #83 checks `EASE_MM`; the only clamp is
+  to 0–108 mm. For about 0.1 s, while the target ramps down from the reading, the squeeze dips. With the legs
+  0.1 mm over the wall, that doesn't matter.
+- **Set `EASE_MM` and `CLIP_TAB_MM` before starting teach mode.**
+- **Test it in teach mode before a run:** `g` on the fin, then `e`, then tug the clip. It should stay held. Then
+  press `g` again before saving a pose (`p`) or nudging. `e` marks the gripper as not holding, so a pose saved
+  after it is refused, and nudges skip the clip's legs-over-the-table check.
+- **The run's printout** still says "eased … the clip drops onto the wall". Ignore that: nothing opens.
+- **To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's clip has to be let go,
+  so that the lead-ins can centre it.
 - **A cleaner fix for PR #114** is a hold option that skips the ease.
 
 Why C works: with the tab turned into a fin along the wall, the fingers close on the clip the same way they close on
@@ -120,28 +128,36 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
 
 ## Monday morning: set out the deck
 
-0. **Do try 1 first** ([Tries](#tries-in-order)), before anything in this list. It uses PR #114's own wall test
-   print, spots and settings. This deck's fixtures go where that test print and its rack sit, and step 5
-   overwrites those settings.
+0. **Do the [checks before the arm moves](#checks-before-the-arm-moves), then tries 1 and 2**
+   ([Tries](#tries-in-order)), before anything in this list.
+   - **Why first.** They use PR #114's own wall test print, spots and settings. This deck's fixtures go where that
+     test print and its rack sit, and step 5 overwrites those settings.
+   - **Then save try 1's poses under another name** (for example `mv poses.json poses-wall-test.json` in PR #114's
+     folder). Every `clip_step.py` mode reads `poses.json` unless given `--poses`. Try 1's rack spot falls inside C's
+     rack, so a run on try 1's poses would come straight down onto C's clips.
 1. **Print the template** for the version you're building at actual size (`layout/template-turned-tab.pdf` for C,
    `layout/template-as-drawn.pdf` for A, `layout/template-j6-to-60.pdf` for B). It is one 490 × 480 mm page, so tile
    it (a poster or tiling option, such as Acrobat's Poster), and check the 100 mm bar with a ruler.
 2. **Tape it to the table** with its + on the arm's axis and its x line along J1 = 0, which is PR #83's arm frame:
-   x straight out in front of the arm, y to its left. The + sits under the arm's base, so cut out the 60 mm circle
-   around it. The x line is the direction the arm points at its rest pose (J1 = 0).
+   x straight out in front of the arm, y to its left. The + sits under the arm's base, so cut out the circle drawn
+   around it (60 mm radius). The x line is the direction the arm points at its rest pose (J1 = 0).
 3. **Measure the auger holder** (clamp, wood blocks, tag 12) against the template's hatched keep-out box.
    - **If it pokes out further,** update `REAL_KEEP_OUT["auger holder"]` in [`cell.py`](cell.py). It is in metres,
      ordered (x0, y0, z0, x1, y1, z1).
    - **Then redo the layout,** or ask an @claude run to. From `bom/station-concept/`:
      `python monday/layout_search.py --tab turned --out monday/layout/search-turned-tab.json` (about 2 min), then
-     `deck.py` with that `--search` and `--name turned-tab`, then `pr114_check.py`.
+     `deck.py` with that `--search` and `--name turned-tab`, then
+     `pr114_check.py --pr114 "<PR #114's folder>/PiPER Sandbox Scripts/Doser Assembly"`. Print and tape the new
+     template.
    - **The real arm doesn't know the holder is there.** PR #83's `KEEP_OUT_BOXES` has only the A1 mini and the black
-     shelf, and teleop checks no boxes. Add `"auger holder": (255.0, 80.0, -10.0, 410.0, 390.0, 80.0)` (mm) to it,
-     so that every taught pose is checked against it.
+     shelf, and teleop checks no boxes. For Monday's runs, add `"auger holder": (255.0, 80.0, -10.0, 410.0, 390.0,
+     80.0)` (mm) to it, so that every taught pose is checked against it. Take it out again for PR #83's auger runs:
+     their grasp, at (304, 233), is inside the box.
 4. **Put each fixture on its outline.** The outlines are rectangles, so check which way round each goes: the short
    line runs from its + toward its own +x.
    - **The motor cradle:** its tall stop goes at that end, with the motor's shaft pointing the other way.
-   - **The rack and the nest:** the small circles on the template mark the clip pick and the wall.
+   - **The rack and the nest:** the four small circles on the template (unlabelled) mark the pick and place spots.
+     The two at the nest, 25 mm apart, are the clip's seat on the wall and the motor's seat.
    - **Fixing them:** screw the cradle down through its two holes (#4 wood screws), and tape or clamp the nest and
      the rack.
 5. **Copy the spots into PR #114's `clip_settings.py`** (the table below, and `pr114_clip_settings` in each
@@ -176,12 +192,14 @@ deck's spots through it, with the deck's `clip_settings`.
   0.1–0.9° of PR #114's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
   height the wrist is nearly as bent as PR #114 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
   axis (68.1°) and passes 69° nearer than 200 mm or further than 285 mm. C's wall is 241 mm out and its rack 206 mm.
-- **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by at most 1.5 mm, to 86.5.
-  - **Why not further.** PR #114 refuses a plan whose let-go pose is less than 5 mm under the travel height, or
-    whose carried clip clears the wall's top by less than 5 mm. Both are 6.6 mm at 88, and the let-go is at
-    81.45 mm.
-  - **What it gains.** At 86.5 mm, PR #114's solver gives C's rack 0.7° of J5 room and its wall 1.2°, against 0.3°
-    and 0.9° at 88 mm.
+- **If a taught spot trips the J5 check,** lower `TRAVEL_Z_MM` by 1 mm, to 87.
+  - **The limit.** PR #114 refuses a plan ("NO PLAN") if the travel height is less than 5 mm over the taught
+    `clip_release`, or if the carried clip clears the wall's top by less than 5 mm. The let-go is at 81.45 mm, so
+    both are about 6.6 mm at 88.
+  - **What 87 gains.** J5 gets about 0.25° more room: C's rack 0.6° and its wall 1.1°, against 0.3° and 0.9° at
+    88 mm.
+  - **Never go below the taught `clip_release` height + 5 mm.** The read-only plan prints that height. 86.5 would
+    leave only 0.05 mm, less than a teaching nudge.
   - **If that isn't enough,** move the fixture a few mm toward 240 mm out and teach it again.
 
 ## Checks before the arm moves
@@ -264,14 +282,16 @@ the turned fin held by a hand on springs.
 
 | The arm's stiffness sideways | Along the wall | Across (+ toward the motor) | Push before the snap |
 |---|---|---|---|
-| 2 N/mm (soft) | ±1.0 mm (±1.5 mm centred across) | −0.5 to +0.5 mm | 4–10 N |
+| 2 N/mm (soft) | ±1.0 mm (±1.5 mm centred across) | −0.5 to +0.5 mm | 4–10 N (15 N at 1.5 mm) |
 | **10 N/mm (assumed)** | **±1.0 mm** | **−0.5 to +0.25 mm** | 4–17 N |
 | 50 N/mm (stiff) | ±0.5 mm | −0.25 to 0 mm | 5–10 N |
 
 - **Centred, the grip alone puts it on.** The barbs snap in at 4.8 N, half what the grip holds, before the sleeves
   slide down the fin. That matches clip_press.py's 4.6 N for the drawn clip; CalculiX gives 3.5 N.
-- **Off-centre it takes more.** The push reaches 9–17 N at 10 N/mm, past the grip's 9.6 N. The sleeves then
-  slide down the fin and their tips push the cap. That is still under the 20 N the press is allowed.
+- **Off-centre it takes more.** At 10 N/mm the push reaches 5–9.4 N, and 16.9 N at one corner (0.5 mm along,
+  +0.25 mm toward the motor). Past the grip's 9.6 N the sleeves slide down the fin and their tips push the cap.
+  That is under the simulation's 20 N cap. Whether PR #114's 2 A stop allows 17 N is what the kitchen-scale
+  comparison will show.
 - **Toward the motor is the side that fails.** The legs' back ends land on the channels' closed ends. Their 45°
   lead-in pushes the legs forward from 23 mm below the grip, which turns the fin 3–8° in the fingers, tongue down.
   The clip then wedges 0.5–1.8 mm short of the snap. The stiffer the arm, the sooner it happens.
@@ -280,6 +300,9 @@ the turned fin held by a hand on springs.
 - **Teach it 0.1–0.2 mm toward the pinion from centred.** At C's nest that is PR #114's `a` key (left, seen from
   the arm's base), and `d` is toward the motor. Along the wall is about `w`/`s`. Keep it within 0.5 mm along the
   wall and square to it.
+  - **Nudge along the wall first, and set the offset across with `a`/`d` last.** The wall runs 6° off the line
+    out from the arm, so each 1 mm of `w`/`s` also moves the clip 0.1 mm across, and `s` moves it toward the
+    motor.
   With PR #114's 0.1 mm nudges and 0.1 mm repeatability, that sits inside the window at 10 N/mm with room both
   ways. At 50 N/mm it leaves only about ±0.1 mm across.
   - **Finding centred by eye.** Look from the side, along the wall. Line up the tongue's front face with the wall's
@@ -314,23 +337,29 @@ bring those in too.
    Follow its "First runs, in order" exactly: teach, check repeatability, run one step at a time, then 10 runs. This
    is the first thing the arm does on its own, and it uses the clip as drawn.
 2. **The arm's stiffness, while it is enabled.**
-   - **Set up.** In PR #114's teach mode (motors on, not drag-teach), hold a pose over where the plate's wall will
-     be.
-   - **Push and read.** Push the sleeves with a luggage scale to 5 N and then 10 N, in three directions: along the
-     wall, across it and down. Read how far they move with calipers against the table or a dial gauge.
+   - **Set up.** In PR #114's teach mode (motors on, not drag-teach), hold the arm at try 1's `wall` spot. It is
+     249 mm out, against C's 241. Teach mode won't travel from there to C's wall: nudges stop 80 mm from the last
+     goto.
+   - **Push and read.** Push the sleeves with a luggage scale to 5 N and then 10 N, in three directions: out and in
+     (`w`/`s`, which is along C's wall), sideways (`a`/`d`, across C's wall) and down. Read how far they move with
+     calipers against the table or a dial gauge.
    - **What it decides.** The motor's and the turned clip's teaching windows depend on these numbers
      ([motor](#how-accurately-to-teach-the-motor), [clip](#how-accurately-to-teach-the-turned-clip)). The
      simulations assumed 10 N/mm sideways and 30 N/mm down. C's window is decided across the wall.
 3. **The clip step on the plate in the nest**, with a motor put in the slot by hand.
-   - **Set up.** Set out the deck (the section above). Then teach `clip_pick` and `clip_release` afresh into a new
-     poses file (`clip_step.py teach --poses …`), since a run goes only to taught poses.
+   - **Set up.** Set out the deck (the section above), with try 1's `poses.json` renamed. Then teach `clip_pick`
+     and `clip_release` afresh (`clip_step.py teach --go`, through `arm_power.py run` as PR #114's README shows),
+     since a run goes only to taught poses. Redo PR #114's `--until above`, `--until grip` and `--until release`
+     steps on the new poses before a full run.
    - **For version C,** also set `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`. Check that the grip holds in
      teach mode, and teach the press 0.1–0.2 mm toward the pinion from centred (`a`, the section above).
+   - **Skip `--until ease` for C.** Go from `--until release` straight to a full run. That step opens the fingers
+     over the wall without pressing, and a turned clip let go there tips toward the motor.
    - **What happens.** Centred, the grip's friction on the fin (9.6 N) carries the snap, so the clip is on before
      anything slips. The last 1.6 mm of `PRESS_MM` then slides the sleeves 1 mm down the fin onto the cap and
      presses 0.6 mm past seated.
-   - **Grade by eye.** If the 2 A press stop trips while the sleeves slide (14.1–15.1 mm down), PR #114 suggests B,
-     because it looks for 14.6 mm. If the clip clicked on and holds when pulled, it's an A.
+   - **Grade by eye.** If the 2 A press stop trips while the sleeves slide and before 14.6 mm down, PR #114
+     suggests B, because it looks for 14.6 mm. If the clip clicked on and holds when pulled, it's an A.
    - **Ignore the dry run's grade for C.** PR #114's dry run (`sim_clip.py`) doesn't model a held press, so it
      grades every C run as tipped.
 4. **The motor, as a rehearsal, by hand-guided teaching or teleop.**
@@ -374,7 +403,7 @@ bring those in too.
 - **Snap fits, press fits, screws and gears** ([`shigley.py`](shigley.py) and CalculiX in [`fea/`](fea/RESULTS.md)).
   The parts are modelled as they print, with the walls and infill of their own Bambu Studio slices.
   - **Every snap goes on with under 15 N** pressed square on, so the arm can push each one. Held off-centre, the
-    turned clip takes up to 17 N, still under the press's 20 N. The motor clip's legs reach 0.99 % strain
+    turned clip took up to 17 N in MuJoCo. The motor clip's legs reach 0.99 % strain
     at their printed inside corner. That is inside PETG's limit even for clips that come off and go on again.
   - **The hinge cap's prong** reaches 1.76 % as fitted, just under PETG's one-time limit of 1.88 %. Snap each cap on
     once and leave it.
