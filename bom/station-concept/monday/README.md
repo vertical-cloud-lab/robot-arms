@@ -49,8 +49,9 @@ MuJoCo, and the best one that runs with no collision is drawn. [`ways.py`](ways.
 **Recommended: C, with A as the fallback.** A works as drawn and is exactly PR #114's procedure, but 1.2° of J6 is
 within the error of PR #83's J6 calibration (`FINGERS_ALONG_REACH_J6_DEG` came from a photo). C costs one PETG clip
 (15 min) and a PLA rack (37 min). It changes the clip step in one way: the fingers press the clip on while still
-gripping it, instead of easing open first. In PR #114 that means `EASE_MM = 0`, and the tab is gripped across its
-6 mm along the wall (`CLIP_TAB_MM = (6, 16, 12)`). D gives the most reach, but changes the TCP that PR #83's auger
+gripping it, instead of easing open first. In PR #114 that means `EASE_MM = 0` and `CLIP_TAB_MM = (16, 6, 12)`.
+Its code takes the second number as the thickness the fingers close on, which for the fin is its 6 mm along the
+wall. The first is the length along the fingers' faces, 16 mm. D gives the most reach, but changes the TCP that PR #83's auger
 runs use.
 
 Why C works: with the tab turned into a fin along the wall, the fingers close on the clip the same way they close on
@@ -198,7 +199,11 @@ trials_db/refresh.sh` once the arm is off).
 1. **PR #114's clip step on the wall test print, at its own spot**, exactly as its "First runs, in order" says:
    teach, check repeatability, run one step at a time, then 10 runs. This is the first thing the arm does on its own.
 2. **The clip step on the plate in the nest**, with a motor put in the slot by hand. Use the spots from step 5 above.
-   For version C, also set `EASE_MM = 0` and `CLIP_TAB_MM = (6, 16, 12)`.
+   For version C, also set `EASE_MM = 0` and `CLIP_TAB_MM = (16, 6, 12)`. The fingers then hold the fin all the
+   way down, and the grip's friction on it (9.6 N) carries the snap, which needs 3.5 N
+   ([`fea/`](fea/RESULTS.md)). So the clip is on before anything slips. The last 1.6 mm of `PRESS_MM` then slides
+   the sleeves 1 mm down the fin onto the cap and presses 0.6 mm past seated. If the 2 A press stop trips while the
+   sleeves slide, the clip is already on.
 3. **The motor, by hand-guided teaching or teleop first.** Grip it across its sides with the sleeves' tips 5.6 mm
    above its underside (the TCP 11.5 mm above its axis). Carry it with the TCP at 92.5 mm (the tips at 72.5 mm, the
    motor 9.5 mm over the wall), and let it go 0.3 mm above its seat, 0.5 mm back from flush with the wall and

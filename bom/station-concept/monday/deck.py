@@ -146,6 +146,10 @@ def main() -> None:
              "WALL_BASE_MM": round(st.NEST_H * 1000, 2),
              "RACK_EXPECTED": [round(cap[0] * 1000, 1), round(cap[1] * 1000, 1), deg(st.CLIP_RACK_YAW + a)],
              "RACK_CAP_MM": round(st.CLIP_RACK_H * 1000, 2)}
+    if tab == "turned":
+        # the fingers hold the fin through the press (no ease), and PR #114's code takes CLIP_TAB_MM[1] as the
+        # thickness they close on: the fin's 6 mm along the wall; [0] is its 16 mm along the fingers' faces
+        pr114.update({"EASE_MM": 0.0, "CLIP_TAB_MM": [16.0, 6.0, 12.0]})
     info = {"name": name, "tab": tab, "j6_window_deg": list(j6), "spots": row["spots"], "margins": m,
             "centres_mm": {k: [round(v * 1000) for v in fp[k].centroid.coords[0]] for k in FIX_COL},
             "fixture_x_deg": {"nest": deg(st.NEST_YAW), "clip rack": deg(st.CLIP_RACK_YAW),
