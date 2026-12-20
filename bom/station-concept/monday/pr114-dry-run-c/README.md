@@ -6,7 +6,7 @@ real arm. This runs version C's settings through it:
 - `WALL_BASE_MM = 4`;
 - `EASE_MM = -22`;
 - `CLIP_TAB_MM = (16, 6, 12)`;
-- and, for the last three steps, `SLOW_LAST_MM = 5`.
+- and, from step `7_…` on, `SLOW_LAST_MM = 5` (step `10_…` also has the auger holder's box).
 
 [`../README.md`](../README.md) explains each one. Nothing here touched an arm.
 
@@ -19,8 +19,8 @@ real arm. This runs version C's settings through it:
 | `run --until` [`above`](5_until_above.txt), [`grip`](5_until_grip.txt), [`release`](5_until_release.txt) | Each stopped after its step and went back to READY. |
 | [`run --runs 2`](6_runs.txt) | Both pressed the full 15.70 mm with the fin still gripped at 40.70 mm, 52 s a run. `sim_clip.py` grades both C, "tipped". It has no held press, so a clip still in the fingers at the press counts as never let go. Grade C's real runs by eye. |
 | [`plan`](7_plan_slow_last_5.txt) with `SLOW_LAST_MM = 5` | plan OK. J5 is now at most 68.7°, on the carry. With PR #114's 10 mm, the run's way down to the let-go first climbed to 91.1 mm, where J5 reached 68.86°, 0.14° under 69° ([why](../pr114-dry-run-a/README.md)). |
-| [`plan`](10_plan_with_auger_box.txt) with the auger holder added to PR #83's `KEEP_OUT_BOXES`, as `(255, 80, -10, 410, 390, 80)` | plan OK: on no path does any point PR #83 checks along the arm and gripper enter it. |
 | [`run --until release`](8_until_release_slow_last_5.txt) and [`run`](9_run_slow_last_5.txt), with `SLOW_LAST_MM = 5` | The way down is now 2 mm down to the end of the fast part, then 5 mm slow. Before it was 3 mm *up*, then 10 mm slow ([`5_until_release.txt`](5_until_release.txt)). The run pressed the full 15.70 mm; graded C, "tipped", as before. |
+| [`plan`](10_plan_with_auger_box.txt) with the auger holder added to PR #83's `KEEP_OUT_BOXES`, as `(255, 80, -10, 410, 390, 80)` | plan OK: on no path does any point PR #83 checks along the arm and gripper enter it. |
 
 **What this checks that [`../pr114_check.py`](../pr114_check.py) doesn't:**
 - every path of the plan through PR #114's checks: the carry, both descents, the press and the rise;

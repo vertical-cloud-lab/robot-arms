@@ -59,7 +59,7 @@ be taught more closely across the wall than A: 0.1–0.2 mm toward the pinion, a
 ([below](#how-accurately-to-teach-the-turned-clip)). D gives the most reach, but changes the TCP that PR #83's auger
 runs use.
 
-**Why `EASE_MM = -22`, and not 0.**
+<a name="why-ease"></a>**Why `EASE_MM = -22`, and not 0.**
 - **What the let-go step does.** It moves the gripper's target to its reading on the fin plus `EASE_MM`
   (`arm.gripper_to(w + C.EASE_MM, …)` in `clip_step.py`).
 - **Where the squeeze comes from.** Only a target past the fin squeezes it. The grasp closes toward
@@ -79,12 +79,16 @@ runs use.
 - **The fingers do open before the arm rises,** so it doesn't pull the clip back off.
   - **After a press:** the run first opens them to the taught grip + `OPEN_MARGIN_MM` (8 mm) (`clip_step.py`,
     line 339). That holds whether the press went the full depth or stopped on the 2 A rise.
-  - **After a fault or a stall:** the run is left holding, still gripping the fin. PR #114's recovery opens the
-    gripper 8 mm before it goes straight up (`back_up`, line 467). That is Enter at its prompt after the stop,
-    `/tmp/clip_step.recover` with `--yes`, or `clip_step.py --recover` later.
+  - **After any stop** (a fault, a stall, or a current spike on a move): the run is left holding, still gripping
+    the fin. PR #114's recovery opens the gripper 8 mm first (`back_up`, line 467). That is Enter at its prompt after
+    the stop, `/tmp/clip_step.recover` with `--yes`, or `clip_step.py --recover` later.
+  - **Where it goes next.** Below the travel height, recovery goes straight up, then to READY. At the travel height
+    (a stop during the carry), it goes straight to READY, so the clip drops where the arm stopped. Pick it up before the
+    next run.
 - <a name="back-to-a"></a>**To go back to A or B,** set `EASE_MM = 1.0` and `CLIP_TAB_MM = (8, 6, 12)` again. A's
   clip has to be let go, so that the lead-ins can centre it. For A, also set `TRAVEL_Z_MM = 87`; for B, open J6
   as in step 5 below. Keep `SLOW_LAST_MM = 5` in every version, and set `TRAVEL_Z_MM` back to 88 when leaving A.
+  J6 at +60° can stay after B only if the cable check passed; otherwise set `J6_RANGE_DEG` back to `(-52.0, 38.0)`.
 - **A and B each need their own deck.** At C's nest, PR #114's solver says the drawn clip's grasp needs J6 = −109°
   or +71°. Both are outside PR #83's −52..38° window, and +71° is outside B's +60° too. So going back means
   re-taping that version's template, moving the nest, the cradle and the drawn clip's rack onto its outlines,
@@ -158,9 +162,9 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **Then save try 1's poses under another name** (for example `mv poses.json poses-wall-test.json` in PR #114's
      folder). Every `clip_step.py` mode reads `poses.json` unless given `--poses`. Try 1's rack spot falls inside C's
      rack, so a run on try 1's poses would come straight down onto C's clips.
-   - **Then choose the version,** C or A, before taping anything down. Choose C unless try 2 found the arm 50 N/mm
-     or stiffer across the wall; then choose A, or B if the cable check passed. Changing later means moving every
-     fixture ([why](#back-to-a)).
+   - **Then choose the version before taping anything down:** C, unless try 2 found the arm 50 N/mm or stiffer
+     across the wall; then A (or B, if the cable check passed). Changing later means moving every fixture
+     ([why](#back-to-a)).
 1. **Print the template** for the version you're building at actual size (`layout/template-turned-tab.pdf` for C,
    `layout/template-as-drawn.pdf` for A, `layout/template-j6-to-60.pdf` for B). It is one 490 × 480 mm page, so tile
    it (a poster or tiling option, such as Acrobat's Poster), and check the 100 mm bar with a ruler.
@@ -188,15 +192,29 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **Fixing them:** screw the cradle down through its two holes (#4 wood screws), and tape or clamp the nest and
      the rack.
 5. **Copy the spots into PR #114's `clip_settings.py`** (the table below, and `pr114_clip_settings` in each
-   `layout/deck-*.json`). They are only where teaching starts. Also set `SLOW_LAST_MM = 5.0` in every version, and
-   `TRAVEL_Z_MM = 87.0` for A ([why](#slow-last)). For B, also set `J6_RANGE_DEG = (-52.0, 60.0)` in
-   PR #83's `settings.py`, and only if the cable check passed.
-6. **Check the settings** before teaching:
-   `python monday/settings_check.py --version C --pr114 "<PR #114's checkout>/PiPER Sandbox Scripts"` (or
-   `--version A` / `B`). It reads both settings files without running any of the arm's code, compares them with the
-   version's `layout/deck-*.json`, and checks for the auger holder's box. It ends "everything that changes a run is
-   set", or names what is off and exits 1. It also catches C's `EASE_MM` and `CLIP_TAB_MM` left in after a switch
-   back to A.
+   `layout/deck-*.json`). They are only where teaching starts. Also set `SLOW_LAST_MM = 5.0` in every version
+   ([why](#slow-last)). For C, set `EASE_MM = -22.0` and `CLIP_TAB_MM = (16.0, 6.0, 12.0)`
+   ([why](#why-ease)). For A, set `TRAVEL_Z_MM = 87.0`. For B, set
+   `J6_RANGE_DEG = (-52.0, 60.0)` in PR #83's `settings.py`, and only if the cable check passed.
+6. **Check the settings on mpzy** before teaching. PR #114 runs from `~/robot-arms` there, so take the check from
+   this branch without switching to it:
+
+   ```bash
+   git -C ~/robot-arms fetch origin claude/issue-94-20261201-2147
+   git -C ~/robot-arms show origin/claude/issue-94-20261201-2147:bom/station-concept/monday/settings_check.py \
+       > /tmp/settings_check.py
+   python3 /tmp/settings_check.py --version C --pr114 ~/robot-arms/"PiPER Sandbox Scripts"   # or A, or B
+   ```
+
+   - **What it reads.** [`settings_check.py`](settings_check.py) reads mpzy's two settings files without running
+     any of the arm's code. It compares them with the version's settings and checks the auger holder's box: in mm,
+     each min under its max, and where the holder is.
+   - **What it prints.** It ends "everything that changes a run is set", or names what is off and exits 1.
+   - **WARN lines** are the runbook's allowed alternatives, such as a moved fixture's spot or a fallback travel
+     height. Each says what it needs.
+   - **It also catches C's settings left in** after a switch back to A.
+   - **From here instead,** an @claude run can copy those two files off mpzy (read-only) and run the check on
+     them.
 
 Fixture centres, in mm in the arm frame, and the direction of each fixture's own x:
 
@@ -208,7 +226,8 @@ Fixture centres, in mm in the arm frame, and the direction of each fixture's own
 
 The last number in PR #114's spots is the line the fingers close along, which is what its `poses.places()` reads: the
 motor's axis for the clip as drawn, and along the wall for the turned tab. In every version, `WALL_BASE_MM = 4` (the
-nest), `RACK_CAP_MM = 20` and `SLOW_LAST_MM = 5`. A also has `TRAVEL_Z_MM = 87`.
+nest), `RACK_CAP_MM = 20` and `SLOW_LAST_MM = 5`. C also has `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`, and A
+`TRAVEL_Z_MM = 87`.
 
 **Checked with PR #114's own code.** [`pr114_check.py`](pr114_check.py) imports PR #114's `poses` and runs each
 deck's spots through it, with the deck's `clip_settings`.
@@ -225,7 +244,7 @@ deck's spots through it, with the deck's `clip_settings`.
 - **One thing it adds: J5 at the travel height.** At the travel height (PR #114's `TRAVEL_Z_MM = 88`; 87 for A),
   J5 is within 0.3–0.9° of PR #114's 69° at every spot on every deck. The sleeves put the TCP 156 mm below the flange, so at that
   height the wrist is nearly as bent as PR #114 allows wherever the spot is. J5 is lowest about 240 mm from the arm's
-  axis (68.1°), and stays under 69° from 196 to 288 mm out (191 to 294 mm at 87). C's wall is 241 mm out and its
+  axis (68.1°), and stays under 69° from 196 to 288 mm out (190.5 to 293.5 mm at 87). C's wall is 241 mm out and its
   rack 206 mm.
   - **In millimetres of placement,** C's rack is about 8 mm inside that band's inner edge: the carry passes 2 mm
     nearer the arm than the rack does. A's nest is 7 mm inside, and every other spot about 19 mm or more.
@@ -260,15 +279,16 @@ deck's spots through it, with the deck's `clip_settings`.
     ("not moving: check clip_release: up: J5 = 69.1", line 110 of
     [A's teach log](pr114-dry-run-a/2_teach.txt)); on C's it has 0.14° to spare.
     - **What to do instead:** check `clip_release` with `clip_step.py repeat --name clip_release`, which lifts
-      `SLOW_LAST_MM`. It passed for both, 0.000 mm each time.
+      `SLOW_LAST_MM`. In the dry runs it came back to 0.000 mm each time, for A at 5 mm and for C at 10.
     - `k` is fine on `clip_pick`.
     - A refused `k` on `clip_release` is not a reason to teach the pose again.
   - **What 5 changes at the rack.** `SLOW_LAST_MM` also sets the slow part of the way down onto a clip in the rack.
     - **The speed past the tab tops.** With 5, the open fingertips pass the tab tops while still on the fast leg:
       at about 25 mm/s instead of 11 mm/s (PR #83's raised-cosine profile), and 6 mm before its end instead of 1.
-    - **What it means.** A well-taught pick doesn't touch the tab, so watch the first `--until grip` closely.
+    - **What it means.** A well-taught pick doesn't touch the tab. Still, watch the first fast descent into the
+      rack closely: teach mode's `m clip_pick` comes before any `--until grip`.
     - **To keep the old speed,** set `MOVE_MM_S = 20` instead of 40: the fingers then pass the tab tops at about
-      13 mm/s, and every carry takes twice as long. That setting hasn't been through the dry run.
+      13 mm/s. Every move that uses `MOVE_MM_S` takes twice as long. That setting hasn't been through the dry run.
     - **`repeat` changes too:** it now comes back from 5 mm up, not the 10 mm PR #114's README says.
   - **For PR #114:** start the run's slow part at the lower of the travel height and the let-go +
     `SLOW_LAST_MM`, as `goto` does. Also cap the check's lift (`k`'s 10 mm, `repeat`'s `SLOW_LAST_MM`) at the

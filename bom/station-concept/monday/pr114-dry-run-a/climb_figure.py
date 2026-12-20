@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
-folder, a_json, c_json = sys.argv[1:4]
+folder, a_json, c_json = (os.path.abspath(v) for v in sys.argv[1:4])  # before the chdir, so relative paths work
 os.chdir(folder)
 sys.path.insert(0, folder)
 import clip_step as CS  # noqa: E402  (PR #114)
