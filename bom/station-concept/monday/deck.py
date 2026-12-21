@@ -84,6 +84,18 @@ def draw(ax, fp: dict, title: str, template: bool = False) -> None:
         ax.plot([c[0], c[0] + 40 * math.cos(yaw)], [c[1], c[1] + 40 * math.sin(yaw)], color=FIX_COL[name], lw=1.2)
         lab = f"{name}\n({c[0]:.0f}, {c[1]:.0f}) mm\nits x at {math.degrees(yaw) % 360:.1f}°"
         ax.text(c[0] + 8, c[1] - 30, lab, fontsize=7, color=FIX_COL[name])
+        if name == "motor holder":
+            # which way round the motor lies (iterations/motor-lead): its shaft to the holder's -x, and its leads
+            # out of the holder's +y side, near the back end, which is the side away from the arm on every deck
+            u, v = np.array([math.cos(yaw), math.sin(yaw)]), np.array([-math.sin(yaw), math.cos(yaw)])
+            mid = c + (cell.HOLDER_PICK[0] * u + cell.HOLDER_PICK[1] * v) * 1000
+            L, W = st.MOTOR_L * 1000, st.MOTOR_W * 1000
+            front, lead = mid - L / 2 * u, mid + (L / 2 - 4.4) * u + (W / 2 + 4) * v
+            ax.annotate("", xy=front - 28 * u, xytext=front - 6 * u,
+                        arrowprops=dict(arrowstyle="-|>", color=FIX_COL[name], lw=1.2))
+            ax.text(*(front - 34 * u), "shaft", fontsize=7, color=FIX_COL[name], ha="center", va="center")
+            ax.annotate("", xy=lead + 32 * v, xytext=lead, arrowprops=dict(arrowstyle="-|>", color="#b45309", lw=1.4))
+            ax.text(*(lead + 40 * v), "leads", fontsize=7, color="#b45309", ha="center", va="center")
     for k, p in points().items():
         ax.plot(p[0] * 1000, p[1] * 1000, "o", ms=4, mfc="white", mec="k", mew=0.8)
         if not template:

@@ -46,8 +46,8 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
 ## Try 3: the motor (`motor_step.py`)
 
 - [ ] Plate in its nest. Motor in the cradle, **shaft toward the cradle's low stop, pushed back against the tall
-  stop, leads coming out of the side away from the arm** (not up, not down). Lay the leads straight out, flat,
-  away from the arm.
+  stop, leads coming out of the side away from the arm** (not up, not down): the template's two arrows at the
+  cradle, "shaft" and "leads". Lay the leads straight out, flat, away from the arm.
 - [ ] `$P motor_step.py` (read-only). Then teach: `$P $A run -- $P motor_step.py teach --go`.
   - `m` `cradle`, `:gripper 72`, `:down 42.5`, look, nudge until centred (or up to 1 mm toward the shaft, never
     toward the leads), `:down 9.9`, `g` (about 63 mm; about 66 means a sleeve is on the leads' grommet), `p`

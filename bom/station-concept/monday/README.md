@@ -528,7 +528,8 @@ bring those in too.
    no clip.
    - **Set up.** Set out the deck (the section above), with try 1's `poses.json` renamed, and `DECK = "C"`. Put a
      motor in the cradle, **shaft toward the cradle's low stop, pushed back against the tall stop, and its leads
-     coming out of the side away from the arm**. Lay the leads straight out flat on the table, away from the arm.
+     coming out of the side away from the arm**, as the template's "shaft" and "leads" arrows at the cradle show. Lay
+     the leads straight out flat on the table, away from the arm.
      The arm only turns the motor about the vertical. Its leads leave a side face near the back, through a grommet
      3 mm proud. The plate has room for it on the side away from the arm on every deck. With the leads down, the
      motor sits on its grommet in the cradle ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Check it
