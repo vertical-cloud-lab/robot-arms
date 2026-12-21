@@ -186,6 +186,10 @@ A stand pin in shear at the joint would take about 500 N.
 ## Printing without supports
 
 Sliced in Bambu Studio 02.09.02.62 ([`slicing.json`](slicing.json), [`slice_doser.py`](slice_doser.py)).
+The changed parts' slices in [`sliced/`](sliced/) were redone on 21 Dec with each printer's own start G-code,
+which loads the filament from the AMS. Before then they started with Studio's generic start G-code, which loads
+none. The parts and settings are the same. Studio's filament for each is 0.01 to 0.06 g less, all of it in what
+it counts for the start G-code. The #193 parts' slices and the auger's, which aren't kept, weren't redone.
 
 - **Plate and auger:** sliced on powder-doser's own settings (3 walls, 25 %, `tree(auto)` supports
   from the build plate only).
@@ -196,11 +200,11 @@ Sliced in Bambu Studio 02.09.02.62 ([`slicing.json`](slicing.json), [`slice_dose
 | Plate and collar base (powder-doser's settings) | A1 mini, PLA | 5.48 g | 0 g with the cradles, supports off | 77.3 → 87.4 g |
 | Base, posts up | H2D, PLA | 1.36 g | 0 | 80.8 → 81.0 g |
 | Auger, on its outlet end (powder-doser's settings) | H2D, PLA | 6.58 g | 0 with the sleeve | 62.5 → 70.5 g |
-| C-clip, on its side | A1 mini, PLA | 0 | 0 | 6.8 → 7.7 g |
+| C-clip, on its side | A1 mini, PLA | 0 | 0 | 6.8 → 7.6 g |
 | Tap collar, flange down | A1 mini, PLA | 0 | 0 | 8.9 → 8.9 g |
-| Cap, closed end down | A1 mini, PLA | 0 | 0 | 5.3 → 6.0 g |
+| Cap, closed end down | A1 mini, PLA | 0 | 0 | 5.3 → 5.9 g |
 | Servo pinion / 20T pinion | A1 mini, PLA | 0 / 0 | 0 / 0 | 2.5 → 2.6 / 2.5 → 2.5 g |
-| Hinge caps (both), strap, collar clip | A1 mini, PETG | (new) | 0 | 2.8, 0.9, 0.5 g |
+| Hinge caps (both), strap, collar clip | A1 mini, PETG | (new) | 0 | 2.8, 0.9, 0.4 g |
 | Stand pins (all 12, on their heads) | A1 mini, PETG | (new) | 0 | 8.4 g |
 
 **The plate.** The lowest teeth of each 28T tilt gear are the ones that mesh, so nothing can be

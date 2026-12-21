@@ -82,11 +82,11 @@
   "why": "the changed Base, posts up",
   "printer": "H2D",
   "material": "PLA",
-  "filament_g": 81.02,
+  "filament_g": 80.96,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 7699.0,
+  "prediction_s": 7980.0,
   "studio_warnings": []
  },
  "c-clip-193": {
@@ -106,11 +106,11 @@
   "why": "the changed C-clip on its side",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 7.66,
+  "filament_g": 7.64,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 918.0,
+  "prediction_s": 1326.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -132,11 +132,11 @@
   "why": "the changed collar, flange down",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 8.91,
+  "filament_g": 8.89,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 1208.0,
+  "prediction_s": 1636.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -158,11 +158,11 @@
   "why": "the changed cap, closed end down",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 5.95,
+  "filament_g": 5.93,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 1322.0,
+  "prediction_s": 1756.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -184,11 +184,11 @@
   "why": "the changed servo pinion, flat, socket up",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 2.57,
+  "filament_g": 2.55,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 636.0,
+  "prediction_s": 1030.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -210,11 +210,11 @@
   "why": "the 20T pinion with bore lead-ins",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 2.52,
+  "filament_g": 2.51,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 803.0,
+  "prediction_s": 1214.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -223,11 +223,11 @@
   "why": "both hinge caps, on their sides, PETG, solid",
   "printer": "A1 mini",
   "material": "PETG",
-  "filament_g": 2.79,
+  "filament_g": 2.77,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 533.0,
+  "prediction_s": 908.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -236,11 +236,11 @@
   "why": "the solenoid strap, on its side, PETG, solid",
   "printer": "A1 mini",
   "material": "PETG",
-  "filament_g": 0.87,
+  "filament_g": 0.85,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 272.0,
+  "prediction_s": 629.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -249,11 +249,11 @@
   "why": "the collar clip, flat, PETG, solid",
   "printer": "A1 mini",
   "material": "PETG",
-  "filament_g": 0.46,
+  "filament_g": 0.44,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 258.0,
+  "prediction_s": 614.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -338,11 +338,11 @@
   "why": "the changed plate and cradles, powder-doser's settings with supports off: how it should be printed",
   "printer": "A1 mini",
   "material": "PLA",
-  "filament_g": 87.43,
+  "filament_g": 87.41,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 9228.0,
+  "prediction_s": 9887.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]
@@ -364,11 +364,11 @@
   "why": "the twelve stand pins (4 x 16, 6 x 15.5, 2 x 13.8 mm grip), standing on their heads, PETG, solid",
   "printer": "A1 mini",
   "material": "PETG",
-  "filament_g": 8.37,
+  "filament_g": 8.35,
   "support_g": 0.0,
   "support_share": 0.0,
   "support_z_mm": null,
-  "prediction_s": 1936.0,
+  "prediction_s": 2382.0,
   "studio_warnings": [
    "not_support_traditional_timelapse"
   ]

@@ -333,9 +333,14 @@ differs. The let-go maps are from the earlier runs (`clip_gap.json` above, and
 
 | File | What | Time, filament |
 |---|---|---|
-| [`sliced/motor-clips-both.gcode.3mf`](sliced/motor-clips-both.gcode.3mf) | Both clips on one plate, 10 mm apart: the same filament, settings and day, so the test compares the designs | 22 min 21 s, 9.79 g |
-| [`sliced/motor-clip-gap.gcode.3mf`](sliced/motor-clip-gap.gcode.3mf) | The second clip alone | 13 min 54 s, 4.93 g |
-| [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) | The first clip alone, as before | 13 min 47 s, 4.95 g |
+| [`sliced/motor-clips-both.gcode.3mf`](sliced/motor-clips-both.gcode.3mf) | Both clips on one plate, 10 mm apart: the same filament, settings and day, so the test compares the designs | 29 min 25 s, 9.77 g |
+| [`sliced/motor-clip-gap.gcode.3mf`](sliced/motor-clip-gap.gcode.3mf) | The second clip alone | 20 min 27 s, 4.91 g |
+| [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) | The first clip alone, as before | 20 min 17 s, 4.93 g |
+
+All three were re-sliced on 21 Dec with the A1 mini's own start G-code, which loads the filament from the AMS lite,
+wipes the nozzle and draws its purge line on the bed. Before then they started with Studio's generic start G-code,
+which loads no filament and draws its purge line past the bed's edge. The clips and settings are the same; in
+Studio's numbers each print is 6.5 to 7 min longer and 0.02 g lighter.
 
 **In the hand test**, with the [wall test print](dfa/wall-test-print.stl) and a motor:
 
@@ -368,9 +373,9 @@ differs. The let-go maps are from the earlier runs (`clip_gap.json` above, and
   holes. Fit a motor to a printed plate before the base goes on.
 - **Tolerances.** The slot, the rails' lip and the clip's barbs are designed to the nominal sizes
   above. Print [`wall-test-print.stl`](dfa/wall-test-print.stl) and the two clips first: their sliced
-  files are [`sliced/wall-test-print.gcode.3mf`](sliced/wall-test-print.gcode.3mf) (PLA, 44 min) and
-  [`sliced/motor-clips-both.gcode.3mf`](sliced/motor-clips-both.gcode.3mf) (PETG HF, 22 min), or
-  [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) alone (13 min).
+  files are [`sliced/wall-test-print.gcode.3mf`](sliced/wall-test-print.gcode.3mf) (PLA, 53 min) and
+  [`sliced/motor-clips-both.gcode.3mf`](sliced/motor-clips-both.gcode.3mf) (PETG HF, 29 min), or
+  [`sliced/motor-clip.gcode.3mf`](sliced/motor-clip.gcode.3mf) alone (20 min).
 - **Placing the clip is the least settled step.** Let go in the open, the clip tips over, so the
   fingers only ease off it, with its legs just over the wall. With friction 0.35 it then goes on
   from up to 1.0 mm sideways and 0.5 mm either way along the motor's axis. But the one finger that
@@ -454,27 +459,34 @@ settings for its plate: 3 walls, 25 % infill, and tree supports from the plate o
 gets a 5 mm brim. The numbers are in [`from-scratch/queue.json`](from-scratch/queue.json), and the
 sliced plates are in [`from-scratch/sliced/`](from-scratch/sliced) and [`sliced/`](sliced).
 
+Every plate was re-sliced on 21 Dec with the A1 mini's own start G-code, which loads the filament from the
+AMS lite, wipes the nozzle and draws its purge line on the bed. Before then each started with Studio's generic
+start G-code, which loads no filament and draws its purge line past the bed's edge. The parts and settings are the
+same. Each plate's time went up by 5.5 to 15 min: about 6 min is the printer's start sequence, and most of the rest
+is the printer's timelapse move at each layer, which Studio counts but the printer only makes with timelapse
+recording on. The mounting plate's row is its 21 Dec re-slice, which also has the wall's back chamfer.
+
 | Plate | Prints | Each | Filament, each | Supports |
 |---|---|---|---|---|
-| Grid tile, 4 × 4 | 4 | 2 h 12 min | 82.7 g | none |
-| Two datum bins | 1 | 31 min | 19.5 g | none |
-| Nest on feet | 1 | 2 h 17 min | 93.4 g | none |
-| Print tray (a second nest) | 1 | 2 h 17 min | 93.4 g | none |
-| Clip rack on feet | 1 | 1 h 24 min | 51.0 g | none |
-| Motor bin on feet (new) | 1 | 1 h 44 min | 68.3 g | none |
-| **The cell, once** | **9** | **17 h 00 min** | **656 g** | |
-| Mounting plate, changed | 1 | 2 h 32 min | 73.7 g | 5.4 g |
-| Motor clip, PETG | 1 | 14 min | 5.0 g | none |
-| Small parts | 1 | 2 h 06 min | 58.8 g | none |
-| Stand brackets, sides | 1 | 1 h 44 min | 61.5 g | 0.8 g |
-| Stand bracket, back, 75 mm shorter | 1 | 1 h 08 min | 42.0 g | 0.5 g |
-| Base, left half | 1 | 1 h 27 min | 50.3 g | 0.7 g |
-| Base, right half | 1 | 1 h 27 min | 50.3 g | 0.7 g |
-| Auger, 75 mm shorter | 1 | 2 h 36 min | 49.0 g | 6.3 g |
-| **One short doser** | **8** | **13 h 14 min** | **391 g** | |
+| Grid tile, 4 × 4 | 4 | 2 h 18 min | 82.6 g | none |
+| Two datum bins | 1 | 38 min | 19.4 g | none |
+| Nest on feet | 1 | 2 h 24 min | 93.3 g | none |
+| Print tray (a second nest) | 1 | 2 h 24 min | 93.3 g | none |
+| Clip rack on feet | 1 | 1 h 32 min | 51.0 g | none |
+| Motor bin on feet (new) | 1 | 1 h 51 min | 68.3 g | none |
+| **The cell, once** | **9** | **18 h 00 min** | **656 g** | |
+| Mounting plate, changed | 1 | 2 h 43 min | 73.7 g | 5.4 g |
+| Motor clip, PETG | 1 | 20 min | 4.9 g | none |
+| Small parts | 1 | 2 h 14 min | 58.8 g | none |
+| Stand brackets, sides | 1 | 1 h 52 min | 61.5 g | 0.8 g |
+| Stand bracket, back, 75 mm shorter | 1 | 1 h 16 min | 42.0 g | 0.5 g |
+| Base, left half | 1 | 1 h 36 min | 50.3 g | 0.7 g |
+| Base, right half | 1 | 1 h 36 min | 50.3 g | 0.7 g |
+| Auger, 75 mm shorter | 1 | 2 h 51 min | 49.0 g | 6.3 g |
+| **One short doser** | **8** | **14 h 28 min** | **391 g** | |
 
-After the cell's one-time 17 hours, each doser is about 13 hours on the A1 mini. That makes 25 dosers
-about 330 hours, two weeks of printing around the clock. A second printer, or the H2D for the long
+After the cell's one-time 18 hours, each doser is about 14.5 hours on the A1 mini. That makes 25 dosers
+about 360 hours, two weeks of printing around the clock. A second printer, or the H2D for the long
 parts, would do more for the schedule than anything the arm does: its share is 30 s of arm time per
 doser.
 
@@ -688,31 +700,40 @@ a person can check it and send it with `@claude-print`.
 
 ![Bambu Studio's GUI with the changed plate's file open in Preview: 73.70 g with 5.38 g of supports, 2 h 32 min, and its 3 wall loops marked as changed from the stock preset](sliced/studio_preview.png)
 
-Opened in the GUI (here on the runner's virtual display), the changed plate's file shows the same
-73.70 g and 2 h 32 min, with its changed settings marked: the process reads
-`* 0.20mm Standard @BBL A1M` and the wall loops are in orange.
+Opened in the GUI (here on the runner's virtual display, before the 21 Dec re-slice below), the
+changed plate's file showed the 73.70 g and 2 h 32 min of its slice then, with its changed settings
+marked: the process reads `* 0.20mm Standard @BBL A1M` and the wall loops are in orange.
+
+Every file in `sliced/` was re-sliced on 21 Dec with its printer's own start G-code, which loads the
+filament from the AMS, wipes the nozzle and draws its purge line on the bed. Before then each started
+with Studio's generic start G-code, which loads no filament and draws its purge line past the A1 mini's
+bed. The parts and settings are the same, apart from the back chamfer that the changed plate and the
+wall test print got that day. The times below are Studio's whole estimate. That includes the printer's
+start sequence (about 6 min on the A1 mini) and its timelapse move at each layer, which Studio counts
+but the printer only makes with timelapse recording on.
 
 The check: powder-doser's plate, re-sliced with the lab's own settings from its
 [print record](https://github.com/vertical-cloud-lab/powder-doser/blob/4093ceda392b2cdfbc1027f39af57b07fbee4aa6/docs/new-dosers/print-files/mounting_plate_one_piece_print.json)
-(3 walls, 25 % grid, tree supports from the plate only, 30°), gives 68.69 g with 5.61 g of
-supports and 2 h 23.6 min in the G-code's header. The lab's own slice of it, in Studio 2.08, gave
-68.71 g with 5.66 g of supports and 2 h 26.3 min (2 h 23 min in Studio's panel).
+(3 walls, 25 % grid, tree supports from the plate only, 30°), gives 68.67 g with 5.61 g of
+supports and 2 h 29.3 min of printing in the G-code's header (2 h 35.2 min with the start sequence).
+The lab's own slice of it, in Studio 2.08, gave 68.71 g with 5.66 g of supports and 2 h 26.3 min
+(2 h 23 min in Studio's panel).
 
 | Part | Printer, filament | Settings | Time | Filament | Supports |
 |---|---|---|---|---|---|
-| powder-doser's plate, as it is | A1 mini, PLA | the lab's: 3 walls, 25 % grid, tree supports | 2 h 24 min | 68.7 g | 5.6 g |
-| The changed plate ([`dfa/`](dfa)) | A1 mini, PLA | the same | 2 h 32 min | 73.7 g | 5.4 g |
-| The changed plate | H2D, PLA | the same | 2 h 20 min | 73.6 g | 5.3 g |
-| The changed plate, breakaway supports | H2D, PLA + Support for PLA | the same; the supports' top layers in Support for PLA, no gap | 3 h 28 min | 84.0 g + 4.6 g | 5.0 g |
-| Wall test print | A1 mini, PLA | the lab's, no supports | 44 min | 18.0 g | none |
-| Motor clip | A1 mini, PETG HF | 3 walls, 100 % | 13 min | 5.0 g | none |
-| Motor clip, Studio's stock settings | A1 mini, PETG HF | 2 walls, 15 % grid | 12 min | 2.7 g | none |
-| Nest | A1 mini, PLA | stock | 1 h 4 min | 51.9 g | none |
-| Clip rack | A1 mini, PLA | stock | 35 min | 21.1 g | none |
-| Grid tile, 4 × 4 ([below](#fixing-the-fixtures-to-the-table)) | A1 mini, PLA | stock | 2 h 12 min | 82.7 g | none |
-| Nest on grid feet | A1 mini, PLA | stock | 2 h 16 min | 93.4 g | none |
-| Clip rack on grid feet | A1 mini, PLA | stock | 1 h 23 min | 51.0 g | none |
-| Datum bin | A1 mini, PLA | stock | 18 min | 9.9 g | none |
+| powder-doser's plate, as it is | A1 mini, PLA | the lab's: 3 walls, 25 % grid, tree supports | 2 h 35 min | 68.7 g | 5.6 g |
+| The changed plate ([`dfa/`](dfa)) | A1 mini, PLA | the same | 2 h 43 min | 73.7 g | 5.4 g |
+| The changed plate | H2D, PLA | the same | 2 h 26 min | 73.6 g | 5.3 g |
+| The changed plate, breakaway supports | H2D, PLA + Support for PLA | the same; the supports' top layers in Support for PLA, no gap | 3 h 29 min | 83.9 g + 4.6 g | 5.0 g |
+| Wall test print | A1 mini, PLA | the lab's, no supports | 53 min | 17.9 g | none |
+| Motor clip | A1 mini, PETG HF | 3 walls, 100 % | 20 min | 4.9 g | none |
+| Motor clip, Studio's stock settings | A1 mini, PETG HF | 2 walls, 15 % grid | 18 min | 2.6 g | none |
+| Nest | A1 mini, PLA | stock | 1 h 11 min | 51.9 g | none |
+| Clip rack | A1 mini, PLA | stock | 42 min | 21.1 g | none |
+| Grid tile, 4 × 4 ([below](#fixing-the-fixtures-to-the-table)) | A1 mini, PLA | stock | 2 h 18 min | 82.6 g | none |
+| Nest on grid feet | A1 mini, PLA | stock | 2 h 24 min | 93.3 g | none |
+| Clip rack on grid feet | A1 mini, PLA | stock | 1 h 32 min | 51.0 g | none |
+| Datum bin | A1 mini, PLA | stock | 26 min | 9.9 g | none |
 
 `slicing.json` also has each part sliced again with tree supports allowed anywhere, to ask Studio
 whether a part needs any: only the plate does. The fixtures on grid feet would get about 1 g under
@@ -723,7 +744,7 @@ walls and solid skins put its centre of mass 1.4 mm from the solid part's. The s
 plate's mass, centre of mass and inertia from the slice (`bambu_slice.py --mass`, into
 `slicing.json`), for each design's plate ([Physics](#physics)). Until now it used a 75 g estimate
 with the original plate's centre of mass for both, 5.4 mm from the changed plate's. The clip is
-4.95 g at 100 % infill, and the simulation's 5.1 g.
+4.93 g at 100 % infill, and the simulation's 5.1 g.
 
 ### Supports, and taking them off
 
@@ -749,7 +770,7 @@ held firmly, and the PiPER carries 1.5 kg.
 
 **For clean teeth, print the supports' top layers in Bambu Support for PLA on the H2D.** It
 barely sticks to PLA, so it is printed touching the teeth, with no gap, and still lifts off,
-leaving a smoother tooth than PLA supports do. It costs 1 h 7 min, 10 g of PLA and 4.6 g of Support
+leaving a smoother tooth than PLA supports do. It costs 1 h 4 min, 10 g of PLA and 4.6 g of Support
 for PLA over PLA alone on the H2D, almost all of it in the prime tower that each nozzle change
 primes. The print uses both of the H2D's nozzles, so by this repo's printing rule both must be 0.2
 or 0.4 mm.
@@ -876,7 +897,7 @@ The one-time change to the table is a printed grid that every fixture drops into
 
 Hardware for the layout above: 50 countersunk wood screws (4 × 20 mm), 24 dowel pins (2 × 12 mm)
 for its 12 shared edges, and optionally 6 × 2 mm magnets, 8 per cell a fixture stands on (160 for
-the nest, the clip rack and two datum bins). The ten tiles take about 22 h and 0.83 kg of PLA, one
+the nest, the clip rack and two datum bins). The ten tiles take about 23 h and 0.83 kg of PLA, one
 at a time on the A1 mini or two at a time on the H2D.
 
 What it changes in the cell:

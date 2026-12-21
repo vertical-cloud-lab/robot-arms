@@ -35,14 +35,14 @@
     "support_threshold_angle": "30"
    },
    "file": "mounting-plate-original.gcode.3mf",
-   "model_time": "2h 23m 38s",
-   "total_time": "2h 23m 58s",
-   "prediction_s": 8638.0,
-   "filament_g": 68.69,
+   "model_time": "2h 29m 16s",
+   "total_time": "2h 35m 14s",
+   "prediction_s": 9314.0,
+   "filament_g": 68.67,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 68.69,
+     "used_g": 68.67,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -62,7 +62,7 @@
     "Overhang wall": 126.1,
     "Internal solid infill": 7903.7,
     "Sparse infill": 14734.4,
-    "Floating vertical shell": 1400.3,
+    "Floating vertical shell": 1400.5,
     "Bridge": 2501.8,
     "Top surface": 1678.7,
     "Gap infill": 113.2,
@@ -97,7 +97,7 @@
     ]
    },
    "as printed, supports off": {
-    "mass_g": 63.07,
+    "mass_g": 63.05,
     "com_mm": [
      -4.35,
      -10.75,
@@ -105,8 +105,8 @@
     ],
     "inertia_kg_m2": [
      0.0001328,
-     9.033e-05,
-     0.00019,
+     9.031e-05,
+     0.0001899,
      1.097e-05,
      1.735e-06,
      2.505e-05
@@ -295,14 +295,14 @@
     "sparse_infill_pattern": "zig-zag"
    },
    "file": "motor-clip.gcode.3mf",
-   "model_time": "13m 28s",
-   "total_time": "13m 47s",
-   "prediction_s": 827.0,
-   "filament_g": 4.95,
+   "model_time": "14m 18s",
+   "total_time": "20m 17s",
+   "prediction_s": 1217.0,
+   "filament_g": 4.93,
    "filaments": [
     {
      "type": "PETG",
-     "used_g": 4.95,
+     "used_g": 4.93,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -355,14 +355,14 @@
    "why": "fixture, stock 0.20 mm Standard",
    "overrides": {},
    "file": "nest.gcode.3mf",
-   "model_time": "1h 3m 59s",
-   "total_time": "1h 4m 18s",
-   "prediction_s": 3858.0,
-   "filament_g": 51.91,
+   "model_time": "1h 5m 11s",
+   "total_time": "1h 11m 9s",
+   "prediction_s": 4269.0,
+   "filament_g": 51.89,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 51.91,
+     "used_g": 51.89,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -377,7 +377,7 @@
     "Bottom surface": 3665.5,
     "Internal solid infill": 18538.5,
     "Sparse infill": 7045.8,
-    "Floating vertical shell": 68.8,
+    "Floating vertical shell": 69.3,
     "Bridge": 5141.8,
     "Gap infill": 0.4,
     "Top surface": 3701.9
@@ -414,14 +414,14 @@
    "why": "fixture, stock 0.20 mm Standard",
    "overrides": {},
    "file": "clip_rack.gcode.3mf",
-   "model_time": "34m 31s",
-   "total_time": "34m 50s",
-   "prediction_s": 2090.0,
-   "filament_g": 21.11,
+   "model_time": "36m 27s",
+   "total_time": "42m 26s",
+   "prediction_s": 2546.0,
+   "filament_g": 21.1,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 21.11,
+     "used_g": 21.1,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -473,14 +473,14 @@
    "why": "the clip at Studio's stock 0.20 mm Standard (2 walls, 15 % grid), for comparison",
    "overrides": {},
    "file": "motor-clip-stock.gcode.3mf",
-   "model_time": "11m 41s",
-   "total_time": "12m 0s",
-   "prediction_s": 720.0,
-   "filament_g": 2.66,
+   "model_time": "12m 22s",
+   "total_time": "18m 22s",
+   "prediction_s": 1102.0,
+   "filament_g": 2.64,
    "filaments": [
     {
      "type": "PETG",
-     "used_g": 2.66,
+     "used_g": 2.64,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -497,7 +497,7 @@
     "Internal solid infill": 223.8,
     "Sparse infill": 424.5,
     "Top surface": 59.9,
-    "Floating vertical shell": 40.7,
+    "Floating vertical shell": 40.5,
     "Bridge": 92.0,
     "Overhang wall": 1.7
    },
@@ -533,14 +533,14 @@
    "why": "table grid tile, stock 0.20 mm Standard",
    "overrides": {},
    "file": "grid-tile-4x4.gcode.3mf",
-   "model_time": "2h 11m 45s",
-   "total_time": "2h 12m 4s",
-   "prediction_s": 7924.0,
-   "filament_g": 82.66,
+   "model_time": "2h 11m 34s",
+   "total_time": "2h 17m 33s",
+   "prediction_s": 8253.0,
+   "filament_g": 82.64,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 82.66,
+     "used_g": 82.64,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -557,7 +557,7 @@
     "Top surface": 4674.7,
     "Internal solid infill": 23092.1,
     "Sparse infill": 7811.8,
-    "Floating vertical shell": 2577.8,
+    "Floating vertical shell": 2578.0,
     "Bridge": 6655.8,
     "Overhang wall": 0.3
    },
@@ -593,14 +593,14 @@
    "why": "the nest on grid feet",
    "overrides": {},
    "file": "nest-on-grid-3x4.gcode.3mf",
-   "model_time": "2h 16m 11s",
-   "total_time": "2h 16m 30s",
-   "prediction_s": 8190.0,
-   "filament_g": 93.36,
+   "model_time": "2h 18m 17s",
+   "total_time": "2h 24m 15s",
+   "prediction_s": 8655.0,
+   "filament_g": 93.34,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 93.36,
+     "used_g": 93.34,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -617,7 +617,7 @@
     "Internal solid infill": 19276.6,
     "Sparse infill": 27431.6,
     "Bridge": 6908.0,
-    "Floating vertical shell": 1132.0,
+    "Floating vertical shell": 1133.1,
     "Overhang wall": 5.3,
     "Top surface": 4099.1
    },
@@ -656,14 +656,14 @@
    "why": "the clip rack on grid feet",
    "overrides": {},
    "file": "clip_rack-on-grid-2x3.gcode.3mf",
-   "model_time": "1h 23m 15s",
-   "total_time": "1h 23m 34s",
-   "prediction_s": 5014.0,
-   "filament_g": 50.98,
+   "model_time": "1h 25m 57s",
+   "total_time": "1h 31m 55s",
+   "prediction_s": 5515.0,
+   "filament_g": 50.96,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 50.98,
+     "used_g": 50.96,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -719,14 +719,14 @@
    "why": "the grid's datum: the arm touches two",
    "overrides": {},
    "file": "datum-bin-1x1.gcode.3mf",
-   "model_time": "18m 17s",
-   "total_time": "18m 36s",
-   "prediction_s": 1116.0,
-   "filament_g": 9.92,
+   "model_time": "19m 35s",
+   "total_time": "25m 34s",
+   "prediction_s": 1534.0,
+   "filament_g": 9.9,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 9.92,
+     "used_g": 9.9,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -969,14 +969,14 @@
     "sparse_infill_pattern": "zig-zag"
    },
    "file": "motor-clip-gap.gcode.3mf",
-   "model_time": "13m 35s",
-   "total_time": "13m 54s",
-   "prediction_s": 834.0,
-   "filament_g": 4.93,
+   "model_time": "14m 28s",
+   "total_time": "20m 27s",
+   "prediction_s": 1227.0,
+   "filament_g": 4.91,
    "filaments": [
     {
      "type": "PETG",
-     "used_g": 4.93,
+     "used_g": 4.91,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -1035,14 +1035,14 @@
     "sparse_infill_pattern": "zig-zag"
    },
    "file": "motor-clips-both.gcode.3mf",
-   "model_time": "22m 2s",
-   "total_time": "22m 21s",
-   "prediction_s": 1341.0,
-   "filament_g": 9.79,
+   "model_time": "23m 25s",
+   "total_time": "29m 25s",
+   "prediction_s": 1765.0,
+   "filament_g": 9.77,
    "filaments": [
     {
      "type": "PETG",
-     "used_g": 9.79,
+     "used_g": 9.77,
      "nozzle_diameter": "0.40"
     }
    ],

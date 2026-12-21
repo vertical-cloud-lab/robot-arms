@@ -329,7 +329,7 @@ repo. So this is the plain 8 × 28 mm section the request allowed:
 1. **Hinge cap, going on:** 0.5 mm root fillets and the cavity 1.5 mm taller, so the prong is 12.2 mm long.
    - The peak strain at the real 0.5 mm falls from 1.76 % to 1.02 %, under the repeated-use 1.13 %.
    - The push falls from 7.7 N to 5.5 N.
-   - Both caps take 0.4 g and 56 s more, with no support. The cap grows 1.5 mm taller.
+   - Both caps take 0.4 g and 60 s more, with no support. The cap grows 1.5 mm taller.
    - The 3 mm taller cap gives 0.81 % and 3.9 N.
 2. **Hinge cap, holding:** the prong's bending limits it to 52–57 N whatever its length; a 2.0 mm prong reaches
    65 N. At stall the barb sees 64–100 N, so no prong size on its own gets to SF 2. Change the load path:
@@ -346,10 +346,10 @@ repo. So this is the plain 8 × 28 mm section the request allowed:
    off stall avoids the load altogether.
 3. **Hinge pins:** a Ø6 × 40 steel dowel pressed into the plate (the build plan's own idea, job 4f), SF ≥ 10. Or a
    Ø8 printed pin: about SF 1.8 at stall (estimated), with Ø8.2 seats and the caps moved out 1 mm. Each pin slices
-   with 0.17 g and 18 s more than the Ø6.
+   with 0.17 g and 19 s more than the Ø6.
 4. **Collar clip:** 0.5 mm fillets where the legs meet the bridge.
    - At the 0.4 mm it really bends: 1.43 % → 1.08 %, inside both allowables.
-   - The push goes from 8.9 N to 9.4 N, with the same filament and 2 s more.
+   - The push goes from 8.9 N to 9.4 N, with the same filament and 1 s more.
 5. **Presses:** the 20T pinion in a 10:1 lever press (150 N) with three 0.1 mm crush ribs in the bore, not the
    plan's 5:1.
 6. **Auger cap:** a quarter-turn bayonet, one stroke instead of 32, if powder-doser agrees.
@@ -365,7 +365,12 @@ repo. So this is the plain 8 × 28 mm section the request allowed:
   anywhere except under bridges (`slice_doser.py`'s probe).
 
 The originals go through the same export and slice, so the times compare like for like. They match
-`arm-doser/slicing.json`: both hinge caps 2.79 g and 533 s, the collar clip 0.46 g and 258 s.
+`arm-doser/slicing.json`: both hinge caps 2.77 g and 908 s, the collar clip 0.44 g and 614 s.
+
+The slices here were redone on 21 Dec with the A1 mini's own start G-code, which loads the filament from the AMS
+lite; so were those in `arm-doser/sliced/`, each with its printer's own. Before then they all started with Studio's
+generic start G-code, which loads none. The parts and settings are the same. Each slice here is 6 to 7.5 min longer
+and 0.01 to 0.02 g lighter, and the differences between the variants moved by 5 s at most.
 
 - The STEPs are in `arm_doser.py`'s level frame, not #193's part frames.
 - The `-print.stl` files are turned as they print.
@@ -378,11 +383,11 @@ The strain is the FE's peak at the prong's root.
 
 | Variant | Prong, thick × free length | Push at 0.5 mm (0.6 mm) | Peak strain at 0.5 mm (0.6 mm) | Within once 1.88 % / repeated 1.13 % | Both caps: filament, time, support |
 |---|---|---:|---:|---|---:|
-| Now (printed 0.21 mm corner) | 1.6 × 10.7 mm | 7.7 N (9.3) | 1.76 % (2.11) | once only, just | 2.79 g, 8 min 53 s, 0 g |
-| 0.5 mm root fillets | 1.6 × 10.7 mm | 8.1 N (9.7) | 1.41 % (1.69) | once only | 2.80 g, 9 min 14 s, 0 g |
-| Fillets, cavity 1.5 mm taller | 1.6 × 12.2 mm | 5.5 N (6.6) | **1.02 %** (1.22) | **both** | 3.17 g, 9 min 49 s, 0 g |
-| Fillets, cavity 3 mm taller | 1.6 × 13.7 mm | 3.9 N (4.7) | **0.81 %** (0.97) | **both** | 3.55 g, 10 min 18 s, 0 g |
-| 2.0 mm prong, fillets, 3 mm taller | 2.0 × 13.7 mm | 7.4 N (8.9) | 1.25 % (1.50) | once only | 3.57 g, 10 min 29 s, 0 g |
+| Now (printed 0.21 mm corner) | 1.6 × 10.7 mm | 7.7 N (9.3) | 1.76 % (2.11) | once only, just | 2.77 g, 15 min 8 s, 0 g |
+| 0.5 mm root fillets | 1.6 × 10.7 mm | 8.1 N (9.7) | 1.41 % (1.69) | once only | 2.78 g, 15 min 31 s, 0 g |
+| Fillets, cavity 1.5 mm taller | 1.6 × 12.2 mm | 5.5 N (6.6) | **1.02 %** (1.22) | **both** | 3.15 g, 16 min 8 s, 0 g |
+| Fillets, cavity 3 mm taller | 1.6 × 13.7 mm | 3.9 N (4.7) | **0.81 %** (0.97) | **both** | 3.53 g, 16 min 38 s, 0 g |
+| 2.0 mm prong, fillets, 3 mm taller | 2.0 × 13.7 mm | 7.4 N (8.9) | 1.25 % (1.50) | once only | 3.56 g, 16 min 49 s, 0 g |
 
 - **The longer prongs make the cap 1.5 or 3 mm taller.** The barb and the tower don't change.
 - Check that the taller cap clears the plate at full tilt. That check needs #193's cache, so it wasn't run here.
@@ -413,8 +418,8 @@ PETG, 3 walls, 100 %. Its legs stand 0.05 mm off the ears, so they bend 0.4 mm a
 
 | Variant | Push at 0.4 mm (0.45 mm) | Peak strain at 0.4 mm (0.45 mm) | Within once / repeated | Filament, time, support |
 |---|---:|---:|---|---:|
-| Now (printed 0.21 mm corner) | 8.9 N (10.0) | 1.43 % (1.61) | once only | 0.46 g, 4 min 18 s, 0 g |
-| 0.5 mm fillets at the legs' roots | 9.4 N (10.5) | **1.08 %** (1.22) | **both** at the 0.4 mm it bends | 0.46 g, 4 min 20 s, 0 g |
+| Now (printed 0.21 mm corner) | 8.9 N (10.0) | 1.43 % (1.61) | once only | 0.44 g, 10 min 14 s, 0 g |
+| 0.5 mm fillets at the legs' roots | 9.4 N (10.5) | **1.08 %** (1.22) | **both** at the 0.4 mm it bends | 0.44 g, 10 min 15 s, 0 g |
 
 ### Hinge pin, Ø8 printed
 
@@ -428,8 +433,8 @@ PETG, 3 walls, 100 %. Its legs stand 0.05 mm off the ears, so they bend 0.4 mm a
 
   | | Filament | Time | Probe's support |
   |---|---:|---:|---:|
-  | Ø8 | 9.07 g | 22 min 47 s | 0.19 g |
-  | Ø6 (now) | 8.90 g | 22 min 29 s | 0.16 g |
+  | Ø8 | 9.05 g | 30 min 5 s | 0.19 g |
+  | Ø6 (now) | 8.88 g | 29 min 46 s | 0.16 g |
 
   - Both put a little support under the pin's flat, where it bridges the 13 mm tower gap. The README found the
     same on the real plate, which is printed with supports off and bridges it.

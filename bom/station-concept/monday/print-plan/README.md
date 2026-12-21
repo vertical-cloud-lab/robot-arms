@@ -7,15 +7,15 @@ second A1 mini as well, the same parts are ready in about 4–4.5 h. With all th
 Everything here was sliced in Bambu Studio 02.09.02.62 by [`print_plan.py`](print_plan.py), on the same presets as
 the committed slices (0.20 mm Standard, Textured PEI plate).
 
-## First: the committed slices start with the wrong G-code
+## First: the committed slices started with the wrong G-code (fixed 21 Dec)
 
-- **What is wrong.** All 48 `.gcode.3mf` files committed on this branch start with Studio's generic
-  `fdm_machine_common` start G-code, not the printer's own. They are in `sliced/`, `monday/fixtures/`,
+- **What was wrong.** Until 21 Dec, all 48 `.gcode.3mf` files then committed on this branch started with Studio's
+  generic `fdm_machine_common` start G-code, not the printer's own. They are in `sliced/`, `monday/fixtures/`,
   `monday/fea/iterations/`, `arm-doser/sliced/` and `from-scratch/sliced/`, and include every file in the runbook's
   print table: the plate, the wall test print, the nest, `plate-fixtures`, `plate-clips`, `motor-clip`,
   `motor-clip-turned` and `clip_rack`.
 - **Why.** Studio's system presets pull their start, end, layer-change and filament-change G-code from template
-  presets listed under `"include"`. `bambu_slice.preset()` merges only `"inherits"`, so the templates are
+  presets listed under `"include"`. `bambu_slice.preset()` merged only `"inherits"`, so the templates were
   dropped.
 - **What that start G-code does on an A1 mini.**
   - It never loads filament from the AMS lite: no `M620`/`T`/`M621`. The print would run with whatever is in the
@@ -28,9 +28,11 @@ the committed slices (0.20 mm Standard, Textured PEI plate).
   21 Dec, `bambu_slice.preset()` itself merges them the same way, so anything sliced through `bambu_slice.py` from
   now on is right too.
 - **Re-sliced with the fix (21 Dec):** the plate (A1 mini, H2D, H2D breakaway) and the wall test print in `sliced/`,
-  by `monday/iterations/wall-chamfer/`. Each passes the check below. The other committed slices (`monday/fixtures/`,
-  `monday/fea/iterations/`, `arm-doser/sliced/`, `from-scratch/sliced/`) still have the generic start G-code until
-  they are re-sliced: print Monday's parts from this folder.
+  by `monday/iterations/wall-chamfer/`. `monday/fixtures/` was re-sliced by `monday/fixtures.py`. Every other
+  committed slice (the rest of `sliced/`, `monday/fea/iterations/`, `arm-doser/sliced/` and `from-scratch/sliced/`)
+  was re-sliced by the scripts that made them, with the same parts and settings. **All 62 committed `.gcode.3mf`
+  files pass the check below.** The re-slices take 5–15 min longer by Studio's estimate: about 6 min of the
+  printer's own start sequence, and a timelapse block at every layer that only runs with timelapse recording on.
 - **Before sending any file,** read it back with:
 
   ```bash
@@ -60,9 +62,8 @@ Times are hours:minutes from the first send.
   (`--swap-min` changes it).
 - **Each job's time** is Studio's estimate.
 - **The plate and the wall test print** are the A1 mini slices in `sliced/`, re-sliced at 04:00 UTC on 21 Dec with
-  the wall's back chamfer and the A1 mini's own start G-code: 2 h 43 min and 53 min. Nothing is added to them now. A
-  committed slice that still has the generic start G-code would get the A1 mini's start sequence added, measured as
-  the nest's slice here against its old one.
+  the wall's back chamfer and the A1 mini's own start G-code: 2 h 43 min and 53 min. No committed slice has the
+  generic start G-code any more, so nothing is added to any of them.
 
 | Plan | A1 mini by the arm | H2D | Second A1 mini | Try 1 ready | Without the rack | Try 3 ready |
 |---|---|---|---|---|---|---|
@@ -143,8 +144,8 @@ The A1 mini by the arm:
 @claude-print please print bom/station-concept/monday/print-plan/a1m-petg-basic-clips-3x2.gcode.3mf from branch claude/issue-94-20261201-2147 on the A1 mini by the arm
 ```
 
-The plate and the wall test print, only once they are re-sliced with the A1 mini's own start G-code (the `--check`
-above):
+The plate and the wall test print, re-sliced with the A1 mini's own start G-code on 21 Dec (each passes the
+`--check` above):
 
 ```text
 @claude-print please print bom/station-concept/sliced/wall-test-print.gcode.3mf from branch claude/issue-94-20261201-2147 on the A1 mini by the arm
@@ -161,8 +162,7 @@ The H2D. These use the left nozzle; if only the right one is 0.4 mm, use the sam
 @claude-print please print bom/station-concept/monday/print-plan/h2d-petg-basic-clips-3x2.gcode.3mf from branch claude/issue-94-20261201-2147 on the H2D
 ```
 
-The second A1 mini (name it as Studio's Device page lists it). The wall test print and the plate there too, once
-re-sliced:
+The second A1 mini (name it as Studio's Device page lists it). The wall test print and the plate there too:
 
 ```text
 @claude-print please print bom/station-concept/sliced/wall-test-print.gcode.3mf from branch claude/issue-94-20261201-2147 on the other A1 mini (not the one by the arm)

@@ -261,7 +261,7 @@ These limits are why the fixes below look the way they do.
    solenoids in bags, screws and nuts by the hundred. The arm can't open packaging, and can't reliably
    pick one part out of a pile.
 2. **The holders in the plan hold one doser's worth:** one plate, one motor, one clip. Refilling
-   them for every doser keeps a person coming back every 13 hours of printing.
+   them for every doser keeps a person coming back every 14.5 hours of printing.
 3. **The arm can't tell an empty holder from a full one** without looking.
 4. **There isn't much room.** The arm can only point straight down over a small band of table inside
    its J1 window, and the layout work for the motor step alone found it fits
@@ -533,5 +533,6 @@ Once all of this is built, a person's part of each doser shrinks to:
   anything the camera flagged.
 - **Always:** being at the E-stop whenever the arm runs, as the lab's rules require.
 
-The printing still sets the pace: about 13 hours on the A1 mini for each short doser
-([print queue](README.md#the-print-queue)), against a few minutes of arm time.
+The printing still sets the pace: about 14.5 hours on the A1 mini for each short doser
+([print queue](README.md#the-print-queue), re-sliced on 21 Dec with the A1 mini's own start G-code), against a
+few minutes of arm time.

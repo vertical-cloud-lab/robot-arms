@@ -807,10 +807,10 @@
    ],
    "volume_cm3": 1.152,
    "slice_both_caps_A1mini_PETG": {
-    "filament_g": 2.79,
+    "filament_g": 2.77,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 533.0,
+    "prediction_s": 908.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -827,10 +827,10 @@
    ],
    "volume_cm3": 0.318,
    "slice_A1mini_PETG": {
-    "filament_g": 0.46,
+    "filament_g": 0.44,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 258.0,
+    "prediction_s": 614.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -847,10 +847,10 @@
    ],
    "volume_cm3": 0.318,
    "slice_A1mini_PETG": {
-    "filament_g": 0.46,
+    "filament_g": 0.44,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 260.0,
+    "prediction_s": 615.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -924,10 +924,10 @@
    ],
    "volume_cm3": 1.153,
    "slice_both_caps_A1mini_PETG": {
-    "filament_g": 2.8,
+    "filament_g": 2.78,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 554.0,
+    "prediction_s": 931.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -1022,25 +1022,25 @@
     "iterations/hinge-pin-d8-feature.gcode.3mf"
    ],
    "slice_feature_A1mini_PLA_plate_settings": {
-    "filament_g": 9.07,
+    "filament_g": 9.05,
     "support_g": 0.19,
     "support_z_mm": [
      0.2,
      16.4
     ],
-    "prediction_s": 1367.0,
+    "prediction_s": 1805.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
    },
    "slice_same_feature_with_the_6mm_pin": {
-    "filament_g": 8.9,
+    "filament_g": 8.88,
     "support_g": 0.16,
     "support_z_mm": [
      0.2,
      17.2
     ],
-    "prediction_s": 1349.0,
+    "prediction_s": 1786.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -1250,10 +1250,10 @@
    ],
    "volume_cm3": 1.305,
    "slice_both_caps_A1mini_PETG": {
-    "filament_g": 3.17,
+    "filament_g": 3.15,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 589.0,
+    "prediction_s": 968.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -1354,10 +1354,10 @@
    ],
    "volume_cm3": 1.457,
    "slice_both_caps_A1mini_PETG": {
-    "filament_g": 3.55,
+    "filament_g": 3.53,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 618.0,
+    "prediction_s": 998.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
@@ -1458,10 +1458,10 @@
    ],
    "volume_cm3": 1.469,
    "slice_both_caps_A1mini_PETG": {
-    "filament_g": 3.57,
+    "filament_g": 3.56,
     "support_g": 0.0,
     "support_z_mm": null,
-    "prediction_s": 629.0,
+    "prediction_s": 1009.0,
     "studio_warnings": [
      "not_support_traditional_timelapse"
     ]
