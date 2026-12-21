@@ -12,7 +12,11 @@ It is a stand-in, not physics. What it does:
   ends just over the wall's top; elsewhere it tips over, or falls;
 - pressed, it moves down with the fingertips until it is seated (snapped). Pushing past that,
   or the fingertips running into the clip's cap, raises J2's and J3's current, as a real press
-  would load the arm (the amounts are made up).
+  would load the arm (the amounts are made up);
+- pressed while still held (clip_settings.PRESS_HELD, deck C), it goes on if the hand is within
+  the window held_press.py found at 10 N/mm (PR #95: 1.0 mm along the wall, and across it 0.25
+  mm toward the motor, the narrower side, taken both ways here); outside it, its legs land on
+  the wall's top and the press stops on the current.
 The simulated arm goes exactly where it's sent. Nothing here is used on the real arm.
 """
 import math
@@ -27,6 +31,8 @@ TIPS_BELOW_TCP_MM = S.FINGERTIP_MM - C.TCP_MM  # 6
 PRESS_A_PER_MM = 2.5         # J2 and J3: extra current per mm pushed past seated (made up)
 SNAP_A = 0.3                 # ... while pushing the clip down the lead-ins (made up)
 JAM_A = 4.0                  # ... when the fingertips or the clip's legs run into something
+HELD_ALONG_MM = 1.0          # PRESS_HELD: held_press.py's window at 10 N/mm, along the fingers'
+HELD_ACROSS_MM = 0.25        # closing line (along the wall, for the turned fin) and across it
 
 
 def shifted(place, off):
@@ -54,6 +60,7 @@ class ClipCell:
         self.pose = self.rack  # (x, y, z, yaw) of the TCP that would hold the clip as it lies
         self.held = None     # while held: (across, up) of the clip from the TCP, mm
         self.landed = None   # where it was let go over the wall: (along, sideways, legs' gap)
+        self.held_on = False  # PRESS_HELD: pressed on (seated) while still held
 
     def make_arm(self):
         self.piper = SimArm(self)
@@ -101,6 +108,10 @@ class ClipCell:
         """The fingers opened: where does the clip go?"""
         now = self.clip_now()
         self.held = None
+        if self.held_on:  # pressed on while held: it stays on, at the wall
+            self.clip, self.held_on = "on", False
+            self.pose = (*self.let_go[:2], self.seat_z, self.let_go[3])
+            return
         along, across, up = self.offset(now, self.let_go)
         gap = up + C.LET_GO_GAP_MM  # the legs' ends over the wall's top
         if abs(along) <= C.WINDOW_ALONG_MM and abs(across) <= C.WINDOW_SIDEWAYS_MM \
@@ -138,6 +149,19 @@ class ClipCell:
             along, across, up = self.offset(self.pose, (x, y, z, yaw))
             if abs(across) < 18 and abs(along) < 8 and up > 1.2:
                 return JAM_A
+        if self.clip == "held" and C.PRESS_HELD:  # pressed on while held (deck C)
+            along, across, up = self.offset(self.clip_now(q), self.let_go)
+            if up + C.LET_GO_GAP_MM < -0.5 and abs(along) < 6 and abs(across) < 18:
+                if abs(along) > HELD_ALONG_MM or abs(across) > HELD_ACROSS_MM:
+                    return JAM_A  # its legs on the wall's top: the press stops on the current
+                past = -up - C.CLIP_LEG_MM - C.LET_GO_GAP_MM  # mm past seated
+                if past >= 0.0:
+                    # snapped: the sleeves slide down the fin until their tips are on the cap
+                    # (FINGERTIP_OVER_CAP_MM), then push it
+                    self.held_on = True
+                    on_cap = max(0.0, past - C.FINGERTIP_OVER_CAP_MM)
+                    return min(JAM_A * 2, SNAP_A + PRESS_A_PER_MM * on_cap)
+                return SNAP_A  # the barbs riding the lead-ins
         if self.clip == "held":  # the held clip's legs onto the wall's top, off the window?
             along, across, up = self.offset(self.clip_now(q), self.let_go)
             if up + C.LET_GO_GAP_MM < -0.5 and abs(along) < 6 and abs(across) < 18 and not (

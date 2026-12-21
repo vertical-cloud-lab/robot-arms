@@ -23,7 +23,8 @@ Keys (no Enter needed; a terminal on mpzy, or `ssh -t` to it):
     e         ease: open the gripper clip_settings.EASE_MM (0.5 mm a side)
     p         save this pose (asks for a name)
     m         go to a saved pose or a place (asks for a name), from above
-    k         check a saved pose: go up 10 mm and back down onto it, 3 times
+    k         check a saved pose: go up 10 mm (at most to the travel height) and back down
+              onto it, 3 times
     z         zero the load reading
     space     where the arm is
     :         type a command (below)
@@ -39,7 +40,8 @@ Typed commands (also what --commands FILE holds, one per line; # starts a commen
     gripper MM | wider MM | narrower MM | grip | ease
     goto NAME [MM_ABOVE]             a saved pose, or a place: rack, wall
     save NAME [note...]              save this pose
-    check NAME [TIMES]               up 10 mm and back down onto it, TIMES times
+    check NAME [TIMES]               up 10 mm (at most to the travel height) and back down
+                                     onto it, TIMES times
     where | zero | list | ready | help | done
     Nx COMMAND                       COMMAND N times (as N key presses), e.g. 5x down
 """
@@ -86,6 +88,13 @@ class Teacher:
         self.dry_run, self.hint, self.out = dry_run, hint, out
         self.moves = 0
         self.keymode = False           # keys: where() after every key; typed: a short line
+        # What is being taught. The clip step's defaults; motor_step.py sets the motor's.
+        self.travel = C.TRAVEL_Z_MM    # the TCP's height for moves across
+        self.held = True               # what P.checks() gets while holding: True = a clip
+                                       # (legs 24 mm below the TCP), a number = mm below the TCP
+        self.grip_effort = C.GRIP_EFFORT_NM
+        self.pose_names = ("clip_pick", "clip_release")  # saved holding what's taught
+        self.thing = "the tab"
 
     # ---------------------------------------------------------------- reading the arm
     def say(self, text):
@@ -120,7 +129,7 @@ class Teacher:
         arm.follow(). True once there. A snag (spike, stall) holds the arm where it stopped and
         returns False; a fault raises Stop."""
         try:
-            P.check_path(path, label, self.holding, straight)
+            P.check_path(path, label, self.held if self.holding else False, straight)
         except K.IKError as e:
             self.say(f"  not moving: {e}")
             return False
@@ -193,7 +202,7 @@ class Teacher:
             *target, yaw = self.places[name]
             exact = None
             if above is None:
-                above = max(0.0, C.TRAVEL_Z_MM - target[2])
+                above = max(0.0, self.travel - target[2])
         else:
             self.say(f"  no saved pose or place called {name!r} (saved: "
                      f"{', '.join(self.poses.names()) or 'none'}; places: "
@@ -202,7 +211,7 @@ class Teacher:
         above = above or 0.0
         exact = exact if not above else None
         final = [target[0], target[1], target[2] + above]
-        travel = max(C.TRAVEL_Z_MM, final[2])
+        travel = max(self.travel, final[2])
         legs = []  # (label, path, straight down all along, mm/s)
         fast, slow = C.MOVE_MM_S, C.APPROACH_MM_S
         try:
@@ -245,8 +254,8 @@ class Teacher:
         """Straight up to the travel height, then back to READY."""
         if self.down:
             p = P.tcp(self.q)
-            if p[2] < C.TRAVEL_Z_MM and not self.send(
-                    P.line(self.q, [p[0], p[1], C.TRAVEL_Z_MM], K.finger_yaw(self.q)),
+            if p[2] < self.travel and not self.send(
+                    P.line(self.q, [p[0], p[1], self.travel], K.finger_yaw(self.q)),
                     "up to the travel height", C.MOVE_MM_S):
                 return False
         if not self.send(K.joint_line(self.q, self.arm.ready), "back to READY", C.MOVE_MM_S,
@@ -257,13 +266,13 @@ class Teacher:
 
     # ---------------------------------------------------------------- the gripper
     def gripper(self, mm):
-        w = self.arm.gripper_to(mm, C.GRIP_EFFORT_NM)
+        w = self.arm.gripper_to(mm, self.grip_effort)
         self.holding = w > self.arm.shut_mm + 1.0 and mm < w - 0.3  # stopped on something
         self.say(f"  gripper at {w:.2f} mm" + (" (holding something)" if self.holding else ""))
         return w
 
     def grip(self):
-        w = self.arm.gripper_to(C.GRIP_CLOSE_TO_MM, C.GRIP_EFFORT_NM)
+        w = self.arm.gripper_to(C.GRIP_CLOSE_TO_MM, self.grip_effort)
         self.holding = w > self.arm.shut_mm + 1.0
         self.say(f"  gripped: the fingers stopped at {w:.2f} mm (shut on nothing: "
                  f"{self.arm.shut_mm:.2f}), so {'holding something about ' if self.holding else ''}"
@@ -272,7 +281,7 @@ class Teacher:
 
     def ease(self):
         w0 = self.arm.gripper_mm()
-        w = self.arm.gripper_to(w0 + C.EASE_MM, C.GRIP_EFFORT_NM)
+        w = self.arm.gripper_to(w0 + C.EASE_MM, self.grip_effort)
         self.holding = False
         self.say(f"  eased from {w0:.2f} to {w:.2f} mm")
         return w
@@ -295,10 +304,11 @@ class Teacher:
         if not name.replace("_", "").replace("-", "").isalnum():
             self.say(f"  not saved: {name!r} isn't a name (letters, digits, _ and -)")
             return False
-        if not self.holding and name in ("clip_pick", "clip_release"):
+        if not self.holding and name in self.pose_names:
             self.say(f"  NOTE: the gripper isn't closed on anything. A run checks its grip "
-                     f"against the reading saved with clip_pick, and clip_release is where a "
-                     f"held clip's legs are 0.1 mm over the wall: press g on the tab first")
+                     f"against the reading saved with {self.pose_names[0]}, and is refused "
+                     f"unless both {' and '.join(self.pose_names)} were saved holding it: "
+                     f"press g on {self.thing} first")
         q_read, spread = self.read()
         rec = P.record(name, self.q, q_read, spread, self.arm.gripper_mm(), self.dry_run, note)
         rec["holding"] = self.holding
@@ -313,11 +323,16 @@ class Teacher:
     def check(self, name, times=3, lift=10.0):
         """Go up lift mm and back down onto a saved pose, times times; after each, read where
         the arm is (its own reading, averaged) and say how far that is from where it read when
-        the pose was saved, at the TCP."""
+        the pose was saved, at the TCP. The lift goes no higher than the travel height: above
+        it, pointing straight down needs more J5 (the let-go poses are only 5-7 mm under it)."""
         rec = self.poses.get(name)
         if not rec:
             self.say(f"  no saved pose {name!r}")
             return None
+        room = self.travel - rec["tcp"][2]
+        if lift > room:
+            self.say(f"  (up {room:.1f} mm, to the travel height, not {lift:g})")
+            lift = max(0.5, room)
         if math.dist(P.tcp(self.q), rec["tcp"]) > 0.01 and not self.goto(name):
             return None
         saved = P.tcp(rec["q_read"])
@@ -457,7 +472,7 @@ class Teacher:
                 elif k == "e":
                     self.ease()
                 elif k == "p":
-                    name = ask("save as (Enter = clip_release): ") or "clip_release"
+                    name = ask(f"save as (Enter = {self.pose_names[1]}): ") or self.pose_names[1]
                     self.save(name, ask("note (Enter = none): "))
                 elif k == "m":
                     name = ask(f"go to (saved: {', '.join(self.poses.names()) or 'none'}; "

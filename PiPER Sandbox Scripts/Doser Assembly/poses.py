@@ -25,6 +25,18 @@ import kinematics as K  # noqa: E402  (PR #83; it puts ../Arm Control on the pat
 import settings as S  # noqa: E402  (PR #83's limits, speeds and checks)
 
 import clip_settings as C  # noqa: E402
+import motor_settings as M  # noqa: E402
+import decks  # noqa: E402
+
+# clip_settings.DECK: set the chosen deck's numbers (decks.py) before anything reads them.
+DECK_ABOUT = decks.apply(C, S, M)
+
+
+def use_deck(name):
+    """Change to another deck in this process (the tests): its numbers in place of the last's."""
+    global DECK_ABOUT
+    DECK_ABOUT = decks.apply(C, S, M, name)
+    return DECK_ABOUT
 
 # Every pose in this folder is about the clip's TCP, at the finger sleeves' tips (TCP_MM), not
 # PR #83's tube recess. kinematics.tool() reads settings.TCP_MM when it is called.
@@ -87,17 +99,20 @@ def checks(q, clip=False, straight=True):
     """What is wrong with pose q (empty = fine): PR #83's kinematics.problems() (joint limits,
     J1's range, J6's window, the table, the keep-out boxes), then J5 against J5_MAX_DEG and, if
     straight, the gripper's tilt off straight down (not on the joint moves to and from READY).
-    clip: a clip is in the fingers, so its legs' ends, 24 mm below the TCP, must clear the
-    table too."""
+    clip: something is in the fingers, so its lowest point must clear the table too. True: a
+    clip, whose legs' ends are 24 mm below the TCP; a number: that many mm below the TCP (the
+    motor's underside: motor_below_tcp())."""
     out = K.problems(q)
     if q[4] > C.J5_MAX_DEG + 1e-6:
         out.append(f"J5 = {q[4]:.1f} is over J5_MAX_DEG {C.J5_MAX_DEG:g} (its limit is 70)")
     if straight and tilt(q) > C.TILT_MAX_DEG:
         out.append(f"the gripper points {tilt(q):.1f} deg off straight down")
-    if clip:
-        low = tcp(q)[2] - clip_below_tcp()
+    if clip is not False and clip is not None:
+        below = clip_below_tcp() if clip is True else float(clip)
+        low = tcp(q)[2] - below
         if low < S.TABLE_CLEARANCE_MM:
-            out.append(f"the clip's legs would be {low:.1f} mm above the table")
+            what = "the clip's legs" if clip is True else "the held motor's underside"
+            out.append(f"{what} would be {low:.1f} mm above the table")
     return out
 
 
@@ -132,6 +147,30 @@ def places():
             "wall": (wx, wy, seated + C.CLIP_LEG_MM + C.LET_GO_GAP_MM, wyaw)}
 
 
+def motor_below_tcp():
+    """How far the held motor's underside is below the TCP (11.6 mm)."""
+    return (S.FINGERTIP_MM - C.TCP_MM) + M.TIPS_OVER_UNDERSIDE_MM
+
+
+def motor_places():
+    """motor_settings' guesses (set by clip_settings.DECK), where teaching starts: {name: (x, y,
+    z, yaw)} of the TCP holding the motor, in its cradle and over its seat in the plate at the
+    let-go pose (its underside LET_GO_GAP_MM over its seat, its front face LET_GO_BACK_MM back
+    from the wall). {} if the deck has none."""
+    out = {}
+    if M.CRADLE_EXPECTED:
+        x, y, yaw = M.CRADLE_EXPECTED
+        out["cradle"] = (x, y, M.CRADLE_FLOOR_MM + motor_below_tcp(), yaw)
+    if M.SLOT_EXPECTED:
+        x, y, yaw = M.SLOT_EXPECTED
+        wx, wy = C.WALL_EXPECTED[:2]  # back from flush: away from the clip's seat on the wall
+        d = math.hypot(wx - x, wy - y) or 1.0
+        x, y = x - M.LET_GO_BACK_MM * (wx - x) / d, y - M.LET_GO_BACK_MM * (wy - y) / d
+        seat = C.WALL_BASE_MM + M.RAIL_TOP_MM
+        out["slot"] = (x, y, seat + M.LET_GO_GAP_MM + motor_below_tcp(), yaw)
+    return out
+
+
 # ---------------------------------------------------------------- straight paths
 def line(q0, p1, yaw1, end=None, step_mm=1.0):
     """Joint angles every step_mm along the straight line from q0's TCP to p1, pointing straight
@@ -155,6 +194,20 @@ def line(q0, p1, yaw1, end=None, step_mm=1.0):
         if max(abs(x - y) for x, y in zip(a, b)) > 6.0:
             raise K.IKError("the path jumps between two points (J6 reached the end of its window?)")
     return path
+
+
+def down_onto(q_top, p, yaw, end, slow_mm):
+    """The way straight down from q_top onto pose p (end: its saved angles): (fast, slow), the
+    slow part being the last slow_mm. The slow part starts at the lower of q_top's height and
+    p + slow_mm, so the arm never climbs on its way down (when p is less than slow_mm under
+    q_top, fast is just [q_top] and the whole way down is slow)."""
+    top = tcp(q_top)
+    z_slow = min(top[2], p[2] + slow_mm)
+    if top[2] - z_slow > 0.01:
+        fast = line(q_top, [p[0], p[1], z_slow], yaw)
+    else:
+        fast = [list(q_top)]
+    return fast, line(fast[-1], p, yaw, end=end)
 
 
 def above(q, h):
