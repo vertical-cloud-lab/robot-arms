@@ -1,0 +1,98 @@
+{
+ "about": "Poses saved by clip_step.py teach (PiPER Sandbox Scripts/Doser Assembly). q_cmd: the joint angles sent (deg), which a run sends again exactly; q_read: the arm's own reading there (the mean of clip_settings.READ_SAMPLES readings) and its spread. tcp, tcp_read: where those put the TCP (mm, arm frame), TCP_MM from the flange. yaw: the fingers' closing line (deg). gripper_mm: the gripper's reading.",
+ "poses": {
+  "motor_pick": {
+   "name": "motor_pick",
+   "q_cmd": [
+    64.343,
+    102.617,
+    -64.249,
+    0.0,
+    56.632,
+    3.843
+   ],
+   "q_read": [
+    64.343,
+    102.617,
+    -64.249,
+    0.0,
+    56.632,
+    3.843
+   ],
+   "q_read_spread": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tcp": [
+    138.919,
+    289.208,
+    23.6
+   ],
+   "tcp_read": [
+    138.92,
+    289.209,
+    23.599
+   ],
+   "yaw": 34.8,
+   "tilt": 0.0,
+   "gripper_mm": 62.9,
+   "tcp_mm": 156.0,
+   "saved_utc": "2026-12-21T04:55:02Z",
+   "dry_run": true,
+   "note": "sleeves across the motor, 5.6 mm over its underside",
+   "deck": "B",
+   "holding": true
+  },
+  "motor_release": {
+   "name": "motor_release",
+   "q_cmd": [
+    41.627,
+    90.319,
+    -51.491,
+    0.0,
+    56.171,
+    -47.073
+   ],
+   "q_read": [
+    41.627,
+    90.319,
+    -51.491,
+    0.0,
+    56.171,
+    -47.073
+   ],
+   "q_read_spread": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tcp": [
+    194.865,
+    173.174,
+    36.851
+   ],
+   "tcp_read": [
+    194.868,
+    173.176,
+    36.853
+   ],
+   "yaw": 63.0,
+   "tilt": 0.0,
+   "gripper_mm": 62.9,
+   "tcp_mm": 156.0,
+   "saved_utc": "2026-12-21T04:55:27Z",
+   "dry_run": true,
+   "note": "underside 0.3 mm over its seat, 0.5 mm back from flush",
+   "deck": "B",
+   "holding": true
+  }
+ },
+ "history": []
+}

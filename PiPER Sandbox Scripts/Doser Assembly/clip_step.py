@@ -66,7 +66,7 @@ FIELDS = ["time_utc", "session", "run", "until", "grade", "suggested", "why", "n
           "grip_mm", "taught_grip_mm", "eased_mm", "press_end", "press_depth_mm",
           "press_rise_j1_a", "press_rise_j2_a", "press_rise_j3_a", "press_rise_j4_a",
           "press_rise_j5_a", "press_rise_j6_a", "seconds", "clip_pick_saved",
-          "clip_release_saved", "sim_clip"]
+          "clip_release_saved", "sim_clip", "deck"]
 GRADES = {"A": "on and snapped", "B": "let go onto the wall, not pressed home",
           "C": "picked up, not let go onto the wall", "D": "not picked up", "F": "stopped"}
 
@@ -88,6 +88,9 @@ class Plan:
         if not pick.get("holding"):
             raise PlanError(f"clip_pick was saved with the gripper at {pick['gripper_mm']:.1f} mm, "
                             "not closed on the tab: teach it again, pressing g before p")
+        for name, r in zip(("clip_pick", "clip_release"), (pick, rel)):
+            if P.deck_problem(name, r):
+                raise PlanError(P.deck_problem(name, r))
         self.pick, self.rel, self.ready = pick, rel, ready
         self.tab_mm = pick["gripper_mm"]
         qp, qr, pp, pr = pick["q_cmd"], rel["q_cmd"], pick["tcp"], rel["tcp"]
@@ -242,9 +245,9 @@ def press(arm, plan, rec):
     return True
 
 
-def straight_up(arm, rec, label="up from the wall", top=None):
+def straight_up(arm, rec, label="up from the wall", top=None, mm_s=None):
     """From the pose the arm was last sent to, straight up to the travel height (top: another
-    height, the motor step's)."""
+    height, the motor step's; mm_s: another speed)."""
     top = C.TRAVEL_Z_MM if top is None else top
     q = list(UD.last_target[0] or arm.joints())
     p = P.tcp(q)
@@ -254,7 +257,7 @@ def straight_up(arm, rec, label="up from the wall", top=None):
     except K.IKError as e:
         rec["why"], rec["stuck"] = f"{label}: {e}", True
         return None
-    return follow(arm, path, label, rec) and path[-1]
+    return follow(arm, path, label, rec, mm_s or C.MOVE_MM_S) and path[-1]
 
 
 def to_ready(arm, rec, q=None):
@@ -282,7 +285,7 @@ def put_back(arm, plan, rec, open_mm, carry_back=True):
 
 def one_run(arm, plan, args, sim=None):
     """Steps 1-5. rec["at_ready"] says whether it ended back at READY."""
-    rec = {"until": args.until or "", "at_ready": False,
+    rec = {"until": args.until or "", "at_ready": False, "deck": C.DECK,
            "taught_grip_mm": plan.tab_mm, "clip_pick_saved": plan.pick["saved_utc"],
            "clip_release_saved": plan.rel["saved_utc"]}
     open_mm = plan.tab_mm + C.OPEN_MARGIN_MM
@@ -368,12 +371,14 @@ def suggest(rec):
         return ({"on": "A", "lead-ins": "B"}.get(c, "C"),
                 f"the simulated clip is {c}" + (f"; pressed {rec['press_depth_mm']:.2f} mm"
                                                  if rec.get("press_depth_mm") else ""))
-    seated = C.PRESS_MM - C.PRESS_PAST_SEATED_MM - 0.5
-    if rec.get("press_depth_mm", 0.0) >= seated:
+    # Seated this far into the press. Let go first, the fingertips have FINGERTIP_OVER_CAP_MM to
+    # come down before they touch the cap; held (PRESS_HELD), the clip moves from the start.
+    seated = C.PRESS_MM - C.PRESS_PAST_SEATED_MM - (C.FINGERTIP_OVER_CAP_MM if C.PRESS_HELD else 0.0)
+    if rec.get("press_depth_mm", 0.0) >= seated - 0.5:
         return "A", (f"pressed {rec['press_depth_mm']:.2f} mm ({rec['press_end']}): check it "
                      "clicked on and holds when pulled")
     return "B", (f"the press stopped {rec.get('press_depth_mm', 0.0):.2f} mm down "
-                 f"({rec.get('press_end')}), short of seated ({seated + 0.5:.1f})")
+                 f"({rec.get('press_end')}), short of seated ({seated:.1f})")
 
 
 def grade(rec, args):
@@ -397,13 +402,7 @@ def log(rec, args):
     for k in ("grip_mm", "taught_grip_mm", "eased_mm", "press_depth_mm", "seconds"):
         if isinstance(row[k], float):
             row[k] = f"{row[k]:.2f}"
-    path = os.path.join(args.results, "runs.csv")
-    new = not os.path.exists(path)
-    with open(path, "a", newline="") as f:
-        w = csv.DictWriter(f, FIELDS, extrasaction="ignore")
-        if new:
-            w.writeheader()
-        w.writerow(row)
+    append_row(os.path.join(args.results, "runs.csv"), FIELDS, row)
     path = os.path.join(args.results, "currents.csv")
     new = not os.path.exists(path)
     with open(path, "a", newline="") as f:
@@ -424,6 +423,22 @@ def log(rec, args):
                        + [f"target{i}_deg" for i in range(1, 7)] + [f"j{i}_a" for i in range(1, 7)])
             for r in rec["trace"]:
                 w.writerow(r[:2] + [f"{v:.3f}" for v in r[2:]])
+
+
+def append_row(path, fields, row):
+    """One row onto a CSV, under the header it already has (a file started before a column was
+    added keeps its own columns), or under fields in a new file."""
+    if os.path.exists(path):
+        with open(path, newline="") as f:
+            fields = next(csv.reader(f), None) or fields
+        new = False
+    else:
+        new = True
+    with open(path, "a", newline="") as f:
+        w = csv.DictWriter(f, fields, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        w.writerow(row)
 
 
 def next_run(args):
@@ -495,8 +510,9 @@ def back_up(arm, top=None):
 
 
 def wait_for_word(timeout_s):
-    print(f"waiting up to {timeout_s / 60:.0f} min for {RECOVER} (back up and park) or {STOP} "
-          "(leave it holding)", flush=True)
+    print(f"waiting up to {timeout_s / 60:.0f} min for {RECOVER} (back up and park: the gripper "
+          f"opens first, so whatever it holds drops where it is) or {STOP} (leave it holding)",
+          flush=True)
     t_end = time.time() + timeout_s
     while time.time() < t_end:
         if os.path.exists(STOP):
@@ -616,6 +632,8 @@ def teach_mode(arm, poses, args, sim):
 def repeat_mode(arm, poses, args, sim):
     hint = sim.hint if sim else None
     t = T.Teacher(arm, poses, P.places(), None, args.dry_run, hint)
+    rec = poses.get(args.name)
+    t.gripper(rec["gripper_mm"] + C.OPEN_MARGIN_MM)  # open: a part may sit under it (clip_pick)
     try:
         if not t.goto(args.name):
             raise A.ArmError(f"couldn't get to {args.name}")
@@ -717,6 +735,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.until and args.mode != "run":
         raise SystemExit("--until is for run")
+    if (os.environ.get("CLIP_DECK") is not None and args.go and not args.dry_run
+            and not args.recover):  # a recovery is never refused
+        raise SystemExit("CLIP_DECK is set in the environment. On the real arm the deck comes only "
+                         "from clip_settings.DECK, so the poses, the plan and the log all name the "
+                         "same deck: run `unset CLIP_DECK` and set DECK there")
     if args.until == "ease" and C.PRESS_HELD:
         raise SystemExit("--until ease lets go of the clip over the wall, but with PRESS_HELD "
                          f"(deck {C.DECK or 'wall test'}) the clip is pressed on while held, and a "
@@ -739,6 +762,8 @@ def main(argv=None):
     nominal_ready = UD.level([0.0, S.READY_LIFT_DEG, -S.READY_LIFT_DEG, S.J4_DEG, 24.3,
                               S.PARK_J6_DEG])
     plan = show_plan(poses, nominal_ready) if args.mode in ("plan", "run") else None
+    if args.mode not in ("plan", "run"):
+        print(f"deck: {P.DECK_ABOUT}", flush=True)
     if args.mode == "plan" or not args.go:
         print("read-only (no --go): nothing was sent to the arm", flush=True)
         return 0

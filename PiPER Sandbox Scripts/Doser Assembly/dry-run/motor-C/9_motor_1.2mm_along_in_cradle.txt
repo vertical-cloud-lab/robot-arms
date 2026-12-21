@@ -1,0 +1,60 @@
+$ CLIP_DECK=C python motor_step.py run --runs 1 --sim cradle=1.285,0.436,0 --dry-run --go --yes --poses dry-run/motor-C/poses.json --results dry-run/motor-C/results
+DRY RUN: simulated arm and motor cell (sim_motor.py)
+deck: deck C: the turned clip (a fin along the wall), pressed on while held (CLIP_DECK in the environment)
+TCP 156 mm from the flange; the motor's underside 11.6 mm below it while held; travel height 76 mm; J5 at most 69
+places (motor_settings' guesses from the deck, where teaching starts):
+  cradle TCP (156.9, 275.1, 23.60) mm, fingers +41.6 deg: J1 60.3, J5 56.3, J6 -7.0 there; J5 67.7 at the travel height
+  slot   TCP (180.4, 157.7, 37.05) mm, fingers -139.0 deg: J1 41.2, J5 55.7, J6 -25.5 there; J5 65.3 at the travel height
+saved poses (dry-run/motor-C/poses.json): motor_pick, motor_release
+  motor_pick    TCP (157.95, 275.53, 23.60) mm, fingers +41.60 deg, J5 56.4, gripper 62.90 mm, saved 2026-12-21T04:42:17Z (DRY RUN)
+  motor_release TCP (179.45, 157.93, 36.85) mm, fingers +41.00 deg, J5 55.6, gripper 62.90 mm, saved 2026-12-21T04:42:41Z (DRY RUN)
+the run: plan OK, every path checked
+  motor_pick    TCP (157.95, 275.53, 23.60) mm, fingers +41.6 deg, J1 60.2, J5 56.4, J6 -7.1; saved 2026-12-21T04:42:17Z (DRY RUN)
+  motor_release TCP (179.45, 157.93, 36.85) mm, fingers +41.0 deg, J1 41.4, J5 55.6, J6 -25.4; saved 2026-12-21T04:42:41Z (DRY RUN)
+  carried at TCP 76 mm (J5 up to 67.8), the motor's underside 7.1 mm over the wall; taught grip on the motor 62.90 mm
+NOTE: these poses came from a dry run: teach the real ones on the arm
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.01 s; rising to READY
+level the wrist: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30] over 2.6 s
+  reached in 2.6 s: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30]
+up off the rest: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30] over 2.9 s
+  reached in 2.9 s: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30]
+READY: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00]
+gripper shut on nothing at 34.70 mm
+---- run 14
+READY to above the cradle: 409 mm, 16.0 s
+  peak current (A, J1-J6) 0.2/3.0/2.2/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to the motor: 26 mm, 1.0 s
+  peak current (A, J1-J6) 0.2/3.0/2.3/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+onto the motor: 26 mm, 2.7 s
+  peak current (A, J1-J6) 0.2/3.1/2.3/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+gripper closed at 62.90 mm (on the motor when taught: 62.90; shut on nothing: 34.70)
+lift the motor out of its cradle: 52 mm, 5.5 s
+  peak current (A, J1-J6) 0.2/3.1/2.3/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+carry it to the plate: 120 mm, 4.7 s
+  peak current (A, J1-J6) 0.2/3.0/2.2/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to the plate: 4 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.6/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+to the let-go pose: 35 mm, 3.7 s
+  peak current (A, J1-J6) 0.2/6.6/2.0/0.1/1.8/0.1; biggest jump 0.0/4.0/4.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+run 14: suggested F, stopped (to the let-go pose: spike: J2's current jumped 4.0 A to +6.6 A (spike check 1 A); spike: J3's current jumped 4.0 A to -2.0 A (spike check 1 A), at [  41.35,   83.22,  -51.64,    0.00,   63.42,  -25.35]).
+  Enter = F, or type A/B/C/D/F and an optional note: (--yes)
+run 14: F, stopped (to the let-go pose: spike: J2's current jumped 4.0 A to +6.6 A (spike check 1 A); spike: J3's current jumped 4.0 A to -2.0 A (spike check 1 A), at [  41.35,   83.22,  -51.64,    0.00,   63.42,  -25.35]), 34 s
+STOPPED: run 14 didn't end back at READY: to the let-go pose: spike: J2's current jumped 4.0 A to +6.6 A (spike check 1 A); spike: J3's current jumped 4.0 A to -2.0 A (spike check 1 A), at [  41.35,   83.22,  -51.64,    0.00,   63.42,  -25.35]
+IF IT IS HOLDING THE MOTOR, hold the motor before going on: the gripper opens first
+holding at [  41.35,   83.22,  -51.64,    0.00,   63.42,  -25.35], motors on
+dry run: backing up and parking without waiting for a word
+straight up: 8 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.6/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+back to READY: 313 mm, 12.3 s
+  peak current (A, J1-J6) 0.2/2.6/2.0/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to home: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00]
+land on the rest: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00] over 1.3 s
+  reached in 1.4 s: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00]
+lower the gripper: J5 from 4.80 toward 24.80 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 23.42: resting: J5 carries -0.10 A (was -1.80 A hanging free)
+disabled; settled (deg): J1 +0.00, J2 -0.40, J3 +0.40, J4 +0.00, J5 +0.58, J6 +0.00
+firmware limits back to J2 >= 0, J3 <= 0
+(exit 0)

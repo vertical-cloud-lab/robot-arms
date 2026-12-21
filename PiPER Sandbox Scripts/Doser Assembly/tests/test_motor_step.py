@@ -33,14 +33,20 @@ def quiet(fn, *a, **k):
     return out, buf.getvalue()
 
 
+_OUTER = []
+
+
 @contextlib.contextmanager
 def deck(name):
-    """This deck's numbers for the block, then whatever clip_settings.DECK (or CLIP_DECK) says."""
+    """This deck's numbers for the block, then the deck before it (after the outermost block:
+    whatever clip_settings.DECK, or CLIP_DECK, says)."""
+    _OUTER.append(C.DECK)
     P.use_deck(name)
     try:
         yield
     finally:
-        P.use_deck(None)
+        before = _OUTER.pop()
+        P.use_deck(before if _OUTER else None)
 
 
 def save_at(store, name, place, holding=True, gripper=62.9):
@@ -115,6 +121,21 @@ def test_motor_plan_refuses_what_it_cant_do_safely():
         for path in (plan.down_pick + plan.onto_pick, plan.down_rel + plan.onto_rel):
             z = [P.tcp(q)[2] for q in path]
             assert all(b <= a + 1e-6 for a, b in zip(z, z[1:]))
+        # slow from 3 mm before the tips reach the motor's top, and past the wall's top
+        top_of_motor = places["cradle"][2] + M.MOTOR_W_MM - P.motor_below_tcp()
+        assert P.tcp(plan.onto_pick[0])[2] >= top_of_motor + 6.0 + 3.0 - 0.7
+        wall_top = C.WALL_BASE_MM + C.WALL_TOP_MM
+        assert P.tcp(plan.onto_rel[0])[2] - P.motor_below_tcp() >= wall_top + 2.9 or \
+            len(plan.down_rel) == 1
+        # a pose taught on another deck points at that deck's spots: refused
+        with deck("A"):
+            try:
+                motor_step.Plan(store, READY)
+                raise AssertionError("expected PlanError")
+            except motor_step.PlanError as e:
+                assert "taught on deck C" in str(e), e
+        assert C.DECK == "C"  # and back to C after the inner block
+        motor_step.Plan(store, READY)
         old = M.TRAVEL_Z_MM
         try:  # carried too low, the motor's underside would skim the plate's wall
             M.TRAVEL_Z_MM = 70.0
@@ -134,13 +155,83 @@ def test_motor_step_needs_a_deck_and_guards_the_real_poses():
             quiet(motor_step.main, ["teach", "--go", "--dry-run", "--poses", "/tmp/x.json"])
             raise AssertionError("expected SystemExit")
         except SystemExit as e:
-            assert "DECK" in str(e)
+            assert "clip_settings.DECK is" in str(e), e
     with deck("C"):
         try:
             quiet(motor_step.main, ["teach", "--dry-run", "--go"])
             raise AssertionError("expected SystemExit")
         except SystemExit as e:
             assert "real poses.json" in str(e)
+        # On the real arm the deck comes only from clip_settings.DECK, never CLIP_DECK.
+        before = os.environ.get("CLIP_DECK")
+        os.environ["CLIP_DECK"] = "C"
+        try:
+            for main in (motor_step.main, clip_step.main):
+                try:
+                    quiet(main, ["run", "--go", "--poses", "/nonexistent/poses.json"])
+                    raise AssertionError("expected SystemExit")
+                except SystemExit as e:
+                    assert "CLIP_DECK is set" in str(e), e
+        finally:
+            if before is None:
+                del os.environ["CLIP_DECK"]
+            else:
+                os.environ["CLIP_DECK"] = before
+
+
+def test_a_run_nobody_saw_is_not_graded():
+    """--yes on the real arm: a run that ended without a snag is left ungraded, not called an A, and
+    goes to the trials database as success with a note, as a cycle leg does."""
+    import argparse
+    import csv as csv_
+    with tempfile.TemporaryDirectory() as d:
+        args = argparse.Namespace(yes=True, dry_run=False, results=d)
+        rec = {"run": 1, "session": "s", "time_utc": "t", "deck": "C", "seconds": 48.0}
+        assert motor_step.grade(rec, args) == "" and rec["unseen"] and "not seen" in rec["note"]
+        motor_step.log(rec, args)
+        with open(os.path.join(d, "runs.csv"), newline="") as f:
+            row = next(csv_.DictReader(f))
+        assert row["grade"] == "" and row["suggested"] == "A" and row["deck"] == "C", row
+
+        class Session:
+            def attempt(self, **kw):
+                self.kw = kw
+        db = Session()
+        motor_step.trials_attempt(db, rec, 0.0)
+        assert db.kw["outcome"] == "success" and "not seen" in db.kw["notes"], db.kw
+        # a dry run still takes the simulated cell's word, and a snag is still an F
+        dry = argparse.Namespace(yes=True, dry_run=True, results=d)
+        assert motor_step.grade({"run": 2, "sim_motor": "seated"}, dry) == "A"
+        assert motor_step.grade({"run": 3, "stuck": True, "why": "snag"}, args) == "F"
+
+
+def test_a_grip_on_the_leads_grommet_is_caught():
+    """The motor's leads leave a side face through a grommet 3 mm proud, 1.4 mm past the sleeves'
+    back edges when centred: a sleeve closed on it reads 3 mm wide. Teaching warns; a run refuses."""
+    shut = 34.7
+    assert motor_step.grip_problem(shut + M.MOTOR_W_MM, shut) == ""
+    assert motor_step.grip_problem(shut + M.MOTOR_W_MM + 1.4, shut) == ""
+    assert "grommet" in motor_step.grip_problem(shut + M.MOTOR_W_MM + 3.0, shut)
+
+    class Arm:
+        shut_mm, ready = shut, READY
+
+        def gripper_to(self, mm, effort):
+            return shut + M.MOTOR_W_MM + 3.0
+
+        def gripper_mm(self):
+            return shut + M.MOTOR_W_MM + 3.0
+    with deck("C"), tempfile.TemporaryDirectory() as d:
+        said = []
+        t = motor_step.teacher(Arm(), P.Poses(os.path.join(d, "poses.json")), None,
+                               type("A", (), {"dry_run": True})(), None)
+        t.out = said.append
+        t.grip()
+        assert t.holding and "CHECK:" in said[-1] and "grommet" in said[-1], said
+        said.clear()
+        t.grip_check = None  # the clip step's teacher: no check
+        t.grip()
+        assert not any("CHECK:" in s for s in said), said
 
 
 # ---------------------------------------------------------------- whole sessions, deck C

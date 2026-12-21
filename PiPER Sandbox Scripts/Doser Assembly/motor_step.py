@@ -25,7 +25,7 @@ and /tmp/clip_step.recover files.
 One run (the motor step):
   1. PICK     READY, over the cradle, open, straight down onto motor_pick (the saved angles),
               close on the motor's sides and check the reading against the one saved, lift it.
-  2. CARRY    across at motor_settings.TRAVEL_Z_MM (its underside 9.5 mm over the wall), straight
+  2. CARRY    across at motor_settings.TRAVEL_Z_MM (its underside 7 mm over the wall), straight
               down onto motor_release: its underside 0.3 mm over its seat, 0.5 mm back from flush
               with the wall's back face, square to the wall (PR #95's insertion.py).
   3. LET GO   open: it drops the last 0.3 mm onto its rails, its boss in the slot.
@@ -68,6 +68,20 @@ class PlanError(Exception):
     """No safe way to do the run; the message says why. Nothing has moved."""
 
 
+def grip_problem(grip_mm, shut_mm):
+    """Why a grip on the motor looks wrong ('' if it doesn't): the fingers stopped more than
+    GRIP_TOLERANCE_MM wider than the motor. The motor's leads leave one side face near its back end
+    through a grommet 3 mm proud, 1.4 mm past the sleeves' back edges when they are centred on the
+    motor (PR #95's monday/iterations/motor-lead), so a pick taught 1.5 mm toward the back closes a
+    sleeve on the grommet and pushes the motor sideways."""
+    over = grip_mm - shut_mm - M.MOTOR_W_MM
+    if over <= M.GRIP_TOLERANCE_MM:
+        return ""
+    return (f"the fingers stopped at {grip_mm:.2f} mm, {over:.1f} mm wider than the motor "
+            f"({M.MOTOR_W_MM:g} mm over shut, {shut_mm:.2f}): a sleeve may be on the leads' grommet, "
+            "near the motor's back end")
+
+
 # ---------------------------------------------------------------- the plan
 class Plan:
     """Every path of one run, from the saved poses, worked out and checked before anything moves."""
@@ -79,6 +93,9 @@ class Plan:
             raise PlanError(f"no saved {' or '.join(missing)}: teach {'them' if len(missing) > 1 else 'it'} "
                             "first (motor_step.py teach)")
         for name, r in zip(NAMES, (pick, rel)):
+            why = P.deck_problem(name, r)
+            if why:
+                raise PlanError(why)
             if not r.get("holding"):
                 raise PlanError(f"{name} was saved with the gripper at {r['gripper_mm']:.1f} mm, "
                                 "not closed on the motor: teach it again, pressing g before p")
@@ -94,11 +111,11 @@ class Plan:
         try:
             hp = P.solve(qp, [pp[0], pp[1], top], pick["yaw"])
             self.to_pick = K.joint_line(ready, hp)
-            self.down_pick, self.onto_pick = P.down_onto(hp, pp, pick["yaw"], qp, M.SLOW_LAST_MM)
+            self.down_pick, self.onto_pick = P.down_onto(hp, pp, pick["yaw"], qp, M.SLOW_PICK_MM)
             self.lift = P.line(qp, [pp[0], pp[1], top], pick["yaw"])
             self.carry = P.line(self.lift[-1], [pr[0], pr[1], top], rel["yaw"])
             self.down_rel, self.onto_rel = P.down_onto(self.carry[-1], pr, rel["yaw"], qr,
-                                                       M.SLOW_LAST_MM)
+                                                       M.SLOW_RELEASE_MM)
             self.rise = P.line(qr, [pr[0], pr[1], top], rel["yaw"])
             self.carry_back = P.line(self.rise[-1], [pp[0], pp[1], top], pick["yaw"])
             self.from_pick = K.joint_line(self.lift[-1], ready)
@@ -208,7 +225,7 @@ def one_run(arm, plan, args, sim=None):
                "carry it back to the cradle: ", args)
         rec.update(practice=True, why="held at the let-go pose, then carried back (--until "
                                       "release)")
-        if CS.follow(arm, plan.rise, "up from the plate", rec, M.MOVE_MM_S):
+        if CS.follow(arm, plan.rise, "up from the plate", rec, M.APPROACH_MM_S):
             rec["at_ready"] = put_back(arm, plan, rec, open_mm)
         return rec
     # 3. LET GO
@@ -217,7 +234,7 @@ def one_run(arm, plan, args, sim=None):
     print(f"opened to {rec['released_mm']:.2f} mm: the motor drops onto its rails", flush=True)
     time.sleep(M.SETTLE_S)
     # 4. LEAVE
-    top = CS.straight_up(arm, rec, "up from the plate", M.TRAVEL_Z_MM)
+    top = CS.straight_up(arm, rec, "up from the plate", M.TRAVEL_Z_MM, M.APPROACH_MM_S)
     rec["at_ready"] = bool(top) and CS.to_ready(arm, rec, top)
     if sim:
         rec["sim_motor"] = sim.motor
@@ -240,6 +257,12 @@ def suggest(rec):
 def grade(rec, args):
     g, why = suggest(rec)
     rec["suggested"], rec["why"] = g, why
+    if args.yes and "sim_motor" not in rec and g == "A":
+        # --yes on the real arm: the script saw nothing go wrong, but only eyes can say whether the
+        # motor is down on both rails and flush. Left ungraded rather than called an A.
+        rec["grade"], rec["unseen"] = "", True
+        rec["note"] = "not seen (--yes): grade it by eye, or from the video"
+        return ""
     answer = CS.ask(f"run {rec['run']}: suggested {g}, {GRADES[g]} ({why}).\n  Enter = {g}, or "
                     "type A/B/C/D/F and an optional note: ", args, "")
     letter = answer[:1].upper()
@@ -255,13 +278,7 @@ def log(rec, args):
     for k in ("grip_mm", "taught_grip_mm", "released_mm", "seconds"):
         if isinstance(row[k], float):
             row[k] = f"{row[k]:.2f}"
-    path = os.path.join(args.results, "runs.csv")
-    new = not os.path.exists(path)
-    with open(path, "a", newline="") as f:
-        w = csv.DictWriter(f, FIELDS, extrasaction="ignore")
-        if new:
-            w.writeheader()
-        w.writerow(row)
+    CS.append_row(os.path.join(args.results, "runs.csv"), FIELDS, row)
     path = os.path.join(args.results, "currents.csv")
     new = not os.path.exists(path)
     with open(path, "a", newline="") as f:
@@ -287,12 +304,16 @@ def log(rec, args):
 def trials_attempt(session, rec, t_start):
     if session is None:
         return
+    # An unseen run (--yes on the real arm) is success unless the script stopped it, as trials_db
+    # counts a cycle leg, with notes saying nobody graded it, so it can be marked afterwards.
     outcome = {"A": "success", "B": "partial", "C": "failure", "D": "failure",
-               "F": "stopped"}.get(rec.get("grade"), "partial" if rec.get("practice") else "error")
+               "F": "stopped"}.get(rec.get("grade"), "success" if rec.get("unseen") else
+                                   "partial" if rec.get("practice") else "error")
     try:
         session.attempt(task="motor_step_run", outcome=outcome, index=rec.get("run"), kind="run",
                         started_at=dt.datetime.fromtimestamp(t_start, dt.timezone.utc),
                         ended_at=dt.datetime.now(dt.timezone.utc), stop_reason=rec.get("why"),
+                        notes=rec.get("note") or None,
                         params={"until": rec.get("until") or None, "deck": C.DECK,
                                 "tcp_mm": C.TCP_MM, "travel_z_mm": M.TRAVEL_Z_MM,
                                 "grip_effort_nm": M.GRIP_EFFORT_NM,
@@ -350,6 +371,7 @@ def teacher(arm, poses, log_file, args, sim):
     t = T.Teacher(arm, poses, P.motor_places(), log_file, args.dry_run, sim.hint if sim else None)
     t.travel, t.held = M.TRAVEL_Z_MM, P.motor_below_tcp()
     t.grip_effort, t.pose_names, t.thing = M.GRIP_EFFORT_NM, NAMES, "the motor"
+    t.grip_check = grip_problem
     return t
 
 
@@ -377,10 +399,13 @@ def teach_mode(arm, poses, args, sim):
 
 def repeat_mode(arm, poses, args, sim):
     t = teacher(arm, poses, None, args, sim)
+    # Open first: the motor may be in its cradle under motor_pick, and the gripper is shut after
+    # the start.
+    t.gripper(poses.get(args.name)["gripper_mm"] + M.OPEN_MARGIN_MM)
     try:
         if not t.goto(args.name):
             raise A.ArmError(f"couldn't get to {args.name}")
-        offs = t.check(args.name, args.times, M.SLOW_LAST_MM)
+        offs = t.check(args.name, args.times, M.CHECK_LIFT_MM)
     except T.Stop as e:
         raise A.ArmError(str(e))
     if offs is None:
@@ -443,7 +468,8 @@ def run_mode(arm, plan, args, sim):
                 print(f"practice run: {rec['why']}", flush=True)
             else:
                 g = grade(rec, args)
-                print(f"run {n}: {g}, {GRADES[g]} ({rec['why']}), {rec['seconds']:.0f} s",
+                print(f"run {n}: " + (f"{g}, {GRADES[g]}" if g else "not graded, nobody looking "
+                                      "(--yes)") + f" ({rec['why']}), {rec['seconds']:.0f} s",
                       flush=True)
             log(rec, args)
             trials_attempt(db, rec, t0)
@@ -506,6 +532,16 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.until and args.mode != "run":
         raise SystemExit("--until is for run")
+    # (Neither check stands in the way of --recover: a recovery is never refused.)
+    if (os.environ.get("CLIP_DECK") is not None and args.go and not args.dry_run
+            and not args.recover):
+        raise SystemExit("CLIP_DECK is set in the environment. On the real arm the deck comes only "
+                         "from clip_settings.DECK, so the poses, the plan and the log all name the "
+                         "same deck: run `unset CLIP_DECK` and set DECK there")
+    if (args.mode in ("teach", "repeat", "run") and args.go and not args.recover
+            and not P.motor_places()):
+        raise SystemExit("clip_settings.DECK is \"\": set it to the deck on the table (C, A or B) "
+                         "so the motor step knows where the cradle and the plate are")
     if args.dry_run and args.poses == os.path.join(HERE, M.POSES_FILE):
         raise SystemExit("--dry-run would save over the real poses.json: give --poses "
                          "(e.g. --poses /tmp/dry_poses.json)")
@@ -526,12 +562,11 @@ def main(argv=None):
         print("DRY RUN: simulated arm and motor cell (sim_motor.py)", flush=True)
     if args.recover:
         return recover_only(args, sim)
-    if args.mode in ("teach", "repeat", "run") and args.go and not P.motor_places():
-        raise SystemExit("clip_settings.DECK is \"\": set it to the deck on the table (C, A or B) "
-                         "so the motor step knows where the cradle and the plate are")
     nominal_ready = UD.level([0.0, S.READY_LIFT_DEG, -S.READY_LIFT_DEG, S.J4_DEG, 24.3,
                               S.PARK_J6_DEG])
     plan = show_plan(poses, nominal_ready) if args.mode in ("plan", "run") else None
+    if args.mode not in ("plan", "run"):
+        print(f"deck: {P.DECK_ABOUT}", flush=True)
     if args.mode == "plan" or not args.go:
         print("read-only (no --go): nothing was sent to the arm", flush=True)
         return 0
@@ -557,6 +592,10 @@ def main(argv=None):
         print(f"gripper shut on nothing at {arm.shut_mm:.2f} mm", flush=True)
         if args.mode == "run":
             plan = Plan(poses, arm.ready)  # again, from where READY really is
+            why = grip_problem(plan.grip_mm, arm.shut_mm)
+            if why:
+                raise PlanError(f"motor_pick's grip looks wrong: when it was taught, {why}. Teach "
+                                "it again, centred along the motor or up to 1 mm toward the shaft")
             run_mode(arm, plan, args, sim)
         elif args.mode == "teach":
             teach_mode(arm, poses, args, sim)

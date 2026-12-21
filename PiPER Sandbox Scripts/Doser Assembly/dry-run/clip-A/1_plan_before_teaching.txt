@@ -1,0 +1,10 @@
+$ CLIP_DECK=A python clip_step.py --poses dry-run/clip-A/poses.json --results dry-run/clip-A/results
+deck: deck A: the clip as drawn, let go onto the lead-ins, then pressed (CLIP_DECK in the environment)
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 87 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (214.0, 37.1, 30.00) mm, fingers +171.1 deg: J5 53.6 there, 68.1 at the travel height
+  wall  TCP (162.4, 113.3, 81.45) mm, fingers -120.0 deg: J5 67.3 there, 68.7 at the travel height
+saved poses: none yet in dry-run/clip-A/poses.json (teach them: clip_step.py teach --go)
+the run: NO PLAN: no saved clip_pick or clip_release: teach them first (clip_step.py teach)
+read-only (no --go): nothing was sent to the arm
+(exit 0)

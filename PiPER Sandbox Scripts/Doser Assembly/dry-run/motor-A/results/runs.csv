@@ -1,0 +1,9 @@
+time_utc,session,run,until,grade,suggested,why,note,deck,grip_mm,taught_grip_mm,released_mm,seconds,motor_pick_saved,motor_release_saved,sim_motor
+2026-12-21T04:45:11Z,20261221-044511Z,1,above,,,stopped above the cradle (--until above),,A,,62.90,,35.98,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,
+2026-12-21T04:46:14Z,20261221-044614Z,2,grip,,,"gripped at 62.90 mm, then put back (--until grip)",,A,62.90,62.90,,53.14,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,
+2026-12-21T04:47:33Z,20261221-044733Z,3,release,,,"held at the let-go pose, then carried back (--until release)",,A,62.90,62.90,,78.00,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,
+2026-12-21T04:49:17Z,20261221-044917Z,4,,A,A,the simulated motor is seated,,A,62.90,62.90,70.90,58.71,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,seated
+2026-12-21T04:50:16Z,20261221-044917Z,5,,A,A,the simulated motor is seated,,A,62.90,62.90,70.90,57.99,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,seated
+2026-12-21T04:51:14Z,20261221-044917Z,6,,A,A,the simulated motor is seated,,A,62.90,62.90,70.90,57.93,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,seated
+2026-12-21T04:52:12Z,20261221-044917Z,7,,A,A,the simulated motor is seated,,A,62.90,62.90,70.90,57.82,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,seated
+2026-12-21T04:53:10Z,20261221-044917Z,8,,A,A,the simulated motor is seated,,A,62.90,62.90,70.90,58.07,2026-12-21T04:42:20Z,2026-12-21T04:42:48Z,seated

@@ -1,0 +1,3 @@
+$ CLIP_DECK=C python clip_step.py run --until ease --dry-run --go --yes --poses dry-run/clip-C/poses.json --results dry-run/clip-C/results
+--until ease lets go of the clip over the wall, but with PRESS_HELD (deck C) the clip is pressed on while held, and a turned clip let go there tips over: go from --until release to a run
+(exit 1)

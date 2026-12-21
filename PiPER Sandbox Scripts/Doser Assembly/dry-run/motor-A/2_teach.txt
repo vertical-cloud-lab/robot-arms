@@ -1,0 +1,95 @@
+$ CLIP_DECK=A python motor_step.py teach --dry-run --go --yes --commands dry-run/motor-A/teach_commands.txt --poses dry-run/motor-A/poses.json --results dry-run/motor-A/results
+DRY RUN: simulated arm and motor cell (sim_motor.py)
+deck: deck A: the clip as drawn, let go onto the lead-ins, then pressed (CLIP_DECK in the environment)
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.01 s; rising to READY
+level the wrist: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30] over 2.6 s
+  reached in 2.6 s: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30]
+up off the rest: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30] over 2.9 s
+  reached in 2.9 s: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30]
+READY: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00]
+gripper shut on nothing at 34.70 mm
+> goto cradle
+  at cradle, 52.4 mm above it
+> gripper 72
+  gripper at 72.00 mm
+> down 42.5
+  TCP (131.00, 299.20, 33.50) mm, fingers +47.70 deg
+> sim
+  the motor (cradle): its middle is +0.90 mm out and -0.70 mm left of the fingers' middle, turned +0.00 deg; the sleeves' tips are 15.50 mm over its underside
+> out 0.9
+  TCP (131.36, 300.02, 33.50) mm, fingers +47.70 deg
+> step 0.1
+  step 0.1 mm, turn 0.1 deg
+> right 0.5
+  TCP (131.82, 299.82, 33.50) mm, fingers +47.70 deg
+> 2x right
+> right
+  TCP (131.91, 299.78, 33.50) mm, fingers +47.70 deg
+> right
+  TCP (132.00, 299.74, 33.50) mm, fingers +47.70 deg
+> down 9.9
+  TCP (132.00, 299.74, 23.60) mm, fingers +47.70 deg
+> sim
+  the motor (cradle): its middle is +0.00 mm out and +0.00 mm left of the fingers' middle, turned -0.00 deg; the sleeves' tips are 5.60 mm over its underside
+> grip
+  gripped: the fingers stopped at 62.90 mm (shut on nothing: 34.70), so holding something about 28.2 mm thick
+> save motor_pick sleeves across the motor, 5.6 mm over its underside
+  saved motor_pick: TCP (132.00, 299.74, 23.60) mm, fingers +47.70 deg, gripper 62.90 mm; sent [  66.23,  103.81,  -65.99,    0.00,   57.18,   -7.17], read back [  66.23,  103.81,  -65.99,    0.00,   57.18,   -7.17] (0.001 mm from the sent pose at the TCP) -> dry-run/motor-A/poses.json
+> up 52.4
+  TCP (132.00, 299.74, 76.00) mm, fingers +47.70 deg
+> goto slot
+  at slot, 38.95 mm above it
+> down 33.5
+  TCP (149.55, 91.07, 42.50) mm, fingers -30.00 deg
+> sim
+  holding the motor; the let-go pose is -0.60 mm out, +0.80 mm left and -5.65 mm up from here (the motor is +0.35 mm back from flush, -0.99 mm across, turned -0.00 deg; its underside 5.95 mm over its seat)
+> in 0.6
+  TCP (149.04, 90.75, 42.50) mm, fingers -30.00 deg
+> left 0.8
+  TCP (148.62, 91.44, 42.50) mm, fingers -30.00 deg
+> down 5.15
+  TCP (148.62, 91.44, 37.35) mm, fingers -30.00 deg
+> 5x down
+> down
+  TCP (148.62, 91.44, 37.25) mm, fingers -30.00 deg
+> down
+  TCP (148.62, 91.44, 37.15) mm, fingers -30.00 deg
+> down
+  TCP (148.62, 91.44, 37.05) mm, fingers -30.00 deg
+> down
+  TCP (148.62, 91.44, 36.95) mm, fingers -30.00 deg
+> down
+  TCP (148.62, 91.44, 36.85) mm, fingers -30.00 deg
+> sim
+  holding the motor; the let-go pose is +0.00 mm out, -0.00 mm left and +0.00 mm up from here (the motor is +0.50 mm back from flush, +0.00 mm across, turned -0.00 deg; its underside 0.30 mm over its seat)
+> save motor_release underside 0.3 mm over its seat, 0.5 mm back from flush
+  saved motor_release: TCP (148.62, 91.44, 36.85) mm, fingers -30.00 deg, gripper 62.90 mm; sent [  31.60,   72.81,  -34.24,    0.00,   56.43,   35.90], read back [  31.60,   72.81,  -34.24,    0.00,   56.43,   35.90] (0.001 mm from the sent pose at the TCP) -> dry-run/motor-A/poses.json
+> check motor_release 3
+  check 1/3: 0.000 mm from where it read when saved
+  check 2/3: 0.000 mm from where it read when saved
+  check 3/3: 0.000 mm from where it read when saved
+  motor_release: back within 0.000 mm of the saved reading every time; the 3 readings lie within 0.000 mm of their mean (the arm's own encoders: watch the fingers too)
+> up 60
+  not moving: up 60: J5 = 69.1 is over J5_MAX_DEG 69 (its limit is 70)
+> left 100
+  not moving: that's 108 mm from where the last goto put it (the fence is 80 mm): goto somewhere nearer first
+> goto motor_pick
+  at motor_pick
+> gripper 72
+  gripper at 72.00 mm
+> up 52.4
+  TCP (132.00, 299.74, 76.00) mm, fingers +47.70 deg
+> done
+teach: 29 moves; saved: motor_pick, motor_release
+teach log: dry-run/motor-A/results/teach-20261221T044148Z.log
+down to home: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00]
+land on the rest: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00] over 1.3 s
+  reached in 1.4 s: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00]
+lower the gripper: J5 from 4.80 toward 24.80 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 23.40: resting: J5 carries -0.10 A (was -1.80 A hanging free)
+disabled; settled (deg): J1 +0.00, J2 -0.40, J3 +0.40, J4 +0.00, J5 +0.60, J6 +0.00
+firmware limits back to J2 >= 0, J3 <= 0
+(exit 0)

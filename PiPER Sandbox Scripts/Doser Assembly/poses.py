@@ -270,4 +270,19 @@ def record(name, q_cmd, q_read, spread, gripper_mm, dry_run, note=""):
             "tcp": [round(x, 3), round(y, 3), round(z, 3)],
             "tcp_read": [round(v, 3) for v in tcp(q_read)],
             "yaw": round(yaw, 3), "tilt": round(tl, 3), "gripper_mm": round(gripper_mm, 2),
-            "tcp_mm": C.TCP_MM, "saved_utc": now_utc(), "dry_run": dry_run, "note": note}
+            "tcp_mm": C.TCP_MM, "saved_utc": now_utc(), "dry_run": dry_run, "note": note,
+            "deck": C.DECK}
+
+
+def deck_problem(name, rec):
+    """Why a saved pose can't be used on the deck chosen now ('' if it can). A pose belongs to the
+    deck it was taught on: on another deck its angles point at that deck's spots, and every check
+    still passes, because each pose is fine on its own. Poses saved before decks existed count as
+    deck "" (PR #114's wall test print)."""
+    taught = rec.get("deck", "")
+    if taught == C.DECK:
+        return ""
+    def label(d):
+        return f"deck {d}" if d else "no deck (PR #114's wall test print)"
+    return (f"{name} was taught on {label(taught)}, but clip_settings.DECK is now {C.DECK!r}: "
+            "teach it again on this deck, or give --poses the file it was taught into")

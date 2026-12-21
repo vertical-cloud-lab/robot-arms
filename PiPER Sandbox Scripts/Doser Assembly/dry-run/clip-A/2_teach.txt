@@ -1,0 +1,70 @@
+$ CLIP_DECK=A python clip_step.py teach --dry-run --go --yes --commands dry-run/clip-A/teach_commands.txt --poses dry-run/clip-A/poses.json --results dry-run/clip-A/results
+DRY RUN: simulated arm and clip cell (sim_clip.py)
+deck: deck A: the clip as drawn, let go onto the lead-ins, then pressed (CLIP_DECK in the environment)
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.01 s; rising to READY
+level the wrist: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30] over 2.6 s
+  reached in 2.6 s: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30]
+up off the rest: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30] over 2.9 s
+  reached in 2.9 s: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30]
+READY: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00]
+gripper shut on nothing at 34.70 mm
+> goto rack
+  at rack, 57 mm above it
+> gripper 50
+  gripper at 50.00 mm
+> out 1.3
+  TCP (215.28, 37.32, 87.00) mm, fingers -8.90 deg
+> left 0.6
+  TCP (215.18, 37.91, 87.00) mm, fingers -8.90 deg
+> down 57.00
+  TCP (215.18, 37.91, 30.00) mm, fingers -8.90 deg
+> sim
+  the clip (rack): its tab is +0.00 mm out and -0.00 mm left of the fingers' middle; the fingertips are 1.00 mm over its cap
+> grip
+  gripped: the fingers stopped at 40.70 mm (shut on nothing: 34.70), so holding something about 6.0 mm thick
+> save clip_pick fingertips 1 mm over the cap
+  saved clip_pick: TCP (215.18, 37.91, 30.00) mm, fingers -8.90 deg, gripper 40.70 mm; sent [   9.99,   82.94,  -41.56,    0.00,   53.63,   -6.81], read back [   9.99,   82.94,  -41.56,    0.00,   53.63,   -6.81] (0.002 mm from the sent pose at the TCP) -> dry-run/clip-A/poses.json
+> up 57.00
+  TCP (215.18, 37.91, 87.00) mm, fingers -8.90 deg
+> goto wall
+  at wall, 5.55 mm above it
+> down 5.55
+  TCP (162.40, 113.30, 81.45) mm, fingers +60.00 deg
+> sim
+  holding the clip; the let-go pose is -0.80 mm out, -1.10 mm left and -0.35 mm up from here: the legs' ends are 0.45 mm over the wall's top
+> in 0.8
+  TCP (161.75, 112.84, 81.45) mm, fingers +60.00 deg
+> right 1.1
+  TCP (162.37, 111.94, 81.45) mm, fingers +60.00 deg
+> down 0.35
+  TCP (162.37, 111.94, 81.10) mm, fingers +60.00 deg
+> sim
+  holding the clip; the let-go pose is -0.00 mm out, +0.00 mm left and -0.01 mm up from here: the legs' ends are 0.11 mm over the wall's top
+> save clip_release legs 0.1 mm over the wall's top
+  saved clip_release: TCP (162.37, 111.94, 81.10) mm, fingers +60.00 deg, gripper 40.70 mm; sent [  34.58,   73.64,  -45.88,    0.00,   67.24,  -51.12], read back [  34.58,   73.64,  -45.88,    0.00,   67.24,  -51.12] (0.005 mm from the sent pose at the TCP) -> dry-run/clip-A/poses.json
+> check clip_release 3
+  (up 5.9 mm, to the travel height, not 10)
+  check 1/3: 0.000 mm from where it read when saved
+  check 2/3: 0.000 mm from where it read when saved
+  check 3/3: 0.000 mm from where it read when saved
+  clip_release: back within 0.000 mm of the saved reading every time; the 3 readings lie within 0.000 mm of their mean (the arm's own encoders: watch the fingers too)
+> goto clip_pick
+  at clip_pick
+> gripper 50
+  gripper at 50.00 mm
+> up 57.00
+  TCP (215.18, 37.91, 87.00) mm, fingers -8.90 deg
+> done
+teach: 21 moves; saved: clip_pick, clip_release
+teach log: dry-run/clip-A/results/teach-20261221T044847Z.log
+down to home: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00]
+land on the rest: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00] over 1.3 s
+  reached in 1.4 s: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00]
+lower the gripper: J5 from 4.80 toward 24.80 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 23.41: resting: J5 carries -0.10 A (was -1.80 A hanging free)
+disabled; settled (deg): J1 +0.00, J2 -0.40, J3 +0.40, J4 +0.00, J5 +0.59, J6 +0.00
+firmware limits back to J2 >= 0, J3 <= 0
+(exit 0)

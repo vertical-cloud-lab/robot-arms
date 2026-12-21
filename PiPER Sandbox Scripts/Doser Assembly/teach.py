@@ -95,6 +95,7 @@ class Teacher:
         self.grip_effort = C.GRIP_EFFORT_NM
         self.pose_names = ("clip_pick", "clip_release")  # saved holding what's taught
         self.thing = "the tab"
+        self.grip_check = None         # grip_check(width, shut) -> a warning ('' if none)
 
     # ---------------------------------------------------------------- reading the arm
     def say(self, text):
@@ -196,6 +197,9 @@ class Teacher:
         travel height if pointing down, across at that height, then straight down. above: stop
         this many mm over it instead (a place's default: at the travel height)."""
         rec = self.poses.get(name)
+        if rec and P.deck_problem(name, rec):
+            self.say(f"  not moving: {P.deck_problem(name, rec)}")
+            return False
         if rec:
             target, yaw, exact = rec["tcp"], rec["yaw"], rec["q_cmd"]
         elif name in self.places:
@@ -277,6 +281,9 @@ class Teacher:
         self.say(f"  gripped: the fingers stopped at {w:.2f} mm (shut on nothing: "
                  f"{self.arm.shut_mm:.2f}), so {'holding something about ' if self.holding else ''}"
                  + (f"{w - self.arm.shut_mm:.1f} mm thick" if self.holding else "nothing between them"))
+        warn = self.grip_check(w, self.arm.shut_mm) if self.grip_check and self.holding else ""
+        if warn:
+            self.say(f"  CHECK: {warn}. Open, move about 2 mm toward the shaft, and grip again")
         return w
 
     def ease(self):
@@ -415,7 +422,11 @@ class Teacher:
                 self.say("  " + (self.hint(self.arm) if self.hint else "(no simulated cell)"))
             elif cmd in ("help", "?"):
                 self.say(HELP)
-            elif cmd in ("done", "quit", "q", "finish"):
+            elif cmd in ("done", "quit", "q", "finish", "done!", "quit!", "q!", "finish!"):
+                if self.holding and not cmd.endswith("!"):
+                    self.say(f"  still holding {self.thing}: finishing parks the arm with it in the "
+                             f"fingers. Put it down first, or type {cmd}! to finish anyway")
+                    return True
                 return False
             else:
                 self.say(f"  don't know {cmd!r} (help lists the commands)")
@@ -491,7 +502,9 @@ class Teacher:
                 elif k in "h?":
                     self.out(HELP)
                 elif k == "q":
-                    if ask("finish: up, back to READY and park? y = yes: ").lower().startswith("y"):
+                    held = (f"STILL HOLDING {self.thing.upper()}: it will be parked in the fingers. "
+                            if self.holding else "")
+                    if ask(f"{held}finish: up, back to READY and park? y = yes: ").lower().startswith("y"):
                         return
                 elif k != " ":
                     continue

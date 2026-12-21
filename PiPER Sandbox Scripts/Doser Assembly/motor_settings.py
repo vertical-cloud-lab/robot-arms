@@ -57,13 +57,21 @@ OPEN_MARGIN_MM = 8.0         # open this much wider than the reading on the moto
 # ---------------------------------------------------------------------------------------------
 # The moves. Straight down near the cradle and the plate, as the clip's.
 # ---------------------------------------------------------------------------------------------
-TRAVEL_Z_MM = 78.5           # TCP height for the carry: the sleeves' tips 72.5 mm up, the motor's
-                             # underside 9.5 mm over the wall's top (57.35 mm with the plate in
-                             # its nest) and well over the clips in their rack
+TRAVEL_Z_MM = 76.0           # TCP height for the carry: the sleeves' tips 70 mm up, the motor's
+                             # underside 7 mm over the wall's top (57.35 mm with the plate in its nest).
+                             # Not higher: pointing straight down that far out, J5 runs out. At 78.5 deck
+                             # A's cradle had 0.1 deg of J5 to spare, and none 2 mm further out; at 76 it
+                             # has 0.6 deg, and 0.2 deg 6 mm further out (deck C: 1.3 and 0.9)
 MOVE_MM_S = 40.0             # across, and to and from READY
-APPROACH_MM_S = 15.0         # the last SLOW_LAST_MM down onto the motor and onto the let-go pose
-SLOW_LAST_MM = 10.0          # (the slow part starts at the travel height if that is lower)
+APPROACH_MM_S = 15.0         # slow: near the motor, near the wall, and up from the plate
+SLOW_PICK_MM = 26.0          # down onto the motor, the last 26 mm are slow: from 3 mm before the
+                             # sleeves' tips reach the motor's top (the top is 16.6 mm over the TCP,
+                             # the tips 6 mm under it)
+SLOW_RELEASE_MM = 35.0       # down onto the let-go pose, the last 35 mm: from where the motor's
+                             # underside is 3 mm over the wall's top, so it passes the wall slowly
+                             # (both start at the travel height when that is lower)
 LIFT_MM_S = 15.0             # lifting the motor out of its cradle
+CHECK_LIFT_MM = 10.0         # repeat: up this far and back down onto the saved pose, each time
 SETTLE_S = 0.5               # after letting go: time for it to drop the last 0.3 mm
 
 # ---------------------------------------------------------------------------------------------

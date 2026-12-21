@@ -1,0 +1,33 @@
+# The clip step's dry-run teach session, deck C (the turned clip, pressed on while held):
+#   CLIP_DECK=C python clip_step.py teach --dry-run --go --poses dry-run/clip-C/poses.json \
+#       --commands dry-run/clip-C/teach_commands.txt --yes
+# The simulated cell (sim_clip.py) puts the first clip in the rack 1.3 mm out and 0.6 mm left of
+# deck C's guess, and the wall 0.8 mm in, 1.1 mm right and 0.35 mm lower, as for the wall test print.
+
+# ---- clip_pick: the fingers on the first clip's fin, in the rack
+goto rack            # over deck C's guessed spot, at the travel height (88 mm)
+gripper 50
+out 1.3
+left 0.6
+down 58.00
+sim
+grip
+save clip_pick fingertips 1 mm over the cap
+up 58.00
+
+# ---- clip_release: holding the clip, its legs 0.1 mm over the wall's top
+goto wall
+down 6.55
+sim
+in 0.8
+right 1.1
+down 0.35
+sim
+save clip_release legs 0.1 mm over the wall's top
+check clip_release 3
+
+# ---- put the clip back, and finish
+goto clip_pick
+gripper 50
+up 58.00
+done
