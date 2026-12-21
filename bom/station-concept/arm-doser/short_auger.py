@@ -227,7 +227,9 @@ def main() -> None:
     OUT_PARTS.mkdir(parents=True, exist_ok=True)
     for n, M in P.items():
         from_mf(M).export(OUT_PARTS / f"{n}.stl")
-    (OUT_PARTS / "index.json").write_text(json.dumps(sorted(P), indent=1))
+    # the 20T actually built (PR #170), on the stepper's shaft; #193's CAD carries a module 1.3 placeholder
+    c.pinion_20t_on_shaft().export(OUT_PARTS / "stepper-pinion-20t.stl")
+    (OUT_PARTS / "index.json").write_text(json.dumps(sorted(P) + ["stepper-pinion-20t"], indent=1))
     res["seconds"] = round(time.time() - t0, 1)
     (HERE / "short_auger.json").write_text(json.dumps(res, indent=1) + "\n")
     print("done in", res["seconds"], "s")
