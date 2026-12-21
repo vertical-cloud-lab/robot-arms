@@ -16,6 +16,8 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
   4.5 h ([`print-plan/`](print-plan/README.md) has the `@claude-print` comments).
 - [ ] **mpzy's code:** `cd ~/robot-arms && git fetch origin && git checkout claude/doser-assembly-monday && git pull`.
   Then `cd "PiPER Sandbox Scripts/Doser Assembly"`.
+- [ ] **Motor in the slot, by hand.** Lower a motor into the plate's slot, boss first, without pushing. It should
+  slide down flush under its own weight. If it sticks, the slot printed tight: say so in the thread.
 - [ ] **Hand test.** Press each clip onto the plate's wall by hand, with a motor in the slot, on a kitchen scale.
   Write down the peak force.
 - [ ] **J6 and the camera cable.** Motors off, turn J6 slowly by hand toward +60°. Does the cable pull?

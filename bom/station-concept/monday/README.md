@@ -382,6 +382,10 @@ deck's spots through it, with the deck's `clip_settings`.
 
 None of these moves the arm.
 
+- **The motor in the slot, by hand.** Lower a motor into the printed plate's slot, boss first, without pushing. It
+  should slide down flush under its own weight; a little wiggle is fine. The slot is only 0.15 mm wider than the
+  boss on each side, and the arm lets go 0.3 mm over the seat, so the motor has to drop that last bit by itself. If
+  it sticks, the slot printed tight: say so in the thread before the arm tries.
 - **The hand test.** Press each clip onto the plate's wall by hand, with a motor in the slot. Do it on a kitchen
   scale, and write down the peak force for each clip.
 - **J6 and the camera's cable.** With the motors disabled, turn J6 slowly by hand toward +60° and watch the cable.
