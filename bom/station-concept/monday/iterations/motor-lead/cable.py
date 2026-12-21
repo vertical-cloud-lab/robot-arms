@@ -487,7 +487,7 @@ def main() -> None:
             rows.append(res)
             if (deck, EI, way) in FIGURE:
                 fig.append((FIGURE[(deck, EI, way)], res, tiles(sim, snaps)))
-    if fig:
+    if len(fig) == len(FIGURE):            # only with every row it shows (not after a one-deck run)
         fig.sort(key=lambda row: list(FIGURE.values()).index(row[0]))
         figure(fig, "The motor's 500 mm lead (red; the stiffer of the two) through the motor step and the clip step, "
                     "MuJoCo", HERE / "cable.png")
