@@ -85,6 +85,9 @@ lead.py checks the grommet. This checks the 500 mm of lead hanging from it, thro
   bundle). Nobody has measured how stiff it is, so every case runs twice:
   - **loose,** EI 1e-5 N m²: it droops within a couple of centimetres;
   - **stiff,** EI 1e-4 N m²: about 10 cm sticks out before it droops, as when the four leads' copper bends as one.
+
+  To tell which the real lead is, hold the motor with the grommet level and watch the lead leave it. If it bends
+  down within 2–3 cm, read the loose column. If most of the first 10 cm stays out, read the stiff one.
 - **Set-up.** The plate goes in the nest first. The lead then starts straight out of the grommet, level, and falls
   onto whatever is below it before the arm moves.
 

@@ -36,7 +36,9 @@ The forces come from Shigley's formulas and CalculiX. Nothing here has moved the
   The clip strains the wall as before. But a motor let go about 0.75 mm over the wall now slides down the chamfer
   and pushes the wall's outer post sideways. In the worst case that takes one corner to PLA's once limit (1.4 %).
   Keep teaching the let-go 0.5 mm back from the wall, and after a motor that lands on the wall's top, look at that
-  corner for a white line.
+  corner for a white line. A 1 mm fillet in that corner would bring it to 0.58 %
+  ([`iterations/wall-fillet/`](iterations/wall-fillet/README.md)). That is for the next plate, not Monday's: it
+  comes within 0.07 mm of the motor's side.
 - **The arm's stiffness, estimated from PR #83's logs** ([`stiffness/`](stiffness/README.md)): about 12 N/mm across
   C's wall (7.5–21), with a 6 % chance of 50 N/mm or more. So **C stays**, and try 2 now says what reading would
   change that.
@@ -680,6 +682,7 @@ bring those in too.
 | [`doser_sim.py`](doser_sim.py) | The doser's function with the changes |
 | [`CHECKLIST.md`](CHECKLIST.md) | Monday on one page, in order |
 | [`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md) | The wall's back chamfer: the motor's let-go window by chamfer, grip and arm stiffness (MuJoCo), the clip with it, the re-sliced plate, and the wall with and without it in CalculiX |
+| [`iterations/wall-fillet/`](iterations/wall-fillet/README.md) | After Monday: a fillet where the outer rail's lip meets the wall, against the motor and the clips (CadQuery), in CalculiX, and sliced |
 | [`iterations/motor-lead/`](iterations/motor-lead/README.md) | The motor's leads: which way round it lies in the cradle, checked four ways against the plate, the cradle and the sleeves; and the whole 500 mm lead through both steps in MuJoCo, three ways round on each deck |
 | [`iterations/motor-travel/`](iterations/motor-travel/README.md) | The motor's carry height, 76 mm instead of 78.5: J5 at every deck's spots, and MuJoCo's whole plan on decks C, A and B |
 | [`print-plan/`](print-plan/README.md) | Monday's prints across the A1 minis and the H2D: slices with each printer's own start G-code, schedules, and the `@claude-print` comments |

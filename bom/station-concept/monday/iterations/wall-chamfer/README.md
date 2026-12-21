@@ -158,8 +158,10 @@ PLA's once limit (1.36 %).
   there to save a let-go that drifts toward the wall, not to aim at. After any run where the motor came down on
   the wall's top and slid in, look at the outer post's back face where the rail's lip meets it for a white line
   (the first sign of a crack).
-- **After Monday:** a fillet where the lip meets the wall's back face would take load off that corner. It isn't
-  modelled or drawn yet.
+- **After Monday:** a 1 mm fillet where the lip meets the wall's back face brings that corner from 1.42 % to
+  0.58 % in this case, and the clip press from 0.78 % to 0.33 %
+  ([`../wall-fillet/`](../wall-fillet/README.md)). It fits, but it comes within 0.07 mm of the motor's side, so it
+  waits for the next plate and a test print.
 
 ![The outer post's back face and its strain along its height, with and without the chamfer](fea_wall.png)
 
