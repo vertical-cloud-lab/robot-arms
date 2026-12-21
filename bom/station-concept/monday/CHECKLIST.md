@@ -8,6 +8,17 @@ nudge it into place from the keyboard, save the pose, and later runs go back to 
 the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the steps below, `$P` is
 `~/piper-venv/bin/python` and `$A` is `~/arm_power.py`. Without `--go`, nothing moves.
 
+## Bring
+
+- The printed parts in the runbook's [print table](README.md#before-monday-print): the plate, the wall test print,
+  the nest, the cradle with both racks, and the clips (one of each kind for try 1 and the hand test, three of each
+  for the repeats).
+- At least one NEMA-11 with its 20T pinion pressed on. A bare motor will do for the first tries.
+- `layout/template-turned-tab.pdf`, printed at actual size, and masking tape. Two #4 wood screws and a screwdriver
+  for the cradle.
+- A kitchen scale (the hand test), a luggage scale, and a dial gauge or calipers (try 2).
+- Fine sandpaper and a flat stick, in case the motor's slot printed tight. A phone for photos from the side.
+
 ## Before the arm moves
 
 - [ ] **Print.** Use the files in the runbook's [print table](README.md#before-monday-print) from this branch, not a
