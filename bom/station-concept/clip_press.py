@@ -83,6 +83,8 @@ END_GAP = 0.001                          # the fingers' ends over the clip's top
 FINGER_T = 0.003                         # the fingers' thickness across the tab
 PRONG_GAP, PRONG_W = 0.0015, 0.0055      # printed fingertips' prongs (not in the plan): clear of the tab, wide
 TONGUE_GAP = st.TONGUE_GAP               # --tongue-gap, dfa/motor-clip-gap: the tongue 0.5 mm behind the wall
+WALL_BACK_CHAMFER = 0.0                  # a 45-degree chamfer this size (m) on the wall's top back edge between the
+                                         # channels, the closed ends left square (monday/iterations/wall-chamfer)
 MU_TIP = 0.35                            # the fingers on the clip: hard and smooth, printed or metal
 OFF = {"toward the motor": (0.0, 0.0005), "toward the pinion": (0.0, -0.0005), "sideways": (0.0010, 0.0)}
 SEATED = 0.0001                          # went on: under this height the barbs have snapped in (at 0.19 mm)
@@ -148,6 +150,24 @@ def wall_top_outline(s: int = 1, lead: bool = True) -> list[tuple[float, float]]
     pts = [(X0 + CH, G1), (BX - R, G1), (BX - R, Z1 - dz), (BX - R - dx, Z1)]
     pts += [(X0 + CH + c, Z1), (X0 + CH, Z1 - c)] if c else [(X0 + CH, Z1)]
     return [(x if s > 0 else 2 * BX - x, z) for x, z in pts]
+
+
+def wall_top_vertices(s: int = 1, lead: bool = True) -> str:
+    """wall_top_outline's prism from Y0 to Y1, its top back edge chamfered WALL_BACK_CHAMFER at 45 degrees: the
+    front outline, the back one cut at Z1 - c, and each corner above that where the chamfer's plane meets it.
+    MuJoCo takes the convex hull, which is exactly the chamfered piece. With no chamfer it is prism()'s."""
+    pts, c = wall_top_outline(s, lead), WALL_BACK_CHAMFER
+    if c <= 0:
+        return prism(pts, Y0, Y1)
+    zc, back = Z1 - c, []
+    for (xa, za), (xb, zb) in zip(pts, pts[1:] + pts[:1]):
+        if za <= zc + 1e-12:
+            back.append((xa, za))
+        if (za - zc) * (zb - zc) < 0:
+            back.append((xa + (xb - xa) * (zc - za) / (zb - za), zc))
+    v = ([(x, Y0, z) for x, z in pts] + [(x, Y1, z) for x, z in back]
+         + [(x, Y1 - c + (Z1 - z), z) for x, z in pts if z > zc + 1e-12])
+    return " ".join(f"{x:.7f} {y:.7f} {z:.7f}" for x, y, z in v)
 
 
 def plug_outline() -> list[tuple[float, float]]:
@@ -308,8 +328,8 @@ def model_xml(E: float, mu: float, free: bool = False, lift: float = LIFT0, moto
              rgb2="{BG[0] / 255:.3f} {BG[1] / 255:.3f} {BG[2] / 255:.3f}" width="16" height="16"/>
     <mesh name="barb_o" vertex="{prism(barb_outline(1), LY0, LY1)}"/>
     <mesh name="barb_i" vertex="{prism(barb_outline(-1), LY0, LY1)}"/>
-    <mesh name="walltop_l" vertex="{prism(wall_top_outline(1, lead), Y0, Y1)}"/>
-    <mesh name="walltop_r" vertex="{prism(wall_top_outline(-1, lead), Y0, Y1)}"/>
+    <mesh name="walltop_l" vertex="{wall_top_vertices(1, lead)}"/>
+    <mesh name="walltop_r" vertex="{wall_top_vertices(-1, lead)}"/>
     <mesh name="plug" vertex="{prism(plug_outline(), -HY, HY)}"/>
     <mesh name="tab" vertex="{prism(tab_outline(), -HY, HY)}"/>
     <mesh name="tongue" vertex="{prism_x(tongue_outline(lead), x0t, x1t)}"/>

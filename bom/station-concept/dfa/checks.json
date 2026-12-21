@@ -30,12 +30,13 @@
   1.1
  ],
  "the lead-ins' reach sideways, toward either leg (mm; geometry only)": 1.1,
+ "the tongue's bearing on the wall's back face, high, under the wall's back chamfer (mm)": 2.1,
  "tongue past the slot's lead-in at the wall's top, each side (mm)": 1.95,
  "motor's play along its axis, wall to stop (mm)": 0.7,
  "boss engagement left at full play (mm)": 0.8,
  "auger tube to clip's inner leg (mm)": 1.6,
  "volume, original plate (cm3)": 91.69,
- "volume, changed plate (cm3)": 98.5,
+ "volume, changed plate (cm3)": 98.49,
  "volume, clip (cm3)": 4.04,
  "clip legs": {
   "leg length, thickness, width (mm)": [
@@ -47,7 +48,7 @@
   "force to spread each leg, PETG (N)": 1.2,
   "peak strain in the leg (%)": 0.65
  },
- "plastic added to the plate, solid (cm3)": 6.81,
+ "plastic added to the plate, solid (cm3)": 6.8,
  "volume, wall test print (cm3)": 23.08,
  "the second clip, tongue 0.5 mm behind the wall (motor-clip-gap)": {
   "overlaps (mm3)": {

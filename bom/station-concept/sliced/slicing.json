@@ -134,14 +134,14 @@
     "support_threshold_angle": "30"
    },
    "file": "mounting-plate-dfa.gcode.3mf",
-   "model_time": "2h 32m 5s",
-   "total_time": "2h 32m 24s",
-   "prediction_s": 9144.0,
-   "filament_g": 73.69,
+   "model_time": "2h 37m 29s",
+   "total_time": "2h 43m 27s",
+   "prediction_s": 9807.0,
+   "filament_g": 73.67,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 73.69,
+     "used_g": 73.67,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -155,16 +155,16 @@
    "layers": 274,
    "volume_by_feature_mm3": {
     "Support": 4031.2,
-    "Inner wall": 15164.9,
-    "Outer wall": 7808.6,
+    "Inner wall": 15163.8,
+    "Outer wall": 7807.8,
     "Bottom surface": 1391.4,
     "Overhang wall": 109.8,
-    "Internal solid infill": 8043.9,
+    "Internal solid infill": 8043.5,
     "Sparse infill": 15700.6,
     "Floating vertical shell": 1509.5,
     "Bridge": 2559.6,
-    "Top surface": 1692.2,
-    "Gap infill": 182.1,
+    "Top surface": 1691.5,
+    "Gap infill": 182.0,
     "Support interface": 210.9
    },
    "studio_warnings": [
@@ -196,7 +196,7 @@
     ]
    },
    "as printed, supports off": {
-    "mass_g": 68.34,
+    "mass_g": 68.32,
     "com_mm": [
      -7.13,
      -5.17,
@@ -204,15 +204,15 @@
     ],
     "inertia_kg_m2": [
      0.000156,
-     9.622e-05,
+     9.619e-05,
      0.0002207,
-     2.314e-05,
-     2.319e-08,
+     2.313e-05,
+     1.922e-08,
      2.776e-05
     ],
     "solid_com_mm": [
      -6.19,
-     -4.75,
+     -4.76,
      15.19
     ],
     "solid_mass_g": 124.2
@@ -229,14 +229,14 @@
     "skin_infill_density": "25%"
    },
    "file": "wall-test-print.gcode.3mf",
-   "model_time": "43m 35s",
-   "total_time": "43m 54s",
-   "prediction_s": 2634.0,
-   "filament_g": 17.97,
+   "model_time": "46m 50s",
+   "total_time": "52m 48s",
+   "prediction_s": 3168.0,
+   "filament_g": 17.94,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 17.97,
+     "used_g": 17.94,
      "nozzle_diameter": "0.40"
     }
    ],
@@ -246,15 +246,15 @@
    "support_z_mm": null,
    "layers": 267,
    "volume_by_feature_mm3": {
-    "Inner wall": 5160.4,
-    "Outer wall": 2690.5,
+    "Inner wall": 5159.3,
+    "Outer wall": 2689.7,
     "Bottom surface": 250.5,
-    "Internal solid infill": 1654.0,
+    "Internal solid infill": 1653.6,
     "Sparse infill": 3378.7,
     "Floating vertical shell": 198.5,
     "Bridge": 471.2,
-    "Top surface": 310.2,
-    "Gap infill": 71.1,
+    "Top surface": 309.6,
+    "Gap infill": 71.0,
     "Overhang wall": 2.4
    },
    "studio_warnings": [
@@ -778,7 +778,7 @@
   "mounting-plate-dfa-h2d-breakaway": {
    "printer": "H2D",
    "material": "PLA+Bambu Support For PLA @BBL H2D",
-   "why": "the changed plate on the H2D, PLA with Bambu Support for PLA as the supports' interface, so the trees break away from the part",
+   "why": "the changed plate on the H2D, PLA with Bambu Support for PLA as the supports' interface, so the trees break away from the part; the PLA on the left nozzle (two passes, as print_plan.py)",
    "overrides": {
     "wall_loops": "3",
     "sparse_infill_density": "25%",
@@ -797,17 +797,22 @@
     ],
     "wipe_tower_y": [
      "40"
+    ],
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "1",
+     "2"
     ]
    },
    "file": "mounting-plate-dfa-h2d-breakaway.gcode.3mf",
-   "model_time": "3h 27m 41s",
-   "total_time": "3h 28m 1s",
-   "prediction_s": 12481.0,
-   "filament_g": 88.64,
+   "model_time": "3h 24m 9s",
+   "total_time": "3h 29m 26s",
+   "prediction_s": 12566.0,
+   "filament_g": 88.56,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 84.02,
+     "used_g": 83.93,
      "nozzle_diameter": "0.40"
     },
     {
@@ -817,27 +822,27 @@
     }
    ],
    "nozzle_diameters": "0.4,0.4",
-   "support_g": 5.04,
-   "support_share": 0.0687,
+   "support_g": 5.01,
+   "support_share": 0.0684,
    "support_z_mm": [
     0.2,
     38.0
    ],
    "layers": 274,
    "volume_by_feature_mm3": {
-    "Support": 3274.5,
-    "Inner wall": 15166.1,
-    "Outer wall": 7809.1,
+    "Support": 3256.1,
+    "Inner wall": 15165.0,
+    "Outer wall": 7808.3,
     "Bottom surface": 1367.1,
     "Overhang wall": 109.8,
-    "Internal solid infill": 8049.7,
+    "Internal solid infill": 8051.2,
     "Support interface": 402.3,
-    "Sparse infill": 15701.9,
-    "Floating vertical shell": 1502.7,
-    "Bridge": 2562.4,
-    "Top surface": 1692.2,
-    "Gap infill": 181.9,
-    "Support transition": 319.6
+    "Sparse infill": 15700.8,
+    "Floating vertical shell": 1502.2,
+    "Bridge": 2565.7,
+    "Top surface": 1691.6,
+    "Gap infill": 181.8,
+    "Support transition": 319.7
    },
    "studio_warnings": [],
    "settings": {
@@ -853,7 +858,7 @@
     "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
     "curr_bed_type": "Textured PEI Plate",
     "nozzle_temperature": "220,220",
-    "filament_map": "2,1",
+    "filament_map": "1,2",
     "top_shell_layers": "5",
     "bottom_shell_layers": "3",
     "wall_generator": "classic"
@@ -864,12 +869,16 @@
      0.2,
      38.0
     ]
+   },
+   "nozzles, read back from the slice": {
+    "PLA": "left",
+    "Bambu Support For PLA @BBL H2D": "right"
    }
   },
   "mounting-plate-dfa-h2d": {
    "printer": "H2D",
    "material": "PLA",
-   "why": "the changed plate on the H2D, PLA only, as a baseline for the breakaway one",
+   "why": "the changed plate on the H2D, PLA only, as a baseline for the breakaway one; the PLA on the left nozzle (two passes, as print_plan.py)",
    "overrides": {
     "wall_loops": "3",
     "sparse_infill_density": "25%",
@@ -878,41 +887,45 @@
     "enable_support": "1",
     "support_type": "tree(auto)",
     "support_on_build_plate_only": "1",
-    "support_threshold_angle": "30"
+    "support_threshold_angle": "30",
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "1"
+    ]
    },
    "file": "mounting-plate-dfa-h2d.gcode.3mf",
-   "model_time": "2h 20m 28s",
-   "total_time": "2h 20m 47s",
-   "prediction_s": 8447.0,
-   "filament_g": 73.61,
+   "model_time": "2h 20m 27s",
+   "total_time": "2h 25m 45s",
+   "prediction_s": 8745.0,
+   "filament_g": 73.59,
    "filaments": [
     {
      "type": "PLA",
-     "used_g": 73.61,
+     "used_g": 73.59,
      "nozzle_diameter": "0.40"
     }
    ],
    "nozzle_diameters": "0.4,0.4",
-   "support_g": 5.29,
-   "support_share": 0.0719,
+   "support_g": 5.33,
+   "support_share": 0.0725,
    "support_z_mm": [
     0.2,
     37.8
    ],
    "layers": 274,
    "volume_by_feature_mm3": {
-    "Support": 3987.6,
-    "Inner wall": 15166.1,
-    "Outer wall": 7809.1,
+    "Support": 4021.3,
+    "Inner wall": 15165.0,
+    "Outer wall": 7808.3,
     "Bottom surface": 1367.1,
     "Overhang wall": 109.8,
-    "Internal solid infill": 8049.7,
-    "Sparse infill": 15701.9,
-    "Floating vertical shell": 1503.2,
-    "Bridge": 2562.4,
-    "Top surface": 1692.2,
-    "Gap infill": 181.9,
-    "Support interface": 209.3
+    "Internal solid infill": 8051.2,
+    "Sparse infill": 15700.8,
+    "Floating vertical shell": 1501.7,
+    "Bridge": 2565.7,
+    "Top surface": 1691.6,
+    "Gap infill": 181.8,
+    "Support interface": 211.3
    },
    "studio_warnings": [],
    "settings": {
@@ -928,7 +941,7 @@
     "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
     "curr_bed_type": "Textured PEI Plate",
     "nozzle_temperature": "220",
-    "filament_map": "2",
+    "filament_map": "1",
     "top_shell_layers": "5",
     "bottom_shell_layers": "3",
     "wall_generator": "classic"
@@ -939,6 +952,9 @@
      0.2,
      37.8
     ]
+   },
+   "nozzles, read back from the slice": {
+    "PLA": "left"
    }
   },
   "motor-clip-gap": {

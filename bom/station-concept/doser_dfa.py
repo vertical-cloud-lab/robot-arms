@@ -14,6 +14,9 @@ agree:
    top edge over each channel.
 4. The upper two motor holes are filled, since the slot runs through them. The lower two stay, so
    two M2.5 screws can still go in from the pinion side if the clip proves not to be enough.
+5. A 1 mm 45-degree chamfer along the wall's top back edge, between the channels
+   (WALL_BACK_CHAMFER_MM): a motor let go a little toward the wall slides back off it instead of
+   staying on the wall's top (monday/iterations/wall-chamfer).
 
 It also builds the clip: a cap over the slotted wall's top, with a plug that fills the slot's
 lead-in, a tongue that holds the motor's front end down, a grip tab, and a 14 mm leg on each side
@@ -54,6 +57,7 @@ OUT = HERE / "dfa"
 MM = 1000.0
 PLATE_STEP = "docs/new-dosers/print-files/mounting-plate-one-piece.step"
 PLA = 1.24          # g/cm3
+WALL_BACK_CHAMFER_MM = 1.0   # 45 degrees, along the wall's top back edge between the channels; 0 for none
 INK, MUTED = (25, 28, 33), (95, 100, 108)
 
 # ----------------------------------------------------------------------------- CAD (mm)
@@ -134,6 +138,13 @@ def plate_dfa(p: cq.Workplane) -> cq.Workplane:
         # lands on it, the clip let go off to that side, slides down it into the channel
         xf, c = x_face + s * st.CHANNEL, st.WALL_TOP_LEAD
         p = p.cut(xz_prism([(xf, zt - c), (xf + s * (c + 0.001), zt + 0.001), (xf, zt + 0.001)], y0, y1))
+    # 5: a 45-degree chamfer along the wall's top back edge, between the channels (the closed ends stay as they
+    # are): a motor let go a little toward the wall lands its front face's bottom edge on it and slides back off
+    # it, where it would otherwise stay on the wall's top (monday/iterations/wall-chamfer)
+    c, zt, yb = WALL_BACK_CHAMFER_MM / MM, w["z1"], w["y1"]
+    if c > 0:
+        p = p.cut(yz_prism([(yb - c - 0.001, zt + 0.001), (yb + 0.001, zt - c - 0.001), (yb + 0.001, zt + 0.001)],
+                           w["x0"] + st.CHANNEL, w["x1"] - st.CHANNEL))
     return p
 
 
@@ -297,6 +308,8 @@ def checks(orig, dfa, clip, motor) -> dict:
             [round(-st.TONGUE_LEAD * MM, 2), round((st.CHANNEL_END - st.LEG_Y1 + st.CHANNEL_LEAD) * MM, 2)],
         "the lead-ins' reach sideways, toward either leg (mm; geometry only)":
             round((st.CHANNEL - st.CLIP_T - 0.0001 + st.WALL_TOP_LEAD) * MM, 2),
+        "the tongue's bearing on the wall's back face, high, under the wall's back chamfer (mm)":
+            round((st.WALL["z1"] - WALL_BACK_CHAMFER_MM / MM - st.CLIP_TOP - st.TONGUE_LEAD) * MM, 2),
         "tongue past the slot's lead-in at the wall's top, each side (mm)":
             round((st.CLIP_PARTS["tongue"][1] - (st.BORE[0] + st.SLOT_W / 2 + st.SLOT_LEAD[0])) * MM, 2),
         "motor's play along its axis, wall to stop (mm)": round((st.STOP_Y - st.WALL["y1"] - st.MOTOR_L) * MM, 2),
