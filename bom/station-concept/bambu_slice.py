@@ -102,8 +102,17 @@ def studio_version() -> str:
 _INDEX: dict[str, dict] = {}
 
 
+_META = {"name", "type", "from", "instantiation", "inherits", "include", "setting_id"}
+
+
 def preset(name: str) -> dict:
-    """A system preset with everything it inherits merged in (parents first)."""
+    """A system preset with everything it inherits merged in, as Studio loads its system presets: the
+    parent first, then each template the preset lists under "include", then the preset's own keys.
+    The templates hold the printer's own start, end, layer-change and filament-change G-code (the
+    A1 mini's AMS-lite load, homing, wipe and levelling). Without them the command line falls back to
+    fdm_machine_common's generic start G-code: no filament load, the nozzle heated to 205 C and a purge
+    line out to Y200. Every slice written before 21 Dec 2026 started that way (found by
+    monday/print-plan/print_plan.py, whose --check reads a slice's start G-code back)."""
     if not _INDEX:
         for f in glob.glob(str(STUDIO_DIR / "resources/profiles/BBL/*/*.json")):
             try:
@@ -114,7 +123,9 @@ def preset(name: str) -> dict:
                 _INDEX[j["name"]] = j
     j = _INDEX[name]
     out = preset(j["inherits"]) if j.get("inherits") else {}
-    out.update(j)
+    for inc in j.get("include", []):
+        out.update({k: v for k, v in _INDEX[inc].items() if k not in _META})
+    out.update({k: v for k, v in j.items() if k != "include"})
     out["inherits"] = ""
     return out
 
