@@ -1,0 +1,6 @@
+__pycache__/
+# Run outputs on the Pi: the stills are large. Copy results/ off the Pi to keep them.
+results/images/
+results/calibration/
+results/calibration_dry_run/
+results/calibration_dry_run.json
