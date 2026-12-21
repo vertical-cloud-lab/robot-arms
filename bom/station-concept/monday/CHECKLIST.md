@@ -47,7 +47,8 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
 
 - [ ] Plate in its nest. Motor in the cradle, **shaft toward the cradle's low stop, pushed back against the tall
   stop, leads coming out of the side away from the arm** (not up, not down): the template's two arrows at the
-  cradle, "shaft" and "leads". Lay the leads straight out, flat, away from the arm.
+  cradle, "shaft" and "leads". Lay the leads straight out, flat, away from the arm: not over the nest or the
+  plate. Never leads up (in MuJoCo a stiff lead then ends up under the clip).
 - [ ] `$P motor_step.py` (read-only). Then teach: `$P $A run -- $P motor_step.py teach --go`.
   - `m` `cradle`, `:gripper 72`, `:down 42.5`, look, nudge until centred (or up to 1 mm toward the shaft, never
     toward the leads), `:down 9.9`, `g` (about 63 mm; about 66 means a sleeve is on the leads' grommet), `p`
@@ -57,6 +58,8 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
   - `m` `motor_pick`, `:gripper 72`, `q`.
 - [ ] `repeat --name motor_release --times 5`, `run --until above`, `--until grip`, `--until release`,
   then `run --runs 10`. Grade each by eye: A means on both rails, flush, and the boss down the slot.
+- [ ] If a motor comes down on the wall's top and slides in, look at the wall's outer post where the rail's lip
+  meets its back face. A white line there is the start of a crack: say so in the thread.
 
 ## Try 4: the clip (`clip_step.py`), on the motor the arm placed
 

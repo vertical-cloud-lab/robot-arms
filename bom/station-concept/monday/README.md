@@ -25,6 +25,16 @@ The forces come from Shigley's formulas and CalculiX. Nothing here has moved the
   ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Its leads leave a side face, not the back, through a
   grommet 3 mm proud. The plate leaves room for it on that side. Centred sleeves clear it by only 1.4 mm, so teach
   the pick centred or slightly toward the shaft. Nothing before today said which way round the motor goes.
+- **The motor's 500 mm lead, through both steps in MuJoCo**
+  ([`iterations/motor-lead/`](iterations/motor-lead/README.md#the-whole-lead-in-mujoco-cablepy)). Laid out flat
+  away from the arm, as the template's arrows say, it touches nothing but the table on deck C, and the motor and the
+  clip seat as they do without it. With the leads up, a stiff lead ends up under the clip, which stops 3.5 mm high.
+  Laid toward the arm on deck B, it pushed the motor 4.7 mm off its seat.
+- **The chamfer in CalculiX** ([`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md#calculix-the-wall-with-and-without-the-chamfer)).
+  The clip strains the wall as before. But a motor let go about 0.75 mm over the wall now slides down the chamfer
+  and pushes the wall's outer post sideways. In the worst case that takes one corner to PLA's once limit (1.4 %).
+  Keep teaching the let-go 0.5 mm back from the wall, and after a motor that lands on the wall's top, look at that
+  corner for a white line.
 - **The arm's stiffness, estimated from PR #83's logs** ([`stiffness/`](stiffness/README.md)): about 12 N/mm across
   C's wall (7.5–21), with a 6 % chance of 50 N/mm or more. So **C stays**, and try 2 now says what reading would
   change that.
@@ -412,6 +422,10 @@ and the stop). The motor hangs from a hand on springs as stiff as an arm.
   - It sits above the motor's top, so a seated motor doesn't notice it. It cuts the clip tongue's bearing on the wall
     from 3.1 to 2.1 mm high. The clip still goes on 15 of 15 at friction 0.35 (press 6.6 → 6.7 N), and the gear
     load moves the clip by at most 0.02 mm more.
+  - CalculiX, as printed: the clip strains the wall no more than before. A motor let go 0.75 mm over the wall slides
+    down the chamfer and bends the outer post 0.37 mm toward the pinion. With all of it on one post, the rail lip's
+    inside corner on the wall's back face reaches 1.4 %, PLA's once limit. So the chamfer is a margin, not a
+    target: the 0.5 mm back target stands.
 
 **The cradle** ([`cradle_pick.py`](cradle_pick.py), MuJoCo again).
 - **Across the motor, the cradle is forgiving.** The sleeves close together, so they centre the motor wherever the
@@ -662,8 +676,8 @@ bring those in too.
 | [`shigley.py`](shigley.py), [`fea/`](fea/RESULTS.md) | Shigley's formulas and CalculiX on every snap, pin, press fit and the sleeves, with the weak parts redesigned and re-sliced |
 | [`doser_sim.py`](doser_sim.py) | The doser's function with the changes |
 | [`CHECKLIST.md`](CHECKLIST.md) | Monday on one page, in order |
-| [`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md) | The wall's back chamfer: the motor's let-go window by chamfer, grip and arm stiffness (MuJoCo), the clip with it, and the re-sliced plate |
-| [`iterations/motor-lead/`](iterations/motor-lead/README.md) | The motor's leads: which way round it lies in the cradle, checked four ways against the plate, the cradle and the sleeves |
+| [`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md) | The wall's back chamfer: the motor's let-go window by chamfer, grip and arm stiffness (MuJoCo), the clip with it, the re-sliced plate, and the wall with and without it in CalculiX |
+| [`iterations/motor-lead/`](iterations/motor-lead/README.md) | The motor's leads: which way round it lies in the cradle, checked four ways against the plate, the cradle and the sleeves; and the whole 500 mm lead through both steps in MuJoCo, three ways round on each deck |
 | [`iterations/motor-travel/`](iterations/motor-travel/README.md) | The motor's carry height, 76 mm instead of 78.5: J5 at every deck's spots, and MuJoCo's whole plan on decks C, A and B |
 | [`print-plan/`](print-plan/README.md) | Monday's prints across the A1 minis and the H2D: slices with each printer's own start G-code, schedules, and the `@claude-print` comments |
 | [`stiffness/`](stiffness/README.md) | The arm's stiffness at Monday's poses from PR #83's logged currents and joint readings, and what try 2's push should read |

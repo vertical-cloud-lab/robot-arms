@@ -5,7 +5,10 @@
 - **Lay the motor in its cradle with the shaft toward the low stop, and the leads coming out of the side away from
   the arm.** Not up, not down, not toward the arm.
 - **Lay the leads straight out from that side, flat on the table, away from the arm.** Don't run them over the
-  motor, under it or round the stops.
+  motor, under it, round the stops, or over the nest and the plate. Laid that way on deck C, MuJoCo's lead touches
+  nothing but the table in either step ([below](#the-whole-lead-in-mujoco-cablepy)).
+- **Never leads up.** In MuJoCo a stiff lead standing up from the motor ends up under the clip, which stops 3.5 mm
+  high.
 - **When teaching `motor_pick`, centre the sleeves along the motor, or keep them up to 1 mm toward the shaft.**
   Centred, a sleeve's back edge is 1.4 mm from the leads' grommet.
 - **If `g` reads about 66 mm instead of about 63, a sleeve is on the grommet.** Open, move 2 mm toward the shaft
@@ -66,12 +69,67 @@
   - Watch them in `--until grip` and `--until release`. If they catch on something, tape the lead's free end to the
     table about 20 cm out from the cradle and the plate, on the side away from the arm, with the lead loose in
     between.
-  - Their pull on the motor is a few grams against its 180 g and the grip's 24 N a side. Don't plug them in: nothing
-    on Monday runs the motor.
+  - Their pull on the motor is a few grams against its 180 g and the grip's 24 N a side: in MuJoCo, at most 0.06 N
+    on deck C and 0.3 N on A ([below](#the-whole-lead-in-mujoco-cablepy)). Don't plug them in: nothing on Monday
+    runs the motor.
+
+## The whole lead in MuJoCo ([`cable.py`](cable.py))
+
+lead.py checks the grommet. This checks the 500 mm of lead hanging from it, through both of Monday's steps.
+
+- **The run.** Each deck's whole plan in [`cell.py`](../../cell.py): the motor from its cradle into the plate,
+  carried at PR #115's 76 mm, then the clip onto the wall. Each runs once without a lead, then with one.
+- **The lead.** 20 capsules of 25 mm on sprung ball joints, 4.5 g in all (four AWG26 leads, drawn as one 2.2 mm
+  bundle). Nobody has measured how stiff it is, so every case runs twice:
+  - **loose,** EI 1e-5 N m²: it droops within a couple of centimetres;
+  - **stiff,** EI 1e-4 N m²: about 10 cm sticks out before it droops, as when the four leads' copper bends as one.
+- **Set-up.** The plate goes in the nest first. The lead then starts straight out of the grommet, level, and falls
+  onto whatever is below it before the arm moves.
+
+![The lead through the motor step and the clip step: on deck C the template's way and leads up, on deck B leads toward the arm](cable.png)
+
+What the lead touched besides the table. "Seats" means the motor and the clip ended within 0.05 mm and 0.05° of
+where they end with no lead.
+
+| Deck | Leads | Loose lead | Stiff lead |
+|---|---|---|---|
+| **C** | **away from the arm (the template)** | **nothing; seats; pulls the motor at most 0.06 N** | **nothing; seats; 0.05 N** |
+| C | toward the arm | lies over the nest and the plate, brushes a sleeve (0.6 mm); seats; 0.22 N | rests on the nest; seats |
+| C | up | brushes a sleeve (0.5 mm); seats | **caught between a sleeve and the clip: the clip stops 3.5 mm high, turned 6.5°**; the motor is 0.6 mm off; 1.3 N |
+| A | away (the template) | brushes a sleeve (0.8 mm), drags over the plate and the nest; seats; 0.30 N | brushes a sleeve (0.4 mm); seats |
+| A | toward the arm | brushes a sleeve, the plate and the nest; seats | nothing; seats |
+| A | up | presses on a sleeve (1.9 mm), lies on the plate and the nest; seats | presses on a sleeve (3.3 mm); seats |
+| B | away (the template) | brushes a sleeve (0.2 mm); seats | nothing; seats |
+| B | toward the arm | runs into the plate (so laid over it); brushes a sleeve; seats; 0.50 N | **the motor ends 4.7 mm off its seat, turned 11°, and the clip 2.4 mm off, turned 13°** |
+| B | up | touches a sleeve; seats | presses on a sleeve (1.6 mm); seats; 1.3 N |
+
+The millimetres are how far MuJoCo let the lead into the other part. They measure how hard the lead was pressed,
+not a real overlap.
+
+- **The template's way is clean on deck C.** The lead touches nothing but the table. The motor and the clip end
+  within 0.02 mm of where they end without a lead. It pulls on the motor with at most 0.06 N, 3 % of the motor's
+  weight.
+- **On A and B the same lay brushes a sleeve beside the grommet,** with the loose lead. The motor turns on its way
+  to the plate, 78° on A and 28° on B. On A the lead then drags across the plate and the nest. Neither changes how
+  anything seats.
+- **Leads up is the one to avoid.** The stiff lead stands up beside a sleeve. On deck C it gets between the sleeve
+  and the clip as the clip goes on: the clip stops 3.5 mm high, and the lead pulls the motor with 1.3 N, 73 % of
+  its weight. The loose lead flops over and does no harm.
+- **Leads toward the arm lie across the nest and the plate.** On deck B, straight out from the grommet runs into the
+  plate, so the lead is laid up and over it. With the stiff lead the motor ended 4.7 mm off its seat. That lead
+  starts 1–2 mm into the plate, even laid over it, so trust the direction more than the size.
+- **Left out:**
+  - the lead's set from the reel (here it is straight when unloaded);
+  - its four wires being separate;
+  - whatever is on its end (nothing is added);
+  - the cradle's walls (cell.py's holder is a flat pad);
+  - animate_station's lidded part boxes (scenery nothing collides with, hidden in the figure).
 
 ## Run it
 
 ```bash
 MUJOCO_GL=egl python monday/iterations/motor-lead/lead.py            # lead.json and lead.png (about a minute)
 MUJOCO_GL=egl python monday/iterations/motor-lead/lead.py --figure   # only redraw lead.png
+MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py           # cable.json and cable.png (about 5 min)
+MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py C         # one deck, printed only
 ```
