@@ -581,11 +581,12 @@ bring those in too.
      10 mm over the pick (`:down 15.5` more). Centre the sleeves along the motor, or up to 1 mm toward the shaft:
      centred, their back edges clear the leads' grommet by only 1.4 mm. `g` should read about 63 mm. About 66 means a
      sleeve is on the grommet: teach mode says `CHECK`, and a run would refuse the pick.
-   - **Over the slot, look twice:** first with the motor's underside about 2 mm over the wall's top (`:down 5` from
-     the travel height), then 5 mm over the let-go height (`:down 28.5` more). PR #115's README goes straight to
-     `:down 33.5`, which takes the motor past the wall's top before anyone looks, so a spot 1–2 mm off toward the wall
-     would land it on the wall's top. Let-go: the motor's underside 0.3 mm over its seat, its front face 0.5 mm back
-     from the wall (touch the wall at 0.1 mm a press, then come back 5 presses), square within 1°.
+   - **Over the slot, look twice** ([checked in PR #115's simulator](iterations/teach-looks/README.md)): first with
+     the motor's underside about 2 mm over the wall's top (`:down 5` from the travel height), then 5 mm over the
+     let-go height (`:down 28.5` more). PR #115's README goes straight to `:down 33.5`, which takes the motor past the
+     wall's top before anyone looks, so a spot 1–2 mm off toward the wall would land it on the wall's top. Let-go: the
+     motor's underside 0.3 mm over its seat, its front face 0.5 mm back from the wall (touch the wall at 0.1 mm a
+     press, then come back 5 presses), square within 1°.
    - **Then** `repeat --name motor_release --times 5`, `run --until above`, `--until grip`, `--until release`, and
      `run --runs 10`. Between runs, lift the motor out of the plate and put it back in the cradle against its stop.
    - **What a run does.** It carries the motor at 76 mm, not 78.5: at 78.5, A's cradle had 0.1° of J5 to spare
@@ -712,6 +713,7 @@ bring those in too.
 | [`iterations/wall-fillet/`](iterations/wall-fillet/README.md) | After Monday: a fillet where the outer rail's lip meets the wall, against the motor and the clips (CadQuery), in CalculiX, and sliced |
 | [`iterations/motor-lead/`](iterations/motor-lead/README.md) | The motor's leads: which way round it lies in the cradle, checked four ways against the plate, the cradle and the sleeves; and the whole 500 mm lead through both steps in MuJoCo, three ways round on each deck |
 | [`iterations/slot-fit/`](iterations/slot-fit/README.md) | The motor's slot in Bambu Studio's G-code, layer by layer, in both of Monday's plate slices: 22.30 mm, as drawn |
+| [`iterations/teach-looks/`](iterations/teach-looks/README.md) | Teaching the motor with a look before it reaches the wall's top: PR #115's teach mode in its simulator, with the slot's spot right and 1.5 mm over the wall |
 | [`iterations/motor-travel/`](iterations/motor-travel/README.md) | The motor's carry height, 76 mm instead of 78.5: J5 at every deck's spots, and MuJoCo's whole plan on decks C, A and B |
 | [`print-plan/`](print-plan/README.md) | Monday's prints across the A1 minis and the H2D: slices with each printer's own start G-code, schedules, and the `@claude-print` comments |
 | [`stiffness/`](stiffness/README.md) | The arm's stiffness at Monday's poses from PR #83's logged currents and joint readings, and what try 2's push should read |
