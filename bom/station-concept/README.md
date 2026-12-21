@@ -41,7 +41,7 @@ How the arm could take on the rest of the build too (taking prints off, pressing
 
 The doser itself, changed so the arm can build all of it except the soldering and wiring, with no screws, no tools and no supports to snap off: [`arm-doser/`](arm-doser/README.md).
 
-That doser built by the arm, every move planned and checked for contact, as a video: [The whole changed doser, built by the arm](#the-whole-changed-doser-built-by-the-arm-full_assemblypy).
+That doser built by the arm, every move planned and checked for contact, [as a video](https://www.youtube.com/watch?v=7Xg6_tFL4l4): [The whole changed doser, built by the arm](#the-whole-changed-doser-built-by-the-arm-full_assemblypy).
 
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
@@ -540,9 +540,9 @@ bracket, the Base's halves and the splice plate. The short auger is only in its 
 
 ## The whole changed doser, built by the arm (`full_assembly.py`)
 
-![The arm building the changed doser: six moments from the video](full-assembly/storyboard.png)
+[![The arm building the changed doser: six moments from the video](full-assembly/storyboard.png)](https://www.youtube.com/watch?v=7Xg6_tFL4l4)
 
-**Video:** rendering; its YouTube link follows in the next commit.
+**Video: [https://www.youtube.com/watch?v=7Xg6_tFL4l4](https://www.youtube.com/watch?v=7Xg6_tFL4l4)**: public, posted without notifying subscribers, 3 min 9 s.
 
 [`full_assembly.py`](full_assembly.py) plans the PiPER's moves for [arm-doser](arm-doser/README.md)'s whole
 build, everything but the soldering and wiring, and renders them. It uses the
@@ -559,8 +559,8 @@ with its tab turned into a fin. The parts are #193's, fetched from Onshape and c
 
 **What is solved and checked:**
 
-- **Every pose is inverse kinematics** on Menagerie's PiPER. J5 stays within 69°, and J6 within the
-  −55…+180° measured by hand. Every step reaches.
+- **Every pose is inverse kinematics** on Menagerie's PiPER. J5 stays within 69°, and J6 within −55…+180°,
+  the limit set out under [the earlier cell](#the-earlier-cell-four-screws-and-a-bit-ratchet). Every step reaches.
 - **Each grasp is found on the part's own mesh,** with the fingers closed onto it until they touch. The
   fingers', palm's and camera mount's meshes are then checked against the parts around them, at the pick
   and along the insertion line.
@@ -602,9 +602,9 @@ with its tab turned into a fin. The parts are #193's, fetched from Onshape and c
    - both hinge caps and the solenoid, let go 8 mm short;
    - the collar clip, let go 4 mm short.
 
-   For these parts, every grasp brings Menagerie's fingertips onto the parts around before the part seats.
-   The fingertips are 20.6 mm wide at the tip and 30 mm at the TCP. So the gripper lets go short, closes,
-   and pushes the part home. It pushes with its fingertips, or with the side of its closed fingers for
+   Held all the way in, these parts would bring Menagerie's fingertips, 20.6 mm wide at the tip and 30 mm
+   at the TCP, onto the parts around before they seated. So the gripper lets go short, closes, and pushes
+   the part home. It pushes with its fingertips, or with the side of its closed fingers for
    the back leg's two sideways pins.
 5. **The legs stand in a well through the bench,** so the Base's underside is at the bench top. The well
    is 380 × 435 mm (level x −205…175, y −290…145) and 285 mm deep, wide enough for the fingers to follow
@@ -618,7 +618,7 @@ with its tab turned into a fin. The parts are #193's, fetched from Onshape and c
 **What the contact check still finds:**
 
 - **The arm's links and the camera mount touch nothing.**
-- **The fingers touch a part four times,** for 0.1–1 s each:
+- **The fingers touch a part four times,** for 0.3–1 s each:
   - **The solenoid onto its pegs** (step 28): a finger touches the collar.
   - **The strap pushed on** (step 29): both fingers touch the solenoid.
   - **Swinging away** from the sixth pin and from the first C-clip: the opened fingers brush the Base and
@@ -628,10 +628,10 @@ with its tab turned into a fin. The parts are #193's, fetched from Onshape and c
   - the second C-clip clips the first on its way;
   - the strap touches the solenoid as it comes to the start of its line.
 
-The planner's grasp checks had flagged the solenoid's and strap's grasps too. Five of the seven
-touches happen on the way between a tray and the doser. Those moves are joint moves, which only this
-check covers. Lifting clear of the doser before each swing should remove these five. The solenoid and
-strap need a printed pusher or narrower fingers.
+Four of the seven touches are on the joint moves between a tray and the doser, which only this check
+covers. Lifting clear of the doser before each swing should remove them. The other three are at the
+auger station, as the solenoid and the strap go on; the planner's grasp checks had flagged both grasps.
+A printed pusher or narrower fingers would help there.
 
 **What this doesn't show:**
 

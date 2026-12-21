@@ -10,7 +10,8 @@ straight line arm-doser/check_doser.py swept. It uses the 175 mm auger that prin
 What is solved and checked, and what is only drawn:
 
 - Every arm pose is inverse kinematics on MuJoCo Menagerie's PiPER, within its joint limits. J5 is kept to the real
-  arm's 69 degrees and J6 to the -55..+180 degrees measured by hand (it can't turn round and round). The camera
+  arm's 69 degrees and J6 to the -55..+180 degrees the other scripts here use (by hand it turns -55..+188, and
+  can't turn round and round). The camera
   cable's -52..+38 degree J6 window is preferred, and every step's J1 and J6 range is reported in plan.json.
 - Each grasp is found on the part's own mesh and checked against the fingers', palm's and camera mount's meshes,
   at the pick and along the insertion line. Then every second frame is checked for contact between the arm and
@@ -63,7 +64,7 @@ W, H = 1280, 720
 # ----------------------------------------------------------------------------- the arm
 J5_MAX = math.radians(69.0)                                   # PR #114: the real joint stops at 70
 J6_OFF = math.radians(64.3)                                   # real J6 = model J6 + 64.3 deg (2026-12-18)
-J6_HARD = (math.radians(-55.0) - J6_OFF, math.radians(180.0) - J6_OFF)    # measured by hand (real degrees)
+J6_HARD = (math.radians(-55.0) - J6_OFF, math.radians(180.0) - J6_OFF)    # real degrees; README, the earlier cell
 J6_CABLE = (math.radians(-52.0) - J6_OFF, math.radians(38.0) - J6_OFF)    # PR #83's camera cable window
 J6_MID = 0.5 * (J6_CABLE[0] + J6_CABLE[1])
 Q_HOME = np.array([0.0, 0.55, -0.75, 0.0, 0.75, J6_MID])
