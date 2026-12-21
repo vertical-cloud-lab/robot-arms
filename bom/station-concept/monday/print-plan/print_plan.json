@@ -1286,20 +1286,20 @@
    "printer": "A1 mini",
    "material": "PLA",
    "parts": "the changed plate",
-   "studio_s_as_sliced": 9152.0,
-   "start_sequence_s_added": 446,
-   "prediction_s": 9597.5,
-   "filament_g": 73.69
+   "studio_s_as_sliced": 9807.0,
+   "start_sequence_s_added": 0,
+   "prediction_s": 9807.0,
+   "filament_g": 73.67
   },
   "wall": {
    "file": "sliced/wall-test-print.gcode.3mf",
    "printer": "A1 mini",
    "material": "PLA",
    "parts": "PR #114's wall test print",
-   "studio_s_as_sliced": 2631.0,
-   "start_sequence_s_added": 446,
-   "prediction_s": 3076.5,
-   "filament_g": 17.96
+   "studio_s_as_sliced": 3168.0,
+   "start_sequence_s_added": 0,
+   "prediction_s": 3168.0,
+   "filament_g": 17.94
   },
   "clips": {
    "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf",
@@ -1423,16 +1423,16 @@
      "job": "wall",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 51,
-     "studio_min": 51,
+     "end_min": 53,
+     "studio_min": 53,
      "file": "sliced/wall-test-print.gcode.3mf"
     },
     {
      "printer": "A1 mini (arm)",
      "job": "clips",
      "material": "PETG Basic",
-     "start_min": 61,
-     "end_min": 95,
+     "start_min": 63,
+     "end_min": 96,
      "studio_min": 33,
      "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
     },
@@ -1440,8 +1440,8 @@
      "printer": "A1 mini (arm)",
      "job": "rack",
      "material": "PLA",
-     "start_min": 105,
-     "end_min": 147,
+     "start_min": 106,
+     "end_min": 149,
      "studio_min": 42,
      "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf"
     },
@@ -1449,17 +1449,17 @@
      "printer": "A1 mini (arm)",
      "job": "plate",
      "material": "PLA",
-     "start_min": 157,
-     "end_min": 317,
-     "studio_min": 160,
+     "start_min": 159,
+     "end_min": 322,
+     "studio_min": 163,
      "file": "sliced/mounting-plate-dfa.gcode.3mf"
     },
     {
      "printer": "A1 mini (arm)",
      "job": "nest",
      "material": "PLA",
-     "start_min": 327,
-     "end_min": 398,
+     "start_min": 332,
+     "end_min": 403,
      "studio_min": 71,
      "file": "monday/print-plan/a1m-pla-nest.gcode.3mf"
     },
@@ -1467,18 +1467,18 @@
      "printer": "A1 mini (arm)",
      "job": "cradle+turned rack",
      "material": "PLA",
-     "start_min": 408,
-     "end_min": 476,
+     "start_min": 413,
+     "end_min": 482,
      "studio_min": 68,
      "file": "monday/print-plan/a1m-pla-cradle-turned-rack.gcode.3mf"
     }
    ],
    "ready_min": {
-    "try 1": 147,
-    "try 3": 476,
-    "try 1 without the rack": 95
+    "try 1": 149,
+    "try 3": 482,
+    "try 1 without the rack": 96
    },
-   "all_done_min": 476
+   "all_done_min": 482
   },
   "(ii) the A1 mini by the arm + the H2D": {
    "jobs": [
@@ -1487,16 +1487,16 @@
      "job": "wall",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 51,
-     "studio_min": 51,
+     "end_min": 53,
+     "studio_min": 53,
      "file": "sliced/wall-test-print.gcode.3mf"
     },
     {
      "printer": "A1 mini (arm)",
      "job": "clips",
      "material": "PETG Basic",
-     "start_min": 61,
-     "end_min": 95,
+     "start_min": 63,
+     "end_min": 96,
      "studio_min": 33,
      "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
     },
@@ -1504,9 +1504,9 @@
      "printer": "A1 mini (arm)",
      "job": "plate",
      "material": "PLA",
-     "start_min": 105,
-     "end_min": 265,
-     "studio_min": 160,
+     "start_min": 106,
+     "end_min": 270,
+     "studio_min": 163,
      "file": "sliced/mounting-plate-dfa.gcode.3mf"
     },
     {
@@ -1529,11 +1529,11 @@
     }
    ],
    "ready_min": {
-    "try 1": 95,
-    "try 3": 265,
-    "try 1 without the rack": 95
+    "try 1": 96,
+    "try 3": 270,
+    "try 1 without the rack": 96
    },
-   "all_done_min": 265
+   "all_done_min": 270
   },
   "(ii-b) as (ii), with the clips on the H2D (PETG on its left nozzle too)": {
    "jobs": [
@@ -1542,17 +1542,17 @@
      "job": "wall",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 51,
-     "studio_min": 51,
+     "end_min": 53,
+     "studio_min": 53,
      "file": "sliced/wall-test-print.gcode.3mf"
     },
     {
      "printer": "A1 mini (arm)",
      "job": "plate",
      "material": "PLA",
-     "start_min": 61,
-     "end_min": 221,
-     "studio_min": 160,
+     "start_min": 63,
+     "end_min": 226,
+     "studio_min": 163,
      "file": "sliced/mounting-plate-dfa.gcode.3mf"
     },
     {
@@ -1586,7 +1586,7 @@
    "ready_min": {
     "try 1": 77,
     "try 3": 239,
-    "try 1 without the rack": 51
+    "try 1 without the rack": 53
    },
    "all_done_min": 239
   },
@@ -1615,8 +1615,8 @@
      "job": "plate",
      "material": "PLA",
      "start_min": 96,
-     "end_min": 256,
-     "studio_min": 160,
+     "end_min": 259,
+     "studio_min": 163,
      "file": "sliced/mounting-plate-dfa.gcode.3mf"
     },
     {
@@ -1624,16 +1624,16 @@
      "job": "wall",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 51,
-     "studio_min": 51,
+     "end_min": 53,
+     "studio_min": 53,
      "file": "sliced/wall-test-print.gcode.3mf"
     },
     {
      "printer": "second A1 mini",
      "job": "nest",
      "material": "PLA",
-     "start_min": 61,
-     "end_min": 132,
+     "start_min": 63,
+     "end_min": 134,
      "studio_min": 71,
      "file": "monday/print-plan/a1m-pla-nest.gcode.3mf"
     },
@@ -1641,18 +1641,18 @@
      "printer": "second A1 mini",
      "job": "cradle+turned rack",
      "material": "PLA",
-     "start_min": 142,
-     "end_min": 211,
+     "start_min": 144,
+     "end_min": 212,
      "studio_min": 68,
      "file": "monday/print-plan/a1m-pla-cradle-turned-rack.gcode.3mf"
     }
    ],
    "ready_min": {
     "try 1": 86,
-    "try 3": 256,
-    "try 1 without the rack": 51
+    "try 3": 259,
+    "try 1 without the rack": 53
    },
-   "all_done_min": 256
+   "all_done_min": 259
   },
   "(iv) all three printers": {
    "jobs": [
@@ -1670,8 +1670,8 @@
      "job": "plate",
      "material": "PLA",
      "start_min": 43,
-     "end_min": 203,
-     "studio_min": 160,
+     "end_min": 207,
+     "studio_min": 163,
      "file": "sliced/mounting-plate-dfa.gcode.3mf"
     },
     {
@@ -1679,8 +1679,8 @@
      "job": "wall",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 51,
-     "studio_min": 51,
+     "end_min": 53,
+     "studio_min": 53,
      "file": "sliced/wall-test-print.gcode.3mf"
     },
     {
@@ -1703,11 +1703,11 @@
     }
    ],
    "ready_min": {
-    "try 1": 51,
-    "try 3": 203,
-    "try 1 without the rack": 51
+    "try 1": 53,
+    "try 3": 207,
+    "try 1 without the rack": 53
    },
-   "all_done_min": 203
+   "all_done_min": 207
   },
   "(iv-b) all three, the plate started first": {
    "jobs": [
@@ -1716,16 +1716,16 @@
      "job": "wall",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 51,
-     "studio_min": 51,
+     "end_min": 53,
+     "studio_min": 53,
      "file": "sliced/wall-test-print.gcode.3mf"
     },
     {
      "printer": "A1 mini (arm)",
      "job": "clips",
      "material": "PETG Basic",
-     "start_min": 61,
-     "end_min": 95,
+     "start_min": 63,
+     "end_min": 96,
      "studio_min": 33,
      "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
     },
@@ -1733,8 +1733,8 @@
      "printer": "A1 mini (arm)",
      "job": "rack",
      "material": "PLA",
-     "start_min": 105,
-     "end_min": 147,
+     "start_min": 106,
+     "end_min": 149,
      "studio_min": 42,
      "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf"
     },
@@ -1743,8 +1743,8 @@
      "job": "plate",
      "material": "PLA",
      "start_min": 0,
-     "end_min": 160,
-     "studio_min": 160,
+     "end_min": 163,
+     "studio_min": 163,
      "file": "sliced/mounting-plate-dfa.gcode.3mf"
     },
     {
@@ -1758,11 +1758,11 @@
     }
    ],
    "ready_min": {
-    "try 1": 147,
-    "try 3": 160,
-    "try 1 without the rack": 95
+    "try 1": 149,
+    "try 3": 163,
+    "try 1 without the rack": 96
    },
-   "all_done_min": 160
+   "all_done_min": 163
   }
  }
 }

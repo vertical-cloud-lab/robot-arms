@@ -59,28 +59,29 @@ Times are hours:minutes from the first send.
 - **Between jobs on one printer:** 10 min, to clear the plate and run `@claude-print` with its approval
   (`--swap-min` changes it).
 - **Each job's time** is Studio's estimate.
-- **The plate and the wall test print** are the A1 mini slices in `sliced/`: 2 h 32 min and 44 min, before and
-  after tonight's re-slice. Each gets about 7.5 min added for the A1 mini's own start sequence. That is how much longer the nest and `plate-fixtures`
-  took here than in their committed slices.
+- **The plate and the wall test print** are the A1 mini slices in `sliced/`, re-sliced at 04:00 UTC on 21 Dec with
+  the wall's back chamfer and the A1 mini's own start G-code: 2 h 43 min and 53 min. Nothing is added to them now. A
+  committed slice that still has the generic start G-code would get the A1 mini's start sequence added, measured as
+  the nest's slice here against its old one.
 
 | Plan | A1 mini by the arm | H2D | Second A1 mini | Try 1 ready | Without the rack | Try 3 ready |
 |---|---|---|---|---|---|---|
-| (i) the A1 mini alone | wall → clips → rack → plate → nest → cradle + turned rack | – | – | 2:27 | 1:35 | **7:56** |
-| (ii) + the H2D | wall → clips → plate | rack → nest + fixtures | – | 1:35 | 1:35 | **4:25** |
-| (ii-b) + the H2D, clips on it | wall → plate | clips → rack → nest + fixtures | – | 1:17 | 0:51 | **3:59** |
-| (iii) both A1 minis (H2D busy) | clips → rack → plate | – | wall → nest → cradle + turned rack | 1:26 | 0:51 | **4:16** |
-| (iv) all three | clips → plate | rack → nest + fixtures | wall | **0:51** | 0:51 | **3:23** |
-| (iv-b) all three, plate first | wall → clips → rack | nest + fixtures | plate | 2:27 | 1:35 | **2:40** |
+| (i) the A1 mini alone | wall → clips → rack → plate → nest → cradle + turned rack | – | – | 2:29 | 1:36 | **8:02** |
+| (ii) + the H2D | wall → clips → plate | rack → nest + fixtures | – | 1:36 | 1:36 | **4:30** |
+| (ii-b) + the H2D, clips on it | wall → plate | clips → rack → nest + fixtures | – | 1:17 | 0:53 | **3:59** |
+| (iii) both A1 minis (H2D busy) | clips → rack → plate | – | wall → nest → cradle + turned rack | 1:26 | 0:53 | **4:19** |
+| (iv) all three | clips → plate | rack → nest + fixtures | wall | **0:53** | 0:53 | **3:27** |
+| (iv-b) all three, plate first | wall → clips → rack | nest + fixtures | plate | 2:29 | 1:36 | **2:43** |
 
-- **The plate is the longest job** (2 h 40 min), so whichever printer takes it should start it early. In every
+- **The plate is the longest job** (2 h 43 min), so whichever printer takes it should start it early. In every
   plan but (ii-b), try 3 waits for it.
-- **If the H2D is free,** (ii) needs only PLA on it. (ii-b) is about 25 min sooner to try 3 if its left nozzle also
+- **If the H2D is free,** (ii) needs only PLA on it. (ii-b) is about 30 min sooner to try 3 if its left nozzle also
   has PETG.
-- **If all three are free,** (iv) starts try 1 at 0:51 and has every try 3 part by 3:23. Tries 1 and 2 (teaching,
-  repeat checks, 10 runs, the stiffness pushes) fill most of that gap. (iv-b) has the try 3 parts by 2:40, but try 1
-  waits until 2:27.
-- **For example,** sent at 08:30 in the lab, (iv) is ready for try 1 at 09:21 and for try 3 at 11:53. (i) would be
-  ready at 10:57 and 16:26.
+- **If all three are free,** (iv) starts try 1 at 0:53 and has every try 3 part by 3:27. Tries 1 and 2 (teaching,
+  repeat checks, 10 runs, the stiffness pushes) fill most of that gap. (iv-b) has the try 3 parts by 2:43, but try 1
+  waits until 2:29.
+- **For example,** sent at 08:30 in the lab, (iv) is ready for try 1 at 09:23 and for try 3 at 11:57. (i) would be
+  ready at 10:59 and 16:32.
 - **Spare clips** (3 + 3) go on whichever printer is free first with PETG on it. They take 1 h 19 min on the A1
   mini and 1 h 09 min on the H2D.
 

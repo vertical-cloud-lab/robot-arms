@@ -17,6 +17,12 @@ On mpzy, where PR #114 runs from ~/robot-arms:
 the runbook's allowed alternatives, which need a reason: a spot that differs (WALL_EXPECTED, RACK_EXPECTED), since a
 spot is only where teaching starts, or a fallback travel height. WALL_BASE_MM and RACK_CAP_MM are errors, not warnings:
 they set the heights teach mode's first goto to each place drives the fingers to.
+
+On the branch with the motor step (claude/doser-assembly-monday, stacked on PR #114), one line, DECK in
+clip_settings.py, sets all of this through decks.py, so the script checks that line instead: DECK is the version, and
+decks.py's numbers for it match the deck's (the spots, heights, tab, travel height, the held press for C, and the
+auger holder's box, which decks.py adds in memory: PR #83's settings.py needs no edit). EASE_MM must be PR #114's 1.0
+(C no longer uses it) and SLOW_LAST_MM between 5 and 10 (the climb it worked around is fixed there).
 """
 from __future__ import annotations
 
@@ -83,6 +89,80 @@ def box_problem(b) -> str:
     return ""
 
 
+def check_deck_line(version: str, clip, decks, src: dict, j6_state: tuple) -> int:
+    """The branch with decks.py: DECK = the version, and decks.py's numbers for it match the deck's."""
+    bad, warn = [], []
+    have = str(getattr(clip, "DECK", "") or "").strip().upper()
+    ok = have == version
+    print(f"  {'ok  ' if ok else 'OFF '} DECK = {clip.DECK!r}" + ("" if ok else f", want {version!r}"))
+    if not ok:
+        bad.append("DECK")
+    entry = decks.DECKS.get(version, {})
+    deck_clip = entry.get("clip", {})
+    print(f"decks.py's numbers for {version}:")
+    for k, v in src.items():
+        if k in ("SLOW_LAST_MM", "EASE_MM"):
+            continue  # the old workarounds: see below
+        got = deck_clip.get(k, getattr(clip, k, None))
+        good = got is not None and same(got, v)
+        print(f"  {'ok  ' if good else 'OFF '} {k} = {got!r}" + ("" if good else f", want {v!r}"))
+        if not good:
+            bad.append(k)
+    held = deck_clip.get("PRESS_HELD", getattr(clip, "PRESS_HELD", False))
+    want_held = version == "C"
+    print(f"  {'ok  ' if bool(held) == want_held else 'OFF '} PRESS_HELD = {held!r}"
+          + ("" if bool(held) == want_held else f", want {want_held!r}"))
+    if bool(held) != want_held:
+        bad.append("PRESS_HELD")
+    box = entry.get("keep_out", {}).get("auger holder")
+    problem = box_problem(box) if box is not None else "decks.py doesn't add it"
+    print(f"  {'OFF ' if problem else 'ok  '} the auger holder's keep-out box = {box!r}"
+          + (f": {problem}" if problem else (" (the runbook's guess: measure it)" if same(box, AUGER_BOX) else "")
+             + "; added in memory while a deck is chosen, so PR #83's own runs are untouched"))
+    if problem:
+        bad.append("auger holder")
+    print("clip_settings.py, by hand:")
+    ease = getattr(clip, "EASE_MM", None)
+    ok = ease is not None and same(ease, 1.0)
+    print(f"  {'ok  ' if ok else 'OFF '} EASE_MM = {ease!r}" + ("" if ok else ", want 1.0 (C presses while held "
+                                                                  "now; A and B ease 0.5 mm a side)"))
+    if not ok:
+        bad.append("EASE_MM")
+    slow = getattr(clip, "SLOW_LAST_MM", None)
+    ok = slow is not None and 5.0 - 1e-6 <= float(slow) <= 10.0 + 1e-6
+    print(f"  {'ok  ' if ok else 'OFF '} SLOW_LAST_MM = {slow!r}" + ("" if ok else ", want 5 to 10"))
+    if not ok:
+        bad.append("SLOW_LAST_MM")
+    state, why = j6_state
+    print("PR #83's settings.py:")
+    print(f"  {state} J6_RANGE_DEG" + (f" ({why})" if why else ""))
+    if state.strip() == "OFF":
+        bad.append("J6_RANGE_DEG")
+    elif state == "WARN":
+        warn.append("J6_RANGE_DEG")
+    if bad:
+        print("OFF: " + ", ".join(dict.fromkeys(bad)) + ". Fix these before teaching or running.")
+    elif warn:
+        print("set, except for the WARN lines (" + ", ".join(warn) + "): each needs the reason it gives")
+    else:
+        print("everything that changes a run is set")
+    return 1 if bad else 0
+
+
+def j6_check(version: str, arm) -> tuple:
+    j6 = tuple(float(v) for v in arm.J6_RANGE_DEG)
+    if version == "B":
+        state, why = ("ok  ", "") if same(j6, (-52.0, 60.0)) else ("OFF ", "want (-52.0, 60.0), and only if the "
+                                                                    "camera cable check passed")
+    elif same(j6, (-52.0, 38.0)):
+        state, why = "ok  ", ""
+    elif same(j6, (-52.0, 60.0)):
+        state, why = "WARN", "fine only if the camera cable check passed; else (-52.0, 38.0)"
+    else:
+        state, why = "OFF ", "want (-52.0, 38.0)"
+    return state, f"= {j6!r}" + (f": {why}" if why else "")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", required=True, choices=sorted(DECKS))
@@ -98,6 +178,12 @@ def main() -> int:
         src = json.loads(js.read_text())["pr114_clip_settings"]
         if src != DECK_SETTINGS[deck]:
             print(f"note: {js.name} differs from this script's own copy; using {js.name}")
+    decks_py = root / "Doser Assembly" / "decks.py"
+    if hasattr(clip, "DECK") and decks_py.exists():
+        print(f"version {a.version} ({deck}; from {js.name if js.exists() else 'the copy in this script'}), the "
+              "branch with decks.py: one line, DECK, sets the deck's numbers")
+        state, why = j6_check(a.version, arm)
+        return check_deck_line(a.version, clip, load(decks_py), src, (state, why))
     want = dict(DEFAULTS)
     want.update(src)
     bad, warn = [], []

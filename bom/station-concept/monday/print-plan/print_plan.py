@@ -328,18 +328,23 @@ SAME_PARTS = {"a1m-pla-nest": "sliced/nest.gcode.3mf", "a1m-pla-fixtures": "mond
 
 
 def start_sequence_s() -> float:
+    """The A1 mini's own start sequence's extra time: new slices against the same parts' old ones, where an old one
+    still has the generic start G-code (fixtures/plate-fixtures was re-sliced with the fix on 21 Dec)."""
     d = [bs.slice_info(HERE / f"{new}.gcode.3mf")["prediction_s"] - bs.slice_info(SC / old)["prediction_s"]
-         for new, old in SAME_PARTS.items() if (HERE / f"{new}.gcode.3mf").exists()]
+         for new, old in SAME_PARTS.items() if (HERE / f"{new}.gcode.3mf").exists()
+         and not check(SC / old, "A1 mini")["own_start_gcode"]]
     return float(np.mean(d)) if d else 0.0
 
 
 def job_times() -> dict:
-    """Studio's time (s), grams and material of every job a schedule can use, by short name."""
+    """Studio's time (s), grams and material of every job a schedule can use, by short name. A committed slice that
+    already runs the printer's own start G-code (re-sliced since bambu_slice.preset()'s fix) gets nothing added."""
     t, extra = {}, start_sequence_s()
     for k, c in COMMITTED.items():
         info = bs.slice_info(SC / c["file"])
-        t[k] = dict(c, studio_s_as_sliced=info["prediction_s"], start_sequence_s_added=round(extra),
-                    prediction_s=info["prediction_s"] + extra, filament_g=info["weight_g"])
+        add = 0.0 if check(SC / c["file"], c["printer"])["own_start_gcode"] else extra
+        t[k] = dict(c, studio_s_as_sliced=info["prediction_s"], start_sequence_s_added=round(add),
+                    prediction_s=info["prediction_s"] + add, filament_g=info["weight_g"])
     for j in jobs():
         f = HERE / f"{j['name']}.gcode.3mf"
         if f.exists():
