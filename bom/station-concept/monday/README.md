@@ -5,6 +5,30 @@ grasp and carry below was checked in MuJoCo against the arm as the lab has it (P
 step, the lab's 162 mm finger sleeves). The parts to print are modelled in CadQuery and sliced in Bambu Studio.
 The forces come from Shigley's formulas and CalculiX. Nothing here has moved the real arm.
 
+**Changed on 21 Dec, before the lab opens** (the one-page version is [`CHECKLIST.md`](CHECKLIST.md)):
+- **Don't send a slice from before 21 Dec.** Each started with Studio's generic start G-code, not the printer's own.
+  On the A1 mini that means no filament loaded from the AMS lite, and a purge line drawn past the bed's edge.
+  - `bambu_slice.py` is fixed. All 62 slices committed on this branch are re-sliced and pass `print_plan.py
+    --check`. A copy from an older commit or another branch doesn't.
+  - Print from [Before Monday: print](#before-monday-print) or from [`print-plan/`](print-plan/README.md).
+    `print-plan/` also splits the prints across the lab's printers: about 3.5 h to every part with all three,
+    against 8 h on the A1 mini alone.
+- **The plate gets a 1 mm chamfer on the wall's top back edge.** Monday's plate isn't printed yet, so this goes in
+  now ([`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md)). In MuJoCo it lets the motor be let go up to
+  0.5 mm toward the wall instead of 0, and the clip still goes on (15 of 15 at normal friction).
+- **The motor is taught and repeated by the arm** with a new `motor_step.py`, which works like PR #114's clip step
+  ([PR #115](https://github.com/vertical-cloud-lab/robot-arms/pull/115), stacked on PR #114; dry runs only). Its
+  grip is 3, not 2. The same PR replaces the seven hand edits with one line, `DECK = "C"`, which also adds the auger
+  holder's keep-out box. It presses C's clip on while still holding it (in place of `EASE_MM = -22`) and fixes the
+  3 mm climb, so `SLOW_LAST_MM = 5` is no longer needed.
+- **The motor goes in its cradle with its leads out of the side away from the arm**
+  ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Its leads leave a side face, not the back, through a
+  grommet 3 mm proud. The plate leaves room for it on that side. Centred sleeves clear it by only 1.4 mm, so teach
+  the pick centred or slightly toward the shaft. Nothing before today said which way round the motor goes.
+- **The arm's stiffness, estimated from PR #83's logs** ([`stiffness/`](stiffness/README.md)): about 12 N/mm across
+  C's wall (7.5–21), with a 6 % chance of 50 N/mm or more. So **C stays**, and try 2 now says what reading would
+  change that.
+
 ## The plan
 
 - **A person puts the changed plate in its printed nest.** The arm then does steps 2 and 3 of the build: it takes a
@@ -54,12 +78,15 @@ J6 is within the error of PR #83's J6 calibration (`FINGERS_ALONG_REACH_J6_DEG` 
 (15 min) and a PLA rack (37 min). It changes the clip step in one way: the fingers press the clip on while still
 gripping it, instead of easing open first. In PR #114 that means `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`.
 Its code takes the second number as the thickness the fingers close on, which for the fin is its 6 mm along the
-wall. The first is the length along the fingers' faces, 16 mm. Held, the clip can't centre itself, so C has to
+wall. The first is the length along the fingers' faces, 16 mm. **On PR #115's branch all of this is one line,
+`DECK = "C"`**, and C's clip is pressed on while held (`PRESS_HELD`) with no `EASE_MM` trick; the next section
+applies only to PR #114's branch as it is. Held, the clip can't centre itself, so C has to
 be taught more closely across the wall than A: 0.1–0.2 mm toward the pinion, and never toward the motor
 ([below](#how-accurately-to-teach-the-turned-clip)). D gives the most reach, but changes the TCP that PR #83's auger
 runs use.
 
-<a name="why-ease"></a>**Why `EASE_MM = -22`, and not 0.**
+<a name="why-ease"></a>**Why `EASE_MM = -22`, and not 0** (only on PR #114's branch as it is; PR #115's `DECK = "C"`
+replaces it).
 - **What the let-go step does.** It moves the gripper's target to its reading on the fin plus `EASE_MM`
   (`arm.gripper_to(w + C.EASE_MM, …)` in `clip_step.py`).
 - **Where the squeeze comes from.** Only a target past the fin squeezes it. The grasp closes toward
@@ -124,13 +151,18 @@ The fin shouldn't change what the clip does.
 
 ## Before Monday: print
 
-All on the A1 mini, sliced in Bambu Studio 02.09.02.62 on its own presets (0.20 mm Standard, textured PEI). The
-`.gcode.3mf` files open in Studio as they are.
+Sliced in Bambu Studio 02.09.02.62 on each printer's own presets (0.20 mm Standard, textured PEI), **with the
+printer's own start G-code**. Every file below was read back with
+`python monday/print-plan/print_plan.py --check <file> "A1 mini"`, and both `own_start_gcode` and
+`ams_load_in_start` came out true. Slices from before 21 Dec don't have it: don't send one. To use the H2D or a
+second A1 mini as well, and for the exact `@claude-print` comments, see [`print-plan/`](print-plan/README.md).
 
-**The A1 mini as read on 20 Dec 2026, 11:12 UTC** (its LAN status through mpzy, read-only):
+**The A1 mini as read on 21 Dec 2026, 03:20 UTC** (its LAN status through mpzy, read-only):
 - **Nozzle:** 0.4 mm stainless steel, the size these are sliced for.
-- **AMS lite:** PLA in slots 1 (blue) and 3 (black), PETG in slot 4 (white), slot 2 empty.
-- **State:** `FINISH`, with no HMS alerts, so its last print may still be on the plate.
+- **AMS lite:** PLA Basic in slots 1 (blue) and 3 (black), PETG Basic in slot 4 (white), slot 2 empty. The clips are
+  sliced for PETG Basic, so they map to slot 4. The older clip slices were for PETG HF.
+- **State:** `FINISH`, with no HMS alerts. Its last job was a `mounting_plate_A1mini_PLA` print, which looks like
+  powder-doser's plate, not this one, and may still be on the plate.
 
 Read the nozzle again before sending. To print from here, comment `@claude-print` naming the printer and each file
 on branch `claude/issue-94-20261201-2147` (the table's files, under `bom/station-concept/`). A member of
@@ -138,13 +170,17 @@ on branch `claude/issue-94-20261201-2147` (the table's files, under `bom/station
 
 | Part | File | Material | Time | Filament | Needed for |
 |---|---|---|---|---|---|
-| The changed plate | [`../sliced/mounting-plate-dfa.gcode.3mf`](../sliced/mounting-plate-dfa.gcode.3mf) | PLA | 2 h 32 min | 74 g (5 g of it support) | all |
-| PR #114's wall test print | [`../sliced/wall-test-print.gcode.3mf`](../sliced/wall-test-print.gcode.3mf) | PLA | 44 min | 18 g | try 1 |
-| The nest | [`../sliced/nest.gcode.3mf`](../sliced/nest.gcode.3mf) | PLA | 1 h 04 min | 52 g | all |
-| The motor cradle, both clip racks | [`fixtures/plate-fixtures.gcode.3mf`](fixtures/plate-fixtures.gcode.3mf) | PLA | 1 h 34 min | 57 g | all |
-| A clip as drawn and a turned one | [`fixtures/plate-clips.gcode.3mf`](fixtures/plate-clips.gcode.3mf) | PETG | 24 min | 10.5 g | the hand test, A and C |
-| More clips as drawn | [`../sliced/motor-clip.gcode.3mf`](../sliced/motor-clip.gcode.3mf) | PETG | 14 min each | 5 g | try 1, A, repeats |
-| More turned clips | [`fixtures/motor-clip-turned.gcode.3mf`](fixtures/motor-clip-turned.gcode.3mf) | PETG | 15 min each | 5.6 g | C, repeats |
+| The changed plate, with the wall's back chamfer | [`../sliced/mounting-plate-dfa.gcode.3mf`](../sliced/mounting-plate-dfa.gcode.3mf) | PLA | 2 h 43 min | 74 g (5 g of it support) | all |
+| PR #114's wall test print | [`../sliced/wall-test-print.gcode.3mf`](../sliced/wall-test-print.gcode.3mf) | PLA | 53 min | 18 g | try 1 |
+| The clip rack as drawn, on its own | [`print-plan/a1m-pla-clip-rack.gcode.3mf`](print-plan/a1m-pla-clip-rack.gcode.3mf) | PLA | 42 min | 21 g | try 1 |
+| A clip as drawn and a turned one | [`print-plan/a1m-petg-basic-clips.gcode.3mf`](print-plan/a1m-petg-basic-clips.gcode.3mf) | PETG Basic | 33 min | 10 g | try 1, the hand test, A and C |
+| The nest | [`print-plan/a1m-pla-nest.gcode.3mf`](print-plan/a1m-pla-nest.gcode.3mf) | PLA | 1 h 11 min | 52 g | all |
+| The motor cradle, both clip racks | [`fixtures/plate-fixtures.gcode.3mf`](fixtures/plate-fixtures.gcode.3mf) | PLA | 1 h 42 min | 57 g | all |
+| Three clips as drawn and three turned | [`print-plan/a1m-petg-basic-clips-3x2.gcode.3mf`](print-plan/a1m-petg-basic-clips-3x2.gcode.3mf) | PETG Basic | 1 h 19 min | 31 g | repeats |
+
+**Order on the A1 mini alone:** the wall test print, the clips and the rack first, so tries 1 and 2 can start
+(about 2.5 h), then the plate, the nest and the fixtures (another 5.5 h). With the H2D or a second A1 mini as well,
+every part is ready in 3.5–4.5 h ([schedules](print-plan/README.md#the-schedules)).
 
 None of them needs supports except the plate, which is sliced with powder-doser's own settings for it. Each part's
 STEP and STL are in [`fixtures/`](fixtures) and in `../dfa/` and `../dfa/tooling/`.
@@ -179,6 +215,8 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
      `deck.py` with that `--search` and `--name turned-tab`, then
      `pr114_check.py --pr114 "<PR #114's folder>/PiPER Sandbox Scripts/Doser Assembly"`. Print and tape the new
      template.
+   - **On PR #115's branch, `DECK` adds the box for you** (in memory, only while a deck is chosen), so skip the
+     rest of this bullet; if you measured a bigger box, change `AUGER_HOLDER_BOX` in its `decks.py`.
    - **The real arm doesn't know the holder is there.** PR #83's `KEEP_OUT_BOXES` has only the A1 mini and the black
      shelf, and teleop checks no boxes. For Monday's runs, add `"auger holder": (255.0, 80.0, -10.0, 410.0, 390.0,
      80.0)` (mm) to it, so that every taught pose is checked against it. Take it out again for PR #83's auger runs:
@@ -191,8 +229,11 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
      The two at the nest, 25 mm apart, are the clip's seat on the wall and the motor's seat.
    - **Fixing them:** screw the cradle down through its two holes (#4 wood screws), and tape or clamp the nest and
      the rack.
-5. **Copy the spots into PR #114's `clip_settings.py`** (the table below, and `pr114_clip_settings` in each
-   `layout/deck-*.json`). They are only where teaching starts. Also set `SLOW_LAST_MM = 5.0` in every version
+5. **On PR #115's branch: set `DECK = "C"` (or `"A"`, `"B"`) in `clip_settings.py`, and nothing else.** It sets
+   the spots, heights, the tab, the travel height, the held press and the auger holder's box, and `motor_step.py`
+   takes the cradle's and the seat's spots from it. For B, still open J6 in PR #83's `settings.py` by hand (below).
+   **On PR #114's branch as it is,** copy the spots into its `clip_settings.py` instead (the table below, and
+   `pr114_clip_settings` in each `layout/deck-*.json`). They are only where teaching starts. Also set `SLOW_LAST_MM = 5.0` in every version
    ([why](#slow-last)). For C, set `EASE_MM = -22.0` and `CLIP_TAB_MM = (16.0, 6.0, 12.0)`
    ([why](#why-ease)). For A, set `TRAVEL_Z_MM = 87.0`. For B, set
    `J6_RANGE_DEG = (-52.0, 60.0)` in PR #83's `settings.py`, and only if the cable check passed.
@@ -213,6 +254,8 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **WARN lines** are the runbook's allowed alternatives, such as a moved fixture's spot or a fallback travel
      height. Each says what it needs.
    - **It also catches C's settings left in** after a switch back to A.
+   - **On PR #115's branch it checks the `DECK` line instead:** that it names the version, that `decks.py` has that
+     deck's numbers and the auger holder's box, and that `EASE_MM` and `SLOW_LAST_MM` are back at PR #114's values.
    - **From here instead,** an @claude run can copy those two files off mpzy (read-only) and run the check on
      them.
 
@@ -352,20 +395,23 @@ and the stop). The motor hangs from a hand on springs as stiff as an arm.
 | **10 N/mm (assumed)** | **±1 mm** | **0 to 1 mm** | **±1°** | 7–10 N |
 | 50 N/mm (stiff) | ±0.25 mm | 0 to 0.75 mm | −1° to 0° | 9.6 N |
 
-- **Never let it go toward the wall.** Even 0.25 mm forward of flush, the bottom edge of its front face lands on the
-  wall's top, and it stays up there.
+- **On the plate as drawn, never let it go toward the wall.** Even 0.25 mm forward of flush, the bottom edge of its
+  front face lands on the wall's top, and it stays up there. **Monday's plate has the 1 mm chamfer** (below), and
+  `motor_step.py` grips at 3: then 10 N/mm gives −0.5 to 1.25 mm, and the 0.5 mm back target has 1 mm of room toward
+  the wall.
 - **Teach the let-go pose 0.5 mm back from flush, square to the wall within 1°.** It then comes down between the
   wall and the stop, which sits 0.7 mm behind it by design. If it lands further back, the stop's chamfer pushes it
   forward.
 - **Past these windows the motor slides up in the fingers.** The sleeves' tips pass only 2.0 mm over the outer
   rail's lip at the let-go height. So more than 2 mm of slide puts the tips on the lip, and the run counts as a
   failure even when the motor then falls into place.
-- **A change to consider after Monday, not before:** a 1 mm chamfer on the wall's top back edge.
-  - In the same model it lets the motor be let go 0.25 mm toward the wall too (at 10 N/mm). A stiffer arm, not the
-    chamfer's size, limits how far back the chamfer can push the motor.
-  - It sits above the motor's top, so the motor doesn't notice it. It cuts the clip tongue's bearing on the wall
-    from 3.1 to 2.1 mm high.
-  - It's in `insertion.json` as `wall_back_chamfer_1mm`.
+- **Adopted on 21 Dec, before Monday: a 1 mm chamfer on the wall's top back edge**
+  ([`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md): 1,593 MuJoCo runs, then the CAD and a re-slice).
+  - At 10 N/mm it lets the motor be let go 0.25 mm toward the wall at a grip of 2, and 0.5 mm at 3. A stiffer arm
+    and the grip, not the chamfer's size, limit how far the chamfer can push the motor back.
+  - It sits above the motor's top, so a seated motor doesn't notice it. It cuts the clip tongue's bearing on the wall
+    from 3.1 to 2.1 mm high. The clip still goes on 15 of 15 at friction 0.35 (press 6.6 → 6.7 N), and the gear
+    load moves the clip by at most 0.02 mm more.
 
 **The cradle** ([`cradle_pick.py`](cradle_pick.py), MuJoCo again).
 - **Across the motor, the cradle is forgiving.** The sleeves close together, so they centre the motor wherever the
@@ -453,52 +499,75 @@ bring those in too.
 1. **PR #114's clip step on its own wall test print, before the deck is set out**, with its settings as they are.
    Follow its "First runs, in order" exactly: teach, check repeatability, run one step at a time, then 10 runs. This
    is the first thing the arm does on its own, and it uses the clip as drawn.
-   - **mpzy isn't on PR #114's branch yet.** On 20 Dec its `~/robot-arms` was on PR #83's branch (`fdd9e61`, from
-     12 Dec), with no local changes under `PiPER Sandbox Scripts`, and it hadn't fetched PR #114's branch. So begin
-     with PR #114's "On the arm Pi (mpzy)" step: `cd ~/robot-arms && git fetch origin && git checkout
-     claude/clip-step-real-arm && git pull`.
+   - **mpzy isn't on PR #114's branch yet.** On 21 Dec at 03:20 UTC its `~/robot-arms` was still on PR #83's branch
+     (`fdd9e61`, from 12 Dec), with only an untracked `results/` folder, and it hadn't fetched PR #114's branch.
+     Begin with PR #114's "On the arm Pi (mpzy)" step, but check out **PR #115's branch**, which is PR #114 plus the
+     motor step and the `DECK` line: `cd ~/robot-arms && git fetch origin && git checkout claude/doser-assembly-monday
+     && git pull`. With `DECK = ""` (as it comes) try 1 runs exactly PR #114's procedure.
 2. **The arm's stiffness, while it is enabled.**
-   - **Set up.** In PR #114's teach mode (motors on, not drag-teach), hold the arm at try 1's `wall` spot. It is
-     249 mm out, against C's 241. Teach mode won't travel from there to C's wall: nudges stop 80 mm from the last
-     goto.
-   - **Push and read.** Push the sleeves with a luggage scale to 5 N and then 10 N, in three directions: out and in
-     (`w`/`s`, which is along C's wall), sideways (`a`/`d`, across C's wall) and down. Read how far they move with
-     calipers against the table or a dial gauge.
-   - **What it decides.** The motor's and the turned clip's teaching windows depend on these numbers
-     ([motor](#how-accurately-to-teach-the-motor), [clip](#how-accurately-to-teach-the-turned-clip)). The
-     simulations assumed 10 N/mm sideways and 30 N/mm down. C's window is decided across the wall.
-3. **The clip step on the plate in the nest**, with a motor put in the slot by hand.
-   - **Set up.** Set out the deck (the section above), with try 1's `poses.json` renamed. Then teach `clip_pick`
-     and `clip_release` afresh (`clip_step.py teach --go`, through `arm_power.py run` as PR #114's README shows),
-     since a run goes only to taught poses. Redo PR #114's `--until above`, `--until grip` and `--until release`
-     steps on the new poses before a full run, and for A also `--until ease`, which lets the clip go onto the wall
-     without pressing.
-   - **Check `clip_release` with `clip_step.py repeat --name clip_release`, not teach mode's `k`.** `k` lifts a
-     fixed 10 mm, which A's let-go refuses and C's passes by only 0.14° ([why](#k-check)). Before a run, check that
-     `clip_settings.py` has `SLOW_LAST_MM = 5` (and `TRAVEL_Z_MM = 87` for A).
-   - **For version C,** also set `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`. Check that the grip holds in
-     teach mode, and teach the press 0.1–0.2 mm toward the pinion from centred (`a`, the section above).
-   - **Skip `--until ease` for C.** Go from `--until release` straight to a full run. That step opens the fingers
-     over the wall without pressing, and a turned clip let go there tips toward the motor.
+   - **Set up.** In teach mode (motors on, not drag-teach), hold the arm at try 1's `wall` spot. It is 249 mm out,
+     against C's 241, and [`stiffness/`](stiffness/README.md) finds the two spots alike to within 5 %. Teach mode
+     won't travel from there to C's wall: nudges stop 80 mm from the last goto.
+   - **Push and read.** Push the sleeves with a luggage scale and read how far they move, with a dial gauge if there
+     is one (calipers against the table otherwise). Push both ways in the order 0, +5, +10, 0, −5, −10, 0 N: the two
+     0 N readings differ by the gearboxes' play. Read as soon as the scale reaches the force and again after 5 s; if
+     it creeps back, use the first.
+   - **Directions.** Sideways (`a`/`d`, across C's wall) to 10 N. Out and in (`w`/`s`, along C's wall) and down
+     **only to 5 N**: 10 N out or in puts 2.3–3.2 A on J5, and piper_sdk issue
+     [#120](https://github.com/agilexrobotics/piper_sdk/issues/120) reports J5 slipping at 3.7 A or less while its
+     reading stays on target. If a 0 N reading doesn't come back, park and power-cycle the arm through
+     `arm_power.py` before teaching anything.
+   - **What to expect.** About 0.8 mm at 10 N sideways (0.5–1.3 mm), from PR #83's logged currents and joint readings
+     ([`stiffness/`](stiffness/README.md); 12 N/mm, 7.5–21).
+   - **What it decides.** **0.2 mm or less at 10 N sideways (50 N/mm or stiffer): switch to A.** Anything from 0.2
+     to 1.3 mm: stay with C. The simulations' windows for the motor and the turned clip assumed 10 N/mm sideways and
+     30 N/mm down ([motor](#how-accurately-to-teach-the-motor), [clip](#how-accurately-to-teach-the-turned-clip)).
+   - **Switching decks means teaching again.** Every saved pose records the deck it was taught on, and the scripts
+     refuse a pose from another deck: its angles would point at the old deck's spots.
+3. **The motor step, taught and repeated by the arm** (`motor_step.py`, PR #115), with the plate in its nest and
+   no clip.
+   - **Set up.** Set out the deck (the section above), with try 1's `poses.json` renamed, and `DECK = "C"`. Put a
+     motor in the cradle, **shaft toward the cradle's low stop, pushed back against the tall stop, and its leads
+     coming out of the side away from the arm**. Lay the leads straight out flat on the table, away from the arm.
+     The arm only turns the motor about the vertical. Its leads leave a side face near the back, through a grommet
+     3 mm proud. The plate has room for it on the side away from the arm on every deck. With the leads down, the
+     motor sits on its grommet in the cradle ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Check it
+     read-only first: `$P motor_step.py` prints the deck, both places and their J5.
+   - **Teach** `motor_pick` and `motor_release` (`$P $A run -- $P motor_step.py teach --go`; the keys are in PR #115's
+     README, "The motor step"). At the cradle, centre the sleeves along the motor, or up to 1 mm toward the shaft:
+     centred, their back edges clear the leads' grommet by only 1.4 mm. `g` should read about 63 mm. About 66 means a
+     sleeve is on the grommet: teach mode says `CHECK`, and a run would refuse the pick. Stop about 5 mm over the let-go height and look before going the rest of the way, so
+     a miss can't snag. Let-go: the motor's underside 0.3 mm over its seat, its front face 0.5 mm back from the wall
+     (touch the wall at 0.1 mm a press, then come back 5 presses), square within 1°.
+   - **Then** `repeat --name motor_release --times 5`, `run --until above`, `--until grip`, `--until release`, and
+     `run --runs 10`. Between runs, lift the motor out of the plate and put it back in the cradle against its stop.
+   - **What a run does.** It carries the motor at 76 mm, not 78.5: at 78.5, A's cradle had 0.1° of J5 to spare
+     ([`iterations/motor-travel/`](iterations/motor-travel/README.md)). It goes down slowly from 3 mm before the
+     sleeves reach the motor's top, and from where the motor is 3 mm over the wall's top, and comes up slowly. A
+     run with `--yes` and nobody looking is left ungraded, not called an A.
+   - **Grade by eye.** The arm can't feel a motor that went down crooked. A: on both rails, flush, boss down the
+     slot.
+4. **The clip step on the plate in the nest,** with the motor the arm put in the slot.
+   - **Set up.** Teach `clip_pick` and `clip_release` afresh (`clip_step.py teach --go`), since a run goes only to
+     taught poses. Redo `--until above`, `--until grip` and `--until release` on the new poses before a full run;
+     for A also `--until ease`. With `DECK = "C"` the script refuses `--until ease` by itself: a turned clip let go
+     over the wall tips toward the motor.
+   - **Check `clip_release` with `clip_step.py repeat --name clip_release`** (or `k`, which on PR #115's branch lifts
+     no higher than the travel height). `SLOW_LAST_MM` stays at 10 there; on PR #114's branch as it is, set it to 5
+     ([why](#slow-last)).
+   - **For version C,** teach the press 0.1–0.2 mm toward the pinion from centred (`a`, the section above), and
+     within 0.5 mm along the wall: further off along it, the 2 A press stop can trip before the snap, since at C's
+     let-go 2 A on J4 or J5 is only 6–9 N sideways ([`stiffness/`](stiffness/README.md)).
    - **What happens.** Centred, the grip's friction on the fin (9.6 N) carries the snap, so the clip is on before
      anything slips. The last 1.6 mm of `PRESS_MM` then slides the sleeves 1 mm down the fin onto the cap and
      presses 0.6 mm past seated.
-   - **Grade by eye.** If the 2 A press stop trips while the sleeves slide and before 14.6 mm down, PR #114
-     suggests B, because it looks for 14.6 mm. If the clip clicked on and holds when pulled, it's an A.
-   - **Ignore the dry run's grade for C.** PR #114's dry run (`sim_clip.py`) doesn't model a held press, so it
-     grades every C run as tipped.
-4. **The motor, as a rehearsal, by hand-guided teaching or teleop.**
-   - **Why not PR #114's teach mode.** It treats anything gripped as a clip whose legs hang 24 mm below the TCP, so
-     with a motor in hand near the table it refuses the moves.
-   - **The grasp and carry.** Grip the motor across its sides with the sleeves' tips 5.6 mm above its underside.
-     Carry it with the tips 72.5 mm above the table, which puts the motor 9.5 mm over the wall.
-   - **The let-go.** Let it go 0.3 mm above its seat, 0.5 mm back from flush with the wall and square to it within
-     1° (the section above).
-   - **Recording.** Those targets are hard to hit by hand, so write down how far each landing missed rather than
-     scoring it against `insertion.py`.
-   - **Tools.** The SO-101 leader (PR #47) is the quickest way to try the cradle and the slot. A motor step that is
-     taught and repeated like PR #114's clip step is the next piece of code to write.
-5. **The motor, then the clip, in one go.**
+   - **Grade by eye.** A held clip is seated 14.1 mm into the 15.7 mm press, so on C the script looks for 13.6 mm
+     and suggests A for a press stop that trips while the sleeves slide down the fin (PR #114 looked for 14.6 mm and
+     suggested B). Either way, if the clip clicked on and holds when pulled, it's an A. PR #115's dry run models the
+     held press (it went on in every run), so its grades for C mean something now.
+5. **The motor, then the clip, in one go:** `motor_step.py run --go`, then `clip_step.py run --go`, each through
+   `arm_power.py run`, with both sets of poses in the same `poses.json`. Reset between pairs: the motor back in the
+   cradle, a clip in the rack's first place, the plate empty.
 
 ## What to write down
 
@@ -591,3 +660,9 @@ bring those in too.
 | [`held_press.py`](held_press.py) | The turned clip pressed on while the fingers still hold it: where it goes on, by the arm's stiffness |
 | [`shigley.py`](shigley.py), [`fea/`](fea/RESULTS.md) | Shigley's formulas and CalculiX on every snap, pin, press fit and the sleeves, with the weak parts redesigned and re-sliced |
 | [`doser_sim.py`](doser_sim.py) | The doser's function with the changes |
+| [`CHECKLIST.md`](CHECKLIST.md) | Monday on one page, in order |
+| [`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md) | The wall's back chamfer: the motor's let-go window by chamfer, grip and arm stiffness (MuJoCo), the clip with it, and the re-sliced plate |
+| [`iterations/motor-lead/`](iterations/motor-lead/README.md) | The motor's leads: which way round it lies in the cradle, checked four ways against the plate, the cradle and the sleeves |
+| [`iterations/motor-travel/`](iterations/motor-travel/README.md) | The motor's carry height, 76 mm instead of 78.5: J5 at every deck's spots, and MuJoCo's whole plan on decks C, A and B |
+| [`print-plan/`](print-plan/README.md) | Monday's prints across the A1 minis and the H2D: slices with each printer's own start G-code, schedules, and the `@claude-print` comments |
+| [`stiffness/`](stiffness/README.md) | The arm's stiffness at Monday's poses from PR #83's logged currents and joint readings, and what try 2's push should read |
