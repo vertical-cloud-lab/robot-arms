@@ -1,0 +1,16 @@
+$ CLIP_DECK=C python clip_step.py --poses dry-run/clip-C/poses.json --results dry-run/clip-C/results
+deck: deck C: the turned clip (a fin along the wall), pressed on while held (CLIP_DECK in the environment)
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 88 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (204.1, 28.4, 30.00) mm, fingers +169.2 deg: J5 53.7 there, 68.7 at the travel height
+  wall  TCP (163.6, 177.2, 81.45) mm, fingers -139.0 deg: J5 66.6 there, 68.1 at the travel height
+saved poses (dry-run/clip-C/poses.json):
+  clip_pick    TCP (205.30, 29.17, 30.00) mm, fingers -10.80 deg, J5 53.6, gripper 40.70 mm, saved 2026-12-21T04:42:12Z (DRY RUN)
+  clip_release TCP (163.86, 175.86, 81.10) mm, fingers +41.00 deg, J5 66.5, gripper 40.70 mm, saved 2026-12-21T04:42:32Z (DRY RUN)
+the run: plan OK, every path checked
+  clip_pick    TCP (205.30, 29.17, 30.00) mm, fingers -10.8 deg, J1 8.1, J5 53.6, J6 -6.8; saved 2026-12-21T04:42:12Z (DRY RUN)
+  clip_release TCP (163.86, 175.86, 81.10) mm, fingers +41.0 deg, J1 47.0, J5 66.5, J6 -19.7; saved 2026-12-21T04:42:32Z (DRY RUN)
+  carried at TCP 88 mm (J5 up to 68.7); the press goes 15.7 mm down at 3 mm/s, stopping on a rise of 2/2/2/2/2/2 A; taught grip on the tab 40.70 mm; the fingers hold the clip through the press (PRESS_HELD)
+NOTE: these poses came from a dry run: teach the real ones on the arm
+read-only (no --go): nothing was sent to the arm
+(exit 0)

@@ -1,0 +1,6 @@
+time_utc,session,run,until,grade,suggested,why,note,grip_mm,taught_grip_mm,eased_mm,press_end,press_depth_mm,press_rise_j1_a,press_rise_j2_a,press_rise_j3_a,press_rise_j4_a,press_rise_j5_a,press_rise_j6_a,seconds,clip_pick_saved,clip_release_saved,sim_clip,deck
+2026-12-21T04:43:35Z,20261221-044335Z,1,release,,,"held at the let-go pose, then carried back (--until release)",,40.70,40.70,,,,,,,,,,48.90,2026-12-21T04:42:12Z,2026-12-21T04:42:32Z,,C
+2026-12-21T04:44:49Z,20261221-044449Z,2,,A,A,the simulated clip is on; pressed 15.70 mm,,40.70,40.70,40.70,depth,15.70,0.000,1.826,1.781,0.000,0.000,0.000,49.49,2026-12-21T04:42:12Z,2026-12-21T04:42:32Z,on,C
+2026-12-21T04:45:39Z,20261221-044449Z,3,,A,A,the simulated clip is on; pressed 15.70 mm,,40.70,40.70,40.70,depth,15.70,0.000,1.826,1.781,0.000,0.000,0.000,49.13,2026-12-21T04:42:12Z,2026-12-21T04:42:32Z,on,C
+2026-12-21T04:46:28Z,20261221-044449Z,4,,A,A,the simulated clip is on; pressed 15.70 mm,,40.70,40.70,40.70,depth,15.70,0.000,1.826,1.781,0.000,0.000,0.000,49.13,2026-12-21T04:42:12Z,2026-12-21T04:42:32Z,on,C
+2026-12-21T04:47:42Z,20261221-044742Z,5,,C,C,the simulated clip is tipped; pressed 0.61 mm,,40.70,40.70,40.70,force,0.61,0.000,4.001,3.999,0.000,0.000,0.000,42.01,2026-12-21T04:42:12Z,2026-12-21T04:42:32Z,tipped,C

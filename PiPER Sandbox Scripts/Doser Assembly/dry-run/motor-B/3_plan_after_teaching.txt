@@ -1,0 +1,16 @@
+$ CLIP_DECK=B python motor_step.py --poses dry-run/motor-B/poses.json --results dry-run/motor-B/results
+deck: deck B: A on its own deck, with J6 to +60 deg (PR #83's J6_RANGE_DEG, by hand, only after the cable check) (CLIP_DECK in the environment)
+TCP 156 mm from the flange; the motor's underside 11.6 mm below it while held; travel height 76 mm; J5 at most 69
+places (motor_settings' guesses from the deck, where teaching starts):
+  cradle TCP (137.9, 288.7, 23.60) mm, fingers +34.8 deg: J1 64.5, J5 56.6, J6 4.0 there; J5 67.9 at the travel height
+  slot   TCP (195.8, 173.0, 37.05) mm, fingers +63.0 deg: J1 41.5, J5 56.2, J6 -47.2 there; J5 65.5 at the travel height
+saved poses (dry-run/motor-B/poses.json): motor_pick, motor_release
+  motor_pick    TCP (138.92, 289.21, 23.60) mm, fingers +34.80 deg, J5 56.6, gripper 62.90 mm, saved 2026-12-21T04:55:02Z (DRY RUN)
+  motor_release TCP (194.87, 173.17, 36.85) mm, fingers +63.00 deg, J5 56.2, gripper 62.90 mm, saved 2026-12-21T04:55:27Z (DRY RUN)
+the run: plan OK, every path checked
+  motor_pick    TCP (138.92, 289.21, 23.60) mm, fingers +34.8 deg, J1 64.3, J5 56.6, J6 3.8; saved 2026-12-21T04:55:02Z (DRY RUN)
+  motor_release TCP (194.87, 173.17, 36.85) mm, fingers +63.0 deg, J1 41.6, J5 56.2, J6 -47.1; saved 2026-12-21T04:55:27Z (DRY RUN)
+  carried at TCP 76 mm (J5 up to 68.0), the motor's underside 7.1 mm over the wall; taught grip on the motor 62.90 mm
+NOTE: these poses came from a dry run: teach the real ones on the arm
+read-only (no --go): nothing was sent to the arm
+(exit 0)

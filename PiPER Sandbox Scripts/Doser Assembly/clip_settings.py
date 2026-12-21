@@ -15,7 +15,16 @@ table clearance, the spike and stall checks, READY and the park.
 
 MEASURE = an estimate; measure it on the real cell. TEACH = only where teaching starts: a run
 goes to the poses saved with `clip_step.py teach`, never to these.
+
+DECK (just below) picks one of PR #95's Monday decks, and sets every number that changes between
+them: the spots, the heights, the clip's tab, PRESS_HELD and the travel height (decks.py). Leave
+it "" for PR #114's wall test print, which uses the numbers in this file as they are.
 """
+
+# --------------------------------------------------------------------------------------------
+# Which deck. "" = the wall test print on the table; "C", "A" or "B" = PR #95's Monday decks.
+# --------------------------------------------------------------------------------------------
+DECK = ""
 
 # --------------------------------------------------------------------------------------------
 # The clip and the wall (PR #95: animate_station.py's CLIP_PARTS, LET_GO, EASE, CLIP_REST,
@@ -58,6 +67,9 @@ GRIP_CLOSE_TO_MM = 30.0      # told to close to this reading, well past where th
 GRIP_EFFORT_NM = 2.0         # piper_sdk's 0-5 (5 is about 40 N): the clip is 4 g of PETG
 TAB_TOLERANCE_MM = 1.5       # closed more than this from the reading teach saved on the tab:
                              # not on the tab (the run stops before lifting)
+PRESS_HELD = False           # True: press the clip on while the fingers still hold it, with no
+                             # ease (deck C's turned clip, whose fin the fingers close on); False:
+                             # ease first, so the clip drops onto the wall's lead-ins (as drawn)
 
 # --------------------------------------------------------------------------------------------
 # Where things are. TEACH: starting points only. Placed in the free sector PR #83's layout
@@ -90,7 +102,9 @@ TILT_MAX_DEG = 0.5           # no pose of this script tips the gripper more than
 SETTLE_S = 0.6               # after the ease: time for the clip to drop onto the lead-ins
 MOVE_MM_S = 40.0             # between the rack and the wall, and up to READY
 APPROACH_MM_S = 15.0         # straight down onto the clip in the rack and the let-go pose
-SLOW_LAST_MM = 10.0          # ... at APPROACH_MM_S only for this last part; above it, MOVE_MM_S
+SLOW_LAST_MM = 10.0          # ... at APPROACH_MM_S only for this last part; above it, MOVE_MM_S.
+                             # The slow part starts at the travel height if that is lower, so
+                             # the arm never climbs on the way down
 LIFT_MM_S = 15.0             # lifting the clip off its rib in the rack
 PRESS_MM_S = 3.0             # the press (5 s for its 15.7 mm)
 # The press is the one move meant to push on something, so it has no spike check (as PR #83's

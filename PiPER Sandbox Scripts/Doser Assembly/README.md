@@ -1,4 +1,4 @@
-# Doser Assembly: the clip step on the real arm
+# Doser Assembly: the motor and clip steps on the real arm
 
 `clip_step.py` has the PiPER put a printed motor clip onto the doser's motor wall. This is
 step 3 of the build plan in [PR #95](https://github.com/vertical-cloud-lab/robot-arms/pull/95)
@@ -13,8 +13,22 @@ then sends the arm back to the saved joint angles. Arms go back to angles they h
 been at much more precisely than they reach a point worked out from a model. In PR #83 the
 worked-out positions were about 1 cm off until a measured correction.
 
+**Added for Monday (21 Dec, PR #95's [Monday runbook](https://github.com/vertical-cloud-lab/robot-arms/tree/claude/issue-94-20261201-2147/bom/station-concept/monday)):**
+
+- **The motor step** (`motor_step.py`): the arm takes the NEMA-11 from its printed cradle and lets
+  it go into the plate, taught and replayed exactly as the clip is. See [The motor step](#the-motor-step).
+- **One line picks the deck.** `DECK` in `clip_settings.py` (`"C"`, `"A"` or `"B"`) sets every
+  number that changes between Monday's decks. See [Decks](#decks-one-line).
+- **Deck C's clip is pressed on while still held** (`PRESS_HELD`), in place of the
+  `EASE_MM = -22` workaround.
+- **The way down never climbs.** The slow last part of a descent used to start
+  `SLOW_LAST_MM` over the target even when the travel height was lower. It then climbed 3 mm before
+  the let-go, which J5 can't do on deck A. Now it starts at the travel height in that case.
+- **`k` (check) lifts no higher than the travel height**, for the same reason.
+
 **Nothing in this folder has moved the real arm yet.** Everything below ran against a simulated
-arm (`--dry-run`); see [Dry run](#dry-run-2026-12-17).
+arm (`--dry-run`); see [Dry run](#dry-run-2026-12-17) and, for the motor step and Monday's decks,
+[Dry runs (2026-12-21)](#dry-runs-2026-12-21).
 
 ## One run
 
@@ -25,7 +39,8 @@ arm (`--dry-run`); see [Dry run](#dry-run-2026-12-17).
 2. **Carry.** Across at the travel height (88 mm), then straight down onto `clip_release`,
    where the clip's legs are 0.1 mm over the wall's top.
 3. **Let go.** Ease the fingers 0.5 mm a side. The clip drops onto the wall's lead-ins, which
-   keep it upright.
+   keep it upright. On deck C (`PRESS_HELD`) it isn't let go: the fingers keep holding the fin
+   through the press, which puts it on from the fingers (PR #95's `held_press.py`).
 4. **Press.** Straight down 15.7 mm. The fingers' ends push the clip on until its barbs snap
    into their grooves. This is the one move that is meant to push. It stops if any joint's
    current rises more than 2 A over what it was just before.
@@ -33,7 +48,9 @@ arm (`--dry-run`); see [Dry run](#dry-run-2026-12-17).
 6. **Grade.** The script suggests a grade, and you press Enter to accept it or type another
    letter and a note. **A**: on and snapped. **B**: let go onto the wall, not pressed home.
    **C**: picked up, not let go onto the wall (tipped or fell). **D**: not picked up.
-   **F**: stopped (a snag, a fault, no safe plan).
+   **F**: stopped (a snag, a fault, no safe plan). It suggests A when the press got within 0.5 mm
+   of seated: 15.1 mm down for a clip that was let go, 14.1 mm for one held through the press
+   (deck C), since a held clip moves from the press's first millimetre.
 
 Every move near the clip keeps the gripper pointing straight down, so the clip goes onto the
 wall square.
@@ -100,6 +117,94 @@ someone at the E-stop, and the arm resting on its rest with its motors off.
    rack's first place and take the last clip off the wall. Run numbers carry on from
    `results/runs.csv`.
 
+## Decks: one line
+
+Monday's runbook lays out three decks (PR #95's `monday/layout/`). Set the one on the table in
+`clip_settings.py`:
+
+```python
+DECK = "C"   # "" = PR #114's wall test print, as before; "C", "A" or "B"
+```
+
+| | C (recommended) | A | B |
+| --- | --- | --- | --- |
+| The clip | its tab turned 90° into a fin along the wall, **pressed on while still held** (`PRESS_HELD`) | as drawn: let go onto the lead-ins, then pressed | as A |
+| Travel height | 88 mm | 87 mm (J5 at the let-go) | 88 mm |
+| J6 | as PR #83 | as PR #83 | +60° by hand in PR #83's `J6_RANGE_DEG`, **only after** turning J6 there by hand with the motors off and watching the camera's cable |
+
+Every deck also sets the starting spots for teaching (the clip rack, the wall, the motor's
+cradle and its seat in the plate), the plate's height in its nest (4 mm), and adds **the auger
+holder on PR #83's test clamp as a keep-out box**. That box is added in memory only, so PR #83's
+own auger runs are untouched. The numbers are in `decks.py`, with where each came from. For a
+dry run without editing the file: `CLIP_DECK=C python motor_step.py …`.
+
+## The motor step
+
+`motor_step.py` is step 2 of the build plan, before the clip. It uses the same teach mode,
+checks, poses file, records and recovery as the clip step. Its own numbers are in
+`motor_settings.py`.
+
+**One run:**
+
+1. **Pick.** From READY to above the cradle, open to 8 mm wider than the motor, then straight down
+   onto `motor_pick`. The last 26 mm are slow (15 mm/s), from 3 mm before the sleeves' tips reach
+   the motor's top. Close on the motor's sides. If the reading is more
+   than 1.5 mm off the one saved at teaching, the fingers missed, and the run stops before
+   lifting. Then lift.
+2. **Carry.** Across at 76 mm (the motor's underside 7 mm over the wall), then straight down
+   onto `motor_release`, slowly for the last 35 mm (`SLOW_RELEASE_MM`), from where the motor's
+   underside is 3 mm over the wall's top. There the motor's underside is 0.3 mm over its seat and its front face
+   0.5 mm back from the wall's back face, the middle of the window MuJoCo found.
+3. **Let go.** Open: it drops the last 0.3 mm onto its rails, its boss down the slot.
+4. **Leave.** Straight up, slowly past the motor and the wall, then back to READY.
+5. **Grade.** **A** seated (on both rails, flush, the boss down the slot). **B** in the slot,
+   not down or not flush. **C** picked up but not into the slot. **D** not picked up.
+   **F** stopped (a snag, a fault, no safe plan).
+
+**Which way the motor faces.** The arm only turns the motor about the vertical, so it must lie in
+its cradle the way it will lie in the plate:
+
+- **Shaft and pinion toward the cradle's low stop**, as drawn on the deck's template. The cradle's
+  stops hold it within 0.4 mm along its axis, and where it sits there is where it lands in the plate.
+- **Leads out of the side away from the arm**, laid straight out flat on the table. The leads leave
+  one side face near the back end, through a grommet 3 mm proud. The plate has room for it on that
+  side. With the leads down the motor sits on the grommet, and with them toward the arm they trail
+  under it ([PR #95's motor-lead check](https://github.com/vertical-cloud-lab/robot-arms/tree/claude/issue-94-20261201-2147/bom/station-concept/monday/iterations/motor-lead)).
+
+**Teaching it** (after the read-only check `$P motor_step.py`):
+
+```bash
+$P $A run -- $P motor_step.py teach --go
+```
+
+- `m`, then `cradle`: over the cradle's guessed spot, at the travel height. `:gripper 72` opens
+  4 mm clear of the motor each side.
+- Go down to about 10 mm over it (`:down 42.5`) and look. Nudge until the sleeves are centred
+  either side of the motor (`w` `s` `a` `d`), then go down the rest (`:down 9.9`). The sleeves'
+  tips end about 5.6 mm over the motor's underside, level with the middle of its lower half.
+- `g` to grip (the reading should be about 62.9 mm, 28.2 over shut), then `p` and `motor_pick`.
+  Centred along the motor, the sleeves' back edges clear the leads' grommet by only 1.4 mm. Keep
+  them centred, or up to 1 mm toward the shaft. A reading about 3 mm wider means a sleeve is on the
+  grommet: teach mode says `CHECK: … grommet`, and a run refuses a pick taught that way.
+- `m` and `slot`: up, across, over the plate. **Stop about 5 mm over the let-go height**
+  (`:down 33.5`): the motor's underside is still clear of the rails' lips, so a miss can't snag.
+  Look from the side and from above, and nudge until the motor is square over its seat.
+- Go down to the let-go height (`:down 5`, then `1` and `f` for 0.1 mm presses). Its underside
+  should be 0.3 mm over its seat (a sheet of paper is 0.1 mm). Its front face should be 0.5 mm
+  back from the wall: touch the wall at 0.1 mm a press, then come back 5 presses. Then `p` and
+  `motor_release`.
+- `k` and `motor_release` checks it. `m` and `motor_pick` puts the motor back in its cradle.
+  `:gripper 72` lets go. `q` finishes.
+
+Then, as for the clip: `repeat --name motor_release --times 5`, `run --until above`,
+`--until grip`, `--until release` and `run --runs 10`, each through `$P $A run -- $P motor_step.py … --go`.
+
+**Why the grip is 3, not 2.** At 3 (about 24 N a side) the motor slides up in the sleeves at
+14.4 N instead of 9.6 N. With the plate's new 1 mm chamfer on the wall's top back edge, that
+widens where the motor can be let go: from 0.5 mm toward the wall to 1.25 mm back, at the
+10–15 N/mm the arm most likely has. At 2 the range is −0.25 to 1.0 mm
+([PR #95's wall-chamfer sweep](https://github.com/vertical-cloud-lab/robot-arms/tree/claude/issue-94-20261201-2147/bom/station-concept/monday/iterations/wall-chamfer)).
+
 ## Teach mode keys
 
 | Key | What it does |
@@ -113,12 +218,12 @@ someone at the E-stop, and the arm resting on its rest with its motors off.
 | `g` | grip: close on what's between the fingers |
 | `e` | ease: open 0.5 mm a side, as a run lets go |
 | `p` | save this pose (asks for a name) |
-| `m` | go to a saved pose or a place (`rack`, `wall`), from above |
-| `k` | check a saved pose: up 10 mm and back down onto it, 3 times |
+| `m` | go to a saved pose or a place (`rack`, `wall`; the motor step's `cradle`, `slot`), from above |
+| `k` | check a saved pose: up 10 mm (no higher than the travel height) and back down onto it, 3 times |
 | `space` | where the arm is |
 | `:` | type a command, e.g. `:down 7.5` or `:5x left` (`h` lists them) |
 | `h` or `?` | help |
-| `q` | finish: up, back to READY, park |
+| `q` | finish: up, back to READY, park. Holding something, it asks first (`:q` refuses; `:q!` finishes anyway) |
 
 After each nudge the script prints where the TCP is. Nudges add up exactly: each one starts
 from the angles last sent, so ten 0.1 mm presses are 1.0 mm. The PiPER's rated repeatability
@@ -147,7 +252,20 @@ A held key can't queue up moves, because keys pressed while the arm moves are dr
 - **With nobody at the keyboard (`--yes`), files steer it**, as in PR #83.
   `/tmp/clip_step.stop` finishes and parks. After a stop, the arm holds until
   `/tmp/clip_step.recover` appears (back up and park) or `/tmp/clip_step.stop` appears (leave
-  it holding).
+  it holding). The motor step uses the same two files. A dry run with `--yes` backs up and
+  parks straight away, since there is nothing real to clear.
+- **After a stop while holding the motor, hold the motor before going on.** Recovery opens the
+  gripper first, so a motor stopped over its seat drops onto the plate.
+- **A saved pose belongs to the deck it was taught on.** Each pose records `DECK`. On another deck,
+  a run refuses to plan with it and `m` won't go to it: its angles point at the other deck's spots,
+  and every check would still pass. Poses saved before decks existed count as deck `""`.
+- **On the real arm, the deck comes only from `clip_settings.DECK`.** `CLIP_DECK` in the
+  environment is for dry runs. With `--go` and no `--dry-run`, the scripts refuse to start while it
+  is set. Every mode prints the deck it is using.
+- **Nobody looking means no grade.** With `--yes` on the real arm, a motor run that ends without a
+  snag is left ungraded (`not seen (--yes)`), not called an A. Only eyes or the video can say the
+  motor is down on both rails and flush. In the trials database it counts as `success`, as a
+  cycle leg does, with that note, so it can be marked afterwards.
 
 ## Straight down: why the clip is carried low
 
@@ -226,6 +344,63 @@ lands is for `repeat` to measure on the real arm (step 5 above). The simulated c
 stand-in, not physics. It goes on if it is let go inside the window PR #95's `clip_press.py`
 found, and its press loads J2 and J3 by a made-up amount.
 
+## Dry runs (2026-12-21)
+
+These ran the motor step and the clip step against the simulated arm, one deck at a time, with
+`CLIP_DECK` set to the deck and the code as committed here. Each step's command, console output,
+saved poses and records are in `dry-run/motor-C/`, `motor-A/`, `motor-B/`, `clip-C/` and `clip-A/`.
+`dry-run/motor_dry_runs.sh` and `clip_dry_runs.sh` repeat them (`PY=~/piper-venv/bin/python bash
+dry-run/motor_dry_runs.sh C`, from this folder). The 50 Hz traces are left out: for the simulated arm
+they are only the commanded paths.
+
+The simulated cell sits a little off each deck's starting spots, as a real one would, so teaching
+had something to find. The motor in its cradle is 0.9 mm further out and 0.7 mm to the right. Its
+seat in the plate is 0.6 mm nearer, 0.8 mm to the left and 0.2 mm lower.
+
+**The motor step** (`sim_motor.py`):
+
+| Step | C | A | B |
+| --- | --- | --- | --- |
+| [`plan`](dry-run/motor-C/1_plan_before_teaching.txt), before teaching | both places reachable; `NO PLAN` until taught | same | same |
+| [`teach`](dry-run/motor-C/2_teach.txt) ([its commands](dry-run/motor-C/teach_commands.txt)) | 29 moves; `motor_pick` and `motor_release` saved 0.001 and 0.003 mm from where the simulated motor and its seat are; `up 60` refused (J5 69.0), and a move 108 mm from the last `m` refused (the 80 mm fence) | 29 moves; `up 60` refused (J5 69.1) | 29 moves; `up 60` refused (J5 69.1) |
+| [`plan`](dry-run/motor-C/3_plan_after_teaching.txt), after | plan OK; carried at 76 mm with J5 up to 67.8 | plan OK; J5 up to 68.4 | plan OK; J5 up to 68.0 |
+| [`repeat --times 5`](dry-run/motor-C/4_repeat.txt) | 0.000 mm each time | 0.000 mm | 0.000 mm |
+| `run --until above`, [`grip`](dry-run/motor-C/5_until_grip.txt), [`release`](dry-run/motor-C/5_until_release.txt) | each stopped after its step, put the motor back and went back to READY | same | same |
+| [`run --runs 5`](dry-run/motor-C/6_runs.txt) | A, A, A, A, A: seated. 54–55 s a run | A ×5, 58–59 s | A ×5, 55–56 s |
+
+On deck C, the plate or the motor was then moved after teaching, as a nudged fixture would be:
+
+| The cell moved after teaching | Where that lets go of the motor | Result |
+| --- | --- | --- |
+| [the plate, 0.4 mm](dry-run/motor-C/7_plate_moved_0.4mm_toward_wall.txt) | 0.9 mm back from flush | A: seated (inside the window, which runs to 1.25 mm back) |
+| [the plate, 1.5 mm](dry-run/motor-C/7_plate_moved_1.5mm_toward_wall.txt) | 2.0 mm back: onto the slot's back stop | F: it came down on the rails' lip, 3.9 mm up, and the spike check stopped the arm before the let-go. Recovery backed up and parked |
+| [the plate, 0.7 mm the other way](dry-run/motor-C/8_plate_moved_0.7mm_from_wall.txt) | 0.2 mm over the wall's top | A: the chamfer pushed it back into its seat |
+| [the same, on a plate without the chamfer](dry-run/motor-C/8_plate_moved_0.7mm_from_wall_no_chamfer.txt) | 0.2 mm over the wall's top | F: its front edge came down on the wall's top, and the spike check stopped the arm |
+| [the motor, 0.4 mm along in its cradle](dry-run/motor-C/9_motor_0.4mm_along_in_cradle.txt) (the end stops' play) | 0.1 mm back | A: seated |
+| [the motor, 1.2 mm along](dry-run/motor-C/9_motor_1.2mm_along_in_cradle.txt) | 0.7 mm over the wall's top | F: past the chamfer's 0.5 mm, on the wall's top; stopped as above |
+
+**The clip step** (`sim_clip.py`, with its held press on C):
+
+| Step | C | A |
+| --- | --- | --- |
+| [`teach`](dry-run/clip-C/2_teach.txt) | 21 moves | 21 moves |
+| [`plan`](dry-run/clip-C/3_plan_after_teaching.txt), after | plan OK; carried at 88 mm, J5 up to 68.7 | plan OK at 87 mm and the default `SLOW_LAST_MM = 10`; J5 up to 68.7 |
+| [`run --until ease`](dry-run/clip-C/5_until_ease_refused.txt) | refused, as it should be: a turned clip let go over the wall tips | – |
+| [`run --until release`](dry-run/clip-C/5_until_release.txt) | held at the let-go pose, carried back, READY | – |
+| [`run`](dry-run/clip-C/6_runs.txt) | A, A, A: on and snapped, pressed 15.70 mm, 49 s a run | [A, A](dry-run/clip-A/6_runs.txt), 47 s |
+| [the wall moved 1.5 mm after teaching](dry-run/clip-C/7_wall_moved_1.5mm.txt) | C: tipped, as on 17 Dec | – |
+
+Every session ended parked with exit 0, apart from the `--until ease` refusal, which exits 1 before
+anything moves. Teach mode never printed `CHECK` for the motor's grip: the simulated fingers stop at
+62.90 mm, 28.2 over shut.
+
+**What this shows.** The steps run end to end on each deck's numbers. The new checks refuse what
+they should. The slower descents past the motor and the wall add about 6 s a run. The windows are
+the simulated cell's: it lets the motor seat if it is let go within
+`sim_motor.WINDOW_BACK_MM` of flush (0.5 mm over the wall's top to 1.25 mm back with the chamfer, 0 to
+1.25 without, from PR #95's MuJoCo sweep), and stops on a snag otherwise. That is a stand-in, not
+physics. As on 17 Dec, the 0.000 mm landings only show that a run sends exactly the saved angles.
+
 ## Files
 
 | File | What it is |
@@ -237,3 +412,9 @@ found, and its press loads J2 and J3 by a made-up amount.
 | `sim_clip.py` | the simulated clip cell for `--dry-run` and the tests (not physics) |
 | `tests/test_clip_step.py` | `python tests/test_clip_step.py`, about 7 minutes (the simulated arm moves in real time) |
 | `dry-run/` | the dry run above: its teach commands, console output, poses and results |
+| `motor_step.py` | the motor step: read-only check, `teach`, `repeat`, `run` |
+| `motor_settings.py` | every number the motor step uses |
+| `decks.py` | Monday's decks: what `DECK` in `clip_settings.py` sets |
+| `sim_motor.py` | the simulated motor cell for `--dry-run` and the tests (not physics) |
+| `tests/test_motor_step.py` | the decks, the motor step, the leads' grommet check and deck C's held press: `python tests/test_motor_step.py`, about 8 minutes |
+| `dry-run/motor-C/`, `motor-A/`, `motor-B/`, `clip-C/`, `clip-A/` | the 21 Dec dry runs above, and the two scripts that repeat them |

@@ -1,0 +1,15 @@
+time_utc,session,run,until,grade,suggested,why,note,deck,grip_mm,taught_grip_mm,released_mm,seconds,motor_pick_saved,motor_release_saved,sim_motor
+2026-12-21T04:45:01Z,20261221-044501Z,1,above,,,stopped above the cradle (--until above),,C,,62.90,,33.46,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,
+2026-12-21T04:45:59Z,20261221-044559Z,2,grip,,,"gripped at 62.90 mm, then put back (--until grip)",,C,62.90,62.90,,50.64,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,
+2026-12-21T04:47:15Z,20261221-044715Z,3,release,,,"held at the let-go pose, then carried back (--until release)",,C,62.90,62.90,,68.42,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,
+2026-12-21T04:48:49Z,20261221-044849Z,4,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,54.60,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:49:44Z,20261221-044849Z,5,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,53.80,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:50:37Z,20261221-044849Z,6,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,53.87,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:51:31Z,20261221-044849Z,7,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,53.72,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:52:25Z,20261221-044849Z,8,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,53.70,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:53:46Z,20261221-045346Z,9,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,54.73,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:55:06Z,20261221-045506Z,10,,F,F,"to the let-go pose: spike: J2's current jumped 4.0 A to +6.7 A (spike check 1 A); spike: J3's current jumped 4.0 A to -2.0 A (spike check 1 A), at [  41.35,   85.83,  -47.27,    0.00,   56.44,  -25.35]",,C,62.90,62.90,,36.43,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,
+2026-12-21T04:56:25Z,20261221-045625Z,11,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,54.86,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T04:57:46Z,20261221-045746Z,12,,F,F,"to the let-go pose: spike: J2's current jumped 4.0 A to +6.6 A (spike check 1 A); spike: J3's current jumped 4.0 A to -2.0 A (spike check 1 A), at [  41.35,   83.22,  -51.63,    0.00,   63.42,  -25.35]",,C,62.90,62.90,,34.29,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,
+2026-12-21T04:58:59Z,20261221-045859Z,13,,A,A,the simulated motor is seated,,C,62.90,62.90,70.90,54.62,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,seated
+2026-12-21T05:00:19Z,20261221-050019Z,14,,F,F,"to the let-go pose: spike: J2's current jumped 4.0 A to +6.6 A (spike check 1 A); spike: J3's current jumped 4.0 A to -2.0 A (spike check 1 A), at [  41.35,   83.22,  -51.64,    0.00,   63.42,  -25.35]",,C,62.90,62.90,,34.24,2026-12-21T04:42:17Z,2026-12-21T04:42:41Z,
