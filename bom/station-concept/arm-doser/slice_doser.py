@@ -57,6 +57,13 @@ def pinion_20t(changed: bool) -> trimesh.Trimesh:
     return a.stepper_pinion_20t() if changed else trimesh.load(a.PINION_20T)
 
 
+def short_auger() -> trimesh.Trimesh:
+    """short_auger.py's 175 mm auger (cad/auger-short.stl, in the auger's own frame), placed level like #193's."""
+    m = trimesh.load(HERE / "cad" / "auger-short.stl", force="mesh")
+    m.apply_transform(d.level_transforms()["auger"])
+    return m
+
+
 def two_caps() -> trimesh.Trimesh:
     """Both hinge caps on their sides, 10 mm apart: each turned on its own, then set side by side."""
     left = orient(new("hinge-cap-left"), X_UP)
@@ -131,6 +138,9 @@ JOBS = [  # name, mesh maker, rotation, printer, material, settings, why
      "#193's auger on its outlet end, powder-doser's settings (tree supports from the bed only)"),
     ("auger-arm-sleeve-lab", lambda: trimesh.util.concatenate([lev("auger"), new("auger-sleeve")]), Y_DOWN, "H2D", "PLA",
      bs.DOSER_PLATE, "the auger with its sleeve, powder-doser's settings: how it should be printed"),
+    ("auger-short-sleeve-lab", lambda: trimesh.util.concatenate([short_auger(), new("auger-sleeve")]), Y_DOWN,
+     "A1 mini", "PLA", bs.DOSER_PLATE, "the 175 mm auger (short_auger.py) with its sleeve, powder-doser's settings, on "
+     "the A1 mini"),
 ]
 
 

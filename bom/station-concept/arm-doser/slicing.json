@@ -397,5 +397,18 @@
   "support_z_mm": null,
   "prediction_s": 10055.0,
   "studio_warnings": []
+ },
+ "auger-short-sleeve-lab": {
+  "why": "the 175 mm auger (short_auger.py) with its sleeve, powder-doser's settings, on the A1 mini",
+  "printer": "A1 mini",
+  "material": "PLA",
+  "filament_g": 57.5,
+  "support_g": 0.0,
+  "support_share": 0.0,
+  "support_z_mm": null,
+  "prediction_s": 9934.0,
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
  }
 }
