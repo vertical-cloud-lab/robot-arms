@@ -23,6 +23,7 @@ onto the deck before the arm moves. The plate starts in the nest (a person puts 
     MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py C      # one deck, printed only
     MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --figure   # only the three runs cable.png shows
     MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --tape     # the lead taped down: cable_tape.json
+    MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --auger    # the auger holder solid: cable_auger.json
 """
 from __future__ import annotations
 
@@ -141,6 +142,9 @@ class Watch:
         if m.geom_contype[g] == 4:
             return "deck"
         p = self.sim.d.geom_xpos[g][:2]
+        for k, (x0, y0, _, x1, y1, _) in st.KEEP_OUT.items():
+            if m.geom_contype[g] == 0 and x0 <= p[0] <= x1 and y0 <= p[1] <= y1:
+                return k
         k, dist = min(((k, np.linalg.norm(p - c)) for k, c in self.spots.items()), key=lambda t: t[1])
         return k if dist < 0.09 else f"fixture geom {g}"
 
@@ -209,7 +213,10 @@ def lead_heading(sim: st.Sim, way: str) -> tuple[float, float]:
 
 
 def run(deck: str, EI: float | None, way: str = "", tape_mm: float | None = None,
-        slack_mm: float = 0.0) -> tuple[dict, st.Sim | None, list]:
+        slack_mm: float = 0.0, solid: bool = False, heading_deg: float | None = None) -> tuple[dict, st.Sim | None, list]:
+    """One deck's plan with the lead. solid: the keep-out boxes (the auger holder, the shelf, the printer) stop the
+    lead as well as the arm. heading_deg: lay the lead in a gentle curve, over its 2nd to 4th joints, so that the
+    rest of it heads that way (world degrees) instead of straight out of the grommet."""
     lay = cell.LAYOUTS[f"deck {deck}"]
     cell.configure(lay)
     st.Z_STEP["motor"] = MOTOR_CARRY_M
@@ -217,9 +224,18 @@ def run(deck: str, EI: float | None, way: str = "", tape_mm: float | None = None
     m = build(EI, way, tape)
     t0 = time.time()
     res = {"deck": deck, "lead": "none" if EI is None else next(k for k, v in STIFFNESS.items() if v == EI)}
+    if solid:
+        for k in range(m.ngeom):
+            if m.geom_bodyid[k] == 0 and m.geom_contype[k] == 0 and m.geom_conaffinity[k] == 2:
+                m.geom_conaffinity[k] |= 1
+        res["keep_outs"] = "solid to the lead"
     g = m.opt.gravity.copy()
     m.opt.gravity[:] = 0                        # nothing falls until the plate is in the nest and the lead laid out
+    lead_geoms = [k for k in range(m.ngeom) if m.geom(k).name.startswith("lead")]
+    flags = m.geom_contype[lead_geoms].copy(), m.geom_conaffinity[lead_geoms].copy()
+    m.geom_contype[lead_geoms], m.geom_conaffinity[lead_geoms] = 0, 0   # ... nor touches anything: Sim settles at once
     sim = st.Sim(m, 25)
+    m.geom_contype[lead_geoms], m.geom_conaffinity[lead_geoms] = flags
     w = Watch(sim)
     if 1 not in lay["steps"]:
         # a person puts the plate in the nest before laying the motor in its cradle (cell.plan does it at its
@@ -234,6 +250,14 @@ def run(deck: str, EI: float | None, way: str = "", tape_mm: float | None = None
         res["way"] = way
         res["lead_lies_deg"], res["lead_away_from_base"] = lead_heading(sim, way)
         res["laid"] = "straight out of the grommet, level"
+        if heading_deg is not None:
+            turn = (heading_deg - res["lead_lies_deg"] + 180) % 360 - 180
+            for i in (2, 3, 4):
+                j = m.jnt_qposadr[m.joint(f"lead{i}").id]
+                a = math.radians(turn / 3)
+                sim.d.qpos[j:j + 4] = [math.cos(a / 2), 0, 0, math.sin(a / 2)]
+            mujoco.mj_forward(m, sim.d)
+            res["laid"] = f"out of the grommet, then curved over 50-100 mm to head {heading_deg:g} deg"
         went = inside(sim, w)
         if went:
             # straight out it would go through the plate or the nest: lay it over them instead (up at 60 deg for
@@ -417,8 +441,33 @@ def tape_study(only: list) -> None:
         (HERE / "cable_tape.json").write_text(json.dumps(rows, indent=1))
 
 
+AUGER_HEADING_DEG = 95.0
+
+
+def auger_study(only: list) -> None:
+    """The template's way with the keep-out boxes solid to the lead (the auger holder is a real 80 mm block on the
+    table): the lead laid straight out of the grommet, which on every deck runs into the auger holder about 10 cm
+    out, and laid in a curve up the template (toward +y), past the holder's corner."""
+    rows = []
+    for deck, name in DECKS.items():
+        if only and deck not in only:
+            continue
+        _, lay = ls.chosen(MONDAY / "layout" / name)
+        cell.LAYOUTS[f"deck {deck}"] = dict(lay, name=f"deck {deck}, the chosen layout of {name}")
+        for heading in (None, AUGER_HEADING_DEG):
+            for EI in STIFFNESS.values():
+                res, _, _ = run(deck, EI, next(iter(WAYS)), solid=True, heading_deg=heading)
+                print(json.dumps(res), flush=True)
+                rows.append(res)
+    if not only:
+        (HERE / "cable_auger.json").write_text(json.dumps(rows, indent=1))
+
+
 def main() -> None:
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--auger" in sys.argv:
+        auger_study(only)
+        return
     if "--tape" in sys.argv:
         tape_study(only)
         return

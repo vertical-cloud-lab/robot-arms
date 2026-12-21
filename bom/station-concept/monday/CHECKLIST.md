@@ -47,9 +47,9 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
 
 - [ ] Plate in its nest. Motor in the cradle, **shaft toward the cradle's low stop, pushed back against the tall
   stop, leads coming out of the side away from the arm** (not up, not down): the template's two arrows at the
-  cradle, "shaft" and "leads". Lay the leads straight out, flat, away from the arm: not over the nest or the
-  plate, and not taped down (taut, they pull the motor off its seat). Never leads up (in MuJoCo a stiff lead then
-  ends up under the clip).
+  cradle, "shaft" and "leads". Lay the leads flat, away from the arm, curving toward the template's top edge past
+  the auger holder's hatched box (straight out, they run into it). Not over the nest or the plate, and not taped
+  down (taut, they pull the motor off its seat). Never leads up (in MuJoCo a stiff lead then ends up under the clip).
 - [ ] `$P motor_step.py` (read-only). Then teach: `$P $A run -- $P motor_step.py teach --go`.
   - `m` `cradle`, `:gripper 72`, `:down 42.5`, look, nudge until centred (or up to 1 mm toward the shaft, never
     toward the leads), `:down 9.9`, `g` (about 63 mm; about 66 means a sleeve is on the leads' grommet), `p`

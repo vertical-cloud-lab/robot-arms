@@ -4,9 +4,11 @@
 
 - **Lay the motor in its cradle with the shaft toward the low stop, and the leads coming out of the side away from
   the arm.** Not up, not down, not toward the arm.
-- **Lay the leads straight out from that side, flat on the table, away from the arm.** Don't run them over the
-  motor, under it, round the stops, or over the nest and the plate. Laid that way on deck C, MuJoCo's lead touches
-  nothing but the table in either step ([below](#the-whole-lead-in-mujoco-cablepy)).
+- **Lay the leads flat on the table, away from the arm, curving toward the template's top edge past the auger
+  holder's hatched box.** Straight out of the grommet they run into the auger holder about 10 cm from the cradle, on
+  every deck ([below](#the-auger-holder)). Don't run them over the motor, under it, round the stops, or over the
+  nest and the plate. Laid that way on deck C, MuJoCo's lead touches nothing but the table in either step
+  ([below](#the-whole-lead-in-mujoco-cablepy)).
 - **Leave the leads loose. Don't tape them down where they lie.** On its way to the plate the motor ends up 5–20 cm
   further from the tape, and the lead, pulled taut, drags it off its seat ([below](#taping-the-lead-down)).
 - **Never leads up.** In MuJoCo a stiff lead standing up from the motor ends up under the clip, which stops 3.5 mm
@@ -149,6 +151,26 @@ lead lies loose in between ([`cable_tape.json`](cable_tape.json)).
   tape.
 - **Untaped is simplest:** laid flat away from the arm, it pulls with at most 0.06 N on C and 0.3 N on A.
 
+### The auger holder
+
+The runs above let the lead pass through the keep-out boxes, which in `cell.py` stop only the arm. But the auger
+holder's box is a real block on the table, 80 mm tall, and the lead straight out of the grommet runs into it about
+10 cm from the cradle on every deck. So the template's way ran again with the boxes solid to the lead, laid either
+straight (where it hits the holder, it is laid over it) or curved over its 2nd to 4th joints to head up the
+template (+y, 95°) past the holder's corner ([`cable_auger.json`](cable_auger.json)).
+
+| Deck | Laid straight | Curved toward the template's top edge |
+|---|---|---|
+| C | drapes over the holder; pulls 0.1–0.25 N; seats | loose: touches nothing; stiff: brushes the holder's corner (0.25 mm); at most 0.05 N; seats |
+| A | swept into the holder by the motor's turn, and over the plate and the nest; 0.17–0.32 N; seats | loose: misses the holder but drags over the plate and the nest; stiff: swept into the holder; at most 0.36 N; seats |
+| B | drapes over the holder; 0.09–0.19 N; seats | touches nothing; 0.03 N; seats |
+
+- **Everything seats either way,** so the holder isn't a risk to the motor's seat in MuJoCo. It is a smooth box
+  there, though, and the real holder has edges a lead can catch on. Curving the lead past it keeps the lead off it
+  on C and B.
+- **On deck A the motor turns 78° on its way,** which sweeps the lead toward the holder however it was laid. Watch
+  it in `--until grip`.
+
 ## Run it
 
 ```bash
@@ -158,4 +180,5 @@ MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py           # cable.jso
 MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py C         # one deck, printed only
 MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --figure  # only the three runs cable.png shows
 MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --tape    # the lead taped down: cable_tape.json (about 9 min)
+MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --auger   # the auger holder solid: cable_auger.json (about 3 min)
 ```
