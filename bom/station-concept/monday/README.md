@@ -31,7 +31,8 @@ The forces come from Shigley's formulas and CalculiX. Nothing here has moved the
   clip seat as they do without it. With the leads up, a stiff lead ends up under the clip, which stops 3.5 mm high.
   Laid toward the arm on deck B, it pushed the motor 4.7 mm off its seat. **Don't tape it down where it lies:** on
   its way to the plate the motor ends up 5–20 cm further from the tape, depending on the deck, and the lead,
-  pulled taut, dragged the motor off its seat. **Curve it past the auger holder:** straight out of the grommet it
+  pulled taut, dragged the motor off its seat. 25 cm loose before the tape is enough on every deck. **Curve it past
+  the auger holder:** straight out of the grommet it
   runs into the holder about 10 cm out on every deck. That doesn't change how the motor seats in MuJoCo, but the
   real holder has edges to catch on.
 - **The chamfer in CalculiX** ([`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md#calculix-the-wall-with-and-without-the-chamfer)).
@@ -563,7 +564,8 @@ bring those in too.
      the leads flat on the table, away from the arm, curving toward the template's top edge past the auger holder's
      hatched box: straight out of the grommet they run into the holder
      ([why](iterations/motor-lead/README.md#the-auger-holder)). Leave them loose: taped down where they lie, they
-     go taut on the way to the plate ([why](iterations/motor-lead/README.md#taping-the-lead-down)).
+     go taut on the way to the plate ([why](iterations/motor-lead/README.md#taping-the-lead-down)). If they must be
+     taped, leave at least 25 cm loose between the motor and the tape.
      The arm only turns the motor about the vertical. Its leads leave a side face near the back, through a grommet
      3 mm proud. The plate has room for it on the side away from the arm on every deck. With the leads down, the
      motor sits on its grommet in the cradle ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Check it
