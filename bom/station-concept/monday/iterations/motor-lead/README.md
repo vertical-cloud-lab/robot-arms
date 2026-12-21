@@ -7,6 +7,8 @@
 - **Lay the leads straight out from that side, flat on the table, away from the arm.** Don't run them over the
   motor, under it, round the stops, or over the nest and the plate. Laid that way on deck C, MuJoCo's lead touches
   nothing but the table in either step ([below](#the-whole-lead-in-mujoco-cablepy)).
+- **Leave the leads loose. Don't tape them down where they lie.** On its way to the plate the motor ends up 5–20 cm
+  further from the tape, and the lead, pulled taut, drags it off its seat ([below](#taping-the-lead-down)).
 - **Never leads up.** In MuJoCo a stiff lead standing up from the motor ends up under the clip, which stops 3.5 mm
   high.
 - **When teaching `motor_pick`, centre the sleeves along the motor, or keep them up to 1 mm toward the shaft.**
@@ -66,9 +68,9 @@
   table on the side away from the arm.
   - On deck C the motor moves about 120 mm from the cradle to the plate, so the free part of the lead drags behind
     it. Their 500 mm is enough slack (`full-build-plan.md`, 4i).
-  - Watch them in `--until grip` and `--until release`. If they catch on something, tape the lead's free end to the
-    table about 20 cm out from the cradle and the plate, on the side away from the arm, with the lead loose in
-    between.
+  - Watch them in `--until grip` and `--until release`. If they catch on something, move that thing rather than
+    tape the lead. If it has to be taped, tape it at least 20 cm out, on the side away from the arm, with at least
+    25 cm of lead lying loose between the motor and the tape ([below](#taping-the-lead-down)).
   - Their pull on the motor is a few grams against its 180 g and the grip's 24 N a side: in MuJoCo, at most 0.06 N
     on deck C and 0.3 N on A ([below](#the-whole-lead-in-mujoco-cablepy)). Don't plug them in: nothing on Monday
     runs the motor.
@@ -125,6 +127,25 @@ not a real overlap.
   - the cradle's walls (cell.py's holder is a flat pad);
   - animate_station's lidded part boxes (scenery nothing collides with, hidden in the figure).
 
+### Taping the lead down
+
+The same runs on the template's way, with the lead taped to the table: either where it lies, 150, 250 or 350 mm
+along it, or 350 or 475 mm along it after bringing that point 150 or 250 mm back toward the motor, so that much
+lead lies loose in between ([`cable_tape.json`](cable_tape.json)).
+
+| Deck | The motor ends up further from the tape by | Taped where it lies | 15 cm loose | 25 cm loose |
+|---|---|---|---|---|
+| C | about 8 cm | **pulls 2.8–3.4 N, more than the motor weighs: the motor ends 0.4–0.7 mm off its seat and turned up to 1.7°, the clip 1.7–1.9 mm off** | 0.03 N; both seat | 0.03 N; both seat |
+| A | about 20 cm | **pulls the motor out of the plate or stops the run (150 mm), or MuJoCo blows up (250 and 350 mm)** | taut by the end: 4–12 N, the lead pressed into a sleeve, the motor turned 0.5° | 0.2–0.35 N; seats |
+| B | about 5 cm | **pulls 1.3–2.3 N: the motor turned 0.3–0.5°, the clip up to 0.9 mm off** | 0.03 N; seats | 0.03 N; seats |
+
+- **Taped where it lies, the lead has no slack.** The tape is out along the lead, on the side away from the arm,
+  and the plate isn't, so the motor moves away from the tape on its way there. The lead goes taut and pulls it off
+  its seat on every deck.
+- **25 cm loose is enough on every deck; 15 cm is not, on A,** where the motor ends about 20 cm further from the
+  tape.
+- **Untaped is simplest:** laid flat away from the arm, it pulls with at most 0.06 N on C and 0.3 N on A.
+
 ## Run it
 
 ```bash
@@ -132,4 +153,6 @@ MUJOCO_GL=egl python monday/iterations/motor-lead/lead.py            # lead.json
 MUJOCO_GL=egl python monday/iterations/motor-lead/lead.py --figure   # only redraw lead.png
 MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py           # cable.json and cable.png (about 5 min)
 MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py C         # one deck, printed only
+MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --figure  # only the three runs cable.png shows
+MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --tape    # the lead taped down: cable_tape.json (about 9 min)
 ```

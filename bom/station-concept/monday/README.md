@@ -29,7 +29,9 @@ The forces come from Shigley's formulas and CalculiX. Nothing here has moved the
   ([`iterations/motor-lead/`](iterations/motor-lead/README.md#the-whole-lead-in-mujoco-cablepy)). Laid out flat
   away from the arm, as the template's arrows say, it touches nothing but the table on deck C, and the motor and the
   clip seat as they do without it. With the leads up, a stiff lead ends up under the clip, which stops 3.5 mm high.
-  Laid toward the arm on deck B, it pushed the motor 4.7 mm off its seat.
+  Laid toward the arm on deck B, it pushed the motor 4.7 mm off its seat. **Don't tape it down where it lies:** on
+  its way to the plate the motor ends up 5–20 cm further from the tape, depending on the deck, and the lead,
+  pulled taut, dragged the motor off its seat.
 - **The chamfer in CalculiX** ([`iterations/wall-chamfer/`](iterations/wall-chamfer/README.md#calculix-the-wall-with-and-without-the-chamfer)).
   The clip strains the wall as before. But a motor let go about 0.75 mm over the wall now slides down the chamfer
   and pushes the wall's outer post sideways. In the worst case that takes one corner to PLA's once limit (1.4 %).
@@ -543,7 +545,8 @@ bring those in too.
    - **Set up.** Set out the deck (the section above), with try 1's `poses.json` renamed, and `DECK = "C"`. Put a
      motor in the cradle, **shaft toward the cradle's low stop, pushed back against the tall stop, and its leads
      coming out of the side away from the arm**, as the template's "shaft" and "leads" arrows at the cradle show. Lay
-     the leads straight out flat on the table, away from the arm.
+     the leads straight out flat on the table, away from the arm, and leave them loose: taped down where they lie,
+     they go taut on the way to the plate ([why](iterations/motor-lead/README.md#taping-the-lead-down)).
      The arm only turns the motor about the vertical. Its leads leave a side face near the back, through a grommet
      3 mm proud. The plate has room for it on the side away from the arm on every deck. With the leads down, the
      motor sits on its grommet in the cradle ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Check it

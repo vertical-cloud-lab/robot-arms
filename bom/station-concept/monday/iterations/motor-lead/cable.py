@@ -22,6 +22,7 @@ onto the deck before the arm moves. The plate starts in the nest (a person puts 
     MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py        # about 6 min; cable.json and cable.png here
     MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py C      # one deck, printed only
     MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --figure   # only the three runs cable.png shows
+    MUJOCO_GL=egl python monday/iterations/motor-lead/cable.py --tape     # the lead taped down: cable_tape.json
 """
 from __future__ import annotations
 
@@ -89,8 +90,9 @@ def lead_xml(EI: float, way: str) -> str:
     return "\n".join(out)
 
 
-def build(EI: float | None, way: str = "") -> mujoco.MjModel:
-    """cell.build's model, with the lead added to the motor's body."""
+def build(EI: float | None, way: str = "", tape: int | None = None) -> mujoco.MjModel:
+    """cell.build's model, with the lead added to the motor's body (and, to tape it down, a pin from that segment's
+    start to the table, switched on once the lead lies on it)."""
     m = cell.build(cell.SLEEVE_MM, cell.CAMERA["as modelled"])
     if EI is None:
         return m
@@ -99,6 +101,10 @@ def build(EI: float | None, way: str = "") -> mujoco.MjModel:
     i = xml.index('<body name="motor"')
     j = xml.index("</body>", i)                # the motor has no child bodies: this closes it
     xml = xml[:j] + lead_xml(EI, way) + "\n" + xml[j:]
+    if tape is not None:
+        assert xml.count("<equality>") == 1
+        xml = xml.replace("<equality>", f'<equality>\n    <connect name="tape" body1="lead{tape}" anchor="0 0 0" '
+                                        f'active="false"/>')
     path = md / "cell_monday_lead.xml"
     path.write_text(xml)
     return mujoco.MjModel.from_xml_path(str(path))
@@ -202,11 +208,13 @@ def lead_heading(sim: st.Sim, way: str) -> tuple[float, float]:
     return round(math.degrees(math.atan2(v[1], v[0])) % 360, 1), round(float(v[:2] @ p[:2] / np.linalg.norm(p[:2])), 2)
 
 
-def run(deck: str, EI: float | None, way: str = "") -> tuple[dict, st.Sim | None, list]:
+def run(deck: str, EI: float | None, way: str = "", tape_mm: float | None = None,
+        slack_mm: float = 0.0) -> tuple[dict, st.Sim | None, list]:
     lay = cell.LAYOUTS[f"deck {deck}"]
     cell.configure(lay)
     st.Z_STEP["motor"] = MOTOR_CARRY_M
-    m = build(EI, way)
+    tape = None if tape_mm is None else int(round(tape_mm / (LEAD_M * 1000 / N_SEG)))
+    m = build(EI, way, tape)
     t0 = time.time()
     res = {"deck": deck, "lead": "none" if EI is None else next(k for k, v in STIFFNESS.items() if v == EI)}
     g = m.opt.gravity.copy()
@@ -240,6 +248,30 @@ def run(deck: str, EI: float | None, way: str = "") -> tuple[dict, st.Sim | None
     sim.settle(0.3)
     if EI is not None:
         sim.settle(2.5)                         # the lead falls onto the deck (and whatever is on it) first
+    if tape is not None:
+        # taped to the table `tape_mm` along the lead from the grommet: where it lies, or brought `slack_mm` closer
+        # to the grommet first (by hand, over 1.5 s), so that much of the lead lies loose between
+        e = m.equality("tape").id
+        pt = sim.d.xpos[m.body(f"lead{tape}").id].copy()
+        m.eq_data[e, 0:3] = 0.0
+        m.eq_data[e, 3:6] = pt
+        sim.d.eq_active[e] = 1
+        if slack_mm:
+            g0 = sim.d.xpos[m.body("lead0").id].copy()
+            v = pt - g0
+            v[2] = 0
+            dist = float(np.linalg.norm(v))
+            to = pt - v / dist * slack_mm / 1000
+            for k in range(1, 31):
+                m.eq_data[e, 3:6] = pt + (to - pt) * k / 30
+                sim.settle(0.05)
+            pt = to
+            sim.settle(1.0)
+        sim.settle(0.3)
+        res["tape_mm"] = tape * LEAD_M * 1000 / N_SEG
+        res["slack_mm"] = slack_mm
+        res["tape_from_grommet_mm"] = {"in the cradle": round(float(np.linalg.norm(
+            pt - sim.d.xpos[m.body("lead0").id])) * 1000, 1)}
     snaps = []
     orig_grip = sim.grip
 
@@ -269,8 +301,16 @@ def run(deck: str, EI: float | None, way: str = "") -> tuple[dict, st.Sim | None
         res["ok"] = False
         res["error"] = str(e)[:300]
     snaps.append(("the clip on: the end" if res["ok"] else "where the plan stopped", sim.d.qpos.copy()))
+    bad = int(sim.d.warning[mujoco.mjtWarning.mjWARN_BADQACC].number)
+    if bad:
+        # MuJoCo found the physics blowing up and reset everything to the start: what follows isn't physical
+        res["unstable"] = f"MuJoCo reset the simulation {bad} time(s): a lead pulled taut between the tape and " \
+                          f"the arm. The numbers below are not physical"
     res["arm_contacts_mm"] = {k: round(v * 1000, 2) for k, v in sorted(sim.contacts.items())}
     res["seated"] = cell.seated(sim, lay["steps"])
+    if tape is not None:
+        res["tape_from_grommet_mm"]["at the end"] = round(float(np.linalg.norm(
+            pt - sim.d.xpos[m.body("lead0").id])) * 1000, 1)
     if EI is not None:
         res["lead_touches"] = w.touch
         res["pull_on_motor_N"] = w.pull
@@ -356,8 +396,32 @@ FIGURE = {("C", STIFF, "side, away from the arm (the template's arrows)"): "Deck
                                                                        "a turn)"}
 
 
+TAPES = ((150.0, 0.0), (250.0, 0.0), (350.0, 0.0), (350.0, 150.0), (475.0, 250.0))
+
+
+def tape_study(only: list) -> None:
+    """The template's way, with the lead taped to the table 150, 250 or 350 mm along it where it lies, or 350 or
+    475 mm along it with 150 or 250 mm of it loose in between."""
+    rows = []
+    for deck, name in DECKS.items():
+        if only and deck not in only:
+            continue
+        _, lay = ls.chosen(MONDAY / "layout" / name)
+        cell.LAYOUTS[f"deck {deck}"] = dict(lay, name=f"deck {deck}, the chosen layout of {name}")
+        for tape_mm, slack_mm in TAPES:
+            for EI in STIFFNESS.values():
+                res, _, _ = run(deck, EI, next(iter(WAYS)), tape_mm, slack_mm)
+                print(json.dumps(res), flush=True)
+                rows.append(res)
+    if not only:
+        (HERE / "cable_tape.json").write_text(json.dumps(rows, indent=1))
+
+
 def main() -> None:
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--tape" in sys.argv:
+        tape_study(only)
+        return
     figure_only = "--figure" in sys.argv
     rows, fig = [], []
     for deck, name in DECKS.items():
