@@ -8,7 +8,8 @@ this reads the sliced G-code itself.
 For each layer through the slot it finds the outer-wall paths along the slot's two faces (the straight runs across
 the wall's thickness, away from the counterbore on the motor's side) and takes the gap the nozzle leaves: the
 distance between the two paths' centrelines, less one outer-wall line width (half a line on each side). That is
-the slot as sliced. What the printer makes of it (how far the plastic squashes out past half a line, and the
+the slot as sliced. It also reads the other faces the motor slides past: the outer rail's lip beside it, and the
+wall's back face and the stop that its body fits between. What the printer makes of it (how far the plastic squashes out past half a line, and the
 printer's own X-Y accuracy) is what Monday's hand check measures.
 
     python slot_fit.py            # both of the plate's slices: slot_fit.json and slot_fit.png
@@ -116,6 +117,53 @@ def faces(gcode: str, shift: np.ndarray) -> list[dict]:
     return rows
 
 
+def outer_runs(gcode: str, shift: np.ndarray):
+    """Every straight outer-wall move, as (layer's top z, start, end) in the plate's frame (mm)."""
+    z_layer, feat, pos = None, None, np.zeros(2)
+    for line in gcode.splitlines():
+        if line.startswith("; Z_HEIGHT:"):
+            z_layer = float(line.split(":")[1])
+        elif line.startswith("; FEATURE:"):
+            feat = line.split(":", 1)[1].strip()
+        elif line.startswith(("G0 ", "G1 ", "G2 ", "G3 ")):
+            word = dict((w[0], float(w[1:])) for w in line.split(";")[0].split()[1:] if w[0] in "XYE" and len(w) > 1)
+            new = pos.copy()
+            new[0], new[1] = word.get("X", pos[0]), word.get("Y", pos[1])
+            if line.startswith("G1 ") and word.get("E", 0) > 0 and feat == "Outer wall" and z_layer is not None:
+                yield z_layer - shift[2], pos - shift[:2], new - shift[:2]
+            pos = new
+
+
+def other_fits(gcode: str, shift: np.ndarray, w: float) -> dict:
+    """The other faces the motor slides past on its way down, as sliced: the outer rail's lip beside it, and the
+    wall's back face and the stop, between which its body has to fit along its axis."""
+    lip_x1, stop_y0, back_y1 = (st.RAIL_BOXES[2][1] * MM, st.RAIL_BOXES[3][2] * MM, WY1)
+    rail_top = st.RAIL_TOP * MM
+    lip, stop, back = [], [], []
+    for zt, a, b in outer_runs(gcode, shift):
+        zc = zt - 0.1
+        along_y = abs(a[0] - b[0]) < 0.01 and abs(a[1] - b[1]) > 3.0
+        along_x = abs(a[1] - b[1]) < 0.01 and abs(a[0] - b[0]) > 2.0
+        # the lip's inner face, straight from the rail's top to where its 1.5 mm lead-in chamfer starts
+        if along_y and abs(a[0] - (lip_x1 - w / 2)) < 0.3 and rail_top + 0.2 < zc < rail_top + 3.9 - 1.5 - 0.1:
+            lip.append(a[0] + w / 2)
+        # the stop's front face, below its 1.5 mm chamfer
+        if along_x and abs(a[1] - (stop_y0 + w / 2)) < 0.3 and rail_top + 0.2 < zc < rail_top + 9.0 - 1.5 - 0.1:
+            stop.append(a[1] - w / 2)
+        # the wall's back face, beside the slot, above the bore and below the back chamfer
+        if along_x and abs(a[1] - (back_y1 - w / 2)) < 0.3 and BZ < zc < Z1 - 1.1:
+            back.append(a[1] + w / 2)
+    m_x0, motor_l = st.M_X0 * MM, st.MOTOR_L * MM
+    return dict(
+        lip_face_x_mm=dict(drawn=round(lip_x1, 3), sliced=sorted({round(float(v), 3) for v in lip}), runs=len(lip)),
+        lip_to_motor_side_mm=dict(drawn=round(float(m_x0 - lip_x1), 3), sliced=round(float(m_x0 - max(lip)), 3)),
+        wall_back_y_mm=dict(drawn=round(back_y1, 3), sliced=sorted({round(float(v), 3) for v in back}), runs=len(back)),
+        stop_y_mm=dict(drawn=round(stop_y0, 3), sliced=sorted({round(float(v), 3) for v in stop}), runs=len(stop)),
+        room_along_motor_mm=dict(drawn=round(stop_y0 - back_y1 - motor_l, 3),
+                                 sliced=round(float(min(stop) - max(back) - motor_l), 3)),
+    )
+
+
 def main() -> None:
     res, fig = {}, {}
     for name, path in SLICES.items():
@@ -142,6 +190,7 @@ def main() -> None:
                                sliced_minus_drawn_mm_mean=round(float(d.mean()), 4),
                                centre_off_drawn_mm=round(float(centre.mean() - BX), 3),
                                clearance_a_side_mm=round((2 * R + float(d.min()) - BOSS_D) / 2, 3)),
+            other_fits=other_fits(gcode, shift, w),
             layers=rows)
         fig[name] = rows
     (HERE / "slot_fit.json").write_text(json.dumps(res, indent=1) + "\n")
@@ -150,6 +199,10 @@ def main() -> None:
         print(f"{name}: {s['layers']} layers of straight slot, sliced {s['sliced_mm_min']}-{s['sliced_mm_max']} mm "
               f"against {s['drawn_mm']} drawn; centre {s['centre_off_drawn_mm']:+} mm; "
               f"{s['clearance_a_side_mm']} mm a side for the {BOSS_D:.0f} mm boss")
+        o = r["other_fits"]
+        print(f"  lip {o['lip_to_motor_side_mm']} mm off the motor's side ({o['lip_face_x_mm']['runs']} runs); "
+              f"room along the motor {o['room_along_motor_mm']} mm "
+              f"(wall {o['wall_back_y_mm']['sliced']}, stop {o['stop_y_mm']['sliced']})")
     plot(fig)
 
 

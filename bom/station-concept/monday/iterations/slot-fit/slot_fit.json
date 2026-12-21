@@ -25,6 +25,37 @@
    "centre_off_drawn_mm": 0.0,
    "clearance_a_side_mm": 0.15
   },
+  "other_fits": {
+   "lip_face_x_mm": {
+    "drawn": -46.3,
+    "sliced": [
+     -46.3
+    ],
+    "runs": 10
+   },
+   "lip_to_motor_side_mm": {
+    "drawn": 0.2,
+    "sliced": 0.2
+   },
+   "wall_back_y_mm": {
+    "drawn": 32.233,
+    "sliced": [
+     32.233
+    ],
+    "runs": 170
+   },
+   "stop_y_mm": {
+    "drawn": 77.433,
+    "sliced": [
+     77.433
+    ],
+    "runs": 36
+   },
+   "room_along_motor_mm": {
+    "drawn": 0.7,
+    "sliced": 0.7
+   }
+  },
   "layers": [
    {
     "z_mm": 24.6,
@@ -1358,6 +1389,37 @@
    "sliced_minus_drawn_mm_mean": 0.0,
    "centre_off_drawn_mm": 0.0,
    "clearance_a_side_mm": 0.15
+  },
+  "other_fits": {
+   "lip_face_x_mm": {
+    "drawn": -46.3,
+    "sliced": [
+     -46.3
+    ],
+    "runs": 10
+   },
+   "lip_to_motor_side_mm": {
+    "drawn": 0.2,
+    "sliced": 0.2
+   },
+   "wall_back_y_mm": {
+    "drawn": 32.233,
+    "sliced": [
+     32.233
+    ],
+    "runs": 170
+   },
+   "stop_y_mm": {
+    "drawn": 77.433,
+    "sliced": [
+     77.433
+    ],
+    "runs": 36
+   },
+   "room_along_motor_mm": {
+    "drawn": 0.7,
+    "sliced": 0.7
+   }
   },
   "layers": [
    {

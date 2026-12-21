@@ -13,6 +13,9 @@ top matches too.
 - **The bottom half of the round bore** comes out up to 0.085 mm narrower than drawn. That's the mesh's flat facets
   and the 0.2 mm layers. The boss doesn't touch it: the motor sits on the rails, with its boss in the middle of the
   bore.
+- **The other faces the motor slides past come out as drawn too.** The outer rail's lip stands 0.20 mm off the
+  motor's side (10 layers). Between the wall's back face and the stop behind the motor there is 0.70 mm to spare
+  along its 44.5 mm body (the wall's back face in 170 runs, the stop's front face in 36).
 - **The settings that could change it are off in both presets.** X-Y hole compensation and X-Y contour compensation
   are both 0, the outer wall is 0.42 mm, and the walls print inner first, then outer. Elephant-foot compensation (0
   on the A1 mini, 0.15 mm on the H2D) only touches the first layer, 24 mm below the slot.
@@ -51,5 +54,5 @@ python slot_fit.py      # both slices: slot_fit.json (every layer) and slot_fit.
 | File | What it is |
 |---|---|
 | [`slot_fit.py`](slot_fit.py) | Reads the slot out of the sliced G-code |
-| [`slot_fit.json`](slot_fit.json) | Each slice's settings, and the slot's width in every layer, as sliced and as drawn |
+| [`slot_fit.json`](slot_fit.json) | Each slice's settings, the slot's width in every layer, as sliced and as drawn, and the lip, the wall's back face and the stop (`other_fits`) |
 | [`slot_fit.png`](slot_fit.png) | The figure above |
