@@ -6,7 +6,8 @@ nudge it into place from the keyboard, save the pose, and later runs go back to 
 
 **Always:** the workspace is clear except for the parts, someone has a hand on the E-stop, and anything that moves
 the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the steps below, `$P` is
-`~/piper-venv/bin/python` and `$A` is `~/arm_power.py`. Without `--go`, nothing moves.
+`~/piper-venv/bin/python` and `$A` is `~/arm_power.py`. Without `--go`, nothing moves, except `--recover`, which
+always does.
 
 ## Bring
 
@@ -26,12 +27,8 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
   the nest, and the cradle with both racks. On the A1 mini alone that takes about 8 h; with the H2D too, about
   4.5 h ([`print-plan/`](print-plan/README.md) has the `@claude-print` comments).
 - [ ] **mpzy's code:** `cd ~/robot-arms && git fetch origin && git checkout claude/doser-assembly-monday && git pull`.
-  Then `cd "PiPER Sandbox Scripts/Doser Assembly"`.
-- [ ] **Motor in the slot, by hand.** Lower a motor into the plate's slot, boss first, without pushing. It should
-  slide down flush under its own weight. If it sticks, the slot printed tight (the slice is exact): sand its two flat
-  faces lightly until the motor drops in, and say so in the thread.
-- [ ] **Hand test.** Press each clip onto the plate's wall by hand, with a motor in the slot, on a kitchen scale.
-  Write down the peak force.
+  Then `cd "PiPER Sandbox Scripts/Doser Assembly"` and `P=~/piper-venv/bin/python; A=~/arm_power.py`, so that `$P`
+  and `$A` below work. (PR #115's README checks out PR #114's branch here, which has no motor step: use this one.)
 - [ ] **J6 and the camera cable.** Motors off, turn J6 slowly by hand toward +60°. Does the cable pull?
 
 ## Try 1: the clip on PR #114's wall test print
@@ -48,11 +45,24 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
 - [ ] **Expect about 0.8 mm at 10 N sideways.** At 0.2 mm or less, build version A instead of C (the runbook says
   how). Otherwise C. Changing deck means teaching every pose again: the scripts refuse poses from another deck.
 
+## Once the plate is printed (before try 3)
+
+It prints after try 1's parts, so these come after tries 1 and 2.
+
+- [ ] **Motor in the slot, by hand.** Lower a motor into the plate's slot, boss first, without pushing. It should
+  slide down flush under its own weight. If it sticks, the slot printed tight (the slice is exact): sand its two flat
+  faces lightly until the motor drops in, and say so in the thread.
+- [ ] **Hand test.** Press each clip onto the plate's wall by hand, with a motor in the slot, on a kitchen scale.
+  Write down the peak force.
+
 ## Set out deck C
 
-- [ ] Print `layout/template-turned-tab.pdf` at actual size, check the 100 mm bar, and tape it down: its + under the
-  arm's base, its x line where the arm points at rest.
-- [ ] Measure the auger holder against the hatched box. If it pokes out further, say so in the thread.
+- [ ] Print `layout/template-turned-tab.pdf` at actual size. It is one 490 × 480 mm page, so tile it (a poster
+  option) and tape the sheets together. Check the 100 mm bar, cut out the circle around the + (60 mm radius), and
+  tape it down: its + under the arm's base, its x line where the arm points at rest. It calls the cradle "motor
+  holder".
+- [ ] Measure the auger holder against the hatched box. If it pokes out further, make `AUGER_HOLDER_BOX` in
+  `decks.py` cover it (x0, y0, z0, x1, y1, z1 in mm, the arm's frame), and say so in the thread.
 - [ ] Put the nest, the cradle and the turned clip's rack on their outlines. Screw the cradle down.
 - [ ] Set `DECK = "C"` in `clip_settings.py`. Then run the settings check (the runbook's step 6). It should end
   "everything that changes a run is set".
@@ -67,11 +77,14 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
   down where they lie, they go taut on the way to the plate and pull the motor off its seat. If they must be taped,
   leave at least 25 cm loose between the motor and the tape.
 - [ ] `$P motor_step.py` (read-only). Then teach: `$P $A run -- $P motor_step.py teach --go`.
-  - `m` `cradle`, `:gripper 72`, `:down 42.5`, look, nudge until centred (or up to 1 mm toward the shaft, never
-    toward the leads), `:down 9.9`, `g` (about 63 mm; about 66 means a sleeve is on the leads' grommet), `p`
+  - `m` `cradle`, `:gripper 72`, `:down 27`: the sleeves' tips are now about 3 mm over the motor's top. Look, and
+    nudge until they straddle it evenly. `:down 15.5`, look, nudge until centred (or up to 1 mm toward the shaft,
+    never toward the leads), `:down 9.9`, `g` (about 63 mm; about 66 means a sleeve is on the leads' grommet), `p`
     `motor_pick`.
-  - `m` `slot`, `:down 33.5` (stop 5 mm over and look), nudge until square, go down the rest. Underside 0.3 mm over
-    its seat; front face touching the wall, then 5 presses of 0.1 mm back. `p` `motor_release`.
+  - `m` `slot`, `:down 5`: the motor's underside is now about 2 mm over the wall's top. Look from the side and from
+    above, and nudge until the boss is over the slot and the front face is just clear of the wall. `:down 28.5`
+    (5 mm over the let-go), look, nudge until square, then `:down 5` and 0.1 mm presses. Underside 0.3 mm over its
+    seat; front face touching the wall, then 5 presses of 0.1 mm back. `p` `motor_release`.
   - `m` `motor_pick`, `:gripper 72`, `q`.
 - [ ] `repeat --name motor_release --times 5`, `run --until above`, `--until grip`, `--until release`,
   then `run --runs 10`. Grade each by eye: A means on both rails, flush, and the boss down the slot.
@@ -87,14 +100,18 @@ the arm starts with `~/piper-venv/bin/python ~/arm_power.py run -- …`. In the 
 
 ## Try 5: motor, then clip, in one go
 
-- [ ] `motor_step.py run --go`, then `clip_step.py run --go`. Reset between pairs.
+- [ ] `$P $A run -- $P motor_step.py run --go`, then `$P $A run -- $P clip_step.py run --go`. Reset between pairs.
 
 ## If something goes wrong
 
-- **The arm stops by itself** (a snag, a jam): it holds where it is. **If it is holding the motor, hold the motor**,
-  then press Enter: it opens, goes straight up, back to READY, and parks. `q` leaves it holding instead.
-- **Ctrl-C** stops it where it is and asks the same question. Later: `$P $A run -- $P motor_step.py --recover`
-  (or `clip_step.py --recover`).
+- **In a run, the arm stops by itself** (a snag, a jam): it holds where it is and first asks for the run's grade
+  (Enter records F). Then it asks "Clear what stopped it". **If it is holding the motor, hold the motor**, then press
+  Enter: it opens, goes straight up, back to READY, and parks. `q` leaves it holding instead.
+- **In teach mode,** a move that snags stops and holds there. Nudge it clear and carry on, or `q` then `y` to
+  finish: it goes up and parks, still holding whatever it holds. To let the motor go first, hold it and type `:gripper 72`.
+- **Ctrl-C** stops it where it is and asks the same question as a run. If it was left holding:
+  `$P $A run -- $P motor_step.py --recover` (or `clip_step.py --recover`). That moves the arm even without `--go`,
+  and opens the gripper first, so hold the motor.
 - **Anything else:** hit the E-stop, then describe what happened in the PR thread.
 
 ## Write down

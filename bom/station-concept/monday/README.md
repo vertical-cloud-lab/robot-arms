@@ -213,8 +213,9 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
 
 ## Monday morning: set out the deck
 
-0. **Do the [checks before the arm moves](#checks-before-the-arm-moves), then tries 1 and 2**
-   ([Tries](#tries-in-order)), before anything in this list.
+0. **Do tries 1 and 2 ([Tries](#tries-in-order)) before anything in this list,** and the J6 cable check from the
+   [checks before the arm moves](#checks-before-the-arm-moves). The two checks by hand there need the plate, which
+   prints after try 1's parts: do them once it's off the printer, before try 3.
    - **Why first.** They use PR #114's own wall test print, spots and settings. This deck's fixtures go where that
      test print and its rack sit, and step 5 overwrites those settings.
    - **Then save try 1's poses under another name** (for example `mv poses.json poses-wall-test.json` in PR #114's
@@ -239,7 +240,7 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
      template.
    - **On PR #115's branch, `DECK` adds the box for you** (in memory, only while a deck is chosen), so skip the
      rest of this bullet; if you measured a bigger box, change `AUGER_HOLDER_BOX` in its `decks.py`.
-   - **The real arm doesn't know the holder is there.** PR #83's `KEEP_OUT_BOXES` has only the A1 mini and the black
+   - **On PR #114's branch only: the real arm doesn't know the holder is there.** PR #83's `KEEP_OUT_BOXES` has only the A1 mini and the black
      shelf, and teleop checks no boxes. For Monday's runs, add `"auger holder": (255.0, 80.0, -10.0, 410.0, 390.0,
      80.0)` (mm) to it, so that every taught pose is checked against it. Take it out again for PR #83's auger runs:
      their grasp, at (304, 233), is inside the box. With it added, PR #114's dry-run plans for C and A still pass
@@ -275,7 +276,7 @@ press ([Forces](#forces-torques-and-the-doser)). If none are ready, a bare motor
    - **What it prints.** It ends "everything that changes a run is set", or names what is off and exits 1.
    - **WARN lines** are the runbook's allowed alternatives, such as a moved fixture's spot or a fallback travel
      height. Each says what it needs.
-   - **It also catches C's settings left in** after a switch back to A.
+   - **On PR #114's branch, it also catches C's settings left in** after a switch back to A.
    - **On PR #115's branch it checks the `DECK` line instead:** that it names the version, that `decks.py` has that
      deck's numbers and the auger holder's box, and that `EASE_MM` and `SLOW_LAST_MM` are back at PR #114's values.
    - **From here instead,** an @claude run can copy those two files off mpzy (read-only) and run the check on
@@ -290,9 +291,10 @@ Fixture centres, in mm in the arm frame, and the direction of each fixture's own
 | B, J6 to +60° | (132, 169), −117° | (193, 24), −117° | (132, 297), −55° | (172.9, 184.7, −27.0) | (220.3, 10.0, −27.1) |
 
 The last number in PR #114's spots is the line the fingers close along, which is what its `poses.places()` reads: the
-motor's axis for the clip as drawn, and along the wall for the turned tab. In every version, `WALL_BASE_MM = 4` (the
-nest), `RACK_CAP_MM = 20` and `SLOW_LAST_MM = 5`. C also has `EASE_MM = -22` and `CLIP_TAB_MM = (16, 6, 12)`, and A
-`TRAVEL_Z_MM = 87`.
+motor's axis for the clip as drawn, and along the wall for the turned tab. On PR #114's branch, set by hand: in every
+version, `WALL_BASE_MM = 4` (the nest), `RACK_CAP_MM = 20` and `SLOW_LAST_MM = 5`. C also has `EASE_MM = -22` and
+`CLIP_TAB_MM = (16, 6, 12)`, and A `TRAVEL_Z_MM = 87`. On PR #115's branch, `DECK` sets these from `decks.py`, except
+that `SLOW_LAST_MM` stays at 10 and C's clip is held on instead of eased.
 
 **Checked with PR #114's own code.** [`pr114_check.py`](pr114_check.py) imports PR #114's `poses` and runs each
 deck's spots through it, with the deck's `clip_settings`.
@@ -337,7 +339,8 @@ deck's spots through it, with the deck's `clip_settings`.
   - **Then taught in the same simulator** (A's teach commands, unchanged): `repeat` 0.000 mm, the four `--until`
     steps, and two runs graded A, "on and snapped". J6 at the taught let-go was 47.9°, and teach mode's `k` check
     passed there, unlike on A.
-- <a name="slow-last"></a>**Set `SLOW_LAST_MM = 5` in every version.**
+- <a name="slow-last"></a>**On PR #114's branch, set `SLOW_LAST_MM = 5` in every version.** PR #115 fixes the climb,
+  so there it stays at 10.
   - **What it fixes.** PR #114's run makes its last `SLOW_LAST_MM` (10 mm) onto the let-go pose slowly. It starts
     that part at the taught let-go + 10 mm, about 91 mm up. That is 3 mm *above* the 88 mm travel height, so the
     run climbs 3 mm before it comes down; its printout calls this "down to the wall: 3 mm".
@@ -381,7 +384,8 @@ deck's spots through it, with the deck's `clip_settings`.
   - **If that isn't enough,** move the fixture a few mm toward 240 mm out and teach it again. For A that is the
     next step after 87.
   - **If A's plan says the let-go is less than 5 mm under the travel height,** the wall sits 0.55 mm or more
-    higher than modelled (81.45 mm against 87 − 5 = 82). Raise `TRAVEL_Z_MM` to 87.5 or 88. With
+    higher than modelled (81.45 mm against 87 − 5 = 82). Raise `TRAVEL_Z_MM` to 87.5 or 88 (on PR #115's branch, in deck A's entry in
+    `decks.py`, which sets it). With
     `SLOW_LAST_MM = 5`, A still plans at 88, with 0.04–0.07° of J5 to spare.
 
 ## Checks before the arm moves
@@ -461,7 +465,8 @@ and the stop). The motor hangs from a hand on springs as stiff as an arm.
 
 ## How accurately to teach the turned clip
 
-With version C the fingers hold the fin all the way down (`EASE_MM = -22`). Let go, the clip as drawn can centre
+With version C the fingers hold the fin all the way down (PR #115's held press; `EASE_MM = -22` on PR #114's
+branch). Let go, the clip as drawn can centre
 itself on the wall's lead-ins, but a held clip goes only where the hand lets it.
 [`held_press.py`](held_press.py) runs PR #114's press (15.7 mm at 3 mm/s) on clip_press.py's snap-fit model, with
 the turned fin held by a hand on springs.
@@ -571,11 +576,16 @@ bring those in too.
      motor sits on its grommet in the cradle ([`iterations/motor-lead/`](iterations/motor-lead/README.md)). Check it
      read-only first: `$P motor_step.py` prints the deck, both places and their J5.
    - **Teach** `motor_pick` and `motor_release` (`$P $A run -- $P motor_step.py teach --go`; the keys are in PR #115's
-     README, "The motor step"). At the cradle, centre the sleeves along the motor, or up to 1 mm toward the shaft:
+     README, "The motor step"; that section says to lay the leads straight out, but curve them as above). At the
+     cradle, look first with the sleeves' tips just over the motor's top (`:down 27` from the travel height), then
+     10 mm over the pick (`:down 15.5` more). Centre the sleeves along the motor, or up to 1 mm toward the shaft:
      centred, their back edges clear the leads' grommet by only 1.4 mm. `g` should read about 63 mm. About 66 means a
-     sleeve is on the grommet: teach mode says `CHECK`, and a run would refuse the pick. Stop about 5 mm over the let-go height and look before going the rest of the way, so
-     a miss can't snag. Let-go: the motor's underside 0.3 mm over its seat, its front face 0.5 mm back from the wall
-     (touch the wall at 0.1 mm a press, then come back 5 presses), square within 1°.
+     sleeve is on the grommet: teach mode says `CHECK`, and a run would refuse the pick.
+   - **Over the slot, look twice:** first with the motor's underside about 2 mm over the wall's top (`:down 5` from
+     the travel height), then 5 mm over the let-go height (`:down 28.5` more). PR #115's README goes straight to
+     `:down 33.5`, which takes the motor past the wall's top before anyone looks, so a spot 1–2 mm off toward the wall
+     would land it on the wall's top. Let-go: the motor's underside 0.3 mm over its seat, its front face 0.5 mm back
+     from the wall (touch the wall at 0.1 mm a press, then come back 5 presses), square within 1°.
    - **Then** `repeat --name motor_release --times 5`, `run --until above`, `--until grip`, `--until release`, and
      `run --runs 10`. Between runs, lift the motor out of the plate and put it back in the cradle against its stop.
    - **What a run does.** It carries the motor at 76 mm, not 78.5: at 78.5, A's cradle had 0.1° of J5 to spare
