@@ -34,61 +34,66 @@
    "printer": "A1 mini",
    "material": "PLA",
    "why": "fixture, stock 0.20 mm Standard",
-   "prediction_s": 1571.0,
-   "filament_g": 13.02,
+   "prediction_s": 1986.0,
+   "filament_g": 13.0,
    "support_g": 0.0,
    "layers": 90,
    "studio_warnings": [
     "not_support_traditional_timelapse"
-   ]
+   ],
+   "start_gcode": "the printer's own (bambu_slice.preset() merges its include templates, 21 Dec)"
   },
   "motor-clip-turned": {
    "printer": "A1 mini",
    "material": "PETG",
    "why": "the clip's own settings (bambu_slice.CLIP): PETG HF, 3 walls, solid",
-   "prediction_s": 894.0,
-   "filament_g": 5.63,
+   "prediction_s": 1289.0,
+   "filament_g": 5.61,
    "support_g": 0.0,
    "layers": 80,
    "studio_warnings": [
     "not_support_traditional_timelapse"
-   ]
+   ],
+   "start_gcode": "the printer's own (bambu_slice.preset() merges its include templates, 21 Dec)"
   },
   "clip-rack-turned": {
    "printer": "A1 mini",
    "material": "PLA",
    "why": "fixture, stock 0.20 mm Standard",
-   "prediction_s": 2233.0,
-   "filament_g": 22.78,
+   "prediction_s": 2690.0,
+   "filament_g": 22.76,
    "support_g": 0.0,
    "layers": 100,
    "studio_warnings": [
     "not_support_traditional_timelapse"
-   ]
+   ],
+   "start_gcode": "the printer's own (bambu_slice.preset() merges its include templates, 21 Dec)"
   },
   "plate-fixtures": {
    "printer": "A1 mini",
    "material": "PLA",
    "why": "one plate: the motor cradle, the clip rack as drawn (dfa/tooling) and the rack for the turned clip",
-   "prediction_s": 5636.0,
-   "filament_g": 56.8,
+   "prediction_s": 6114.0,
+   "filament_g": 56.78,
    "support_g": 0.0,
    "layers": 100,
    "studio_warnings": [
     "not_support_traditional_timelapse"
-   ]
+   ],
+   "start_gcode": "the printer's own (bambu_slice.preset() merges its include templates, 21 Dec)"
   },
   "plate-clips": {
    "printer": "A1 mini",
    "material": "PETG",
    "why": "one plate: the clip as drawn (dfa/motor-clip) and the turned one, for the hand test",
-   "prediction_s": 1417.0,
-   "filament_g": 10.49,
+   "prediction_s": 1842.0,
+   "filament_g": 10.47,
    "support_g": 0.0,
    "layers": 80,
    "studio_warnings": [
     "not_support_traditional_timelapse"
-   ]
+   ],
+   "start_gcode": "the printer's own (bambu_slice.preset() merges its include templates, 21 Dec)"
   }
  }
 }
