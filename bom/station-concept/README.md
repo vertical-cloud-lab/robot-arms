@@ -41,6 +41,8 @@ How the arm could take on the rest of the build too (taking prints off, pressing
 
 The doser itself, changed so the arm can build all of it except the soldering and wiring, with no screws, no tools and no supports to snap off: [`arm-doser/`](arm-doser/README.md).
 
+That doser built by the arm, every move planned and checked for contact, as a video: [The whole changed doser, built by the arm](#the-whole-changed-doser-built-by-the-arm-full_assemblypy).
+
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
 three.
@@ -535,6 +537,124 @@ bracket, the Base's halves and the splice plate. The short auger is only in its 
 - **Nothing here has been printed.** That includes the motor bin, the split Base and its splice, and
   the shortened auger and bracket. The Base's split also needs a load check before a doser stands on
   it.
+
+## The whole changed doser, built by the arm (`full_assembly.py`)
+
+![The arm building the changed doser: six moments from the video](full-assembly/storyboard.png)
+
+**Video:** rendering; its YouTube link follows in the next commit.
+
+[`full_assembly.py`](full_assembly.py) plans the PiPER's moves for [arm-doser](arm-doser/README.md)'s whole
+build, everything but the soldering and wiring, and renders them. It uses the
+[175 mm auger](arm-doser/README.md#a-175-mm-auger-for-the-a1-mini) and [Monday](monday/README.md)'s motor clip
+with its tab turned into a fin. The parts are #193's, fetched from Onshape and changed in arm-doser. The 32 steps follow
+[arm-doser's build order](arm-doser/README.md#how-the-arm-builds-it):
+
+- **Steps 1–16, the stand:** the back bracket, the Base, then the side brackets, with 12 push pins.
+- **Steps 17–25, on the stand:** the servos, the plate and its hinge caps, then the C-clips, the stepper and
+  the motor clip.
+- **Steps 26–29, at the auger station:** the auger, then the tapper built onto it: the collar, the solenoid
+  and its strap.
+- **Steps 30–32:** the auger and tapper into the C-clips, the collar clip, then the cap.
+
+**What is solved and checked:**
+
+- **Every pose is inverse kinematics** on Menagerie's PiPER. J5 stays within 69°, and J6 within the
+  −55…+180° measured by hand. Every step reaches.
+- **Each grasp is found on the part's own mesh,** with the fingers closed onto it until they touch. The
+  fingers', palm's and camera mount's meshes are then checked against the parts around them, at the pick
+  and along the insertion line.
+- **Every second frame is checked for contact** with python-fcl:
+  - the arm against everything but the part it holds;
+  - that part against everything else, until its insertion line starts.
+
+  The doser's parts are cut to 8,000 faces each for this check.
+  The insertion lines themselves are [check_doser.py's](arm-doser/README.md#checks). Results are in
+  [`full-assembly/plan.json`](full-assembly/plan.json).
+
+**What planning found:**
+
+1. **The arm can't hold its tool level near the bench.** At 5–10 cm above the bench and 20–36 cm out, the
+   tool tilts from straight down by at most:
+   - 45–75° away from the arm;
+   - 0–45° sideways;
+   - 0–15° back toward the arm.
+
+   That rules out two steps of arm-doser's first plan:
+   - screwing the cap on in 80° strokes of J6, about the auger's level axis;
+   - a tapper station with the collar flange-down, whose ears would then point sideways.
+
+   Instead:
+   - **The tapper is built on the auger,** at the auger station, lying as it will in the doser.
+   - **The cap goes on arm-doser's other way.**
+     - The arm holds the cap still by its lugs, on the start of the thread.
+     - The doser's own stepper turns the auger 7 turns into it.
+     - The arm follows the cap the 25 mm it moves.
+
+     That needs the stepper wired, so it comes after a person's soldering and wiring.
+2. **The doser is turned half round,** so level x and y run along world −x and −y. The collar's ears lean
+   toward level −x, and the collar clip and the auger and tapper go in along them. Turned this way, the
+   arm tilts its tool outward to follow them, not back toward itself.
+3. **The plate goes on bare,** then the hinge caps, then everything that sits on it
+   ([why](arm-doser/README.md#how-the-arm-builds-it)).
+4. **Some parts are let go short and pressed home:**
+   - four of the 12 pins, let go 4 mm short;
+   - both hinge caps and the solenoid, let go 8 mm short;
+   - the collar clip, let go 4 mm short.
+
+   For these parts, every grasp brings Menagerie's fingertips onto the parts around before the part seats.
+   The fingertips are 20.6 mm wide at the tip and 30 mm at the TCP. So the gripper lets go short, closes,
+   and pushes the part home. It pushes with its fingertips, or with the side of its closed fingers for
+   the back leg's two sideways pins.
+5. **The legs stand in a well through the bench,** so the Base's underside is at the bench top. The well
+   is 380 × 435 mm (level x −205…175, y −290…145) and 285 mm deep, wide enough for the fingers to follow
+   the legs' pins below the bench top. Its near edge is 8 cm from the arm's axis, 4 cm in front of its
+   base.
+6. **Joint use, in the real arm's degrees:**
+   - **J1:** −149…147°.
+   - **J5:** up to 69°, its limit.
+   - **J6:** −47…154°, outside the camera cable's −52…+38° window (PR #83) on 17 of the 32 steps.
+
+**What the contact check still finds:**
+
+- **The arm's links and the camera mount touch nothing.**
+- **The fingers touch a part four times,** for 0.1–1 s each:
+  - **The solenoid onto its pegs** (step 28): a finger touches the collar.
+  - **The strap pushed on** (step 29): both fingers touch the solenoid.
+  - **Swinging away** from the sixth pin and from the first C-clip: the opened fingers brush the Base and
+    that clip.
+- **The part in hand touches something three times,** on 2–4 sampled frames each:
+  - a back pin clips the Base on its way to its hole;
+  - the second C-clip clips the first on its way;
+  - the strap touches the solenoid as it comes to the start of its line.
+
+The planner's grasp checks had flagged the solenoid's and strap's grasps too. Five of the seven
+touches happen on the way between a tray and the doser. Those moves are joint moves, which only this
+check covers. Lifting clear of the doser before each swing should remove these five. The solenoid and
+strap need a printed pusher or narrower fingers.
+
+**What this doesn't show:**
+
+- **It's kinematic.** A grasp holds its part rigidly, and a snap is drawn going home; forces, friction
+  and the fingers' give aren't simulated. The pins are held only by their 12 mm heads, so they could
+  slip; a printed pin carrier would be safer.
+- **Menagerie's stock fingers,** not the lab's 162 mm finger sleeves ([`monday/`](monday/README.md)).
+  The grasps and the reach would change with the sleeves.
+- **Not the lab's cell.** J1 swings through ±150°, but [`monday/`](monday/README.md)'s cell keeps it to
+  −20…+70°, between the black shelf and the A1 mini. This bench has:
+  - a well cut through it;
+  - trays the arm can reach;
+  - an auger station.
+
+  All three are boxes. Each part lies in a nest at the angle the arm takes it; the collar, for one, lies
+  tilted 18°.
+- **A person still:**
+  - loads the trays and sets the legs in their jig;
+  - centres the servos and presses their pinions on;
+  - does the soldering and wiring.
+
+  The stepper comes with its pinion on as well: arm-doser presses it on at a lever press, which isn't
+  planned here.
 
 ## Physics
 
@@ -1084,7 +1204,15 @@ MUJOCO_GL=egl python from_scratch.py --cad          # from-scratch/: the motor b
 python from_scratch.py --slice all                  # from-scratch/sliced/, queue.json: every plate, for the A1 mini
 MUJOCO_GL=egl python from_scratch.py --still 0,900  # PNG stills
 MUJOCO_GL=egl python from_scratch.py --video from_scratch.mp4 --workers 3   # the video (about 15 min on 4 CPUs)
+(cd arm-doser && python fetch_193.py && python arm_doser.py && python short_auger.py)   # the parts, assembled, into /tmp/full-assembly/parts
+MUJOCO_GL=egl python full_assembly.py --replan   # full-assembly/plan.json: the plan and its contact check (about 15 min)
+MUJOCO_GL=egl python full_assembly.py --no-check --stills 2000,4400   # PNG stills of those frames
+MUJOCO_GL=egl python full_assembly.py --no-check --video /tmp/full-assembly/full-assembly.mp4 --workers 4   # about 40 min on 4 CPUs
 ```
+
+`full_assembly.py` keeps its plan in `/tmp/full-assembly/plan.pkl`, and a run without `--replan` reuses it.
+With `--no-check`, it writes `plan.json` without its two contact sections. `fetch_193.py` needs the Onshape
+API key pair.
 
 `short_doser.py` reads #193's assembly (`a193.json`: each instance's transform) and every part's
 STL from `/tmp/pd`, which this run exported through Onshape's REST API. That export script isn't in

@@ -1,0 +1,867 @@
+{
+ "frames": 5657,
+ "seconds": 188.6,
+ "steps": [
+  {
+   "step": 1,
+   "title": "Back bracket, down over the back leg",
+   "units": [
+    "back-bracket"
+   ],
+   "grasp_mm": 60.0,
+   "J1_deg": [
+    -61.7,
+    20.4
+   ],
+   "J6_real_deg": [
+    -7.0,
+    -4.8
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 61.1,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    60,
+    225
+   ]
+  },
+  {
+   "step": 2,
+   "title": "Push pin, sideways through the bracket into the back leg",
+   "units": [
+    "pin leg 3 left"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    20.4,
+    51.9
+   ],
+   "J6_real_deg": [
+    -5.3,
+    13.7
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 68.2,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    225,
+    331
+   ]
+  },
+  {
+   "step": 3,
+   "title": "Push pin, sideways through the bracket into the back leg",
+   "units": [
+    "pin leg 3 right"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    36.6,
+    55.9
+   ],
+   "J6_real_deg": [
+    10.9,
+    17.9
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 67.7,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    331,
+    433
+   ]
+  },
+  {
+   "step": 4,
+   "title": "Base, down onto the back bracket's rails",
+   "units": [
+    "base"
+   ],
+   "grasp_mm": 12.3,
+   "J1_deg": [
+    -115.0,
+    40.7
+   ],
+   "J6_real_deg": [
+    -36.6,
+    15.0
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 68.9,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    433,
+    650
+   ]
+  },
+  {
+   "step": 5,
+   "title": "Push pin, down through the Base into the rails",
+   "units": [
+    "pin back left"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -34.2,
+    1.8
+   ],
+   "J6_real_deg": [
+    -36.6,
+    -23.9
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 64.6,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    650,
+    757
+   ]
+  },
+  {
+   "step": 6,
+   "title": "Push pin, down through the Base into the rails",
+   "units": [
+    "pin back right"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    1.8,
+    73.5
+   ],
+   "J6_real_deg": [
+    -23.9,
+    -23.7
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 60.9,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    757,
+    886
+   ]
+  },
+  {
+   "step": 7,
+   "title": "Side bracket, down over a side leg onto the Base's ear",
+   "units": [
+    "side-bracket-a"
+   ],
+   "grasp_mm": 36.5,
+   "J1_deg": [
+    -43.8,
+    2.0
+   ],
+   "J6_real_deg": [
+    -23.7,
+    124.2
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 67.9,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    886,
+    1051
+   ]
+  },
+  {
+   "step": 8,
+   "title": "Side bracket, down over a side leg onto the Base's ear",
+   "units": [
+    "side-bracket-b"
+   ],
+   "grasp_mm": 36.5,
+   "J1_deg": [
+    -69.6,
+    -13.4
+   ],
+   "J6_real_deg": [
+    -39.1,
+    124.2
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.5,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1051,
+    1225
+   ]
+  },
+  {
+   "step": 9,
+   "title": "Push pin, down through the bracket into the Base",
+   "units": [
+    "pin side-a front"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -30.2,
+    -12.4
+   ],
+   "J6_real_deg": [
+    -39.1,
+    -37.9
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 69.0,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1225,
+    1304
+   ]
+  },
+  {
+   "step": 10,
+   "title": "Push pin, down through the bracket into the Base",
+   "units": [
+    "pin side-a back"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -54.2,
+    -12.4
+   ],
+   "J6_real_deg": [
+    -38.1,
+    118.9
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 69.0,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1304,
+    1398
+   ]
+  },
+  {
+   "step": 11,
+   "title": "Push pin, down through the bracket into the Base",
+   "units": [
+    "pin side-b front"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -35.6,
+    85.5
+   ],
+   "J6_real_deg": [
+    -32.9,
+    118.7
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 67.0,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1398,
+    1517
+   ]
+  },
+  {
+   "step": 12,
+   "title": "Push pin, down through the bracket into the Base",
+   "units": [
+    "pin side-b back"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -82.3,
+    -7.0
+   ],
+   "J6_real_deg": [
+    -47.4,
+    -32.7
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 67.5,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1517,
+    1613
+   ]
+  },
+  {
+   "step": 13,
+   "title": "Push pin, sideways through the bracket into the leg",
+   "units": [
+    "pin leg 1 front"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -33.0,
+    94.6
+   ],
+   "J6_real_deg": [
+    -47.4,
+    36.5
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 63.5,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1613,
+    1734
+   ]
+  },
+  {
+   "step": 14,
+   "title": "Push pin, sideways through the bracket into the leg",
+   "units": [
+    "pin leg 1 back"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -88.2,
+    -27.8
+   ],
+   "J6_real_deg": [
+    18.0,
+    36.5
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 62.4,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1734,
+    1824
+   ]
+  },
+  {
+   "step": 15,
+   "title": "Push pin, sideways through the bracket into the leg",
+   "units": [
+    "pin leg 2 front"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -40.3,
+    58.4
+   ],
+   "J6_real_deg": [
+    24.0,
+    55.8
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.9,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1824,
+    1926
+   ]
+  },
+  {
+   "step": 16,
+   "title": "Push pin, sideways through the bracket into the leg",
+   "units": [
+    "pin leg 2 back"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -14.3,
+    62.7
+   ],
+   "J6_real_deg": [
+    50.0,
+    55.3
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.7,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    1926,
+    2023
+   ]
+  },
+  {
+   "step": 17,
+   "title": "Servo, pinion on, down into its channels",
+   "units": [
+    "servo-r"
+   ],
+   "grasp_mm": 40.0,
+   "J1_deg": [
+    -26.2,
+    114.1
+   ],
+   "J6_real_deg": [
+    34.6,
+    50.0
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 66.9,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    2023,
+    2239
+   ]
+  },
+  {
+   "step": 18,
+   "title": "Servo, pinion on, down into its channels",
+   "units": [
+    "servo-l"
+   ],
+   "grasp_mm": 37.5,
+   "J1_deg": [
+    -95.8,
+    -16.9
+   ],
+   "J6_real_deg": [
+    -44.1,
+    38.2
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.2,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    2239,
+    2417
+   ]
+  },
+  {
+   "step": 19,
+   "title": "Mounting plate, down onto the towers",
+   "units": [
+    "plate"
+   ],
+   "grasp_mm": 36.2,
+   "J1_deg": [
+    -16.9,
+    78.7
+   ],
+   "J6_real_deg": [
+    -42.6,
+    -19.0
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 68.7,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    2417,
+    2596
+   ]
+  },
+  {
+   "step": 20,
+   "title": "Hinge cap, snapped down over the hinge",
+   "units": [
+    "hinge-cap-left"
+   ],
+   "grasp_mm": 8.7,
+   "J1_deg": [
+    -58.1,
+    1.7
+   ],
+   "J6_real_deg": [
+    -39.9,
+    -24.0
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 68.7,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    2596,
+    2774
+   ]
+  },
+  {
+   "step": 21,
+   "title": "Hinge cap, snapped down over the hinge",
+   "units": [
+    "hinge-cap-right"
+   ],
+   "grasp_mm": 8.7,
+   "J1_deg": [
+    -18.2,
+    141.7
+   ],
+   "J6_real_deg": [
+    -44.0,
+    -39.9
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 68.5,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    2774,
+    3033
+   ]
+  },
+  {
+   "step": 22,
+   "title": "C-clip, snapped down onto the plate",
+   "units": [
+    "c-clip-1"
+   ],
+   "grasp_mm": 12.0,
+   "J1_deg": [
+    -18.2,
+    141.6
+   ],
+   "J6_real_deg": [
+    -44.0,
+    73.3
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 65.3,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    3033,
+    3271
+   ]
+  },
+  {
+   "step": 23,
+   "title": "C-clip, snapped down onto the plate",
+   "units": [
+    "c-clip-2"
+   ],
+   "grasp_mm": 29.0,
+   "J1_deg": [
+    -7.8,
+    133.9
+   ],
+   "J6_real_deg": [
+    -33.6,
+    73.3
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.4,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    3271,
+    3497
+   ]
+  },
+  {
+   "step": 24,
+   "title": "Stepper, 20T pinion on, down into its cradle",
+   "units": [
+    "stepper",
+    "pinion"
+   ],
+   "grasp_mm": 46.5,
+   "J1_deg": [
+    -7.8,
+    95.3
+   ],
+   "J6_real_deg": [
+    -33.5,
+    73.1
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.1,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    3497,
+    3694
+   ]
+  },
+  {
+   "step": 25,
+   "title": "Motor clip, pressed down over the stepper",
+   "units": [
+    "motor-clip"
+   ],
+   "grasp_mm": 6.0,
+   "J1_deg": [
+    2.3,
+    105.7
+   ],
+   "J6_real_deg": [
+    -23.4,
+    71.4
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 67.8,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    3694,
+    3893
+   ]
+  },
+  {
+   "step": 26,
+   "title": "Auger, 175 mm long, into the auger station",
+   "units": [
+    "auger"
+   ],
+   "grasp_mm": 20.8,
+   "J1_deg": [
+    -149.2,
+    110.3
+   ],
+   "J6_real_deg": [
+    -23.4,
+    -10.2
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 67.6,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    3893,
+    4164
+   ]
+  },
+  {
+   "step": 27,
+   "title": "Tap collar, by its ears, slid on from the outlet end",
+   "units": [
+    "collar"
+   ],
+   "grasp_mm": 13.8,
+   "J1_deg": [
+    70.3,
+    125.5
+   ],
+   "J6_real_deg": [
+    -15.4,
+    153.7
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.7,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    4164,
+    4332
+   ]
+  },
+  {
+   "step": 28,
+   "title": "Solenoid, slid in along its plunger, then onto its pegs",
+   "units": [
+    "solenoid"
+   ],
+   "grasp_mm": 14.0,
+   "J1_deg": [
+    95.5,
+    113.8
+   ],
+   "J6_real_deg": [
+    59.8,
+    153.5
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 68.6,
+   "grasp_touches_at_insertion": {
+    "waypoint 1": [
+     "tap-collar"
+    ]
+   },
+   "frames": [
+    4332,
+    4515
+   ]
+  },
+  {
+   "step": 29,
+   "title": "Strap, pushed on over the solenoid",
+   "units": [
+    "strap"
+   ],
+   "grasp_mm": 8.7,
+   "J1_deg": [
+    72.4,
+    98.0
+   ],
+   "J6_real_deg": [
+    -30.1,
+    61.5
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 66.4,
+   "grasp_touches_at_insertion": {
+    "waypoint 1": [
+     "solenoid-coil",
+     "solenoid-plunger",
+     "solenoid-yoke"
+    ]
+   },
+   "frames": [
+    4515,
+    4653
+   ]
+  },
+  {
+   "step": 30,
+   "title": "Auger and tapper together, down into the C-clips",
+   "units": [
+    "auger",
+    "collar",
+    "solenoid",
+    "strap"
+   ],
+   "grasp_mm": 13.8,
+   "J1_deg": [
+    -6.8,
+    99.4
+   ],
+   "J6_real_deg": [
+    -34.5,
+    -26.4
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 65.2,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    4653,
+    4813
+   ]
+  },
+  {
+   "step": 31,
+   "title": "Collar clip, pushed over the collar's ears",
+   "units": [
+    "collar-clip"
+   ],
+   "grasp_mm": 6.0,
+   "J1_deg": [
+    -7.2,
+    45.8
+   ],
+   "J6_real_deg": [
+    -34.3,
+    59.3
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 69.0,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    4813,
+    5003
+   ]
+  },
+  {
+   "step": 32,
+   "title": "Auger cap, held by its lugs on the start of the thread",
+   "units": [
+    "cap"
+   ],
+   "grasp_mm": 34.0,
+   "J1_deg": [
+    -7.2,
+    146.6
+   ],
+   "J6_real_deg": [
+    -8.6,
+    55.3
+   ],
+   "J6_outside_cable_window": true,
+   "J5_max_deg": 64.0,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    5003,
+    5210
+   ]
+  }
+ ],
+ "stations": [
+  [
+   "auger station",
+   [
+    -0.04054684948522823,
+    0.22995261032835057,
+    0.0025000000000000022
+   ],
+   [
+    [
+     0.17364817766692997,
+     0.9848077530122081,
+     0.0
+    ],
+    [
+     -0.9848077530122081,
+     0.17364817766692997,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  ]
+ ],
+ "arm_contacts": {
+  "link7#99 / base": {
+   "frames": 4,
+   "first_frame": 908,
+   "steps": [
+    7
+   ]
+  },
+  "link8#102 / base": {
+   "frames": 2,
+   "first_frame": 914,
+   "steps": [
+    7
+   ]
+  },
+  "link7#99 / c-clip-1": {
+   "frames": 4,
+   "first_frame": 3288,
+   "steps": [
+    23
+   ]
+  },
+  "link8#102 / collar": {
+   "frames": 14,
+   "first_frame": 4456,
+   "steps": [
+    28
+   ]
+  },
+  "link7#99 / solenoid": {
+   "frames": 14,
+   "first_frame": 4628,
+   "steps": [
+    29
+   ]
+  },
+  "link8#102 / solenoid": {
+   "frames": 12,
+   "first_frame": 4630,
+   "steps": [
+    29
+   ]
+  }
+ },
+ "part_in_hand_contacts": {
+  "pin back left / base": {
+   "frames": 2,
+   "first_frame": 702
+  },
+  "c-clip-2 / c-clip-1": {
+   "frames": 2,
+   "first_frame": 3440
+  },
+  "strap / solenoid": {
+   "frames": 4,
+   "first_frame": 4620
+  }
+ },
+ "joint_ranges_real_deg": {
+  "J1": [
+   -149.2,
+   146.6
+  ],
+  "J2": [
+   31.5,
+   133.3
+  ],
+  "J3": [
+   -105.8,
+   -17.9
+  ],
+  "J4": [
+   -0.0,
+   14.1
+  ],
+  "J5": [
+   37.5,
+   69.0
+  ],
+  "J6": [
+   -47.4,
+   153.7
+  ]
+ }
+}

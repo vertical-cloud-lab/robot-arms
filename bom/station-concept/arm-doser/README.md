@@ -10,7 +10,9 @@ them except soldering and wiring. Nothing changes in how the doser doses or how 
 - **No tools.**
 - **No support material to snap off.**
 - **Straight pushes.** Every snap goes home with a straight push of at most 12.5 N, within the
-  arm's 1.5 kg payload. The auger's cap still screws on, in short turns of the wrist.
+  arm's 1.5 kg payload. The auger's cap still screws on. The arm holds it while the doser's own stepper turns
+  the auger, because the arm can't hold its tool level to turn it (found by
+  [planning the arm's moves](../README.md#the-whole-changed-doser-built-by-the-arm-full_assemblypy)).
 
 Every part is changed in CadQuery from #193's own parts, at #193's own position, so the checks
 compare like with like. None of it has been printed or tried on the arm yet.
@@ -111,16 +113,17 @@ itself:
   - Each servo pinion goes onto a centred servo, at the angle that lets the plate drop in level (see
     the pinion check below). Centring needs the servo powered from a tester, so a person does it in
     the electronics batch.
-- **Tapper station:** the collar stands flange-down.
-  1. The solenoid, plunger in, slides in along its plunger's line, 2.5 mm above its seat. The
+- **Auger station:** the auger lies as it will in the doser, and the tapper is built onto it.
+  1. The collar, carried by its ears, slides on from the outlet end.
+  2. The solenoid, plunger in, slides in along its plunger's line, 2.5 mm above its seat. The
      collar's window is run on 2.5 mm to let the plunger through.
-  2. The solenoid drops onto the two pegs.
-  3. The strap is pushed down over the solenoid.
-- **Auger station:**
-  1. The auger lies as it will in the doser, and the tapper slides on from the outlet end.
-  2. The cap goes onto the back end. Its thread takes about 7 turns, and J6 turns only 90°, so the
-     arm turns it in 80° strokes, about 32 of them. Or the cap is finished at the test stand: the
-     arm holds it by its lugs while the doser's own stepper turns the auger.
+  3. The solenoid moves onto the two pegs.
+  4. The strap is pushed on over the solenoid.
+
+  This replaces a tapper station with the collar flange-down, and the cap screwed on at this station in
+  80° strokes of J6. Both need the tool held level near the bench, and
+  [planning the arm's moves](../README.md#the-whole-changed-doser-built-by-the-arm-full_assemblypy) found
+  the arm can't do that. The cap goes on last, as below.
 
 ![The build order](figures/build_order.png)
 
@@ -132,12 +135,19 @@ Then the doser itself, in the order the storyboard shows. Pushes are straight do
 4. **Side brackets** down over the side legs and onto the Base's ears. Then 4 pins down, and 4 in
    sideways through the brackets' walls into the legs.
 5. **Servos** pushed down into their channels.
-6. **At the plate station:** the C-clips snap onto the plate, the stepper drops into its cradle, and
-   the motor clip goes on.
-7. **Auger and tapper** together into the C-clips, carried by the collar's ears, still at the plate
-   station. Then the collar clip goes on.
-8. **The plate,** with everything on it, down onto the towers.
-9. **The hinge caps.**
+6. **The plate,** bare, down onto the towers. Then **the hinge caps.**
+7. **On the plate, in the doser:** the C-clips snap on, the stepper drops into its cradle, and the
+   motor clip goes on.
+8. **Auger and tapper** together into the C-clips, carried by the collar's ears. Then the collar
+   clip goes on.
+9. **The cap,** once a person has wired the doser: the arm holds it by its lugs on the start of the
+   thread while the doser's own stepper turns the auger 7 turns into it, and follows it the 25 mm it
+   moves.
+
+Planning the arm's moves changed steps 6 to 9 from the first order, where the plate was loaded at a
+plate station and went on last with everything on it. The plate with everything on it leaves nothing
+to grip. Parts pressed onto it in the doser push it onto its rest on the Base, because they all sit
+behind the hinge.
 
 Two reasons for the order:
 
@@ -243,6 +253,32 @@ supports, as before.
 
 The slices of the changed parts are in [`sliced/`](sliced/). Re-slice the auger with
 `python slice_doser.py auger-arm-sleeve-lab`; its file is 11 MB.
+
+### A 175 mm auger, for the A1 mini
+
+[`short_auger.py`](short_auger.py) ([`short_auger.json`](short_auger.json)) cuts 75 mm out of the auger's plain
+storage tube: the stretch between the stepper's far end and the cap's thread, where the tube has a
+constant section. The cap moves 75 mm closer with it.
+[`cad/auger-short.step`](cad/auger-short.step) is one watertight body, 175 mm tall, with 5 mm to spare
+under the A1 mini's 180 mm. Sliced with its sleeve
+([`sliced/auger-short-sleeve-lab.gcode.3mf`](sliced/auger-short-sleeve-lab.gcode.3mf)), it takes
+57.5 g of PLA and 2 h 46 min, with no supports.
+
+- **Half the powder.** The plain tube is the doser's store, and it holds 20.5 cm³ against 46.4 cm³
+  in #193's. For more, refill more often, print the 250 mm auger on the H2D as before, or add a
+  screw-on extension tube.
+- **Everything else is unchanged.** The section either side of the join is the cut's own
+  (144.4 mm² of plastic, 25.0 mm outside, 21.0 mm bore). The rear C-clip still sits on plain tube,
+  6.5 mm from the new end of it.
+- **It's lighter at the back.** The plate, with everything on it, has 471.6 g against 484.3 g on
+  the hinge. Its centre of mass moves from 84.5 to 80.3 mm behind it, so the servos hold
+  −371.6 N·mm instead of −401.6 N·mm.
+- **The same checks pass.** The parts at rest overlap only where #193's CAD does (below). The tilt
+  range is the same: the plate's slab meets the Base at −1.0° outlet up, and outlet down is clear
+  to 90°. Every insertion line overlaps exactly as with #193's auger. The cap turns a full circle
+  at its seat without meeting anything.
+- **Monday's motor clip, its tab turned into a fin,** passes all of the same checks, with the short
+  auger and with #193's.
 
 ## Checks
 
@@ -391,16 +427,11 @@ adopts #203, the pegs and strap carry over, but the collar clip goes.
   ([`snap_forces.py`](snap_forces.py)), and the checks are geometric (straight-line sweeps, no
   physics). The motor clip, from this PR, is the
   exception: [`../clip_press.py`](../clip_press.py) simulates its snap in MuJoCo.
-- **The stations aren't modelled:** the leg jig and its well, the plate, tapper and auger stations,
-  and the pinion presses.
-- **The leg well isn't worked out.** The legs reach 23–25 cm below the Base's underside, so the
-  well is about 25 cm deep. With the Base's underside at the bench top, the hinge caps go in about
-  6 cm above the bench, within the arm's reach straight down. But the leg pins then go in below
-  the bench top: the side legs' 1.5 mm under the Base's underside, and the back leg's 17.5 mm under
-  it, from behind. So the well needs openings there, and whether the arm reaches every pin is
-  unchecked.
-- **The arm's moves aren't planned,** and there's no animation of this build yet.
-  [`../animate_station.py`](../animate_station.py) builds only the stepper sub-assembly.
+- **The arm's moves are planned kinematically,** in [`../full_assembly.py`](../full_assembly.py):
+  inverse kinematics within the joint limits, grasps checked against the gripper's meshes, and contact
+  checks on every second frame. Parts are held rigidly and snaps are drawn going home. Its stations
+  are boxes: the well and the legs' jig, the trays and the auger station. The pinion presses aren't
+  modelled.
 - **The legs are still wood,** cut and drilled by a person or bought cut. Loading the racks of pins
   and clips is a person's job too, as in the plan.
 - **Soldering and wiring stay with a person,** as asked.
@@ -415,6 +446,7 @@ adopts #203, the pegs and strap carry over, but the collar clip goes.
 | [`check_doser.py`](check_doser.py) → [`checks.json`](checks.json) | The checks above |
 | [`snap_forces.py`](snap_forces.py) → [`snaps.json`](snaps.json) | The push and holding force of each snap |
 | [`slice_doser.py`](slice_doser.py) → [`slicing.json`](slicing.json), [`sliced/`](sliced/) | The slices |
+| [`short_auger.py`](short_auger.py) → [`short_auger.json`](short_auger.json), [`cad/auger-short.step`](cad/auger-short.step) | The 175 mm auger and its checks. Also writes every part, assembled, to `/tmp/full-assembly/parts` for [`../full_assembly.py`](../full_assembly.py) |
 | [`figures.py`](figures.py) → [`figures/`](figures/) | The figures |
 | [`render.py`](render.py) | The renderer the figures use (MuJoCo, off-screen) |
 
@@ -424,6 +456,7 @@ python fetch_193.py          # needs ONSHAPE_ACCESS_KEY / ONSHAPE_SECRET_KEY
 python arm_doser.py          # about 25 s
 python check_doser.py        # about 3 min
 python snap_forces.py
+python short_auger.py        # about 75 s
 python slice_doser.py        # needs Bambu Studio; see ../bambu_slice.py
 python figures.py
 ```
