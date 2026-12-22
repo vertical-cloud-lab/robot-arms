@@ -1,0 +1,131 @@
+{
+ "where": "middle of the wall-side top rail (PR #9, layout 4 top camera)",
+ "tilt_deg_design": 65.0,
+ "u_plate_mm": -10.1,
+ "mass_g": {
+  "total_swinging": 113.6,
+  "printed_body_est": 34.6,
+  "pi5_with_cooler": 66.0,
+  "camera": 4.0,
+  "usb_plug": 6.0,
+  "screws": 3.0
+ },
+ "com_body_frame_mm": [
+  0.0,
+  -52.63,
+  30.97
+ ],
+ "com_below_pivot_mm": 52.6,
+ "tilt_at_rest_deg": 65.0,
+ "tilt_sensitivity_deg": {
+  "pi_com_high": 65.95,
+  "pi_com_low": 64.05,
+  "plastic_light": 65.51,
+  "plastic_heavy": 64.55
+ },
+ "one_gram_at_shelf_tip_deg": 0.07,
+ "stiction_band_deg": {
+  "on_m4_bolt_mu0.3": 0.65,
+  "if_it_turned_on_the_pipe_mu0.3": 4.36
+ },
+ "lens_arm_mm": [
+  615.3,
+  0.0,
+  1104.7
+ ],
+ "lens_defined_arm_mm": [
+  605.2,
+  0.0,
+  1175.4
+ ],
+ "lens_vs_defined_mm": [
+  10.1,
+  0.0,
+  -70.7
+ ],
+ "view_arm": [
+  -0.4226,
+  0.0,
+  -0.9063
+ ],
+ "lowest_point_above_plywood_mm": 1103.0,
+ "pivot_below_rail_axis_mm": 23.7,
+ "lens_below_rail_axis_mm": 140.5,
+ "collisions_mm3": {
+  "pcb": 0.0,
+  "cooler": 0.0,
+  "usb_eth": 0.0,
+  "usb_a": 0.0,
+  "usb_b": 0.0,
+  "gpio": 0.0,
+  "usb_c": 0.0,
+  "hdmi0": 0.0,
+  "hdmi1": 0.0,
+  "sd": 0.0,
+  "usb_c_plug": 0.0,
+  "cam_pcb": 0.0,
+  "cam_fpc": 0.0,
+  "cam_module": 0.0,
+  "cam_lens": 0.0
+ },
+ "swing_check": {
+  "-15": {
+   "body_vs_clips_mm3": 0.0,
+   "body_vs_pipe_mm3": 0.0,
+   "pi_cam_vs_pipe_or_clips_mm3": 0.0
+  },
+  "0": {
+   "body_vs_clips_mm3": 0.0,
+   "body_vs_pipe_mm3": 0.0,
+   "pi_cam_vs_pipe_or_clips_mm3": 0.0
+  },
+  "15": {
+   "body_vs_clips_mm3": 0.0,
+   "body_vs_pipe_mm3": 0.0,
+   "pi_cam_vs_pipe_or_clips_mm3": 0.0
+  }
+ },
+ "housing_vertices_in_view": 0,
+ "parts": {
+  "body": {
+   "bbox_mm": [
+    18.4,
+    120.5,
+    66.0
+   ],
+   "volume_cm3": 32.05,
+   "watertight": true
+  },
+  "rail-clip": {
+   "bbox_mm": [
+    25.7,
+    46.9,
+    10.0
+   ],
+   "volume_cm3": 4.06,
+   "watertight": true,
+   "qty": 2
+  }
+ },
+ "dims": {
+  "pipe_od": 26.669999999999998,
+  "clip_bore": 27.0,
+  "clip_opening": 23.84,
+  "clip_wrap_deg": 236.0,
+  "clip_width": 10.0,
+  "pivot_below_pipe_axis": 23.7,
+  "m4_clear": 4.4,
+  "clip_to_body_gap": 3.7,
+  "bolt": "M4 x 30",
+  "shank_in_barrel_mm": 16.3,
+  "pin6_hole": 3.6,
+  "barrel_bore": 4.5,
+  "body_width": 66.0,
+  "pi_holes": "58 x 49 mm, M2.5, pilots 2.2 mm",
+  "pad_height": 5.0,
+  "pad_d": 6.5,
+  "cam_holes": "21 x 12.5 mm, M2, pilots 1.8 mm",
+  "cam_standoff": 3.0,
+  "shelf_angle_deg": 25.0
+ }
+}
