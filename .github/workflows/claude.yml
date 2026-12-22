@@ -91,11 +91,11 @@ jobs:
       ARM_PI_PASSWORD: ${{ secrets.ARM_PI_PASSWORD }}
       ARM_PI_USERNAME: ${{ vars.ARM_PI_USERNAME }}
       ARM_PI_HOSTNAME: ${{ vars.ARM_PI_HOSTNAME }}
-      # The PiPER cell's fixed-camera Pi, same arrangement as the arm Pi.
+      # The wrist (gripper) camera Pi, tag:rpi-5-76zj.
       CAM_PI_PASSWORD: ${{ secrets.CAM_PI_PASSWORD }}
       CAM_PI_USERNAME: ${{ vars.CAM_PI_USERNAME }}
       CAM_PI_HOSTNAME: ${{ vars.CAM_PI_HOSTNAME }}
-      # The second fixed-camera Pi.
+      # tag:rpi-5-mpzy: drives the PiPER since 2026-10-30, plus a fixed camera.
       CAM2_PI_PASSWORD: ${{ secrets.CAM2_PI_PASSWORD }}
       CAM2_PI_USERNAME: ${{ vars.CAM2_PI_USERNAME }}
       CAM2_PI_HOSTNAME: ${{ vars.CAM2_PI_HOSTNAME }}
@@ -152,7 +152,7 @@ jobs:
       # stored anywhere. The identity accepts only subjects matching
       # repo:vertical-cloud-lab@228975003/robot-arms@1412458486:* (GitHub's immutable
       # subject format, which carries org and repo IDs) and mints keys for exactly
-      # tag:rpi-5-eufi (arm Pi) + tag:rpi-5-76zj + tag:rpi-5-mpzy (camera Pis), so
+      # tag:rpi-5-eufi + tag:rpi-5-76zj + tag:rpi-5-mpzy, so
       # `tags:` must list all three; requesting a subset fails. Access to the Pis is still bounded by the tailnet
       # policy in vertical-cloud-lab/tailscale-policy (SSH within each tag, tcp:22 only).
       - name: Connect to Tailscale
