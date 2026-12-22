@@ -1,0 +1,50 @@
+# Intake for a machine the PiPER should build: one file per machine, filled in at stage 1 of the
+# workflow (autonomous-assembly/README.md). screen.py reads it and says, joint by joint, whether the
+# arm can do it as it is, after a design change, with a printed station, or not (a person).
+#
+# Copy this file to autonomous-assembly/machines/<machine>.yaml (or next to the project's own
+# files) and fill it in from the machine's CAD and its assembly notes. Leave out what you don't
+# know: screen.py says what's missing rather than guessing. Millimetres, newtons, grams.
+
+machine: "<name, and the issue or PR it comes from>"
+sources:
+  cad: "<pinned link: Onshape document + version, or a STEP at a commit. Copy it into the repo or a dataset at intake, so later runs don't depend on an API>"
+  assembly_notes: "<pinned link to how a person builds it today>"
+  function: "<how you know it works: its test, and the numbers it has to hit>"
+
+# Every part that goes in, printed or bought. Count the same part once with a count.
+parts:
+  - id: example-plate            # short name, used by the joints below
+    source: printed              # printed | bought
+    count: 1
+    size_mm: [110, 150, 55]      # bounding box as it prints (printed) or as it comes (bought)
+    mass_g: 68
+    grip_width_mm: 6             # across the fingers where the arm holds it. The sleeves open to about 62 mm
+    supports: false              # printed only: does its slice need supports?
+    rests_stably: true           # does it stay put, by its shape, where it waits for the arm (nest, tray)?
+    flexible: false              # cables, tubes, belts
+    notes: ""
+
+# Every joint, in the order a person builds it today.
+joints:
+  - id: example-joint
+    what: "<one line: what goes onto what>"
+    parts: [example-plate]
+    fastening: screw             # screw | bolt_nut | thread | bayonet | snap | press_fit | drop_in | pin | strap | glue | solder | connector | wire
+    count: 4                     # how many of that fastener
+    size: "M2.5 x 8"
+    turns: null                  # thread or bayonet: turns to tighten it (a bayonet is a quarter, 0.25)
+    driven_by: arm               # arm | machine (the machine's own motor turns it) | person
+    insert: down                 # down | side | up: which way the part moves as it goes in
+    insert_angle_deg:            # optional, instead of insert: 0 is straight down, 90 sideways, 180 straight up
+    nut_behind: false            # a nut has to be held on the far side (underneath or behind)
+    two_hands: false             # two things have to be held in place at once (a pin through three holes)
+    held_by_shape: true          # does it stay where it's put, by shape, before it's fastened?
+    clearance_mm: 0.5            # clearance a side where it goes in: how precisely it has to be put
+    lead_in_mm: 1.0              # 45-degree chamfer on the way in; 0 if none
+    press_n: null                # force to push it home, for snaps and press fits
+    work_height_mm: 40           # height above the table where the arm works on it
+    heat: false                  # soldering, heat-set inserts, hot glue
+    sets: []                     # what this joint decides about how the machine works, e.g. "gear centre distance"
+    who_now: person              # person | arm
+    notes: ""
