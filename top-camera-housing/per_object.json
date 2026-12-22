@@ -1,0 +1,9 @@
+{
+  "note": "grams of filament per object: its share of the extrusion inside Bambu's object markers, scaled to the plate total (which includes the purge and prime lines)",
+  "plate_total_g": 42.7,
+  "objects_g": {
+    "body_1": 35.0,
+    "rail-clip-1_1": 3.9,
+    "rail-clip-2_1": 3.9
+  }
+}

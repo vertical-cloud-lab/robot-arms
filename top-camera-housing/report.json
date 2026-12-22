@@ -1,0 +1,175 @@
+{
+  "bambu_studio": "02.08.02.61",
+  "presets": {
+    "machine": "Bambu Lab A1 mini 0.4 nozzle",
+    "process": "0.20mm Standard @BBL A1M",
+    "filament": "Bambu PETG Basic @BBL A1M 0.4 nozzle"
+  },
+  "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "25%",
+    "curr_bed_type": "Textured PEI Plate",
+    "enable_circle_compensation": "1",
+    "enable_support": "0"
+  },
+  "clip_overrides": {
+    "wall_loops": "4",
+    "sparse_infill_density": "40%"
+  },
+  "body_overrides": {
+    "brim_type": "outer_only",
+    "brim_width": "5"
+  },
+  "marked_in_different_settings_to_system": [
+    "enable_circle_compensation",
+    "sparse_infill_density",
+    "wall_loops"
+  ],
+  "filament_colour": "#FFFFFF",
+  "sources": {
+    "body": "models/body.stl",
+    "rail-clip": "models/rail-clip.stl"
+  },
+  "return_code": 0,
+  "error_string": "Success.",
+  "support_necessity_checks_run": 3,
+  "support_necessity_flags": [],
+  "layout": [
+    {
+      "object": "body",
+      "part": "body",
+      "turn_deg": 0,
+      "sha256": "ca606d3d740b",
+      "centre": [
+        70.0,
+        90.0
+      ],
+      "footprint": [
+        60.78,
+        29.76,
+        79.22,
+        150.24
+      ],
+      "height": 66.0,
+      "print_params": {
+        "brim_type": "outer_only",
+        "brim_width": "5"
+      }
+    },
+    {
+      "object": "rail-clip-1",
+      "part": "rail-clip",
+      "turn_deg": 0,
+      "sha256": "de13988406a2",
+      "centre": [
+        122.0,
+        62.0
+      ],
+      "footprint": [
+        109.15,
+        38.55,
+        134.85,
+        85.45
+      ],
+      "height": 10.0,
+      "print_params": {
+        "wall_loops": "4",
+        "sparse_infill_density": "40%"
+      }
+    },
+    {
+      "object": "rail-clip-2",
+      "part": "rail-clip",
+      "turn_deg": 0,
+      "sha256": "de13988406a2",
+      "centre": [
+        122.0,
+        118.0
+      ],
+      "footprint": [
+        109.15,
+        94.55,
+        134.85,
+        141.45
+      ],
+      "height": 10.0,
+      "print_params": {
+        "wall_loops": "4",
+        "sparse_infill_density": "40%"
+      }
+    }
+  ],
+  "layout_warnings": [],
+  "object_settings_in_3mf": {
+    "body_1": {
+      "brim_type": "outer_only",
+      "brim_width": "5"
+    },
+    "rail-clip-1_1": {
+      "sparse_infill_density": "40%",
+      "wall_loops": "4"
+    },
+    "rail-clip-2_1": {
+      "sparse_infill_density": "40%",
+      "wall_loops": "4"
+    }
+  },
+  "thumbnails_embedded": [
+    "Metadata/pick_1.png",
+    "Metadata/plate_1.png",
+    "Metadata/plate_1_small.png",
+    "Metadata/plate_no_light_1.png",
+    "Metadata/top_1.png"
+  ],
+  "plate": {
+    "objects": [
+      "body_1",
+      "rail-clip-1_1",
+      "rail-clip-2_1"
+    ],
+    "print_time_s": 6805,
+    "filament_g": 42.7,
+    "filament_m": 14.2,
+    "layers": 330,
+    "max_z_mm": 66.0,
+    "bed_type": "Textured PEI Plate",
+    "bed_temp_c": [
+      70,
+      70,
+      0
+    ],
+    "nozzle_temp_c": "245",
+    "brim_type": "auto_brim",
+    "toolpath_outside_bed": false,
+    "support_used": false,
+    "slicer_warnings": [],
+    "gcode_warnings": [
+      {
+        "msg": "not_support_traditional_timelapse",
+        "level": 2,
+        "code": "10018003"
+      },
+      {
+        "msg": "not_support_traditional_timelapse",
+        "level": 3,
+        "code": "1000C003"
+      }
+    ],
+    "feature_time_s": {
+      "Bottom surface": 23,
+      "Bridge": 26,
+      "Brim": 65,
+      "Custom": 354,
+      "Flush": 28,
+      "Gap infill": 453,
+      "Inner wall": 2413,
+      "Internal solid infill": 157,
+      "Outer wall": 1347,
+      "Overhang wall": 3,
+      "Sparse infill": 499,
+      "Top surface": 64,
+      "Travel": 1393,
+      "Undefined": 1374
+    }
+  }
+}
