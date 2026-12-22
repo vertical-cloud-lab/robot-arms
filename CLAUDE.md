@@ -101,7 +101,7 @@ The variable names date from October and no longer match the roles:
 | --- | --- | --- |
 | `tag:rpi-5-mpzy` | `CAM2_PI_*` | **Drives the PiPER** (power relay and `can0`) since 2026-10-30, and has a fixed camera |
 | `tag:rpi-5-76zj` | `CAM_PI_*` | Wrist (gripper) Pi: the arm's two wrist cameras. Does not control the arm |
-| `tag:rpi-5-eufi` | `ARM_PI_*` | Drove the arm until 2026-10-30. No arm adapter or camera attached on 2026-12-22; its October scripts are still in `~` |
+| `tag:rpi-5-eufi` | `ARM_PI_*` | Planned as the enclosure's second fixed camera (no camera attached yet on 2026-12-22). Drove the arm until 2026-10-30; its October scripts are still in `~` |
 
 **Treat `rpi-5-mpzy`, and any Pi with the arm attached, as live hardware that moves an arm.** Inspect read-only first
 (`systemctl status`, `journalctl`, `crontab -l` as root, `ip -br link` for the CAN interface)
