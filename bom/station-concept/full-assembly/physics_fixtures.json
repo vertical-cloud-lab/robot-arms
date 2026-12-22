@@ -1,0 +1,1380 @@
+{
+ "station": {
+  "collar": {
+   "free": {
+    "collar": {
+     "verdict": "held by shape",
+     "worst_move_mm": 2.93,
+     "worst_turn_deg": 2.88,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.5,
+       "deg": 0.55
+      },
+      "tilted 0.05 0": {
+       "mm": 1.13,
+       "deg": 0.7
+      },
+      "tilted 0.05 90": {
+       "mm": 1.46,
+       "deg": 0.55
+      },
+      "tilted 0.05 180": {
+       "mm": 2.93,
+       "deg": 2.88
+      },
+      "tilted 0.05 270": {
+       "mm": 1.56,
+       "deg": 1.13
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "collar + solenoid + strap": {
+   "free": {
+    "collar": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.49,
+     "worst_turn_deg": 0.53,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.43,
+       "deg": 0.12
+      },
+      "tilted 0.05 0": {
+       "mm": 1.4,
+       "deg": 0.53
+      },
+      "tilted 0.05 90": {
+       "mm": 1.49,
+       "deg": 0.12
+      },
+      "tilted 0.05 180": {
+       "mm": 1.04,
+       "deg": 0.28
+      },
+      "tilted 0.05 270": {
+       "mm": 1.0,
+       "deg": 0.25
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "collar + solenoid + strap + auger": {
+   "free": {
+    "collar": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.5,
+     "worst_turn_deg": 0.57,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.38,
+       "deg": 0.17
+      },
+      "tilted 0.05 0": {
+       "mm": 1.15,
+       "deg": 0.39
+      },
+      "tilted 0.05 90": {
+       "mm": 1.5,
+       "deg": 0.17
+      },
+      "tilted 0.05 180": {
+       "mm": 1.22,
+       "deg": 0.57
+      },
+      "tilted 0.05 270": {
+       "mm": 1.01,
+       "deg": 0.25
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  }
+ },
+ "stand": {
+  "legs in their sockets": {
+   "free": {
+    "leg-1": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.64,
+     "worst_turn_deg": 0.39,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.1,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.64,
+       "deg": 0.39
+      },
+      "tilted 0.05 90": {
+       "mm": 0.24,
+       "deg": 0.01
+      },
+      "tilted 0.05 180": {
+       "mm": 0.64,
+       "deg": 0.39
+      },
+      "tilted 0.05 270": {
+       "mm": 0.25,
+       "deg": 0.02
+      }
+     }
+    },
+    "leg-2": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.64,
+     "worst_turn_deg": 0.39,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.1,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.64,
+       "deg": 0.39
+      },
+      "tilted 0.05 90": {
+       "mm": 0.24,
+       "deg": 0.01
+      },
+      "tilted 0.05 180": {
+       "mm": 0.64,
+       "deg": 0.39
+      },
+      "tilted 0.05 270": {
+       "mm": 0.25,
+       "deg": 0.02
+      }
+     }
+    },
+    "leg-3": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.64,
+     "worst_turn_deg": 0.39,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.1,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.24,
+       "deg": 0.01
+      },
+      "tilted 0.05 90": {
+       "mm": 0.64,
+       "deg": 0.39
+      },
+      "tilted 0.05 180": {
+       "mm": 0.24,
+       "deg": 0.01
+      },
+      "tilted 0.05 270": {
+       "mm": 0.64,
+       "deg": 0.39
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "back bracket over the back leg, before its pins": {
+   "free": {
+    "back-bracket": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.82,
+     "worst_turn_deg": 0.09,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.45,
+       "deg": 0.04
+      },
+      "tilted 0.05 0": {
+       "mm": 0.66,
+       "deg": 0.08
+      },
+      "tilted 0.05 90": {
+       "mm": 0.75,
+       "deg": 0.05
+      },
+      "tilted 0.05 180": {
+       "mm": 0.82,
+       "deg": 0.09
+      },
+      "tilted 0.05 270": {
+       "mm": 0.45,
+       "deg": 0.05
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "Base on the back bracket's rails, before its pins": {
+   "free": {
+    "base": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.11,
+     "worst_turn_deg": 0.38,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.07,
+       "deg": 0.19
+      },
+      "tilted 0.05 0": {
+       "mm": 1.11,
+       "deg": 0.38
+      },
+      "tilted 0.05 90": {
+       "mm": 0.53,
+       "deg": 0.19
+      },
+      "tilted 0.05 180": {
+       "mm": 0.82,
+       "deg": 0.22
+      },
+      "tilted 0.05 270": {
+       "mm": 0.77,
+       "deg": 0.19
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "side-bracket-a on the Base's ear, before its pins": {
+   "free": {
+    "side-bracket-a": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.01,
+     "worst_turn_deg": 0.26,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.57,
+       "deg": 0.26
+      },
+      "tilted 0.05 0": {
+       "mm": 0.96,
+       "deg": 0.24
+      },
+      "tilted 0.05 90": {
+       "mm": 0.98,
+       "deg": 0.2
+      },
+      "tilted 0.05 180": {
+       "mm": 1.01,
+       "deg": 0.2
+      },
+      "tilted 0.05 270": {
+       "mm": 0.97,
+       "deg": 0.24
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.41,
+   "runs": 5
+  },
+  "side-bracket-b on the Base's ear, before its pins": {
+   "free": {
+    "side-bracket-b": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.83,
+     "worst_turn_deg": 1.84,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.72,
+       "deg": 1.81
+      },
+      "tilted 0.05 0": {
+       "mm": 0.72,
+       "deg": 1.82
+      },
+      "tilted 0.05 90": {
+       "mm": 0.83,
+       "deg": 1.83
+      },
+      "tilted 0.05 180": {
+       "mm": 0.72,
+       "deg": 1.8
+      },
+      "tilted 0.05 270": {
+       "mm": 0.79,
+       "deg": 1.84
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  }
+ },
+ "nests": {
+  "pin back left": {
+   "nest": "nest-05",
+   "free": {
+    "pin back left": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.65,
+     "worst_turn_deg": 1.54,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.13
+      },
+      "tilted 0.05 0": {
+       "mm": 1.12,
+       "deg": 0.57
+      },
+      "tilted 0.05 90": {
+       "mm": 1.15,
+       "deg": 0.12
+      },
+      "tilted 0.05 180": {
+       "mm": 1.65,
+       "deg": 1.54
+      },
+      "tilted 0.05 270": {
+       "mm": 1.58,
+       "deg": 0.39
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin back right": {
+   "nest": "nest-06",
+   "free": {
+    "pin back right": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.46,
+     "worst_turn_deg": 0.9,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.83,
+       "deg": 0.1
+      },
+      "tilted 0.05 0": {
+       "mm": 1.3,
+       "deg": 0.9
+      },
+      "tilted 0.05 90": {
+       "mm": 1.04,
+       "deg": 0.38
+      },
+      "tilted 0.05 180": {
+       "mm": 1.42,
+       "deg": 0.52
+      },
+      "tilted 0.05 270": {
+       "mm": 1.46,
+       "deg": 0.59
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "servo-r": {
+   "nest": "nest-17",
+   "free": {
+    "servo-r": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.25,
+     "worst_turn_deg": 0.12,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.06
+      },
+      "tilted 0.05 0": {
+       "mm": 1.25,
+       "deg": 0.03
+      },
+      "tilted 0.05 90": {
+       "mm": 1.21,
+       "deg": 0.05
+      },
+      "tilted 0.05 180": {
+       "mm": 1.11,
+       "deg": 0.12
+      },
+      "tilted 0.05 270": {
+       "mm": 1.02,
+       "deg": 0.03
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "servo-l": {
+   "nest": "nest-18",
+   "free": {
+    "servo-l": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.22,
+     "worst_turn_deg": 0.17,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.05
+      },
+      "tilted 0.05 0": {
+       "mm": 1.16,
+       "deg": 0.17
+      },
+      "tilted 0.05 90": {
+       "mm": 1.21,
+       "deg": 0.08
+      },
+      "tilted 0.05 180": {
+       "mm": 1.06,
+       "deg": 0.13
+      },
+      "tilted 0.05 270": {
+       "mm": 1.22,
+       "deg": 0.17
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "side-bracket-a": {
+   "nest": "nest-07",
+   "free": {
+    "side-bracket-a": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.1,
+     "worst_turn_deg": 0.11,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.79,
+       "deg": 0.04
+      },
+      "tilted 0.05 90": {
+       "mm": 1.02,
+       "deg": 0.11
+      },
+      "tilted 0.05 180": {
+       "mm": 1.1,
+       "deg": 0.04
+      },
+      "tilted 0.05 270": {
+       "mm": 1.03,
+       "deg": 0.05
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "plate": {
+   "nest": "nest-19",
+   "free": {
+    "plate": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.3,
+     "worst_turn_deg": 0.07,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.02
+      },
+      "tilted 0.05 0": {
+       "mm": 0.91,
+       "deg": 0.07
+      },
+      "tilted 0.05 90": {
+       "mm": 1.17,
+       "deg": 0.02
+      },
+      "tilted 0.05 180": {
+       "mm": 0.87,
+       "deg": 0.05
+      },
+      "tilted 0.05 270": {
+       "mm": 1.3,
+       "deg": 0.02
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "hinge-cap-left": {
+   "nest": "nest-20",
+   "free": {
+    "hinge-cap-left": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.32,
+     "worst_turn_deg": 0.94,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.03
+      },
+      "tilted 0.05 0": {
+       "mm": 0.98,
+       "deg": 0.56
+      },
+      "tilted 0.05 90": {
+       "mm": 1.27,
+       "deg": 0.94
+      },
+      "tilted 0.05 180": {
+       "mm": 1.32,
+       "deg": 0.3
+      },
+      "tilted 0.05 270": {
+       "mm": 1.28,
+       "deg": 0.38
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "hinge-cap-right": {
+   "nest": "nest-21",
+   "free": {
+    "hinge-cap-right": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.62,
+     "worst_turn_deg": 0.7,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.12,
+       "deg": 0.47
+      },
+      "tilted 0.05 90": {
+       "mm": 1.62,
+       "deg": 0.66
+      },
+      "tilted 0.05 180": {
+       "mm": 1.34,
+       "deg": 0.7
+      },
+      "tilted 0.05 270": {
+       "mm": 1.41,
+       "deg": 0.19
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "c-clip-1": {
+   "nest": "nest-22",
+   "free": {
+    "c-clip-1": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.12,
+     "worst_turn_deg": 0.62,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.12,
+       "deg": 0.54
+      },
+      "tilted 0.05 90": {
+       "mm": 0.96,
+       "deg": 0.1
+      },
+      "tilted 0.05 180": {
+       "mm": 1.12,
+       "deg": 0.62
+      },
+      "tilted 0.05 270": {
+       "mm": 1.0,
+       "deg": 0.03
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "side-bracket-b": {
+   "nest": "nest-08",
+   "free": {
+    "side-bracket-b": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.23,
+     "worst_turn_deg": 0.25,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.19,
+       "deg": 0.03
+      },
+      "tilted 0.05 90": {
+       "mm": 0.91,
+       "deg": 0.03
+      },
+      "tilted 0.05 180": {
+       "mm": 1.16,
+       "deg": 0.19
+      },
+      "tilted 0.05 270": {
+       "mm": 1.23,
+       "deg": 0.25
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin side-a front": {
+   "nest": "nest-09",
+   "free": {
+    "pin side-a front": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.87,
+     "worst_turn_deg": 0.91,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.15
+      },
+      "tilted 0.05 0": {
+       "mm": 1.16,
+       "deg": 0.12
+      },
+      "tilted 0.05 90": {
+       "mm": 1.11,
+       "deg": 0.07
+      },
+      "tilted 0.05 180": {
+       "mm": 1.87,
+       "deg": 0.91
+      },
+      "tilted 0.05 270": {
+       "mm": 1.29,
+       "deg": 0.59
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "c-clip-2": {
+   "nest": "nest-23",
+   "free": {
+    "c-clip-2": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.12,
+     "worst_turn_deg": 0.4,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.72,
+       "deg": 0.15
+      },
+      "tilted 0.05 90": {
+       "mm": 1.12,
+       "deg": 0.24
+      },
+      "tilted 0.05 180": {
+       "mm": 0.82,
+       "deg": 0.26
+      },
+      "tilted 0.05 270": {
+       "mm": 1.09,
+       "deg": 0.4
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin side-a back": {
+   "nest": "nest-10",
+   "free": {
+    "pin side-a back": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.47,
+     "worst_turn_deg": 0.98,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.15
+      },
+      "tilted 0.05 0": {
+       "mm": 1.13,
+       "deg": 0.11
+      },
+      "tilted 0.05 90": {
+       "mm": 1.12,
+       "deg": 0.08
+      },
+      "tilted 0.05 180": {
+       "mm": 1.32,
+       "deg": 0.59
+      },
+      "tilted 0.05 270": {
+       "mm": 1.47,
+       "deg": 0.98
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin side-b front": {
+   "nest": "nest-11",
+   "free": {
+    "pin side-b front": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.47,
+     "worst_turn_deg": 1.96,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.38
+      },
+      "tilted 0.05 0": {
+       "mm": 1.17,
+       "deg": 0.26
+      },
+      "tilted 0.05 90": {
+       "mm": 1.47,
+       "deg": 0.97
+      },
+      "tilted 0.05 180": {
+       "mm": 1.33,
+       "deg": 0.79
+      },
+      "tilted 0.05 270": {
+       "mm": 1.33,
+       "deg": 1.96
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin side-b back": {
+   "nest": "nest-12",
+   "free": {
+    "pin side-b back": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.49,
+     "worst_turn_deg": 1.1,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.15
+      },
+      "tilted 0.05 0": {
+       "mm": 1.19,
+       "deg": 0.05
+      },
+      "tilted 0.05 90": {
+       "mm": 1.45,
+       "deg": 0.66
+      },
+      "tilted 0.05 180": {
+       "mm": 1.49,
+       "deg": 0.47
+      },
+      "tilted 0.05 270": {
+       "mm": 1.3,
+       "deg": 1.1
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin leg 1 front": {
+   "nest": "nest-13",
+   "free": {
+    "pin leg 1 front": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.82,
+     "worst_turn_deg": 1.1,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.05
+      },
+      "tilted 0.05 0": {
+       "mm": 1.82,
+       "deg": 0.13
+      },
+      "tilted 0.05 90": {
+       "mm": 1.49,
+       "deg": 0.74
+      },
+      "tilted 0.05 180": {
+       "mm": 1.57,
+       "deg": 0.66
+      },
+      "tilted 0.05 270": {
+       "mm": 1.72,
+       "deg": 1.1
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin leg 1 back": {
+   "nest": "nest-14",
+   "free": {
+    "pin leg 1 back": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.64,
+     "worst_turn_deg": 0.7,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.04
+      },
+      "tilted 0.05 0": {
+       "mm": 1.31,
+       "deg": 0.7
+      },
+      "tilted 0.05 90": {
+       "mm": 1.64,
+       "deg": 0.08
+      },
+      "tilted 0.05 180": {
+       "mm": 1.48,
+       "deg": 0.48
+      },
+      "tilted 0.05 270": {
+       "mm": 1.58,
+       "deg": 0.06
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin leg 2 front": {
+   "nest": "nest-15",
+   "free": {
+    "pin leg 2 front": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.64,
+     "worst_turn_deg": 0.63,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.05
+      },
+      "tilted 0.05 0": {
+       "mm": 1.64,
+       "deg": 0.63
+      },
+      "tilted 0.05 90": {
+       "mm": 1.63,
+       "deg": 0.18
+      },
+      "tilted 0.05 180": {
+       "mm": 1.53,
+       "deg": 0.51
+      },
+      "tilted 0.05 270": {
+       "mm": 1.56,
+       "deg": 0.18
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin leg 2 back": {
+   "nest": "nest-16",
+   "free": {
+    "pin leg 2 back": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.68,
+     "worst_turn_deg": 0.53,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.08
+      },
+      "tilted 0.05 0": {
+       "mm": 1.68,
+       "deg": 0.24
+      },
+      "tilted 0.05 90": {
+       "mm": 1.27,
+       "deg": 0.53
+      },
+      "tilted 0.05 180": {
+       "mm": 1.48,
+       "deg": 0.11
+      },
+      "tilted 0.05 270": {
+       "mm": 1.4,
+       "deg": 0.46
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "stepper + pinion": {
+   "nest": "nest-24",
+   "free": {
+    "stepper": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.34,
+     "worst_turn_deg": 0.46,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.34,
+       "deg": 0.05
+      },
+      "tilted 0.05 0": {
+       "mm": 1.02,
+       "deg": 0.1
+      },
+      "tilted 0.05 90": {
+       "mm": 1.34,
+       "deg": 0.46
+      },
+      "tilted 0.05 180": {
+       "mm": 1.04,
+       "deg": 0.08
+      },
+      "tilted 0.05 270": {
+       "mm": 1.19,
+       "deg": 0.29
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "motor-clip": {
+   "nest": "nest-25",
+   "free": {
+    "motor-clip": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.33,
+     "worst_turn_deg": 0.48,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.02,
+       "deg": 0.46
+      },
+      "tilted 0.05 90": {
+       "mm": 1.16,
+       "deg": 0.05
+      },
+      "tilted 0.05 180": {
+       "mm": 1.0,
+       "deg": 0.48
+      },
+      "tilted 0.05 270": {
+       "mm": 1.33,
+       "deg": 0.12
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "collar": {
+   "nest": "nest-26",
+   "free": {
+    "collar": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.42,
+     "worst_turn_deg": 0.52,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.97,
+       "deg": 0.14
+      },
+      "tilted 0.05 90": {
+       "mm": 1.06,
+       "deg": 0.35
+      },
+      "tilted 0.05 180": {
+       "mm": 1.13,
+       "deg": 0.37
+      },
+      "tilted 0.05 270": {
+       "mm": 1.42,
+       "deg": 0.52
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "back-bracket": {
+   "nest": "nest-01",
+   "free": {
+    "back-bracket": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.11,
+     "worst_turn_deg": 0.07,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.93,
+       "deg": 0.01
+      },
+      "tilted 0.05 90": {
+       "mm": 1.02,
+       "deg": 0.04
+      },
+      "tilted 0.05 180": {
+       "mm": 1.11,
+       "deg": 0.07
+      },
+      "tilted 0.05 270": {
+       "mm": 1.0,
+       "deg": 0.04
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin leg 3 left": {
+   "nest": "nest-02",
+   "free": {
+    "pin leg 3 left": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.74,
+     "worst_turn_deg": 0.63,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.09
+      },
+      "tilted 0.05 0": {
+       "mm": 1.35,
+       "deg": 0.14
+      },
+      "tilted 0.05 90": {
+       "mm": 1.34,
+       "deg": 0.25
+      },
+      "tilted 0.05 180": {
+       "mm": 1.74,
+       "deg": 0.63
+      },
+      "tilted 0.05 270": {
+       "mm": 1.26,
+       "deg": 0.37
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "pin leg 3 right": {
+   "nest": "nest-03",
+   "free": {
+    "pin leg 3 right": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.79,
+     "worst_turn_deg": 0.95,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.33,
+       "deg": 0.09
+      },
+      "tilted 0.05 0": {
+       "mm": 1.32,
+       "deg": 0.13
+      },
+      "tilted 0.05 90": {
+       "mm": 1.22,
+       "deg": 0.37
+      },
+      "tilted 0.05 180": {
+       "mm": 1.79,
+       "deg": 0.95
+      },
+      "tilted 0.05 270": {
+       "mm": 1.26,
+       "deg": 0.42
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "base": {
+   "nest": "nest-04",
+   "free": {
+    "base": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.33,
+     "worst_turn_deg": 0.11,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.11,
+       "deg": 0.1
+      },
+      "tilted 0.05 90": {
+       "mm": 1.2,
+       "deg": 0.01
+      },
+      "tilted 0.05 180": {
+       "mm": 0.98,
+       "deg": 0.11
+      },
+      "tilted 0.05 270": {
+       "mm": 1.33,
+       "deg": 0.0
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "solenoid": {
+   "nest": "nest-27",
+   "free": {
+    "solenoid": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.48,
+     "worst_turn_deg": 0.38,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.02
+      },
+      "tilted 0.05 0": {
+       "mm": 1.37,
+       "deg": 0.24
+      },
+      "tilted 0.05 90": {
+       "mm": 1.04,
+       "deg": 0.38
+      },
+      "tilted 0.05 180": {
+       "mm": 0.96,
+       "deg": 0.07
+      },
+      "tilted 0.05 270": {
+       "mm": 1.48,
+       "deg": 0.29
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "strap": {
+   "nest": "nest-28",
+   "free": {
+    "strap": {
+     "verdict": "held by shape",
+     "worst_move_mm": 2.01,
+     "worst_turn_deg": 4.58,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.32,
+       "deg": 0.08
+      },
+      "tilted 0.05 0": {
+       "mm": 1.66,
+       "deg": 1.62
+      },
+      "tilted 0.05 90": {
+       "mm": 2.01,
+       "deg": 4.58
+      },
+      "tilted 0.05 180": {
+       "mm": 1.43,
+       "deg": 0.18
+      },
+      "tilted 0.05 270": {
+       "mm": 1.34,
+       "deg": 1.76
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "auger": {
+   "nest": "nest-29",
+   "free": {
+    "auger": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.8,
+     "worst_turn_deg": 0.09,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.65,
+       "deg": 0.04
+      },
+      "tilted 0.05 90": {
+       "mm": 1.54,
+       "deg": 0.03
+      },
+      "tilted 0.05 180": {
+       "mm": 1.8,
+       "deg": 0.06
+      },
+      "tilted 0.05 270": {
+       "mm": 1.63,
+       "deg": 0.09
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "collar-clip": {
+   "nest": "nest-30",
+   "free": {
+    "collar-clip": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.82,
+     "worst_turn_deg": 3.97,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 1.82,
+       "deg": 3.75
+      },
+      "tilted 0.05 90": {
+       "mm": 0.72,
+       "deg": 0.1
+      },
+      "tilted 0.05 180": {
+       "mm": 1.81,
+       "deg": 3.97
+      },
+      "tilted 0.05 270": {
+       "mm": 1.22,
+       "deg": 0.46
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  },
+  "cap": {
+   "nest": "nest-31",
+   "free": {
+    "cap": {
+     "verdict": "held by shape",
+     "worst_move_mm": 1.73,
+     "worst_turn_deg": 1.32,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.39
+      },
+      "tilted 0.05 0": {
+       "mm": 1.1,
+       "deg": 0.1
+      },
+      "tilted 0.05 90": {
+       "mm": 1.73,
+       "deg": 0.91
+      },
+      "tilted 0.05 180": {
+       "mm": 1.26,
+       "deg": 0.49
+      },
+      "tilted 0.05 270": {
+       "mm": 1.6,
+       "deg": 1.32
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0,
+   "runs": 5
+  }
+ }
+}

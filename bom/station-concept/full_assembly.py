@@ -3,7 +3,7 @@
 
 arm-doser/ redesigned powder-doser's #193 doser so that every screw, bolt and nut is a snap, a peg or a push pin,
 and listed the order the arm would build it in, but never planned the arm's moves. This plans them. The arm, with
-PR #10's camera mount and Menagerie's stock fingers, takes each part from a printed tray and puts it in along the
+PR #10's camera mount and Menagerie's stock fingers, takes each part from its nest on the deck and puts it in along the
 straight line arm-doser/check_doser.py swept. It uses the 175 mm auger that prints on an A1 mini
 (arm-doser/short_auger.py) and Monday's motor clip with its tab turned into a fin.
 
@@ -21,14 +21,22 @@ What is solved and checked, and what is only drawn:
 - The parts are the CAD (#193's, fetched from Onshape and changed in arm-doser/), each moved along its own
   insertion line. A grasp holds its part rigidly and a snap is drawn going home: neither is simulated here. The
   snaps' forces are arm-doser/snap_forces.py's; clip_press.py simulates the motor clip's press.
+- Each part waits on the deck in a nest made from this plan by deck_fixtures.py: its own underside, 0.4 mm under
+  it, walled on every side, slotted wherever the hand comes low. The tapper is built in an auger station made the
+  same way, and the stand on a jig in the well (leg sockets, posts under the back bracket's rails and the Base).
+  With those (/tmp/full-assembly/fixtures.pkl), the video starts from a bare bench while a person sets the deck up,
+  and the contact checks include them. deck_physics.py checks that each part stays put in them.
 
     python arm-doser/short_auger.py                 # the parts, assembled, into /tmp/full-assembly/parts
-    MUJOCO_GL=egl python full_assembly.py --replan  # plan and check -> full-assembly/plan.json (about 15 min)
+    MUJOCO_GL=egl python full_assembly.py --replan --no-check   # plan (about 13 min)
+    MUJOCO_GL=egl python deck_fixtures.py           # the nests, station and jig, from the plan (about 6 min)
+    MUJOCO_GL=egl python full_assembly.py           # check, with the fixtures -> full-assembly/plan.json
     MUJOCO_GL=egl python full_assembly.py --no-check --stills 2000,4400        # PNG stills of those frames
     MUJOCO_GL=egl python full_assembly.py --no-check --video /tmp/full-assembly/full-assembly.mp4 --workers 4
+    MUJOCO_GL=egl python full_assembly.py --no-check --storyboard 20,430,644,2994,5044,5690   # storyboard.png
 
 The plan is kept in /tmp/full-assembly/plan.pkl, and a run without --replan reuses it. With --no-check, plan.json
-is written without its two contact sections.
+is written without its two contact sections. Stills and video frames count from the start of the deck's setup.
 """
 from __future__ import annotations
 
@@ -494,7 +502,7 @@ class Plan:
 
 
 # ----------------------------------------------------------------------------- the scene
-def bench_geoms() -> list[str]:
+def bench_geoms(jig: bool = True) -> list[str]:
     O, _ = doser_frame()
     x0, x1, y0, y1 = level_rect(*WELL)
     bx0, bx1, by0, by1 = BENCH
@@ -518,6 +526,8 @@ def bench_geoms() -> list[str]:
     bx(x0, x1, y0 - 0.004, y0, -d, -t, wall)
     bx(x0, x1, y1, y1 + 0.004, -d, -t, wall)
     bx(x0, x1, y0, y1, -d - 0.004, -d, "0.30 0.30 0.32 1")
+    if not jig:                  # deck_fixtures.py's stand jig is drawn as a mesh
+        return g
     # the jig: a sole plate and a socket round each leg's foot
     jig = "0.25 0.42 0.62 1"
     for leg, (lx0, lx1, ly0, ly1, lz0) in {"leg-1": (99.6, 109.1, 35.1, 94.1, -239.8),
@@ -530,11 +540,19 @@ def bench_geoms() -> list[str]:
     return g
 
 
-def scene_xml(md: pathlib.Path, mount: list[str], statics: list[str], units: dict) -> str:
+def scene_xml(md: pathlib.Path, mount: list[str], statics: list[str], units: dict, fixtures=None) -> str:
     st.scene_xml(md, mount, "dfa")        # writes piper_cell.xml: the arm, its tcp site and the camera mount
     assets, bodies = [], []
     fa = md / "assets" / "fa"
     fa.mkdir(parents=True, exist_ok=True)
+    for fx in fixtures or []:
+        f = fa / f"fx_{fx['name']}.stl"
+        m = trimesh.load(FIX_STL / f"{fx['name']}-draw.stl", force="mesh")
+        m.apply_scale(0.001)
+        m.export(f)
+        assets.append(f'<mesh name="fx_{fx["name"]}" file="fa/fx_{fx["name"]}.stl"/>')
+        bodies.append(f'<body name="fx_{fx["name"]}" mocap="true"><geom type="mesh" mesh="fx_{fx["name"]}" '
+                      f'rgba="{FIX_COL[fx["kind"]]}" contype="0" conaffinity="0"/></body>')
     meshes = load_meshes()
     for n, msh in meshes.items():
         safe = n.replace(" ", "_")
@@ -686,8 +704,8 @@ class Builder:
 
     # -- one part
     def put(self, names: list[str], g: Grasp, where: str, path: list, title: str, sub: str = "", speed: float = 1.0,
-            skip: int = 1, src=None, lift: float = 0.05, check_grasp: bool = True, press: str | None = None,
-            release: float = 4.0, keep: bool = False) -> None:
+            skip: int = 1, src=None, lift: float = 0.08, check_grasp: bool = True, press: str | None = None,
+            release: float = 4.0, keep: bool = False, above: float = 0.06) -> None:
         """Take the units `names` (from a tray unless `src` is given) with grasp g and put them in `where` (the
         doser or the auger station), the units' frame following `path`: offsets from its seat (level mm), the first
         where the insertion starts, the last the seat. With `press` (a push pin), the gripper lets go `release` mm
@@ -771,7 +789,7 @@ class Builder:
         hi, q_hi = P.up_to(pk, Rk, lift)
         P.line(hi, Rk, 0.45)
         ps, Rs = g.tool(waypts[0], Rd)
-        above, q_above = P.up_to(ps, Rs, 0.035)
+        above, q_above = P.up_to(ps, Rs, above)
         P.joint_to(q_above)
         P.line(ps, Rs, 0.4)
         for wp in waypts[1:]:
@@ -797,10 +815,10 @@ class Builder:
             if not press:                             # ease off 1.5 mm; open wide only once clear of the parts
                 P.grip(min(W_MAX, g.w + 1.5) / 1000, 0.12)
             pe, Re = P.tcp()
-            back = pe - Re[:, 2] * 0.03
+            back = pe - Re[:, 2] * 0.05            # clear of the parts round it before the next swing
             q_back = P.solve(back, Re)
             if q_back is None:
-                back, q_back = P.up_to(pe, Re, 0.03)
+                back, q_back = P.up_to(pe, Re, 0.05)
             P.line(back, Re, 0.35)
             P.grip(min(W_MAX, g.w + 10) / 1000, 0.15)
         self.present[where] = [u for u in self.present[where] if u not in names] + list(names)
@@ -812,7 +830,8 @@ class Builder:
                             "J6_real_deg": [round(min(j6), 1), round(max(j6), 1)],
                             "J6_outside_cable_window": any(not (-52.0 <= v <= 38.0) for v in j6),
                             "J5_max_deg": round(max(abs(math.degrees(q[4])) for q in qs), 1),
-                            "grasp_touches_at_insertion": hits, "frames": [f0, len(P.frames)]})
+                            "grasp_touches_at_insertion": hits, "frames": [f0, len(P.frames)],
+                            "where": where, "path": [[float(x) for x in o] for o in path]})
         print(f"  {self.k:2d} {title}: J1 {min(j1):.0f}..{max(j1):.0f}, J6 {min(j6):.0f}..{max(j6):.0f} (real)"
               + (f"  grasp touches {hits}" if hits else ""), flush=True)
 
@@ -854,11 +873,11 @@ class Builder:
                     "the Base's underside at the bench top", k=0, n=self.N, focus=list(Od + np.array([0, 0.03, 0.0])))
         P.hold(2.0)
         # --- the auger station, where the arm reaches every pose it needs there
-        # the collar's ears carry the collar onto the auger, then the auger and tapper into the doser: clear of the
-        # auger, and of the plate and everything on it
+        # the collar's ears carry the collar down into the station, then the auger and tapper into the doser: clear
+        # of the auger, and of the plate and everything on it
         ear = auto_grasp(C, ["tap-collar"], -t3, [E_U],
                          ["auger", "mounting-plate-arm", "c-clip-1", "c-clip-2", "stepper", "stepper-pinion-20t",
-                          "motor-clip", "base", "hinge-cap-left", "hinge-cap-right"], move=(0, -1, 0), dist=95.0,
+                          "motor-clip", "base", "hinge-cap-left", "hinge-cap-right"], move=(0, 0, -1), dist=45.0,
                          prefer=np.array([-9.0, 1.0, 58.0]), depths=(3.0, 5.0, 8.0), step=2.5, note="collar's ears")
         aug_g = auto_grasp(C, ["auger"], (0, 0, -1), [(1, 0, 0)], [], prefer=np.array([-16.5, -45, 50]), note="auger")
 
@@ -868,10 +887,11 @@ class Builder:
             O[2] = AUGER_AXIS_Z - AUGER_AXIS[2] / 1000
             return O, R
 
-        aug_V = np.vstack([self.unit_V(["auger", "collar", "solenoid"]), np.array([[-0.03, 0.10, 0.03]])])
+        aug_V = np.vstack([self.unit_V(["auger", "collar", "solenoid"]), self.unit_V(["auger"]) + [0, -0.095, 0],
+                           np.array([[-0.03, 0.10, 0.03]])])
         print("stations:", flush=True)
         self.frames["auger"] = self.place_station(
-            "auger station", auger_make, [(aug_g, (0, 0, 20)), (aug_g, (0, 0, 0)), (ear, (0, 95, 0)), (ear, (0, 0, 0)),
+            "auger station", auger_make, [(ear, (0, 0, 25)), (ear, (0, 0, 0)), (aug_g, (0, -95, 0)), (aug_g, (0, 0, 0)),
                                           (ear, (0, 0, 45))], lambda O, R: aug_V @ R.T + O)
 
         def auto(unit, where, path, closings=((1, 0, 0), (0, 1, 0)), approach=(0, 0, -1), **kw):
@@ -947,16 +967,18 @@ class Builder:
                  "Stepper, 20T pinion on, down into its cradle")
         place(["motor-clip"], [(0, 0, 15), (0, 0, 0)], "Motor clip, pressed down over the stepper",
               sub="Its tab turned into a fin; clip_press.py simulates the snap")
-        # --- the auger station: the auger lies as it will in the doser, and the tapper is built onto it
+        # --- the auger station: the tapper first, in a nest shaped to it, then the auger slid in through the collar
+        # (put on the auger first, the collar slides along the whole tube, so nothing could hold the tube up but the
+        # collar: deck_fixtures.py)
         print("the auger:", flush=True)
-        self.put(["auger"], aug_g, "auger", [(0, 0, 20), (0, 0, 0)], "Auger, 175 mm long, into the auger station",
-                 sub="Printed on the A1 mini: 75 mm shorter than #193's")
-        self.put(["collar"], ear, "auger", [(0, 95, 0), (0, 0, 0)],
-                 "Tap collar, by its ears, slid on from the outlet end")
+        self.put(["collar"], ear, "auger", [(0, 0, 25), (0, 0, 0)], "Tap collar, by its ears, down into the auger station")
         sol_path = [tuple(-E_U * 40 + np.array([0, HOVER, 0])), (0, HOVER, 0), (0, 0, 0)]
         place(["solenoid"], sol_path, "Solenoid, slid in along its plunger, then onto its pegs", where="auger",
               closings=((0, 1, 0), (1, 0, 0)))
         place(["strap"], [(0, 12, 0), (0, 0, 0)], "Strap, pushed on over the solenoid", where="auger")
+        self.put(["auger"], aug_g, "auger", [(0, -95, 0), (0, 0, 0)], "Auger, 175 mm long, slid in through the collar",
+                 sub="Printed on the A1 mini, 75 mm shorter than #193's; its 44T gear stops at the collar",
+                 lift=0.12, above=0.10)          # high over the doser and the tapper, then straight down behind it
         # --- the auger and tapper together, by the collar's ears, into the C-clips
         print("into the doser:", flush=True)
         self.put(["auger", "collar", "solenoid", "strap"], ear, "doser", [(0, 0, 35), (0, 0, 0)],
@@ -997,6 +1019,99 @@ def backfill(frames: list[dict]) -> None:
     for f in frames:
         for u, v in first.items():
             f["pose"].setdefault(u, v)
+
+
+# ----------------------------------------------------------------------------- the deck's fixtures
+FIX = FA / "fixtures.pkl"                    # deck_fixtures.py's height maps
+FIX_STL = FA / "fixtures"                   # and their meshes (mm, each in its own frame)
+FIX_COL = {"nest": "0.34 0.37 0.42 1", "station": "0.25 0.42 0.62 1", "jig": "0.25 0.42 0.62 1"}
+
+
+def load_fixtures() -> list[dict] | None:
+    if not FIX.exists():
+        return None
+    with open(FIX, "rb") as fh:
+        return pickle.load(fh)
+
+
+def fixture_poses(fixtures: list[dict]) -> dict:
+    return {f"fx:{fx['name']}": (np.asarray(fx["frame"][0], float), np.asarray(fx["frame"][1], float))
+            for fx in fixtures}
+
+
+def deck_setup(first: dict, fixtures: list[dict]) -> list[dict]:
+    """Frames before the build: from a bare bench, a person sets the deck up. The stand jig goes into the well, the
+    legs into its sockets, the nests and the auger station onto the bench, and each part into its nest."""
+    fxp = fixture_poses(fixtures)
+    final = {**{k: (v[0].copy(), v[1].copy()) for k, v in first["pose"].items()}, **fxp}
+    legs = ["leg-1", "leg-2", "leg-3"]
+    jig = [k for k in fxp if k == "fx:stand-jig"]
+    beds = [k for k in fxp if k != "fx:stand-jig"]
+    beds.sort(key=lambda k: math.atan2(final[k][0][1], final[k][0][0]))
+    nest_of = {}
+    for fx in fixtures:
+        for u in fx["units"]:
+            nest_of.setdefault(u, f"fx:{fx['name']}")
+    parts = [u for u in final if not u.startswith("fx:") and u not in legs and nest_of.get(u, "") != "fx:auger-station"]
+    parts.sort(key=lambda u: beds.index(nest_of[u]) if nest_of.get(u) in beds else 0)
+    sched = {}                                    # item: (start s, duration s, drop m)
+    t = 1.6
+    for k in jig:
+        sched[k] = (t, 1.0, 0.45)
+    t += 1.2
+    for i, u in enumerate(legs):
+        sched[u] = (t + 0.25 * i, 0.8, 0.45)
+    t += 1.6
+    t_beds = t
+    for i, k in enumerate(beds):
+        sched[k] = (t + 2.2 * i / max(1, len(beds) - 1), 0.5, 0.20)
+    t += 2.9
+    t_parts = t
+    for i, u in enumerate(parts):
+        sched[u] = (t + 4.2 * i / max(1, len(parts) - 1), 0.45, 0.16)
+    t += 4.9
+    t_set = t
+    t_end = t + 2.6
+    O_doser = final["leg-1"][0]
+    trays = np.array([final[k][0] for k in beds])
+    tray_c = list(trays.mean(0)) if len(trays) else list(O_doser)
+    phases = [
+        (0.0, "The deck, bare: a bench with a well for the stand",
+         "Everything on it comes from the plan and is set out by a person (deck_fixtures.py)", list(O_doser)),
+        (1.6, "The stand jig, into the well",
+         "A socket 60 mm deep round each leg's foot; posts shaped to the back bracket's rails and the Base",
+         list(O_doser + np.array([0, 0, -0.03]))),
+        (2.8, "The legs, into their sockets", "At the chosen height: the well puts the Base's underside at the "
+         "bench top", list(O_doser + np.array([0, 0, -0.03]))),
+        (t_beds, "Nests for every part, and the auger station",
+         "Each pocket is the part's own underside, 0.4 mm under it, with slots wherever the fingers go", tray_c),
+        (t_parts, "A person loads the parts", "Each lies the way the arm will take it, held by its nest's walls",
+         tray_c),
+        (t_set, "The deck is set", "Every part lies in a pocket walled on every side: it can only leave straight up",
+         list(O_doser)),
+    ]
+
+    def ease(x):
+        x = min(1.0, max(0.0, x))
+        return x * x * (3 - 2 * x)
+
+    out = []
+    for i in range(int(round(t_end * FPS))):
+        tt = i / FPS
+        pose = {}
+        for k, (O, R) in final.items():
+            if k in sched:
+                t0, dur, drop = sched[k]
+                if tt < t0:
+                    pose[k] = (O + np.array([0, 0, -3.0]), R)         # not there yet: hidden under the bench
+                    continue
+                pose[k] = (O + np.array([0, 0, drop * (1 - ease((tt - t0) / dur))]), R)
+            else:
+                pose[k] = (O + np.array([0, 0, -3.0]), R) if k.startswith("fx:") or k in nest_of else (O, R)
+        ph = [p_ for p_ in phases if p_[0] <= tt][-1]
+        out.append({"q": first["q"].copy(), "w": first["w"], "pose": pose, "held": [],
+                    "ui": {"title": ph[1], "sub": ph[2], "k": 0, "n": first["ui"]["n"], "focus": ph[3], "ff": 1}})
+    return out
 
 
 # ----------------------------------------------------------------------------- models
@@ -1044,8 +1159,18 @@ def static_boxes(xml_geoms: list[str]) -> list[trimesh.Trimesh]:
 
 
 # ----------------------------------------------------------------------------- the contact check
+def fixture_meshes(fixtures) -> dict[str, trimesh.Trimesh]:
+    """Each fixture's mesh (m, its own frame), as printed: 0.5 mm cells."""
+    out = {}
+    for fx in fixtures or []:
+        m = trimesh.load(FIX_STL / f"{fx['name']}.stl", force="mesh")
+        m.apply_scale(0.001)
+        out[f"fx:{fx['name']}"] = m
+    return out
+
+
 def check(md: pathlib.Path, mount: list[str], frames: list[dict], steps: list[dict], statics: list[str],
-          kinds: list[str], every: int = 2) -> dict:
+          kinds: list[str], every: int = 2, fixtures=None) -> dict:
     """Every `every`-th frame: the arm (links, fingers, camera mount) against everything but the part in hand
     (python-fcl, meshes as drawn). Not counted: the arm's base on the bench it stands on, and the fingertips in a
     tray, which has slots for them."""
@@ -1066,6 +1191,8 @@ def check(md: pathlib.Path, mount: list[str], frames: list[dict], steps: list[di
     world = trimesh.collision.CollisionManager()
     for i, bx in enumerate(static_boxes(statics)):
         world.add_object(f"{kinds[i]}{i}", bx)
+    for k, fm in fixture_meshes(fixtures).items():
+        world.add_object(k, fm)
     meshes = load_meshes()
     for u, (names, _, _) in UNITS.items():
         mm = light(trimesh.util.concatenate([meshes[n] for n in names]), 8000)
@@ -1110,15 +1237,21 @@ def check(md: pathlib.Path, mount: list[str], frames: list[dict], steps: list[di
 
 
 def check_held(frames: list[dict], steps: list[dict], statics: list[str], no_check: set[int], kinds: list[str],
-               every: int = 2) -> dict:
+               every: int = 2, fixtures=None) -> dict:
     """The part in hand against every part not in hand, and the bench, well, jig and station, away from its
-    insertion line (and not against the tray it lies in)."""
+    insertion line (and not against the tray it lies in). Against deck_fixtures.py's fixtures, which clear the parts
+    by 0.4 mm, a touch found with the part cut to 8,000 faces is checked again with its full mesh."""
     world = trimesh.collision.CollisionManager()
     boxes = static_boxes(statics)
     for i, bx in enumerate(boxes):
         if kinds[i] != "tray":
             world.add_object(f"{kinds[i]}{i}", bx)
+    fx_world = trimesh.collision.CollisionManager()
+    for k, fm in fixture_meshes(fixtures).items():
+        world.add_object(k, fm)
+        fx_world.add_object(k, fm)
     meshes = load_meshes()
+    full_m = {}
     unit_m = {}
     for u, (names, _, _) in UNITS.items():
         mm = light(trimesh.util.concatenate([meshes[n] for n in names]), 8000)
@@ -1144,6 +1277,17 @@ def check_held(frames: list[dict], steps: list[dict], statics: list[str], no_che
         for a, b in pairs if hit else ():
             if b in fr["held"]:
                 continue
+            if b.startswith("fx:"):
+                if a not in full_m:
+                    fm = trimesh.util.concatenate([meshes[n] for n in UNITS[a][0]]).copy()
+                    fm.apply_scale(0.001)
+                    full_m[a] = fm
+                O, R = fr["pose"][a]
+                T = np.eye(4)
+                T[:3, :3], T[:3, 3] = R, O
+                h2, names = fx_world.in_collision_single(full_m[a], transform=T, return_names=True)
+                if not h2 or b not in names:
+                    continue
             key = f"{a} / {b}"
             e = found.setdefault(key, {"frames": 0, "first_frame": i})
             e["frames"] += every
@@ -1182,6 +1326,9 @@ def _render_range(args) -> str:
         bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"u_{u.replace(' ', '_')}")
         if bid >= 0:
             mocap[u] = m.body_mocapid[bid]
+    for bi in range(m.nbody):
+        if m.body(bi).name.startswith("fx_"):
+            mocap["fx:" + m.body(bi).name[3:]] = m.body_mocapid[bi]
     fb = ImageFont.truetype(st.FONT_B, 26)
     fs = ImageFont.truetype(st.FONT, 19)
     fx = ImageFont.truetype(st.FONT, 15)
@@ -1217,7 +1364,7 @@ def _render_range(args) -> str:
             dr.rectangle([W - 96, H - 96, W - 12, H - 50], fill=(30, 30, 34))
             dr.text((W - 84, H - 92), t, fill=(255, 210, 60), font=fb)
         foot = ("Planned in MuJoCo, kinematic: Menagerie PiPER with PR #10's camera mount, J5 within 69 deg, "
-                "J6 within -55..180 deg. Parts: #193's, changed for the arm (arm-doser/).")
+                "J6 within -55..180 deg. Parts: #193's, changed for the arm (arm-doser/). Fixtures: deck_fixtures.py.")
         dr.rectangle([8, H - 32, 16 + dr.textlength(foot, font=fx), H - 8], fill=(255, 255, 255))
         dr.text((12, H - 29), foot, fill=(60, 60, 66), font=fx)
         ff.stdin.write(np.asarray(img, np.uint8).tobytes())
@@ -1266,14 +1413,25 @@ def stills(xml_path: pathlib.Path, plan_path: pathlib.Path, idx: list[int], out_
     return paths
 
 
+def storyboard(xml_path: pathlib.Path, video_path: pathlib.Path, idx: list[int], out: pathlib.Path) -> None:
+    """Stills of those video frames, three to a row at a third of their size."""
+    ims = [Image.open(p).resize((W // 2, H // 2), Image.LANCZOS) for p in stills(xml_path, video_path, idx, FA)]
+    sheet = Image.new("RGB", (3 * W // 2, H // 2 * ((len(ims) + 2) // 3)), (255, 255, 255))
+    for i, im in enumerate(ims):
+        sheet.paste(im, ((i % 3) * W // 2, (i // 3) * H // 2))
+    sheet.save(out)
+
+
 # ----------------------------------------------------------------------------- main
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--video", type=pathlib.Path)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--stills", default="")
+    ap.add_argument("--storyboard", default="", help="video frames for full-assembly/storyboard.png, comma-separated")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--replan", action="store_true")
+    ap.add_argument("--no-fixtures", action="store_true", help="draw and check the deck without deck_fixtures.py's")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     md = st.fetch_assets()
@@ -1302,27 +1460,44 @@ def main() -> None:
         frames = pickle.load(fh)
     with open(meta_path, "rb") as fh:
         meta = pickle.load(fh)
-    xml = scene_xml(md, mount, meta["statics"], UNITS)
+    fixtures = None if a.no_fixtures else load_fixtures()
+    if fixtures:                     # deck_fixtures.py's nests, station and jig replace the slabs and drawn jig
+        statics = bench_geoms(jig=False)
+        kinds = ["bench"] * 4 + ["well"] * 5
+        fxp = fixture_poses(fixtures)
+        for f in frames:
+            f["pose"].update(fxp)
+    else:
+        statics, kinds = meta["statics"], meta["kinds"]
+    xml = scene_xml(md, mount, statics, UNITS, fixtures)
     xml_path = md / "full_assembly.xml"
     xml_path.write_text(xml)
     summary = {"frames": len(frames), "seconds": round(len(frames) / FPS, 1), "steps": meta["report"],
-               "stations": meta["stations"]}
+               "stations": meta["stations"], "fixtures": [fx["name"] for fx in fixtures or []]}
     if not a.no_check:
-        summary["arm_contacts"] = check(md, mount, frames, meta["report"], meta["statics"], meta["kinds"])
-        summary["part_in_hand_contacts"] = check_held(frames, meta["report"], meta["statics"], meta["no_check"],
-                                                      meta["kinds"])
+        summary["arm_contacts"] = check(md, mount, frames, meta["report"], statics, kinds, fixtures=fixtures)
+        summary["part_in_hand_contacts"] = check_held(frames, meta["report"], statics, meta["no_check"], kinds,
+                                                      fixtures=fixtures)
+    intro = deck_setup(frames[0], fixtures) if fixtures else []
+    summary["deck_setup_frames"] = len(intro)
+    video_path = FA / "video.pkl"
+    with open(video_path, "wb") as fh:
+        pickle.dump(intro + frames, fh)
     q = np.array([f["q"] for f in frames])
     summary["joint_ranges_real_deg"] = {f"J{i + 1}": [round(float(np.degrees(q[:, i]).min() + (64.3 if i == 5 else 0)), 1),
                                                       round(float(np.degrees(q[:, i]).max() + (64.3 if i == 5 else 0)), 1)]
                                         for i in range(6)}
     (OUT / "plan.json").write_text(json.dumps(summary, indent=1, default=lambda o: sorted(o) if isinstance(o, set) else str(o)))
     print(json.dumps(summary["joint_ranges_real_deg"]))
-    if a.stills:
+    if a.stills:                     # frame numbers of the video: the deck's setup, then the build
         idx = [int(s) for s in a.stills.split(",")]
-        for p in stills(xml_path, plan_path, idx, FA):
+        for p in stills(xml_path, video_path, idx, FA):
             print("still:", p)
+    if a.storyboard:
+        storyboard(xml_path, video_path, [int(s) for s in a.storyboard.split(",")], OUT / "storyboard.png")
+        print("storyboard:", OUT / "storyboard.png")
     if a.video:
-        render_video(xml_path, plan_path, len(frames), a.video, a.workers)
+        render_video(xml_path, video_path, len(intro) + len(frames), a.video, a.workers)
         print("video:", a.video)
 
 

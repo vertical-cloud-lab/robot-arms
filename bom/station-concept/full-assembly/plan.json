@@ -1,6 +1,6 @@
 {
- "frames": 5657,
- "seconds": 188.6,
+ "frames": 5711,
+ "seconds": 190.4,
  "steps": [
   {
    "step": 1,
@@ -18,11 +18,24 @@
     -4.8
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 61.1,
+   "J5_max_deg": 68.1,
    "grasp_touches_at_insertion": {},
    "frames": [
     60,
     225
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -41,11 +54,24 @@
     13.7
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 68.2,
+   "J5_max_deg": 68.3,
    "grasp_touches_at_insertion": {},
    "frames": [
     225,
-    331
+    330
+   ],
+   "where": "doser",
+   "path": [
+    [
+     -0.0,
+     -25.0,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -64,11 +90,24 @@
     17.9
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 67.7,
+   "J5_max_deg": 65.7,
    "grasp_touches_at_insertion": {},
    "frames": [
-    331,
-    433
+    330,
+    431
+   ],
+   "where": "doser",
+   "path": [
+    [
+     -0.0,
+     -25.0,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -87,11 +126,24 @@
     15.0
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 68.9,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {},
    "frames": [
-    433,
-    650
+    431,
+    648
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -110,11 +162,24 @@
     -23.9
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 64.6,
+   "J5_max_deg": 67.3,
    "grasp_touches_at_insertion": {},
    "frames": [
-    650,
-    757
+    648,
+    755
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -125,19 +190,32 @@
    ],
    "grasp_mm": 12.0,
    "J1_deg": [
-    1.8,
-    73.5
+    -30.2,
+    2.0
    ],
    "J6_real_deg": [
     -23.9,
-    -23.7
+    -23.5
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 60.9,
+   "J5_max_deg": 66.5,
    "grasp_touches_at_insertion": {},
    "frames": [
-    757,
-    886
+    755,
+    862
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -159,8 +237,21 @@
    "J5_max_deg": 67.9,
    "grasp_touches_at_insertion": {},
    "frames": [
-    886,
-    1051
+    862,
+    1026
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -179,11 +270,24 @@
     124.2
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 68.5,
+   "J5_max_deg": 68.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1051,
-    1225
+    1026,
+    1199
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     40.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -194,7 +298,7 @@
    ],
    "grasp_mm": 12.0,
    "J1_deg": [
-    -30.2,
+    -54.2,
     -12.4
    ],
    "J6_real_deg": [
@@ -202,11 +306,24 @@
     -37.9
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 69.0,
+   "J5_max_deg": 68.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1225,
-    1304
+    1199,
+    1283
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -217,19 +334,32 @@
    ],
    "grasp_mm": 12.0,
    "J1_deg": [
-    -54.2,
+    -86.3,
     -12.4
    ],
    "J6_real_deg": [
     -38.1,
-    118.9
+    118.8
    ],
    "J6_outside_cable_window": true,
    "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1304,
-    1398
+    1283,
+    1386
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -241,18 +371,31 @@
    "grasp_mm": 12.0,
    "J1_deg": [
     -35.6,
-    85.5
+    57.8
    ],
    "J6_real_deg": [
-    -32.9,
+    -32.7,
     118.7
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 67.0,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1398,
-    1517
+    1386,
+    1494
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -263,7 +406,7 @@
    ],
    "grasp_mm": 12.0,
    "J1_deg": [
-    -82.3,
+    -86.3,
     -7.0
    ],
    "J6_real_deg": [
@@ -271,11 +414,24 @@
     -32.7
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 67.5,
+   "J5_max_deg": 68.3,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1517,
-    1613
+    1494,
+    1590
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -287,18 +443,31 @@
    "grasp_mm": 12.0,
    "J1_deg": [
     -33.0,
-    94.6
+    110.4
    ],
    "J6_real_deg": [
     -47.4,
     36.5
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 63.5,
+   "J5_max_deg": 67.6,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1613,
-    1734
+    1590,
+    1717
+   ],
+   "where": "doser",
+   "path": [
+    [
+     25.0,
+     -0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -309,7 +478,7 @@
    ],
    "grasp_mm": 12.0,
    "J1_deg": [
-    -88.2,
+    -60.1,
     -27.8
    ],
    "J6_real_deg": [
@@ -317,11 +486,24 @@
     36.5
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 62.4,
+   "J5_max_deg": 67.2,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1734,
-    1824
+    1717,
+    1810
+   ],
+   "where": "doser",
+   "path": [
+    [
+     25.0,
+     -0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -333,18 +515,31 @@
    "grasp_mm": 12.0,
    "J1_deg": [
     -40.3,
-    58.4
+    62.4
    ],
    "J6_real_deg": [
     24.0,
-    55.8
+    55.9
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 68.9,
+   "J5_max_deg": 67.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1824,
-    1926
+    1810,
+    1914
+   ],
+   "where": "doser",
+   "path": [
+    [
+     -25.0,
+     -0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -355,19 +550,32 @@
    ],
    "grasp_mm": 12.0,
    "J1_deg": [
-    -14.3,
-    62.7
+    -85.7,
+    -9.0
    ],
    "J6_real_deg": [
     50.0,
     55.3
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 68.7,
+   "J5_max_deg": 68.8,
    "grasp_touches_at_insertion": {},
    "frames": [
-    1926,
-    2023
+    1914,
+    2011
+   ],
+   "where": "doser",
+   "path": [
+    [
+     -25.0,
+     -0.0,
+     -0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -379,18 +587,31 @@
    "grasp_mm": 40.0,
    "J1_deg": [
     -26.2,
-    114.1
+    138.8
    ],
    "J6_real_deg": [
-    34.6,
+    35.3,
     50.0
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 66.9,
+   "J5_max_deg": 68.3,
    "grasp_touches_at_insertion": {},
    "frames": [
-    2023,
-    2239
+    2011,
+    2247
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     30.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -409,11 +630,24 @@
     38.2
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 68.2,
+   "J5_max_deg": 68.7,
    "grasp_touches_at_insertion": {},
    "frames": [
-    2239,
-    2417
+    2247,
+    2425
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     30.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -435,8 +669,21 @@
    "J5_max_deg": 68.7,
    "grasp_touches_at_insertion": {},
    "frames": [
-    2417,
-    2596
+    2425,
+    2604
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     50.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -447,19 +694,32 @@
    ],
    "grasp_mm": 8.7,
    "J1_deg": [
-    -58.1,
-    1.7
+    -14.2,
+    45.9
    ],
    "J6_real_deg": [
     -39.9,
     -24.0
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 68.7,
+   "J5_max_deg": 68.6,
    "grasp_touches_at_insertion": {},
    "frames": [
-    2596,
-    2774
+    2604,
+    2782
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     15.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -471,18 +731,31 @@
    "grasp_mm": 8.7,
    "J1_deg": [
     -18.2,
-    141.7
+    125.7
    ],
    "J6_real_deg": [
     -44.0,
     -39.9
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 68.5,
+   "J5_max_deg": 67.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    2774,
-    3033
+    2782,
+    3029
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     15.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -494,18 +767,31 @@
    "grasp_mm": 12.0,
    "J1_deg": [
     -18.2,
-    141.6
+    93.7
    ],
    "J6_real_deg": [
     -44.0,
-    73.3
+    73.4
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 65.3,
+   "J5_max_deg": 68.8,
    "grasp_touches_at_insertion": {},
    "frames": [
-    3033,
-    3271
+    3029,
+    3229
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     20.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -517,18 +803,31 @@
    "grasp_mm": 29.0,
    "J1_deg": [
     -7.8,
-    133.9
+    149.9
    ],
    "J6_real_deg": [
-    -33.6,
+    -33.5,
     73.3
    ],
    "J6_outside_cable_window": true,
    "J5_max_deg": 68.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    3271,
-    3497
+    3229,
+    3467
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     20.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -541,18 +840,31 @@
    "grasp_mm": 46.5,
    "J1_deg": [
     -7.8,
-    95.3
+    107.1
    ],
    "J6_real_deg": [
     -33.5,
-    73.1
+    72.9
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 68.1,
+   "J5_max_deg": 68.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    3497,
-    3694
+    3467,
+    3674
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     35.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -563,69 +875,72 @@
    ],
    "grasp_mm": 6.0,
    "J1_deg": [
-    2.3,
-    105.7
+    -102.3,
+    7.1
    ],
    "J6_real_deg": [
     -23.4,
     71.4
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 67.8,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {},
    "frames": [
-    3694,
-    3893
+    3674,
+    3878
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     15.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
    "step": 26,
-   "title": "Auger, 175 mm long, into the auger station",
-   "units": [
-    "auger"
-   ],
-   "grasp_mm": 20.8,
-   "J1_deg": [
-    -149.2,
-    110.3
-   ],
-   "J6_real_deg": [
-    -23.4,
-    -10.2
-   ],
-   "J6_outside_cable_window": false,
-   "J5_max_deg": 67.6,
-   "grasp_touches_at_insertion": {},
-   "frames": [
-    3893,
-    4164
-   ]
-  },
-  {
-   "step": 27,
-   "title": "Tap collar, by its ears, slid on from the outlet end",
+   "title": "Tap collar, by its ears, down into the auger station",
    "units": [
     "collar"
    ],
    "grasp_mm": 13.8,
    "J1_deg": [
-    70.3,
-    125.5
+    2.3,
+    141.2
    ],
    "J6_real_deg": [
-    -15.4,
-    153.7
+    -26.6,
+    -23.4
    ],
-   "J6_outside_cable_window": true,
-   "J5_max_deg": 68.7,
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {},
    "frames": [
-    4164,
-    4332
+    3878,
+    4056
+   ],
+   "where": "auger",
+   "path": [
+    [
+     0.0,
+     0.0,
+     25.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
-   "step": 28,
+   "step": 27,
    "title": "Solenoid, slid in along its plunger, then onto its pegs",
    "units": [
     "solenoid"
@@ -633,26 +948,44 @@
    "grasp_mm": 14.0,
    "J1_deg": [
     95.5,
-    113.8
+    149.8
    ],
    "J6_real_deg": [
-    59.8,
-    153.5
+    -26.5,
+    63.9
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 68.6,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {
     "waypoint 1": [
      "tap-collar"
     ]
    },
    "frames": [
-    4332,
-    4515
+    4056,
+    4251
+   ],
+   "where": "auger",
+   "path": [
+    [
+     -37.97525012500262,
+     2.5,
+     12.565045879084114
+    ],
+    [
+     0.0,
+     2.5,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
-   "step": 29,
+   "step": 28,
    "title": "Strap, pushed on over the solenoid",
    "units": [
     "strap"
@@ -663,11 +996,11 @@
     98.0
    ],
    "J6_real_deg": [
-    -30.1,
+    -30.0,
     61.5
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 66.4,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {
     "waypoint 1": [
      "solenoid-coil",
@@ -676,8 +1009,57 @@
     ]
    },
    "frames": [
-    4515,
-    4653
+    4251,
+    4389
+   ],
+   "where": "auger",
+   "path": [
+    [
+     0.0,
+     12.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "step": 29,
+   "title": "Auger, 175 mm long, slid in through the collar",
+   "units": [
+    "auger"
+   ],
+   "grasp_mm": 20.8,
+   "J1_deg": [
+    -149.2,
+    129.3
+   ],
+   "J6_real_deg": [
+    -27.7,
+    3.6
+   ],
+   "J6_outside_cable_window": false,
+   "J5_max_deg": 68.7,
+   "grasp_touches_at_insertion": {},
+   "frames": [
+    4389,
+    4710
+   ],
+   "where": "auger",
+   "path": [
+    [
+     0.0,
+     -95.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -691,19 +1073,32 @@
    ],
    "grasp_mm": 13.8,
    "J1_deg": [
-    -6.8,
-    99.4
+    -7.1,
+    110.3
    ],
    "J6_real_deg": [
     -34.5,
-    -26.4
+    -15.4
    ],
    "J6_outside_cable_window": false,
-   "J5_max_deg": 65.2,
+   "J5_max_deg": 66.4,
    "grasp_touches_at_insertion": {},
    "frames": [
-    4653,
-    4813
+    4710,
+    4869
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     0.0,
+     35.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -714,19 +1109,32 @@
    ],
    "grasp_mm": 6.0,
    "J1_deg": [
-    -7.2,
-    45.8
+    -86.2,
+    -6.9
    ],
    "J6_real_deg": [
-    -34.3,
+    -34.2,
     59.3
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 69.0,
+   "J5_max_deg": 67.7,
    "grasp_touches_at_insertion": {},
    "frames": [
-    4813,
-    5003
+    4869,
+    5079
+   ],
+   "where": "doser",
+   "path": [
+    [
+     3.769513763725234,
+     0.0,
+     11.392575037500785
+    ],
+    [
+     0.0,
+     0.0,
+     0.0
+    ]
    ]
   },
   {
@@ -737,19 +1145,32 @@
    ],
    "grasp_mm": 34.0,
    "J1_deg": [
-    -7.2,
-    146.6
+    -7.5,
+    118.6
    ],
    "J6_real_deg": [
-    -8.6,
-    55.3
+    -8.7,
+    55.4
    ],
    "J6_outside_cable_window": true,
-   "J5_max_deg": 64.0,
+   "J5_max_deg": 69.0,
    "grasp_touches_at_insertion": {},
    "frames": [
-    5003,
-    5210
+    5079,
+    5264
+   ],
+   "where": "doser",
+   "path": [
+    [
+     0.0,
+     -55.0,
+     0.0
+    ],
+    [
+     0.0,
+     -25.0,
+     0.0
+    ]
    ]
   }
  ],
@@ -780,80 +1201,105 @@
    ]
   ]
  ],
+ "fixtures": [
+  "stand-jig",
+  "auger-station",
+  "nest-01",
+  "nest-02",
+  "nest-03",
+  "nest-04",
+  "nest-05",
+  "nest-06",
+  "nest-07",
+  "nest-08",
+  "nest-09",
+  "nest-10",
+  "nest-11",
+  "nest-12",
+  "nest-13",
+  "nest-14",
+  "nest-15",
+  "nest-16",
+  "nest-17",
+  "nest-18",
+  "nest-19",
+  "nest-20",
+  "nest-21",
+  "nest-22",
+  "nest-23",
+  "nest-24",
+  "nest-25",
+  "nest-26",
+  "nest-27",
+  "nest-28",
+  "nest-29",
+  "nest-30",
+  "nest-31"
+ ],
  "arm_contacts": {
-  "link7#99 / base": {
-   "frames": 4,
-   "first_frame": 908,
+  "link8#102 / plate": {
+   "frames": 6,
+   "first_frame": 1848,
    "steps": [
-    7
+    15
    ]
   },
-  "link8#102 / base": {
-   "frames": 2,
-   "first_frame": 914,
-   "steps": [
-    7
-   ]
-  },
-  "link7#99 / c-clip-1": {
+  "link7#99 / collar-clip": {
    "frames": 4,
-   "first_frame": 3288,
+   "first_frame": 1948,
    "steps": [
-    23
+    16
    ]
   },
   "link8#102 / collar": {
    "frames": 14,
-   "first_frame": 4456,
+   "first_frame": 4192,
    "steps": [
-    28
+    27
    ]
   },
   "link7#99 / solenoid": {
    "frames": 14,
-   "first_frame": 4628,
+   "first_frame": 4364,
    "steps": [
-    29
+    28
    ]
   },
   "link8#102 / solenoid": {
-   "frames": 12,
-   "first_frame": 4630,
+   "frames": 10,
+   "first_frame": 4366,
    "steps": [
-    29
+    28
    ]
   }
  },
  "part_in_hand_contacts": {
-  "pin back left / base": {
-   "frames": 2,
-   "first_frame": 702
-  },
   "c-clip-2 / c-clip-1": {
-   "frames": 2,
-   "first_frame": 3440
+   "frames": 4,
+   "first_frame": 3408
   },
   "strap / solenoid": {
    "frames": 4,
-   "first_frame": 4620
+   "first_frame": 4356
   }
  },
+ "deck_setup_frames": 444,
  "joint_ranges_real_deg": {
   "J1": [
    -149.2,
-   146.6
+   149.9
   ],
   "J2": [
    31.5,
    133.3
   ],
   "J3": [
-   -105.8,
+   -105.9,
    -17.9
   ],
   "J4": [
    -0.0,
-   14.1
+   3.5
   ],
   "J5": [
    37.5,
@@ -861,7 +1307,7 @@
   ],
   "J6": [
    -47.4,
-   153.7
+   124.2
   ]
  }
 }
