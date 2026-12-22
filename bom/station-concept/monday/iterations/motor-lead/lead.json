@@ -1,0 +1,229 @@
+{
+ "motor": {
+  "body_bbox_mm": [
+   -14.1,
+   14.1,
+   -17.1,
+   14.1,
+   -20.0,
+   44.5
+  ],
+  "grommet_bbox_mm": [
+   -6.0,
+   6.0,
+   -17.1,
+   -14.15,
+   37.62,
+   42.62
+  ],
+  "wire_stubs_bbox_mm": [
+   [
+    4.5,
+    5.5,
+    -34.1,
+    -14.1,
+    39.63,
+    40.63
+   ],
+   [
+    -5.5,
+    -4.5,
+    -34.1,
+    -14.1,
+    39.63,
+    40.63
+   ],
+   [
+    -1.5,
+    -0.5,
+    -34.1,
+    -14.1,
+    39.63,
+    40.63
+   ],
+   [
+    0.5,
+    1.5,
+    -34.1,
+    -14.1,
+    39.63,
+    40.63
+   ]
+  ],
+  "note": "motor frame: z along the axis (shaft to -z, body 0 to 44.5), the grommet on -y",
+  "grommet_from_back_face_mm": [
+   1.88,
+   6.88
+  ],
+  "grommet_proud_mm": 3.0
+ },
+ "rolls": {
+  "0": {
+   "what": "leads out of the side doser_dfa draws (the plate's -x)",
+   "plate: grommet vs plate, seated (mm3)": 0.0,
+   "plate: grommet's way down, 80 mm straight down into the slot, vs plate (mm3)": 0.0,
+   "plate: grommet vs clip (mm3)": 0.0,
+   "plate: body vs plate, seated (mm3)": 0.0,
+   "plate: wire stubs vs plate (mm3)": 0.0,
+   "cradle: grommet vs cradle (mm3)": 0.0,
+   "cradle: body vs cradle (mm3)": 0.0,
+   "cradle: grommet vs closed sleeves (mm3)": 0.0,
+   "cradle: wire stubs vs cradle (mm3)": 0.0,
+   "cradle: wire stubs vs closed sleeves (mm3)": 0.0,
+   "cradle: grommet bbox (mm)": [
+    25.37,
+    30.37,
+    14.15,
+    17.1,
+    20.1,
+    32.1
+   ],
+   "plate: grommet bbox (mm)": [
+    -49.1,
+    -46.15,
+    69.85,
+    74.85,
+    29.25,
+    41.25
+   ],
+   "cradle: grommet clear of the sleeves along the axis (mm)": 1.37
+  },
+  "90": {
+   "what": "leads up",
+   "plate: grommet vs plate, seated (mm3)": 0.0,
+   "plate: grommet's way down, 80 mm straight down into the slot, vs plate (mm3)": 0.0,
+   "plate: grommet vs clip (mm3)": 0.0,
+   "plate: body vs plate, seated (mm3)": 0.0,
+   "plate: wire stubs vs plate (mm3)": 0.0,
+   "cradle: grommet vs cradle (mm3)": 0.0,
+   "cradle: body vs cradle (mm3)": 0.0,
+   "cradle: grommet vs closed sleeves (mm3)": 0.0,
+   "cradle: wire stubs vs cradle (mm3)": 0.0,
+   "cradle: wire stubs vs closed sleeves (mm3)": 0.0,
+   "cradle: grommet bbox (mm)": [
+    25.37,
+    30.37,
+    -6.0,
+    6.0,
+    40.25,
+    43.2
+   ],
+   "plate: grommet bbox (mm)": [
+    -38.0,
+    -26.0,
+    69.85,
+    74.85,
+    49.4,
+    52.35
+   ],
+   "cradle: grommet clear of the sleeves along the axis (mm)": 1.37
+  },
+  "180": {
+   "what": "leads out of the other side",
+   "plate: grommet vs plate, seated (mm3)": 0.0,
+   "plate: grommet's way down, 80 mm straight down into the slot, vs plate (mm3)": 0.0,
+   "plate: grommet vs clip (mm3)": 0.0,
+   "plate: body vs plate, seated (mm3)": 0.0,
+   "plate: wire stubs vs plate (mm3)": 0.0,
+   "cradle: grommet vs cradle (mm3)": 0.0,
+   "cradle: body vs cradle (mm3)": 0.0,
+   "cradle: grommet vs closed sleeves (mm3)": 0.0,
+   "cradle: wire stubs vs cradle (mm3)": 0.0,
+   "cradle: wire stubs vs closed sleeves (mm3)": 0.0,
+   "cradle: grommet bbox (mm)": [
+    25.37,
+    30.37,
+    -17.1,
+    -14.15,
+    20.1,
+    32.1
+   ],
+   "plate: grommet bbox (mm)": [
+    -17.85,
+    -14.9,
+    69.85,
+    74.85,
+    29.25,
+    41.25
+   ],
+   "cradle: grommet clear of the sleeves along the axis (mm)": 1.37
+  },
+  "270": {
+   "what": "leads down",
+   "plate: grommet vs plate, seated (mm3)": 0.0,
+   "plate: grommet's way down, 80 mm straight down into the slot, vs plate (mm3)": 0.0,
+   "plate: grommet vs clip (mm3)": 0.0,
+   "plate: body vs plate, seated (mm3)": 0.0,
+   "plate: wire stubs vs plate (mm3)": 11.44,
+   "cradle: grommet vs cradle (mm3)": 99.13,
+   "cradle: body vs cradle (mm3)": 100.82,
+   "cradle: grommet vs closed sleeves (mm3)": 0.0,
+   "cradle: wire stubs vs cradle (mm3)": 37.81,
+   "cradle: wire stubs vs closed sleeves (mm3)": 0.0,
+   "cradle: grommet bbox (mm)": [
+    25.37,
+    30.37,
+    -6.0,
+    6.0,
+    9.0,
+    11.95
+   ],
+   "plate: grommet bbox (mm)": [
+    -38.0,
+    -26.0,
+    69.85,
+    74.85,
+    18.15,
+    21.1
+   ],
+   "cradle: grommet clear of the sleeves along the axis (mm)": 1.37
+  }
+ },
+ "decks": {
+  "C": {
+   "leads in the cradle (deg)": 41.6,
+   "leads in the plate (deg)": 41.0,
+   "shaft (deg)": 131.6,
+   "cradle: leads' share pointing away from the arm's base": 0.937,
+   "plate: leads' share pointing away from the arm's base": 1.0,
+   "cradle centre (mm)": [
+    150,
+    283
+   ],
+   "motor seat (mm)": [
+    180.1,
+    158.1
+   ]
+  },
+  "A": {
+   "leads in the cradle (deg)": 47.7,
+   "leads in the plate (deg)": 330.0,
+   "shaft (deg)": 137.7,
+   "cradle: leads' share pointing away from the arm's base": 0.938,
+   "plate: leads' share pointing away from the arm's base": 0.478,
+   "cradle centre (mm)": [
+    124,
+    306
+   ],
+   "motor seat (mm)": [
+    149.8,
+    91.5
+   ]
+  },
+  "B": {
+   "leads in the cradle (deg)": 34.8,
+   "leads in the plate (deg)": 63.0,
+   "shaft (deg)": 124.8,
+   "cradle: leads' share pointing away from the arm's base": 0.855,
+   "plate: leads' share pointing away from the arm's base": 0.931,
+   "cradle centre (mm)": [
+    132,
+    297
+   ],
+   "motor seat (mm)": [
+    195.4,
+    173.2
+   ]
+  }
+ }
+}

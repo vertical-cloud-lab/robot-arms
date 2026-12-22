@@ -1,0 +1,10 @@
+DRY RUN: simulated arm and clip cell (sim_clip.py)
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 88 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (220.3, 10.0, 30.00) mm, fingers -27.1 deg: J5 53.6 there, 68.3 at the travel height
+  wall  TCP (172.9, 184.7, 81.45): the fingers need J6 = 48 (or -132), outside J6's window -52..38: turn the object by about 55 deg
+saved poses (/tmp/b-dry/poses.json):
+  clip_pick    TCP (220.30, 10.00, 30.00) mm, fingers -27.10 deg, J5 53.6, gripper 40.70 mm, saved 2026-12-20T11:34:47Z (DRY RUN)
+  clip_release TCP (172.90, 184.70, 81.45) mm, fingers -27.00 deg, J5 66.6, gripper 40.70 mm, saved 2026-12-20T11:34:47Z (DRY RUN): J6 = 48.2 is outside J6_RANGE_DEG -52..38
+the run: NO PLAN: the fingers need J6 = 38 (or -142), outside J6's window -52..38: turn the object by about 45 deg
+read-only (no --go): nothing was sent to the arm

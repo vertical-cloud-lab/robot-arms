@@ -1,0 +1,1856 @@
+[
+ {
+  "deck": "C",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 150.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 147.4,
+   "at the end": 225.9
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 1.85,
+   "sleeve_link7 / motor": 0.14
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.21,
+     0.35,
+     0.17
+    ],
+    "turned_deg": 0.96
+   },
+   "clip": {
+    "off_mm": [
+     1.89,
+     1.9,
+     0.13
+    ],
+    "turned_deg": 3.46
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=5.1 s",
+    "depth_mm": 1.85,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 3.378,
+   "3": 2.744,
+   "end": 2.739
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 3.378,
+   "3": 2.744,
+   "end": 2.739
+  },
+  "under_motor_segments": [],
+  "wall_s": 15.4
+ },
+ {
+  "deck": "C",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 150.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 149.9,
+   "at the end": 228.2
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 1.73,
+   "sleeve_link7 / motor": 0.01
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.21,
+     0.42,
+     0.32
+    ],
+    "turned_deg": 1.68
+   },
+   "clip": {
+    "off_mm": [
+     1.9,
+     1.87,
+     0.29
+    ],
+    "turned_deg": 3.63
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=5.1 s",
+    "depth_mm": 1.73,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 3.447,
+   "3": 2.851,
+   "end": 2.83
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 3.447,
+   "3": 2.851,
+   "end": 2.83
+  },
+  "under_motor_segments": [],
+  "wall_s": 13.9
+ },
+ {
+  "deck": "C",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 250.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 246.6,
+   "at the end": 318.9
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 0.6
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.23,
+     0.67,
+     0.13
+    ],
+    "turned_deg": 0.63
+   },
+   "clip": {
+    "off_mm": [
+     1.67,
+     1.9,
+     0.08
+    ],
+    "turned_deg": 2.7
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=5.2 s",
+    "depth_mm": 0.6,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 2.977,
+   "3": 2.544,
+   "end": 2.488
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 2.977,
+   "3": 2.544,
+   "end": 2.488
+  },
+  "under_motor_segments": [],
+  "wall_s": 15.1
+ },
+ {
+  "deck": "C",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 250.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 249.1,
+   "at the end": 321.7
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 0.31
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.26,
+     0.61,
+     0.18
+    ],
+    "turned_deg": 0.71
+   },
+   "clip": {
+    "off_mm": [
+     1.6,
+     1.84,
+     0.11
+    ],
+    "turned_deg": 2.54
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=5.2 s",
+    "depth_mm": 0.31,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 3.064,
+   "3": 2.647,
+   "end": 2.588
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 3.064,
+   "3": 2.647,
+   "end": 2.588
+  },
+  "under_motor_segments": [],
+  "wall_s": 14.5
+ },
+ {
+  "deck": "C",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 346.2,
+   "at the end": 415.2
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.21,
+     0.65,
+     0.09
+    ],
+    "turned_deg": 0.54
+   },
+   "clip": {
+    "off_mm": [
+     1.45,
+     1.66,
+     0.06
+    ],
+    "turned_deg": 2.28
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 2.754,
+   "3": 2.405,
+   "end": 2.357
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 2.754,
+   "3": 2.405,
+   "end": 2.357
+  },
+  "under_motor_segments": [],
+  "wall_s": 13.9
+ },
+ {
+  "deck": "C",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 348.8,
+   "at the end": 417.4
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.22,
+     0.63,
+     0.13
+    ],
+    "turned_deg": 0.63
+   },
+   "clip": {
+    "off_mm": [
+     1.58,
+     1.77,
+     0.07
+    ],
+    "turned_deg": 2.45
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 2.843,
+   "3": 2.492,
+   "end": 2.442
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 2.843,
+   "3": 2.492,
+   "end": 2.442
+  },
+  "under_motor_segments": [],
+  "wall_s": 12.9
+ },
+ {
+  "deck": "C",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 150.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 196.9,
+   "at the end": 278.4
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.02,
+     0.04,
+     -0.01
+    ],
+    "turned_deg": 0.01
+   },
+   "clip": {
+    "off_mm": [
+     0.05,
+     0.12,
+     0.03
+    ],
+    "turned_deg": 0.11
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.01,
+   "2": 0.026,
+   "3": 0.011,
+   "end": 0.011
+  },
+  "max_tension_N": {
+   "set-up": 0.011,
+   "2": 0.026,
+   "3": 0.012,
+   "end": 0.012
+  },
+  "under_motor_segments": [],
+  "wall_s": 20.6
+ },
+ {
+  "deck": "C",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 150.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 199.5,
+   "at the end": 280.8
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.04,
+     0.06,
+     -0.01
+    ],
+    "turned_deg": 0.01
+   },
+   "clip": {
+    "off_mm": [
+     0.06,
+     0.13,
+     0.03
+    ],
+    "turned_deg": 0.12
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.021,
+   "2": 0.027,
+   "3": 0.021,
+   "end": 0.021
+  },
+  "max_tension_N": {
+   "set-up": 0.026,
+   "2": 0.028,
+   "3": 0.021,
+   "end": 0.021
+  },
+  "under_motor_segments": [],
+  "wall_s": 18.8
+ },
+ {
+  "deck": "C",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 475.0,
+  "slack_mm": 250.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 221.7,
+   "at the end": 301.5
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.02,
+     0.04,
+     -0.01
+    ],
+    "turned_deg": 0.01
+   },
+   "clip": {
+    "off_mm": [
+     0.05,
+     0.12,
+     0.03
+    ],
+    "turned_deg": 0.11
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.008,
+   "2": 0.03,
+   "3": 0.012,
+   "end": 0.012
+  },
+  "max_tension_N": {
+   "set-up": 0.008,
+   "2": 0.03,
+   "3": 0.013,
+   "end": 0.013
+  },
+  "under_motor_segments": [],
+  "wall_s": 21.0
+ },
+ {
+  "deck": "C",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 41.6,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 475.0,
+  "slack_mm": 250.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 224.3,
+   "at the end": 303.9
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 0.05
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.02,
+     0.04,
+     -0.01
+    ],
+    "turned_deg": 0.01
+   },
+   "clip": {
+    "off_mm": [
+     0.05,
+     0.12,
+     0.04
+    ],
+    "turned_deg": 0.11
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=2.1 s",
+    "depth_mm": 0.05,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.014,
+   "2": 0.031,
+   "3": 0.021,
+   "end": 0.021
+  },
+  "max_tension_N": {
+   "set-up": 0.018,
+   "2": 0.031,
+   "3": 0.021,
+   "end": 0.021
+  },
+  "under_motor_segments": [],
+  "wall_s": 19.8
+ },
+ {
+  "deck": "A",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 150.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 147.4,
+   "at the end": 244.0
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 5.37,
+   "sleeve_link7 / lead1": 4.79,
+   "sleeve_link7 / motor": 3.16,
+   "sleeve_link8 / clip": 0.27
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -39.33,
+     -113.35,
+     -20.56
+    ],
+    "turned_deg": 169.36
+   },
+   "clip": {
+    "off_mm": [
+     1.52,
+     3.73,
+     -0.07
+    ],
+    "turned_deg": 4.74
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 5.37,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "the motor": {
+    "first": "step 2, t=3.8 s",
+    "depth_mm": 4.87,
+    "segments": [
+     1,
+     2
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=4.1 s",
+    "depth_mm": 8.84,
+    "segments": [
+     0,
+     5
+    ],
+    "steps": [
+     "2",
+     "3",
+     "end"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 11.605,
+   "3": 2.724,
+   "end": 2.747
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 11.605,
+   "3": 3.855,
+   "end": 3.487
+  },
+  "under_motor_segments": [],
+  "wall_s": 16.8
+ },
+ {
+  "deck": "A",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 150.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 149.9,
+   "at the end": 337.1
+  },
+  "ok": false,
+  "error": "line IK error 1000000000.0000 at [0.16223047 0.11402894 0.1024065 ]",
+  "arm_contacts_mm": {
+   "link8 / motor": 0.03,
+   "sleeve_link7 / lead0": 6.48,
+   "sleeve_link7 / lead1": 4.96,
+   "sleeve_link7 / motor": 10.94,
+   "sleeve_link8 / motor": 10.45
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -2.85,
+     -2.29,
+     3.69
+    ],
+    "turned_deg": 48.44
+   },
+   "clip": {
+    "off_mm": [
+     2.55,
+     5.32,
+     14.21
+    ],
+    "turned_deg": 4.34
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 6.48,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "the motor": {
+    "first": "step 2, t=3.8 s",
+    "depth_mm": 5.04,
+    "segments": [
+     1,
+     2
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=4.2 s",
+    "depth_mm": 5.15,
+    "segments": [
+     0,
+     5
+    ],
+    "steps": [
+     "2",
+     "3"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 11.636,
+   "3": 8.369
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 11.636,
+   "3": 8.369
+  },
+  "under_motor_segments": [],
+  "wall_s": 12.8
+ },
+ {
+  "deck": "A",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 250.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 246.6,
+   "at the end": 246.6
+  },
+  "ok": false,
+  "error": "no grasp of clip reaches all its targets: ['IK failed for [-0.73865309  0.23230452  0.1015    ]', 'IK failed for [0.21394988 0.03710002 0.1015    ]']",
+  "unstable": "MuJoCo reset the simulation 1 time(s): a lead pulled taut between the tape and the arm. The numbers below are not physical",
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 5.2,
+   "sleeve_link7 / lead1": 4.49
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -545.89,
+     613.32,
+     -17.15
+    ],
+    "turned_deg": 3.13
+   },
+   "clip": {
+    "off_mm": [
+     -395.21,
+     868.55,
+     -41.35
+    ],
+    "turned_deg": 149.65
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 5.2,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 34.088
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 34.088
+  },
+  "under_motor_segments": [],
+  "wall_s": 11.4
+ },
+ {
+  "deck": "A",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 250.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 249.1,
+   "at the end": 249.1
+  },
+  "ok": false,
+  "error": "no grasp of clip reaches all its targets: ['IK failed for [-0.73865309  0.23230452  0.1015    ]', 'IK failed for [0.21394988 0.03710002 0.1015    ]']",
+  "unstable": "MuJoCo reset the simulation 1 time(s): a lead pulled taut between the tape and the arm. The numbers below are not physical",
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 5.14,
+   "sleeve_link7 / lead1": 4.08
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -545.89,
+     613.32,
+     -17.15
+    ],
+    "turned_deg": 3.13
+   },
+   "clip": {
+    "off_mm": [
+     -395.21,
+     868.55,
+     -41.35
+    ],
+    "turned_deg": 149.65
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 5.14,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=4.2 s",
+    "depth_mm": 7.89,
+    "segments": [
+     1,
+     6
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 28.794
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 35.122
+  },
+  "under_motor_segments": [],
+  "wall_s": 10.5
+ },
+ {
+  "deck": "A",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 346.2,
+   "at the end": 346.2
+  },
+  "ok": false,
+  "error": "no grasp of clip reaches all its targets: ['IK failed for [-0.73865309  0.23230452  0.1015    ]', 'IK failed for [0.21394988 0.03710002 0.1015    ]']",
+  "unstable": "MuJoCo reset the simulation 1 time(s): a lead pulled taut between the tape and the arm. The numbers below are not physical",
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 5.0,
+   "sleeve_link7 / lead1": 2.84
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -545.89,
+     613.32,
+     -17.15
+    ],
+    "turned_deg": 3.13
+   },
+   "clip": {
+    "off_mm": [
+     -395.21,
+     868.55,
+     -41.35
+    ],
+    "turned_deg": 149.65
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 5.0,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=4.2 s",
+    "depth_mm": 0.96,
+    "segments": [
+     5,
+     5
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 678.643
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 678.643
+  },
+  "under_motor_segments": [],
+  "wall_s": 11.2
+ },
+ {
+  "deck": "A",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 348.8,
+   "at the end": 348.8
+  },
+  "ok": false,
+  "error": "no grasp of clip reaches all its targets: ['IK failed for [-0.73865309  0.23230452  0.1015    ]', 'IK failed for [0.21394988 0.03710002 0.1015    ]']",
+  "unstable": "MuJoCo reset the simulation 1 time(s): a lead pulled taut between the tape and the arm. The numbers below are not physical",
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 4.93,
+   "sleeve_link7 / lead1": 2.42
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -545.89,
+     613.32,
+     -17.15
+    ],
+    "turned_deg": 3.13
+   },
+   "clip": {
+    "off_mm": [
+     -395.21,
+     868.55,
+     -41.35
+    ],
+    "turned_deg": 149.65
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 4.93,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=4.2 s",
+    "depth_mm": 0.87,
+    "segments": [
+     5,
+     5
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 304.62
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 304.62
+  },
+  "under_motor_segments": [],
+  "wall_s": 10.5
+ },
+ {
+  "deck": "A",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 150.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 196.9,
+   "at the end": 399.6
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 6.3,
+   "sleeve_link7 / lead1": 5.13
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.04,
+     0.1,
+     -0.01
+    ],
+    "turned_deg": 0.47
+   },
+   "clip": {
+    "off_mm": [
+     0.14,
+     0.34,
+     0.22
+    ],
+    "turned_deg": 0.61
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 6.3,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=3.5 s",
+    "depth_mm": 2.37,
+    "segments": [
+     1,
+     5
+    ],
+    "steps": [
+     "2",
+     "3",
+     "end"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.01,
+   "2": 4.417,
+   "3": 1.789,
+   "end": 1.785
+  },
+  "max_tension_N": {
+   "set-up": 0.011,
+   "2": 4.417,
+   "3": 1.83,
+   "end": 1.829
+  },
+  "under_motor_segments": [],
+  "wall_s": 22.3
+ },
+ {
+  "deck": "A",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 150.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 199.5,
+   "at the end": 402.1
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 6.61,
+   "sleeve_link7 / lead1": 5.18
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.05,
+     0.24,
+     -0.01
+    ],
+    "turned_deg": 0.5
+   },
+   "clip": {
+    "off_mm": [
+     0.12,
+     0.35,
+     0.21
+    ],
+    "turned_deg": 0.61
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.5 s",
+    "depth_mm": 6.61,
+    "segments": [
+     0,
+     1
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=4.5 s",
+    "depth_mm": 1.64,
+    "segments": [
+     1,
+     5
+    ],
+    "steps": [
+     "2",
+     "3",
+     "end"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.021,
+   "2": 12.179,
+   "3": 1.772,
+   "end": 1.771
+  },
+  "max_tension_N": {
+   "set-up": 0.026,
+   "2": 12.179,
+   "3": 1.829,
+   "end": 1.828
+  },
+  "under_motor_segments": [],
+  "wall_s": 23.5
+ },
+ {
+  "deck": "A",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 475.0,
+  "slack_mm": 250.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 221.7,
+   "at the end": 423.9
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 0.64
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.01,
+     0.02,
+     -0.01
+    ],
+    "turned_deg": 0.01
+   },
+   "clip": {
+    "off_mm": [
+     -0.14,
+     0.04,
+     0.22
+    ],
+    "turned_deg": 0.34
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=3.2 s",
+    "depth_mm": 0.64,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=3.4 s",
+    "depth_mm": 0.44,
+    "segments": [
+     1,
+     6
+    ],
+    "steps": [
+     "2",
+     "3",
+     "end"
+    ]
+   },
+   "nest": {
+    "first": "step 2, t=3.8 s",
+    "depth_mm": 0.33,
+    "segments": [
+     7,
+     7
+    ],
+    "steps": [
+     "2",
+     "3",
+     "end"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.008,
+   "2": 0.347,
+   "3": 0.006,
+   "end": 0.006
+  },
+  "max_tension_N": {
+   "set-up": 0.008,
+   "2": 0.347,
+   "3": 0.007,
+   "end": 0.007
+  },
+  "under_motor_segments": [],
+  "wall_s": 21.0
+ },
+ {
+  "deck": "A",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 47.7,
+  "lead_away_from_base": 0.95,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 475.0,
+  "slack_mm": 250.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 224.3,
+   "at the end": 426.3
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 0.94
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.01,
+     0.02,
+     -0.01
+    ],
+    "turned_deg": 0.0
+   },
+   "clip": {
+    "off_mm": [
+     -0.14,
+     0.04,
+     0.22
+    ],
+    "turned_deg": 0.34
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=2.1 s",
+    "depth_mm": 0.94,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "plate": {
+    "first": "step 2, t=3.4 s",
+    "depth_mm": 0.45,
+    "segments": [
+     2,
+     5
+    ],
+    "steps": [
+     "2"
+    ]
+   },
+   "nest": {
+    "first": "step 2, t=3.7 s",
+    "depth_mm": 1.55,
+    "segments": [
+     7,
+     7
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.014,
+   "2": 0.177,
+   "3": 0.02,
+   "end": 0.018
+  },
+  "max_tension_N": {
+   "set-up": 0.018,
+   "2": 0.177,
+   "3": 0.029,
+   "end": 0.028
+  },
+  "under_motor_segments": [],
+  "wall_s": 19.4
+ },
+ {
+  "deck": "B",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 150.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 147.4,
+   "at the end": 197.6
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.06,
+     0.24,
+     0.0
+    ],
+    "turned_deg": 0.52
+   },
+   "clip": {
+    "off_mm": [
+     0.94,
+     0.61,
+     0.21
+    ],
+    "turned_deg": 1.22
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 2.237,
+   "3": 1.723,
+   "end": 1.712
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 2.237,
+   "3": 1.723,
+   "end": 1.712
+  },
+  "under_motor_segments": [],
+  "wall_s": 15.6
+ },
+ {
+  "deck": "B",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 150.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 149.9,
+   "at the end": 199.8
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.07,
+     0.25,
+     0.01
+    ],
+    "turned_deg": 0.54
+   },
+   "clip": {
+    "off_mm": [
+     0.83,
+     0.54,
+     0.21
+    ],
+    "turned_deg": 1.12
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 2.295,
+   "3": 1.8,
+   "end": 1.79
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 2.295,
+   "3": 1.8,
+   "end": 1.79
+  },
+  "under_motor_segments": [],
+  "wall_s": 14.7
+ },
+ {
+  "deck": "B",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 250.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 246.6,
+   "at the end": 283.5
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.05,
+     0.25,
+     -0.01
+    ],
+    "turned_deg": 0.5
+   },
+   "clip": {
+    "off_mm": [
+     0.86,
+     0.5,
+     0.21
+    ],
+    "turned_deg": 1.05
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 1.592,
+   "3": 1.223,
+   "end": 1.205
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 1.592,
+   "3": 1.223,
+   "end": 1.205
+  },
+  "under_motor_segments": [],
+  "wall_s": 14.6
+ },
+ {
+  "deck": "B",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 250.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 249.1,
+   "at the end": 285.9
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.05,
+     0.25,
+     -0.01
+    ],
+    "turned_deg": 0.51
+   },
+   "clip": {
+    "off_mm": [
+     0.72,
+     0.46,
+     0.22
+    ],
+    "turned_deg": 1.01
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 1.674,
+   "3": 1.303,
+   "end": 1.291
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 1.674,
+   "3": 1.303,
+   "end": 1.291
+  },
+  "under_motor_segments": [],
+  "wall_s": 14.7
+ },
+ {
+  "deck": "B",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 346.2,
+   "at the end": 377.8
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.11,
+     0.2,
+     -0.01
+    ],
+    "turned_deg": 0.3
+   },
+   "clip": {
+    "off_mm": [
+     0.27,
+     -0.0,
+     0.23
+    ],
+    "turned_deg": 0.26
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 1.28,
+   "3": 1.008,
+   "end": 1.004
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 1.28,
+   "3": 1.008,
+   "end": 1.004
+  },
+  "under_motor_segments": [],
+  "wall_s": 14.2
+ },
+ {
+  "deck": "B",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 0.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 348.8,
+   "at the end": 380.3
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     -0.12,
+     0.21,
+     -0.01
+    ],
+    "turned_deg": 0.3
+   },
+   "clip": {
+    "off_mm": [
+     0.23,
+     -0.0,
+     0.23
+    ],
+    "turned_deg": 0.28
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.012,
+   "2": 1.341,
+   "3": 1.105,
+   "end": 1.098
+  },
+  "max_tension_N": {
+   "set-up": 0.012,
+   "2": 1.341,
+   "3": 1.105,
+   "end": 1.098
+  },
+  "under_motor_segments": [],
+  "wall_s": 13.8
+ },
+ {
+  "deck": "B",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 150.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 196.9,
+   "at the end": 241.5
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.05,
+     0.11,
+     -0.01
+    ],
+    "turned_deg": 0.03
+   },
+   "clip": {
+    "off_mm": [
+     0.21,
+     -0.0,
+     0.23
+    ],
+    "turned_deg": 0.29
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.01,
+   "2": 0.026,
+   "3": 0.012,
+   "end": 0.012
+  },
+  "max_tension_N": {
+   "set-up": 0.011,
+   "2": 0.026,
+   "3": 0.013,
+   "end": 0.013
+  },
+  "under_motor_segments": [],
+  "wall_s": 24.4
+ },
+ {
+  "deck": "B",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 350.0,
+  "slack_mm": 150.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 199.5,
+   "at the end": 243.7
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.06,
+     0.11,
+     -0.01
+    ],
+    "turned_deg": 0.03
+   },
+   "clip": {
+    "off_mm": [
+     0.21,
+     -0.0,
+     0.23
+    ],
+    "turned_deg": 0.29
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.021,
+   "2": 0.03,
+   "3": 0.028,
+   "end": 0.028
+  },
+  "max_tension_N": {
+   "set-up": 0.026,
+   "2": 0.03,
+   "3": 0.028,
+   "end": 0.028
+  },
+  "under_motor_segments": [],
+  "wall_s": 22.8
+ },
+ {
+  "deck": "B",
+  "lead": "loose (EI 1e-5 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 475.0,
+  "slack_mm": 250.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 221.7,
+   "at the end": 263.3
+  },
+  "ok": true,
+  "arm_contacts_mm": {},
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.05,
+     0.11,
+     -0.01
+    ],
+    "turned_deg": 0.04
+   },
+   "clip": {
+    "off_mm": [
+     0.21,
+     -0.0,
+     0.23
+    ],
+    "turned_deg": 0.29
+   }
+  },
+  "lead_touches": {},
+  "pull_on_motor_N": {
+   "set-up": 0.008,
+   "2": 0.029,
+   "3": 0.015,
+   "end": 0.015
+  },
+  "max_tension_N": {
+   "set-up": 0.008,
+   "2": 0.029,
+   "3": 0.016,
+   "end": 0.016
+  },
+  "under_motor_segments": [],
+  "wall_s": 23.8
+ },
+ {
+  "deck": "B",
+  "lead": "stiff (EI 1e-4 N m2)",
+  "way": "side, away from the arm (the template's arrows)",
+  "lead_lies_deg": 34.8,
+  "lead_away_from_base": 0.87,
+  "laid": "straight out of the grommet, level",
+  "tape_mm": 475.0,
+  "slack_mm": 250.0,
+  "tape_from_grommet_mm": {
+   "in the cradle": 224.3,
+   "at the end": 265.6
+  },
+  "ok": true,
+  "arm_contacts_mm": {
+   "sleeve_link7 / lead0": 0.05
+  },
+  "seated": {
+   "motor": {
+    "off_mm": [
+     0.05,
+     0.13,
+     -0.01
+    ],
+    "turned_deg": 0.03
+   },
+   "clip": {
+    "off_mm": [
+     0.21,
+     -0.0,
+     0.23
+    ],
+    "turned_deg": 0.29
+   }
+  },
+  "lead_touches": {
+   "link7": {
+    "first": "step 2, t=2.1 s",
+    "depth_mm": 0.05,
+    "segments": [
+     0,
+     0
+    ],
+    "steps": [
+     "2"
+    ]
+   }
+  },
+  "pull_on_motor_N": {
+   "set-up": 0.014,
+   "2": 0.032,
+   "3": 0.017,
+   "end": 0.017
+  },
+  "max_tension_N": {
+   "set-up": 0.018,
+   "2": 0.032,
+   "3": 0.018,
+   "end": 0.018
+  },
+  "under_motor_segments": [],
+  "wall_s": 20.1
+ }
+]

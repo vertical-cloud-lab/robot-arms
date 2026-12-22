@@ -1,0 +1,223 @@
+{
+ "grid-tile": {
+  "file": "sliced/grid-tile-4x4.gcode.3mf",
+  "prediction_s": 8253.0,
+  "filament_g": 82.64,
+  "support_g": 0.0,
+  "total_time": "2h 17m 33s",
+  "material": "PLA",
+  "overrides": {}
+ },
+ "datum-bins": {
+  "file": "from-scratch/sliced/datum-bins.gcode.3mf",
+  "prediction_s": 2298.0,
+  "filament_g": 19.44,
+  "support_g": 0.0,
+  "total_time": "38m 18s",
+  "material": "PLA",
+  "overrides": {},
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "nest": {
+  "file": "sliced/nest-on-grid-3x4.gcode.3mf",
+  "prediction_s": 8655.0,
+  "filament_g": 93.34,
+  "support_g": 0.0,
+  "total_time": "2h 24m 15s",
+  "material": "PLA",
+  "overrides": {}
+ },
+ "tray": {
+  "file": "sliced/nest-on-grid-3x4.gcode.3mf",
+  "prediction_s": 8655.0,
+  "filament_g": 93.34,
+  "support_g": 0.0,
+  "total_time": "2h 24m 15s",
+  "material": "PLA",
+  "overrides": {}
+ },
+ "clip-rack": {
+  "file": "sliced/clip_rack-on-grid-2x3.gcode.3mf",
+  "prediction_s": 5515.0,
+  "filament_g": 50.96,
+  "support_g": 0.0,
+  "total_time": "1h 31m 55s",
+  "material": "PLA",
+  "overrides": {}
+ },
+ "motor-bin": {
+  "file": "from-scratch/sliced/motor-bin.gcode.3mf",
+  "prediction_s": 6675.0,
+  "filament_g": 68.32,
+  "support_g": 0.0,
+  "total_time": "1h 51m 15s",
+  "material": "PLA",
+  "overrides": {},
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "plate": {
+  "file": "sliced/mounting-plate-dfa.gcode.3mf",
+  "prediction_s": 9807.0,
+  "filament_g": 73.67,
+  "support_g": 5.35,
+  "total_time": "2h 43m 27s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30"
+  }
+ },
+ "clip": {
+  "file": "sliced/motor-clip.gcode.3mf",
+  "prediction_s": 1217.0,
+  "filament_g": 4.93,
+  "support_g": 0.0,
+  "total_time": "20m 17s",
+  "material": "PETG",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "100%",
+   "skeleton_infill_density": "100%",
+   "skin_infill_density": "100%",
+   "sparse_infill_pattern": "zig-zag"
+  }
+ },
+ "small-parts": {
+  "file": "from-scratch/sliced/small-parts.gcode.3mf",
+  "prediction_s": 8033.0,
+  "filament_g": 58.76,
+  "support_g": 0.0,
+  "total_time": "2h 13m 53s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30"
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "side-brackets": {
+  "file": "from-scratch/sliced/side-brackets.gcode.3mf",
+  "prediction_s": 6744.0,
+  "filament_g": 61.51,
+  "support_g": 0.77,
+  "total_time": "1h 52m 24s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30"
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "back-bracket": {
+  "file": "from-scratch/sliced/back-bracket.gcode.3mf",
+  "prediction_s": 4556.0,
+  "filament_g": 41.97,
+  "support_g": 0.49,
+  "total_time": "1h 15m 56s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30"
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "base-a": {
+  "file": "from-scratch/sliced/base-a.gcode.3mf",
+  "prediction_s": 5745.0,
+  "filament_g": 50.33,
+  "support_g": 0.69,
+  "total_time": "1h 35m 45s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30"
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "base-b": {
+  "file": "from-scratch/sliced/base-b.gcode.3mf",
+  "prediction_s": 5744.0,
+  "filament_g": 50.31,
+  "support_g": 0.68,
+  "total_time": "1h 35m 44s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30"
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ },
+ "auger": {
+  "file": "from-scratch/sliced/auger.gcode.3mf",
+  "prediction_s": 10248.0,
+  "filament_g": 49.02,
+  "support_g": 6.34,
+  "total_time": "2h 50m 48s",
+  "material": "PLA",
+  "overrides": {
+   "wall_loops": "3",
+   "sparse_infill_density": "25%",
+   "skeleton_infill_density": "25%",
+   "skin_infill_density": "25%",
+   "enable_support": "1",
+   "support_type": "tree(auto)",
+   "support_on_build_plate_only": "1",
+   "support_threshold_angle": "30",
+   "brim_type": "outer_only",
+   "brim_width": "5"
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ]
+ }
+}

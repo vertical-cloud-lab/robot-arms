@@ -1,0 +1,7 @@
+time_utc,session,run,until,grade,suggested,why,note,grip_mm,taught_grip_mm,eased_mm,press_end,press_depth_mm,press_rise_j1_a,press_rise_j2_a,press_rise_j3_a,press_rise_j4_a,press_rise_j5_a,press_rise_j6_a,seconds,clip_pick_saved,clip_release_saved,sim_clip
+2026-12-20T11:59:01Z,20261220-115901Z,1,above,,,stopped above the rack (--until above),,,40.70,,,,,,,,,,19.16,2026-12-20T11:56:26Z,2026-12-20T11:56:52Z,
+2026-12-20T11:59:45Z,20261220-115945Z,2,grip,,,"gripped at 40.70 mm, then put back (--until grip)",,40.70,40.70,,,,,,,,,,34.29,2026-12-20T11:56:26Z,2026-12-20T11:56:52Z,
+2026-12-20T12:00:45Z,20261220-120045Z,3,release,,,"held at the let-go pose, then carried back (--until release)",,40.70,40.70,,,,,,,,,,50.02,2026-12-20T11:56:26Z,2026-12-20T11:56:52Z,
+2026-12-20T12:02:00Z,20261220-120200Z,4,ease,,,"let go onto the wall, not pressed (--until ease)",,40.70,40.70,41.70,,,,,,,,,42.34,2026-12-20T11:56:26Z,2026-12-20T11:56:52Z,lead-ins
+2026-12-20T12:03:14Z,20261220-120314Z,5,,A,A,the simulated clip is on; pressed 15.70 mm,,40.70,40.70,41.70,depth,15.70,0.000,1.529,1.484,0.000,0.000,0.000,51.19,2026-12-20T11:56:26Z,2026-12-20T11:56:52Z,on
+2026-12-20T12:04:05Z,20261220-120314Z,6,,A,A,the simulated clip is on; pressed 15.70 mm,,40.70,40.70,41.70,depth,15.70,0.000,1.529,1.484,0.000,0.000,0.000,50.83,2026-12-20T11:56:26Z,2026-12-20T11:56:52Z,on

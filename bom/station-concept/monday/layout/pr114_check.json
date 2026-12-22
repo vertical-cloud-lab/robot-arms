@@ -1,0 +1,407 @@
+{
+ "_method": "cell.py checks the layouts in MuJoCo with Menagerie's PiPER, PR #83's limits and J6 shifted by PR #83's 64.3 deg. This checks the same spots with the code that will drive the real arm: PR #114's poses.solve (piper_sdk's DH table, J4 held at 0, the gripper straight down, the fingers' closing line at the deck's yaw) and poses.checks (PR #83's kinematics.problems: the joint limits, J1's -20..70, J6's -52..38, the table, the keep-out boxes; then J5 under 69 and the tilt). For each deck it sets clip_settings as deck-*.json's pr114_clip_settings say, then solves and checks the clip's pick in the rack, the let-go pose over the wall, both at the travel height, and the bottom of the press. Nothing here talks to an arm: PR #114's modules are only imported.",
+ "pr114_tcp_mm": 156.0,
+ "travel_z_mm": 88.0,
+ "j5_max_deg": 69.0,
+ "decks": {
+  "turned-tab": {
+   "settings": {
+    "WALL_EXPECTED": [
+     163.6,
+     177.2,
+     -139.0
+    ],
+    "WALL_BASE_MM": 4.0,
+    "RACK_EXPECTED": [
+     204.1,
+     28.4,
+     169.2
+    ],
+    "RACK_CAP_MM": 20.0,
+    "SLOW_LAST_MM": 5.0,
+    "EASE_MM": -22.0,
+    "CLIP_TAB_MM": [
+     16.0,
+     6.0,
+     12.0
+    ]
+   },
+   "j6_window_deg": [
+    -52.0,
+    38.0
+   ],
+   "travel_z_mm": 88.0,
+   "ok": true,
+   "places": {
+    "rack: pick": {
+     "tcp_mm": [
+      204.1,
+      28.4,
+      30.0
+     ],
+     "fingers_deg": 169.2,
+     "joints_deg": [
+      7.9,
+      80.4,
+      -39.1,
+      0.0,
+      53.7,
+      -7.0
+     ],
+     "problems": [],
+     "j6_room_deg": 45.0,
+     "j5_room_deg": 15.3,
+     "j1_room_deg": 27.9
+    },
+    "rack: travel height": {
+     "tcp_mm": [
+      204.1,
+      28.4,
+      88.0
+     ],
+     "fingers_deg": 169.2,
+     "joints_deg": [
+      7.9,
+      75.1,
+      -48.7,
+      0.0,
+      68.7,
+      -7.0
+     ],
+     "problems": [],
+     "j6_room_deg": 45.0,
+     "j5_room_deg": 0.3,
+     "j1_room_deg": 27.9
+    },
+    "wall: let go": {
+     "tcp_mm": [
+      163.6,
+      177.2,
+      81.45
+     ],
+     "fingers_deg": -139.0,
+     "joints_deg": [
+      47.3,
+      82.7,
+      -54.3,
+      0.0,
+      66.6,
+      -19.4
+     ],
+     "problems": [],
+     "j6_room_deg": 32.6,
+     "j5_room_deg": 2.4,
+     "j1_room_deg": 22.7
+    },
+    "wall: travel height": {
+     "tcp_mm": [
+      163.6,
+      177.2,
+      88.0
+     ],
+     "fingers_deg": -139.0,
+     "joints_deg": [
+      47.3,
+      82.3,
+      -55.4,
+      0.0,
+      68.1,
+      -19.4
+     ],
+     "problems": [],
+     "j6_room_deg": 32.6,
+     "j5_room_deg": 0.9,
+     "j1_room_deg": 22.7
+    },
+    "wall: bottom of the press": {
+     "tcp_mm": [
+      163.6,
+      177.2,
+      65.75
+     ],
+     "fingers_deg": -139.0,
+     "joints_deg": [
+      47.3,
+      83.9,
+      -51.6,
+      0.0,
+      62.8,
+      -19.4
+     ],
+     "problems": [],
+     "j6_room_deg": 32.6,
+     "j5_room_deg": 6.2,
+     "j1_room_deg": 22.7
+    }
+   }
+  },
+  "as-drawn": {
+   "settings": {
+    "WALL_EXPECTED": [
+     162.4,
+     113.3,
+     -120.0
+    ],
+    "WALL_BASE_MM": 4.0,
+    "RACK_EXPECTED": [
+     214.0,
+     37.1,
+     171.1
+    ],
+    "RACK_CAP_MM": 20.0,
+    "SLOW_LAST_MM": 5.0,
+    "TRAVEL_Z_MM": 87.0
+   },
+   "j6_window_deg": [
+    -52.0,
+    38.0
+   ],
+   "travel_z_mm": 87.0,
+   "ok": true,
+   "places": {
+    "rack: pick": {
+     "tcp_mm": [
+      214.0,
+      37.1,
+      30.0
+     ],
+     "fingers_deg": 171.1,
+     "joints_deg": [
+      9.8,
+      82.7,
+      -41.3,
+      0.0,
+      53.6,
+      -7.0
+     ],
+     "problems": [],
+     "j6_room_deg": 45.0,
+     "j5_room_deg": 15.4,
+     "j1_room_deg": 29.8
+    },
+    "rack: travel height": {
+     "tcp_mm": [
+      214.0,
+      37.1,
+      87.0
+     ],
+     "fingers_deg": 171.1,
+     "joints_deg": [
+      9.8,
+      77.5,
+      -50.6,
+      0.0,
+      68.1,
+      -7.0
+     ],
+     "problems": [],
+     "j6_room_deg": 45.0,
+     "j5_room_deg": 0.9,
+     "j1_room_deg": 29.8
+    },
+    "wall: let go": {
+     "tcp_mm": [
+      162.4,
+      113.3,
+      81.45
+     ],
+     "fingers_deg": -120.0,
+     "joints_deg": [
+      34.9,
+      73.8,
+      -46.1,
+      0.0,
+      67.3,
+      -50.8
+     ],
+     "problems": [],
+     "j6_room_deg": 1.2,
+     "j5_room_deg": 1.7,
+     "j1_room_deg": 35.1
+    },
+    "wall: travel height": {
+     "tcp_mm": [
+      162.4,
+      113.3,
+      87.0
+     ],
+     "fingers_deg": -120.0,
+     "joints_deg": [
+      34.9,
+      73.4,
+      -47.1,
+      0.0,
+      68.7,
+      -50.8
+     ],
+     "problems": [],
+     "j6_room_deg": 1.2,
+     "j5_room_deg": 0.3,
+     "j1_room_deg": 35.1
+    },
+    "wall: bottom of the press": {
+     "tcp_mm": [
+      162.4,
+      113.3,
+      65.75
+     ],
+     "fingers_deg": -120.0,
+     "joints_deg": [
+      34.9,
+      75.0,
+      -43.3,
+      0.0,
+      63.3,
+      -50.8
+     ],
+     "problems": [],
+     "j6_room_deg": 1.2,
+     "j5_room_deg": 5.7,
+     "j1_room_deg": 35.1
+    }
+   }
+  },
+  "j6-to-60": {
+   "settings": {
+    "WALL_EXPECTED": [
+     172.9,
+     184.7,
+     -27.0
+    ],
+    "WALL_BASE_MM": 4.0,
+    "RACK_EXPECTED": [
+     220.3,
+     10.0,
+     -27.1
+    ],
+    "RACK_CAP_MM": 20.0,
+    "SLOW_LAST_MM": 5.0
+   },
+   "j6_window_deg": [
+    -52.0,
+    60.0
+   ],
+   "travel_z_mm": 88.0,
+   "ok": true,
+   "places": {
+    "rack: pick": {
+     "tcp_mm": [
+      220.3,
+      10.0,
+      30.0
+     ],
+     "fingers_deg": -27.1,
+     "joints_deg": [
+      2.6,
+      83.3,
+      -42.0,
+      0.0,
+      53.6,
+      4.0
+     ],
+     "problems": [],
+     "j6_room_deg": 56.0,
+     "j5_room_deg": 15.4,
+     "j1_room_deg": 22.6
+    },
+    "rack: travel height": {
+     "tcp_mm": [
+      220.3,
+      10.0,
+      88.0
+     ],
+     "fingers_deg": -27.1,
+     "joints_deg": [
+      2.6,
+      78.1,
+      -51.4,
+      0.0,
+      68.3,
+      4.0
+     ],
+     "problems": [],
+     "j6_room_deg": 56.0,
+     "j5_room_deg": 0.7,
+     "j1_room_deg": 22.6
+    },
+    "wall: let go": {
+     "tcp_mm": [
+      172.9,
+      184.7,
+      81.45
+     ],
+     "fingers_deg": -27.0,
+     "joints_deg": [
+      46.9,
+      85.1,
+      -56.7,
+      0.0,
+      66.6,
+      48.2
+     ],
+     "problems": [],
+     "j6_room_deg": 11.8,
+     "j5_room_deg": 2.4,
+     "j1_room_deg": 23.1
+    },
+    "wall: travel height": {
+     "tcp_mm": [
+      172.9,
+      184.7,
+      88.0
+     ],
+     "fingers_deg": -27.0,
+     "joints_deg": [
+      46.9,
+      84.6,
+      -57.8,
+      0.0,
+      68.2,
+      48.2
+     ],
+     "problems": [],
+     "j6_room_deg": 11.8,
+     "j5_room_deg": 0.8,
+     "j1_room_deg": 23.1
+    },
+    "wall: bottom of the press": {
+     "tcp_mm": [
+      172.9,
+      184.7,
+      65.75
+     ],
+     "fingers_deg": -27.0,
+     "joints_deg": [
+      46.9,
+      86.2,
+      -54.1,
+      0.0,
+      62.9,
+      48.2
+     ],
+     "problems": [],
+     "j6_room_deg": 11.8,
+     "j5_room_deg": 6.1,
+     "j1_room_deg": 23.1
+    }
+   }
+  }
+ },
+ "j5_at_travel_height_by_r_mm": {
+  "180": 69.8,
+  "190": 69.3,
+  "200": 68.9,
+  "210": 68.5,
+  "220": 68.3,
+  "230": 68.2,
+  "240": 68.1,
+  "250": 68.2,
+  "260": 68.3,
+  "270": 68.5,
+  "280": 68.7,
+  "290": 69.1,
+  "300": 69.5,
+  "310": 70.0,
+  "320": 70.6
+ }
+}

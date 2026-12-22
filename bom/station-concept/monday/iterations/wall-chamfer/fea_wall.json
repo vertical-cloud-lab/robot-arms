@@ -1,0 +1,1483 @@
+{
+ "_about": "CalculiX: the motor wall with and without its 1 mm back chamfer (#94).\n\nDoes the 45-degree chamfer on the wall's top back edge (doser_dfa.WALL_BACK_CHAMFER_MM) weaken the wall, or change\nhow it works? The same section of the plate is cut from doser_dfa.plate_dfa()'s solid twice, with the chamfer set\nto 0 and to 1.0 mm on the imported module (doser_dfa.py itself isn't touched): the whole motor wall, both posts\nbeside the slot, the rails' first 10 mm and the slab under them, x -58..-6, y 18..42 mm (the plate's own frame),\nwith the slab's\nunderside held. Both are meshed and solved the same way as monday/fea/fea_parts.py (gmsh C3D10, CalculiX, the\nprinted regions from the plate's slice settings: PLA, 3 walls, 25 % grid, 5 top and 3 bottom layers, printed flat\nas in its own frame), and both carry the same three loads:\n\nA. gear load, clip seated: the clip holding the motor down against the pinion's 10 N (clip_press.gear_load, the\n   doser tilted 30 degrees motor end down, friction 0, its worst case). Each post takes what MuJoCo's contacts put\n   on it: the tongue's front face on the top line of its bearing on the wall's back face, the barb's catch on the\n   groove's top and the leg's end on the channel's closed end. Extracted here from the committed model.\nB. the motor let go toward the wall: the bottom edge of its front face lands 0.75 mm in front of the wall's back\n   face and the arm pushes it down as hard as effort 3's grip holds (sweep.json, k 10 N/mm: 14.4 N, plus the\n   motor's 1.77 N). On the flat top it is straight down. On the chamfer the slope turns the push into 8.2 N toward\n   the pinion as well (sweep.json's peak_along_N). All of it on the outer post.\nC. the clip pressed on, its tongue riding down the wall's top back edge: the most press that still went on in\n   clip_checks.json, 17.3 N (the GAP clip, friction 0.5), all of it through the tongue's 45-degree lead-in onto the\n   outer post's edge, where MuJoCo puts the contact (the corner, or the chamfer's lower edge).\n\nEach load is a uniform traction on its patch (consistent nodal loads on the patch's 6-node faces). Reported for\neach: the peak max-principal strain at the posts' root (z 20-45 mm, 0.5 mm or more from the loads and from the\nrails' sharp inside corners on the wall's back face), at those corners, and near the chamfer (the post's top 3 mm\nand back 2 mm); the deflection of the tongue's bearing face; and the bearing stress there (FE, and the closed forms\nF / A and Hertz, Shigley Sec. 3-19). The corners are sharp in the CAD, so their FE peak grows as the mesh is\nrefined: B with the chamfer is rerun finer there (0.3 and 0.15 mm), and B and C are rerun with the outer rail's\nlip corner rounded to 0.21 mm as a print rounds it (fea/RESULTS.md) and meshed at 0.06 mm (and 0.04 mm for B).\n\n    OMP_NUM_THREADS=1 MUJOCO_GL=egl python monday/iterations/wall-chamfer/fea_wall.py      # about 12 min, 1 core\n    ... fea_wall.py --reuse-loads      # skip the MuJoCo gear-load runs, take case A's loads from fea_wall.json\n    ... fea_wall.py --figure-only      # redraw fea_wall.png from the saved section data\n\nWrites fea_wall.json and fea_wall.png here. The CalculiX decks go to $FEA_WORK/monday-fea (default /tmp).",
+ "slice": {
+  "key": "PLA 3 walls 25 % grid",
+  "settings": {
+   "walls": 3,
+   "infill": 0.25,
+   "top": 5,
+   "bottom": 3
+  },
+  "why": "bambu_slice.DOSER_PLATE (powder-doser's plate settings) is what sliced/mounting-plate-dfa, -h2d and -h2d-breakaway were sliced with (sliced/slicing.json: wall_loops 3, sparse infill 25 % grid, 5 top / 3 bottom layers, PLA Basic); fea_parts.SLICE's 'PLA 3 walls 25 % grid' is the same",
+  "print_frame": "the plate's own frame, z up (it prints flat)"
+ },
+ "materials_MPa": {
+  "E_xy": 2580.0,
+  "E_z": 2060.0,
+  "nu": 0.35,
+  "ten_xy": 35.0,
+  "ten_z": 31.0
+ },
+ "allowable_strain_pct": {
+  "once_pct": 1.36,
+  "repeated_pct": 0.81,
+  "across_layers_pct": 1.5
+ },
+ "loads": {
+  "A: gear load, from clip_press.gear_load": {
+   "0": {
+    "clip_press.gear_load": {
+     "motor's front edge rose (mm)": 0.334,
+     "clip rose (mm)": 0.202,
+     "clip pitched (deg)": 0.42,
+     "barbs' most spread (mm)": 0.245,
+     "load on the tongue (N)": 13.4,
+     "load on the barbs (N)": 14.53
+    },
+    "contacts on the wall": {
+     "barb_i on end_r": {
+      "F_on_wall_N": [
+       0.0,
+       0.578,
+       0.004
+      ],
+      "at_mm": [
+       -15.01,
+       31.23,
+       39.56
+      ]
+     },
+     "barb_i on top_r": {
+      "F_on_wall_N": [
+       -0.127,
+       -0.048,
+       6.684
+      ],
+      "at_mm": [
+       -15.4,
+       31.22,
+       41.05
+      ]
+     },
+     "barb_o on end_l": {
+      "F_on_wall_N": [
+       -0.0,
+       0.578,
+       0.004
+      ],
+      "at_mm": [
+       -48.99,
+       31.23,
+       39.56
+      ]
+     },
+     "barb_o on top_l": {
+      "F_on_wall_N": [
+       0.127,
+       -0.048,
+       6.684
+      ],
+      "at_mm": [
+       -48.6,
+       31.22,
+       41.05
+      ]
+     },
+     "leg_i on end_r": {
+      "F_on_wall_N": [
+       0.0,
+       0.34,
+       -0.0
+      ],
+      "at_mm": [
+       -15.03,
+       31.23,
+       39.56
+      ]
+     },
+     "leg_o on end_l": {
+      "F_on_wall_N": [
+       -0.0,
+       0.34,
+       0.0
+      ],
+      "at_mm": [
+       -48.97,
+       31.23,
+       39.56
+      ]
+     },
+     "tongue on top_l": {
+      "F_on_wall_N": [
+       0.0,
+       -0.908,
+       -0.007
+      ],
+      "at_mm": [
+       -46.13,
+       32.23,
+       53.35
+      ]
+     },
+     "tongue on top_r": {
+      "F_on_wall_N": [
+       0.0,
+       -0.908,
+       -0.007
+      ],
+      "at_mm": [
+       -17.87,
+       32.23,
+       53.35
+      ]
+     }
+    },
+    "check: forces on the clip + its weight (N)": [
+     -0.0,
+     -0.0,
+     -0.0
+    ]
+   },
+   "1": {
+    "clip_press.gear_load": {
+     "motor's front edge rose (mm)": 0.335,
+     "clip rose (mm)": 0.201,
+     "clip pitched (deg)": 0.45,
+     "barbs' most spread (mm)": 0.245,
+     "load on the tongue (N)": 13.4,
+     "load on the barbs (N)": 14.62
+    },
+    "contacts on the wall": {
+     "barb_i on end_r": {
+      "F_on_wall_N": [
+       0.0,
+       0.623,
+       0.005
+      ],
+      "at_mm": [
+       -15.01,
+       31.23,
+       39.56
+      ]
+     },
+     "barb_i on top_r": {
+      "F_on_wall_N": [
+       -0.127,
+       -0.052,
+       6.686
+      ],
+      "at_mm": [
+       -15.4,
+       31.22,
+       41.05
+      ]
+     },
+     "barb_o on end_l": {
+      "F_on_wall_N": [
+       -0.0,
+       0.623,
+       0.005
+      ],
+      "at_mm": [
+       -48.99,
+       31.23,
+       39.56
+      ]
+     },
+     "barb_o on top_l": {
+      "F_on_wall_N": [
+       0.127,
+       -0.052,
+       6.686
+      ],
+      "at_mm": [
+       -48.6,
+       31.22,
+       41.05
+      ]
+     },
+     "leg_i on end_r": {
+      "F_on_wall_N": [
+       0.0,
+       0.367,
+       0.0
+      ],
+      "at_mm": [
+       -15.03,
+       31.23,
+       39.56
+      ]
+     },
+     "leg_o on end_l": {
+      "F_on_wall_N": [
+       -0.0,
+       0.367,
+       -0.0
+      ],
+      "at_mm": [
+       -48.97,
+       31.23,
+       39.56
+      ]
+     },
+     "tongue on top_l": {
+      "F_on_wall_N": [
+       -0.0,
+       -0.98,
+       -0.008
+      ],
+      "at_mm": [
+       -45.87,
+       32.23,
+       52.35
+      ]
+     },
+     "tongue on top_r": {
+      "F_on_wall_N": [
+       -0.0,
+       -0.979,
+       -0.008
+      ],
+      "at_mm": [
+       -18.12,
+       32.23,
+       52.35
+      ]
+     }
+    },
+    "check: forces on the clip + its weight (N)": [
+     0.0,
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  "B: the motor's push, from sweep.json (chamfer 1 mm, effort 3, k 10 N/mm, dy -0.75 mm; no chamfer: every dy < 0)": {
+   "push_N": 14.4,
+   "motor_weight_N": 1.77,
+   "along_N_chamfer": 8.2,
+   "along_N_flat": 0.3
+  },
+  "C: the press, from clip_checks.json (GAP clip, friction 0.5, 1.0 mm sideways, 0.5 mm toward the pinion, chamfer 1 mm: 17.3 N, went on) and C's held press (held, k 10 N/mm: 9.5 N)": {
+   "press_N": 17.3,
+   "mu": 0.5,
+   "held_press_N": 9.5
+  },
+  "where": "A on both posts as MuJoCo has it; B and C all on the outer post (a turned motor or clip lands one side first; square, each post takes about half)",
+  "strips": {
+   "the top line of the tongue's bearing (A, C): faces within this of it, both sides of the edge (mm)": 0.3,
+   "the motor's edge (B): faces within this of it (mm)": 0.2
+  }
+ },
+ "creep_limit_MPa (shigley.json, screws_193, assumed)": 20.0,
+ "chamfer 0 mm": {
+  "section_volume_mm3": 14367.229,
+  "plate_volume_mm3": 98496.44,
+  "nodes": 76630,
+  "elements": 46488,
+  "mesh_mm": {
+   "h_max": 2.0,
+   "top": 0.25,
+   "top_r": 0.45,
+   "groove": 0.45,
+   "posts": 0.9,
+   "extra": []
+  },
+  "lip's inside corners": "sharp, as drawn",
+  "solid_elements_share": 0.761,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 161.2
+  },
+  "held_nodes (slab's underside)": 1368,
+  "bearing_face_nodes": {
+   "l": 643,
+   "r": 210
+  },
+  "cases": {
+   "A": {
+    "peak_principal_strain": {
+     "anywhere (under a load patch: depends on the mesh)": {
+      "strain_pct": 0.3311,
+      "at_mm": [
+       -48.5,
+       31.19,
+       41.11
+      ],
+      "region": "solid"
+     },
+     "near the chamfer: the outer post's top 3 mm, back 2 mm, 0.5 mm or more from a load": {
+      "strain_pct": 0.0229,
+      "at_mm": [
+       -45.64,
+       32.2,
+       52.49
+      ],
+      "region": "solid"
+     },
+     "near the chamfer, including under the load": {
+      "strain_pct": 0.0484,
+      "at_mm": [
+       -47.04,
+       32.2,
+       53.32
+      ],
+      "region": "solid"
+     },
+     "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+      "strain_pct": 0.1291,
+      "at_mm": [
+       -15.46,
+       31.14,
+       41.59
+      ],
+      "region": "solid"
+     },
+     "the rails' sharp corners on the wall's back face, within 0.5 mm (grows as the mesh is refined)": {
+      "strain_pct": 0.1037,
+      "at_mm": [
+       -48.2,
+       32.3,
+       24.93
+      ],
+      "region": "solid"
+     },
+     "the wall's base on the slab, z < 12 mm": {
+      "strain_pct": 0.0322,
+      "at_mm": [
+       -16.32,
+       31.44,
+       11.24
+      ],
+      "region": "infill"
+     }
+    },
+    "most compressive stress within 0.35 mm of the load patches (MPa; mesh-dependent at a line load)": -6.2,
+    "most compressive stress 0.35-1.0 mm from the load patches (MPa)": -4.69,
+    "deflection_um": {
+     "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+      19.404,
+      -37.037,
+      9.783
+     ],
+     "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+      -20.312,
+      -43.454,
+      10.656
+     ],
+     "the outer post's top back edge (or chamfer), most |u|": 47.515
+    },
+    "loads": [
+     {
+      "force_on_wall_N": [
+       0.0,
+       -0.908,
+       -0.007
+      ],
+      "patch_area_mm2": 1.191,
+      "patch_centroid_mm": [
+       -46.04,
+       32.15,
+       53.28
+      ],
+      "faces": 45,
+      "mean_traction_MPa": 0.76
+     },
+     {
+      "force_on_wall_N": [
+       0.127,
+       -0.048,
+       6.684
+      ],
+      "patch_area_mm2": 1.3736,
+      "patch_centroid_mm": [
+       -48.15,
+       30.47,
+       41.05
+      ],
+      "faces": 23,
+      "mean_traction_MPa": 4.87
+     },
+     {
+      "force_on_wall_N": [
+       0.0,
+       0.918,
+       0.004
+      ],
+      "patch_area_mm2": 2.8633,
+      "patch_centroid_mm": [
+       -48.94,
+       31.23,
+       39.72
+      ],
+      "faces": 42,
+      "mean_traction_MPa": 0.32
+     },
+     {
+      "force_on_wall_N": [
+       0.0,
+       -0.908,
+       -0.007
+      ],
+      "patch_area_mm2": 1.4708,
+      "patch_centroid_mm": [
+       -17.93,
+       32.14,
+       53.26
+      ],
+      "faces": 20,
+      "mean_traction_MPa": 0.62
+     },
+     {
+      "force_on_wall_N": [
+       -0.127,
+       -0.048,
+       6.684
+      ],
+      "patch_area_mm2": 1.3617,
+      "patch_centroid_mm": [
+       -15.85,
+       30.47,
+       41.05
+      ],
+      "faces": 23,
+      "mean_traction_MPa": 4.91
+     },
+     {
+      "force_on_wall_N": [
+       0.0,
+       0.918,
+       0.004
+      ],
+      "patch_area_mm2": 2.8516,
+      "patch_centroid_mm": [
+       -15.06,
+       31.23,
+       39.72
+      ],
+      "faces": 42,
+      "mean_traction_MPa": 0.32
+     }
+    ],
+    "reaction_at_the_slab_N": [
+     -0.0,
+     0.076,
+     -13.362
+    ],
+    "ccx_seconds": 27.2
+   },
+   "B": {
+    "peak_principal_strain": {
+     "anywhere (under a load patch: depends on the mesh)": {
+      "strain_pct": 0.5568,
+      "at_mm": [
+       -45.43,
+       31.47,
+       53.13
+      ],
+      "region": "solid"
+     },
+     "near the chamfer: the outer post's top 3 mm, back 2 mm, 0.5 mm or more from a load": {
+      "strain_pct": 0.3392,
+      "at_mm": [
+       -45.56,
+       31.54,
+       52.85
+      ],
+      "region": "solid"
+     },
+     "near the chamfer, including under the load": {
+      "strain_pct": 0.5568,
+      "at_mm": [
+       -45.43,
+       31.47,
+       53.13
+      ],
+      "region": "solid"
+     },
+     "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+      "strain_pct": 0.0684,
+      "at_mm": [
+       -47.65,
+       26.33,
+       39.32
+      ],
+      "region": "solid"
+     },
+     "the rails' sharp corners on the wall's back face, within 0.5 mm (grows as the mesh is refined)": {
+      "strain_pct": 0.0432,
+      "at_mm": [
+       -46.78,
+       32.11,
+       24.33
+      ],
+      "region": "solid"
+     },
+     "the wall's base on the slab, z < 12 mm": {
+      "strain_pct": 0.0258,
+      "at_mm": [
+       -44.54,
+       26.35,
+       5.03
+      ],
+      "region": "infill"
+     }
+    },
+    "most compressive stress within 0.35 mm of the load patches (MPa; mesh-dependent at a line load)": -46.29,
+    "most compressive stress 0.35-1.0 mm from the load patches (MPa)": -22.01,
+    "deflection_um": {
+     "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+      2.804,
+      50.158,
+      -26.79
+     ],
+     "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+      -3.927,
+      -0.097,
+      0.29
+     ],
+     "the outer post's top back edge (or chamfer), most |u|": 65.218
+    },
+    "loads": [
+     {
+      "force_on_wall_N": [
+       0.0,
+       -0.3,
+       -16.17
+      ],
+      "patch_area_mm2": 0.3944,
+      "patch_centroid_mm": [
+       -45.58,
+       31.48,
+       53.35
+      ],
+      "faces": 15,
+      "mean_traction_MPa": 41.01
+     }
+    ],
+    "reaction_at_the_slab_N": [
+     -0.0,
+     0.3,
+     16.17
+    ],
+    "ccx_seconds": 27.3
+   },
+   "C": {
+    "peak_principal_strain": {
+     "anywhere (under a load patch: depends on the mesh)": {
+      "strain_pct": 0.6787,
+      "at_mm": [
+       -45.51,
+       32.2,
+       53.16
+      ],
+      "region": "solid"
+     },
+     "near the chamfer: the outer post's top 3 mm, back 2 mm, 0.5 mm or more from a load": {
+      "strain_pct": 0.2407,
+      "at_mm": [
+       -45.98,
+       32.19,
+       52.45
+      ],
+      "region": "solid"
+     },
+     "near the chamfer, including under the load": {
+      "strain_pct": 0.6787,
+      "at_mm": [
+       -45.51,
+       32.2,
+       53.16
+      ],
+      "region": "solid"
+     },
+     "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+      "strain_pct": 0.2414,
+      "at_mm": [
+       -47.89,
+       32.73,
+       25.0
+      ],
+      "region": "solid"
+     },
+     "the rails' sharp corners on the wall's back face, within 0.5 mm (grows as the mesh is refined)": {
+      "strain_pct": 0.421,
+      "at_mm": [
+       -48.2,
+       32.3,
+       24.93
+      ],
+      "region": "solid"
+     },
+     "the wall's base on the slab, z < 12 mm": {
+      "strain_pct": 0.083,
+      "at_mm": [
+       -45.78,
+       26.29,
+       5.31
+      ],
+      "region": "infill"
+     }
+    },
+    "most compressive stress within 0.35 mm of the load patches (MPa; mesh-dependent at a line load)": -41.47,
+    "most compressive stress 0.35-1.0 mm from the load patches (MPa)": -18.24,
+    "deflection_um": {
+     "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+      -27.69,
+      -220.939,
+      0.856
+     ],
+     "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+      -9.101,
+      -13.215,
+      1.021
+     ],
+     "the outer post's top back edge (or chamfer), most |u|": 237.675
+    },
+    "loads": [
+     {
+      "force_on_wall_N": [
+       0.0,
+       -5.767,
+       -17.3
+      ],
+      "patch_area_mm2": 1.191,
+      "patch_centroid_mm": [
+       -46.04,
+       32.15,
+       53.28
+      ],
+      "faces": 45,
+      "mean_traction_MPa": 15.31
+     }
+    ],
+    "reaction_at_the_slab_N": [
+     0.0,
+     5.767,
+     17.3
+    ],
+    "ccx_seconds": 27.2
+   }
+  },
+  "wall_seconds": 91.5
+ },
+ "chamfer 1 mm": {
+  "section_volume_mm3": 14364.235,
+  "plate_volume_mm3": 98493.45,
+  "nodes": 76090,
+  "elements": 46197,
+  "mesh_mm": {
+   "h_max": 2.0,
+   "top": 0.25,
+   "top_r": 0.45,
+   "groove": 0.45,
+   "posts": 0.9,
+   "extra": []
+  },
+  "lip's inside corners": "sharp, as drawn",
+  "solid_elements_share": 0.758,
+  "E_MPa": {
+   "solid": 2322.0,
+   "infill": 161.2
+  },
+  "held_nodes (slab's underside)": 1360,
+  "bearing_face_nodes": {
+   "l": 479,
+   "r": 155
+  },
+  "cases": {
+   "A": {
+    "peak_principal_strain": {
+     "anywhere (under a load patch: depends on the mesh)": {
+      "strain_pct": 0.335,
+      "at_mm": [
+       -48.5,
+       31.19,
+       41.11
+      ],
+      "region": "solid"
+     },
+     "near the chamfer: the outer post's top 3 mm, back 2 mm, 0.5 mm or more from a load": {
+      "strain_pct": 0.0222,
+      "at_mm": [
+       -46.34,
+       30.94,
+       51.84
+      ],
+      "region": "infill"
+     },
+     "near the chamfer, including under the load": {
+      "strain_pct": 0.0222,
+      "at_mm": [
+       -46.34,
+       30.94,
+       51.84
+      ],
+      "region": "infill"
+     },
+     "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+      "strain_pct": 0.1348,
+      "at_mm": [
+       -48.54,
+       31.15,
+       41.58
+      ],
+      "region": "solid"
+     },
+     "the rails' sharp corners on the wall's back face, within 0.5 mm (grows as the mesh is refined)": {
+      "strain_pct": 0.1035,
+      "at_mm": [
+       -48.2,
+       32.3,
+       24.93
+      ],
+      "region": "solid"
+     },
+     "the wall's base on the slab, z < 12 mm": {
+      "strain_pct": 0.0405,
+      "at_mm": [
+       -15.59,
+       27.11,
+       3.29
+      ],
+      "region": "infill"
+     }
+    },
+    "most compressive stress within 0.35 mm of the load patches (MPa; mesh-dependent at a line load)": -6.31,
+    "most compressive stress 0.35-1.0 mm from the load patches (MPa)": -4.58,
+    "deflection_um": {
+     "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+      19.286,
+      -36.041,
+      9.547
+     ],
+     "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+      -19.91,
+      -42.586,
+      10.411
+     ],
+     "the outer post's top back edge (or chamfer), most |u|": 46.019
+    },
+    "loads": [
+     {
+      "force_on_wall_N": [
+       0.0,
+       -0.98,
+       -0.008
+      ],
+      "patch_area_mm2": 1.4577,
+      "patch_centroid_mm": [
+       -45.83,
+       32.19,
+       52.3
+      ],
+      "faces": 55,
+      "mean_traction_MPa": 0.67
+     },
+     {
+      "force_on_wall_N": [
+       0.127,
+       -0.052,
+       6.686
+      ],
+      "patch_area_mm2": 1.3736,
+      "patch_centroid_mm": [
+       -48.15,
+       30.47,
+       41.05
+      ],
+      "faces": 23,
+      "mean_traction_MPa": 4.87
+     },
+     {
+      "force_on_wall_N": [
+       0.0,
+       0.99,
+       0.005
+      ],
+      "patch_area_mm2": 2.8633,
+      "patch_centroid_mm": [
+       -48.94,
+       31.23,
+       39.72
+      ],
+      "faces": 42,
+      "mean_traction_MPa": 0.35
+     },
+     {
+      "force_on_wall_N": [
+       0.0,
+       -0.979,
+       -0.008
+      ],
+      "patch_area_mm2": 1.9323,
+      "patch_centroid_mm": [
+       -18.15,
+       32.17,
+       52.31
+      ],
+      "faces": 25,
+      "mean_traction_MPa": 0.51
+     },
+     {
+      "force_on_wall_N": [
+       -0.127,
+       -0.052,
+       6.686
+      ],
+      "patch_area_mm2": 1.3689,
+      "patch_centroid_mm": [
+       -15.85,
+       30.47,
+       41.05
+      ],
+      "faces": 23,
+      "mean_traction_MPa": 4.89
+     },
+     {
+      "force_on_wall_N": [
+       0.0,
+       0.99,
+       0.005
+      ],
+      "patch_area_mm2": 2.8516,
+      "patch_centroid_mm": [
+       -15.06,
+       31.23,
+       39.72
+      ],
+      "faces": 42,
+      "mean_traction_MPa": 0.35
+     }
+    ],
+    "reaction_at_the_slab_N": [
+     0.0,
+     0.083,
+     -13.366
+    ],
+    "ccx_seconds": 27.1
+   },
+   "B": {
+    "peak_principal_strain": {
+     "anywhere (under a load patch: depends on the mesh)": {
+      "strain_pct": 0.738,
+      "at_mm": [
+       -48.2,
+       32.3,
+       24.93
+      ],
+      "region": "solid"
+     },
+     "near the chamfer: the outer post's top 3 mm, back 2 mm, 0.5 mm or more from a load": {
+      "strain_pct": 0.2655,
+      "at_mm": [
+       -46.0,
+       30.93,
+       52.04
+      ],
+      "region": "infill"
+     },
+     "near the chamfer, including under the load": {
+      "strain_pct": 0.6246,
+      "at_mm": [
+       -45.34,
+       31.39,
+       52.92
+      ],
+      "region": "solid"
+     },
+     "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+      "strain_pct": 0.4151,
+      "at_mm": [
+       -47.89,
+       32.73,
+       25.0
+      ],
+      "region": "solid"
+     },
+     "the rails' sharp corners on the wall's back face, within 0.5 mm (grows as the mesh is refined)": {
+      "strain_pct": 0.738,
+      "at_mm": [
+       -48.2,
+       32.3,
+       24.93
+      ],
+      "region": "solid"
+     },
+     "the wall's base on the slab, z < 12 mm": {
+      "strain_pct": 0.1089,
+      "at_mm": [
+       -44.33,
+       27.02,
+       11.93
+      ],
+      "region": "infill"
+     }
+    },
+    "most compressive stress within 0.35 mm of the load patches (MPa; mesh-dependent at a line load)": -51.73,
+    "most compressive stress 0.35-1.0 mm from the load patches (MPa)": -23.91,
+    "deflection_um": {
+     "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+      -26.751,
+      -372.139,
+      23.703
+     ],
+     "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+      -11.344,
+      -20.804,
+      1.309
+     ],
+     "the outer post's top back edge (or chamfer), most |u|": 406.104
+    },
+    "loads": [
+     {
+      "force_on_wall_N": [
+       0.0,
+       -8.2,
+       -16.17
+      ],
+      "patch_area_mm2": 0.4332,
+      "patch_centroid_mm": [
+       -45.57,
+       31.51,
+       53.07
+      ],
+      "faces": 19,
+      "mean_traction_MPa": 41.86
+     }
+    ],
+    "reaction_at_the_slab_N": [
+     -0.0,
+     8.2,
+     16.17
+    ],
+    "ccx_seconds": 26.9
+   },
+   "C": {
+    "peak_principal_strain": {
+     "anywhere (under a load patch: depends on the mesh)": {
+      "strain_pct": 0.5536,
+      "at_mm": [
+       -46.56,
+       32.07,
+       52.47
+      ],
+      "region": "solid"
+     },
+     "near the chamfer: the outer post's top 3 mm, back 2 mm, 0.5 mm or more from a load": {
+      "strain_pct": 0.2164,
+      "at_mm": [
+       -45.88,
+       31.04,
+       51.42
+      ],
+      "region": "infill"
+     },
+     "near the chamfer, including under the load": {
+      "strain_pct": 0.5536,
+      "at_mm": [
+       -46.56,
+       32.07,
+       52.47
+      ],
+      "region": "solid"
+     },
+     "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+      "strain_pct": 0.2326,
+      "at_mm": [
+       -47.89,
+       32.73,
+       25.0
+      ],
+      "region": "solid"
+     },
+     "the rails' sharp corners on the wall's back face, within 0.5 mm (grows as the mesh is refined)": {
+      "strain_pct": 0.4019,
+      "at_mm": [
+       -48.2,
+       32.3,
+       24.93
+      ],
+      "region": "solid"
+     },
+     "the wall's base on the slab, z < 12 mm": {
+      "strain_pct": 0.0783,
+      "at_mm": [
+       -44.33,
+       27.02,
+       11.93
+      ],
+      "region": "infill"
+     }
+    },
+    "most compressive stress within 0.35 mm of the load patches (MPa; mesh-dependent at a line load)": -29.41,
+    "most compressive stress 0.35-1.0 mm from the load patches (MPa)": -11.23,
+    "deflection_um": {
+     "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+      -21.402,
+      -204.535,
+      -1.458
+     ],
+     "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+      -9.0,
+      -13.136,
+      0.97
+     ],
+     "the outer post's top back edge (or chamfer), most |u|": 219.14
+    },
+    "loads": [
+     {
+      "force_on_wall_N": [
+       0.0,
+       -5.767,
+       -17.3
+      ],
+      "patch_area_mm2": 1.4577,
+      "patch_centroid_mm": [
+       -45.83,
+       32.19,
+       52.3
+      ],
+      "faces": 55,
+      "mean_traction_MPa": 12.51
+     }
+    ],
+    "reaction_at_the_slab_N": [
+     -0.0,
+     5.767,
+     17.3
+    ],
+    "ccx_seconds": 26.6
+   }
+  },
+  "wall_seconds": 90.1
+ },
+ "mesh check: B with the chamfer, finer at the outer rail's lip": {
+  "0.3 mm at the lip's corner": {
+   "elements": 47738,
+   "corner_pct": {
+    "strain_pct": 1.1677,
+    "at_mm": [
+     -48.22,
+     32.29,
+     25.02
+    ],
+    "region": "solid"
+   },
+   "root_0.5mm_away_pct": {
+    "strain_pct": 0.3327,
+    "at_mm": [
+     -47.87,
+     32.71,
+     24.85
+    ],
+    "region": "solid"
+   }
+  },
+  "0.15 mm at the lip's corner": {
+   "elements": 56207,
+   "corner_pct": {
+    "strain_pct": 1.8033,
+    "at_mm": [
+     -48.27,
+     32.25,
+     25.03
+    ],
+    "region": "solid"
+   },
+   "root_0.5mm_away_pct": {
+    "strain_pct": 0.3436,
+    "at_mm": [
+     -47.35,
+     30.72,
+     24.75
+    ],
+    "region": "infill"
+   }
+  },
+  "0.9 mm (the runs above)": {
+   "elements": 46197,
+   "corner_pct": {
+    "strain_pct": 0.738,
+    "at_mm": [
+     -48.2,
+     32.3,
+     24.93
+    ],
+    "region": "solid"
+   },
+   "root_0.5mm_away_pct": {
+    "strain_pct": 0.4151,
+    "at_mm": [
+     -47.89,
+     32.73,
+     25.0
+    ],
+    "region": "solid"
+   }
+  }
+ },
+ "the lip's corner as printed (0.21 mm, meshed at 0.06 mm)": {
+  "B, chamfer 1 mm": {
+   "elements": 63590,
+   "the lip's corner as printed (0.21 mm), at the top of the rail's outer face": {
+    "strain_pct": 1.415,
+    "at_mm": [
+     -48.32,
+     32.35,
+     25.07
+    ],
+    "region": "solid",
+    "direction (x, y, z)": [
+     0.359,
+     0.828,
+     0.431
+    ],
+    "stress_MPa": 34.31
+   },
+   "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+    "strain_pct": 0.3538,
+    "at_mm": [
+     -48.04,
+     32.68,
+     24.82
+    ],
+    "region": "solid"
+   },
+   "outer post's bearing face, mean u (um)": [
+    -25.267,
+    -368.619,
+    24.212
+   ]
+  },
+  "C, chamfer 1 mm": {
+   "elements": 63590,
+   "the lip's corner as printed (0.21 mm), at the top of the rail's outer face": {
+    "strain_pct": 0.7841,
+    "at_mm": [
+     -48.32,
+     32.35,
+     25.07
+    ],
+    "region": "solid",
+    "direction (x, y, z)": [
+     0.363,
+     0.829,
+     0.426
+    ],
+    "stress_MPa": 19.01
+   },
+   "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+    "strain_pct": 0.1992,
+    "at_mm": [
+     -48.04,
+     32.68,
+     24.82
+    ],
+    "region": "solid"
+   },
+   "outer post's bearing face, mean u (um)": [
+    -20.039,
+    -201.987,
+    -1.013
+   ]
+  },
+  "C, chamfer 0 mm": {
+   "elements": 63184,
+   "the lip's corner as printed (0.21 mm), at the top of the rail's outer face": {
+    "strain_pct": 0.8392,
+    "at_mm": [
+     -48.32,
+     32.35,
+     25.07
+    ],
+    "region": "solid",
+    "direction (x, y, z)": [
+     0.364,
+     0.828,
+     0.426
+    ],
+    "stress_MPa": 20.35
+   },
+   "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+    "strain_pct": 0.2124,
+    "at_mm": [
+     -48.14,
+     32.71,
+     24.9
+    ],
+    "region": "solid"
+   },
+   "outer post's bearing face, mean u (um)": [
+    -29.936,
+    -220.489,
+    1.327
+   ]
+  },
+  "B, chamfer 1 mm, meshed at 0.04 mm": {
+   "elements": 86488,
+   "the lip's corner as printed (0.21 mm), at the top of the rail's outer face": {
+    "strain_pct": 1.4573,
+    "at_mm": [
+     -48.3,
+     32.38,
+     25.05
+    ],
+    "region": "solid",
+    "direction (x, y, z)": [
+     0.261,
+     0.916,
+     0.304
+    ],
+    "stress_MPa": 34.66
+   },
+   "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners": {
+    "strain_pct": 0.3532,
+    "at_mm": [
+     -47.94,
+     32.67,
+     24.8
+    ],
+    "region": "solid"
+   },
+   "outer post's bearing face, mean u (um)": [
+    -24.668,
+    -369.747,
+    24.659
+   ]
+  }
+ },
+ "bearing": {
+  "A": {
+   "chamfer 0 mm": {
+    "bearing_height_mm": 3.1,
+    "tongue_width_on_the_post_mm (bottom, top, mean)": [
+     3.5,
+     1.95,
+     2.725
+    ],
+    "bearing_area_mm2": 8.448,
+    "average_F_over_hw_MPa": 0.107,
+    "line_contact_length_mm": 1.95,
+    "line_load_N_per_mm": 0.466,
+    "hertz_half_width_mm": 0.0107,
+    "hertz_p_max_MPa": 27.7,
+    "F_N": 0.908,
+    "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 0.76,
+    "FE_most_compressive_within_0.35_mm_MPa": -6.2
+   },
+   "chamfer 1 mm": {
+    "bearing_height_mm": 2.1,
+    "tongue_width_on_the_post_mm (bottom, top, mean)": [
+     3.5,
+     2.45,
+     2.975
+    ],
+    "bearing_area_mm2": 6.248,
+    "average_F_over_hw_MPa": 0.157,
+    "line_contact_length_mm": 2.45,
+    "line_load_N_per_mm": 0.4,
+    "hertz_half_width_mm": 0.0099,
+    "hertz_p_max_MPa": 25.7,
+    "F_N": 0.98,
+    "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 0.67,
+    "FE_most_compressive_within_0.35_mm_MPa": -6.31
+   }
+  },
+  "B": {
+   "chamfer 0 mm": {
+    "what": "the motor's edge on the outer post: the FE traction on the strip it is spread over, and F per mm of edge (the motor's edge is sharp in the model, so there is no Hertz width)",
+    "edge_on_the_post_mm": 0.95,
+    "F_N": 16.17,
+    "F_per_mm_of_edge_N": 17.02,
+    "FE_mean_traction_on_its_0.4_mm_strip_MPa": 41.01,
+    "FE_most_compressive_within_0.35_mm_MPa": -46.29
+   },
+   "chamfer 1 mm": {
+    "what": "the motor's edge on the outer post: the FE traction on the strip it is spread over, and F per mm of edge (the motor's edge is sharp in the model, so there is no Hertz width)",
+    "edge_on_the_post_mm": 1.075,
+    "F_N": 18.13,
+    "F_per_mm_of_edge_N": 16.87,
+    "FE_mean_traction_on_its_0.4_mm_strip_MPa": 41.86,
+    "FE_most_compressive_within_0.35_mm_MPa": -51.73
+   }
+  },
+  "C": {
+   "chamfer 0 mm": {
+    "bearing_height_mm": 3.1,
+    "tongue_width_on_the_post_mm (bottom, top, mean)": [
+     3.5,
+     1.95,
+     2.725
+    ],
+    "bearing_area_mm2": 8.448,
+    "average_F_over_hw_MPa": 2.159,
+    "line_contact_length_mm": 1.95,
+    "line_load_N_per_mm": 9.352,
+    "hertz_half_width_mm": 0.0479,
+    "hertz_p_max_MPa": 124.4,
+    "F_N": 18.236,
+    "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 15.31,
+    "FE_most_compressive_within_0.35_mm_MPa": -41.47
+   },
+   "chamfer 1 mm": {
+    "bearing_height_mm": 2.1,
+    "tongue_width_on_the_post_mm (bottom, top, mean)": [
+     3.5,
+     2.45,
+     2.975
+    ],
+    "bearing_area_mm2": 6.248,
+    "average_F_over_hw_MPa": 2.919,
+    "line_contact_length_mm": 2.45,
+    "line_load_N_per_mm": 7.443,
+    "hertz_half_width_mm": 0.0427,
+    "hertz_p_max_MPa": 110.9,
+    "F_N": 18.236,
+    "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 12.51,
+    "FE_most_compressive_within_0.35_mm_MPa": -29.41
+   }
+  }
+ },
+ "summary": {
+  "gear load, clip seated (MuJoCo, friction 0, worst)": {
+   "chamfer 0 mm": {
+    "peak strain near the chamfer, 0.5 mm or more from the load (%)": 0.0229,
+    "peak strain under the load (%, mesh-dependent)": 0.0484,
+    "peak strain at the posts' root (%)": 0.1291,
+    "peak strain at the rails' sharp corners (%, this mesh; grows as it is refined)": 0.1037,
+    "peak strain at the lip's corner as printed (%)": null,
+    "bearing face's deflection toward the pinion (um)": 37.04,
+    "bearing (MPa)": {
+     "bearing_height_mm": 3.1,
+     "tongue_width_on_the_post_mm (bottom, top, mean)": [
+      3.5,
+      1.95,
+      2.725
+     ],
+     "bearing_area_mm2": 8.448,
+     "average_F_over_hw_MPa": 0.107,
+     "line_contact_length_mm": 1.95,
+     "line_load_N_per_mm": 0.466,
+     "hertz_half_width_mm": 0.0107,
+     "hertz_p_max_MPa": 27.7,
+     "F_N": 0.908,
+     "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 0.76,
+     "FE_most_compressive_within_0.35_mm_MPa": -6.2
+    }
+   },
+   "chamfer 1 mm": {
+    "peak strain near the chamfer, 0.5 mm or more from the load (%)": 0.0222,
+    "peak strain under the load (%, mesh-dependent)": 0.0222,
+    "peak strain at the posts' root (%)": 0.1348,
+    "peak strain at the rails' sharp corners (%, this mesh; grows as it is refined)": 0.1035,
+    "peak strain at the lip's corner as printed (%)": null,
+    "bearing face's deflection toward the pinion (um)": 36.04,
+    "bearing (MPa)": {
+     "bearing_height_mm": 2.1,
+     "tongue_width_on_the_post_mm (bottom, top, mean)": [
+      3.5,
+      2.45,
+      2.975
+     ],
+     "bearing_area_mm2": 6.248,
+     "average_F_over_hw_MPa": 0.157,
+     "line_contact_length_mm": 2.45,
+     "line_load_N_per_mm": 0.4,
+     "hertz_half_width_mm": 0.0099,
+     "hertz_p_max_MPa": 25.7,
+     "F_N": 0.98,
+     "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 0.67,
+     "FE_most_compressive_within_0.35_mm_MPa": -6.31
+    }
+   }
+  },
+  "motor let go 0.75 mm toward the wall, effort 3's grip limit, all on the outer post": {
+   "chamfer 0 mm": {
+    "peak strain near the chamfer, 0.5 mm or more from the load (%)": 0.3392,
+    "peak strain under the load (%, mesh-dependent)": 0.5568,
+    "peak strain at the posts' root (%)": 0.0684,
+    "peak strain at the rails' sharp corners (%, this mesh; grows as it is refined)": 0.0432,
+    "peak strain at the lip's corner as printed (%)": null,
+    "bearing face's deflection toward the pinion (um)": -50.16,
+    "bearing (MPa)": {
+     "what": "the motor's edge on the outer post: the FE traction on the strip it is spread over, and F per mm of edge (the motor's edge is sharp in the model, so there is no Hertz width)",
+     "edge_on_the_post_mm": 0.95,
+     "F_N": 16.17,
+     "F_per_mm_of_edge_N": 17.02,
+     "FE_mean_traction_on_its_0.4_mm_strip_MPa": 41.01,
+     "FE_most_compressive_within_0.35_mm_MPa": -46.29
+    }
+   },
+   "chamfer 1 mm": {
+    "peak strain near the chamfer, 0.5 mm or more from the load (%)": 0.2655,
+    "peak strain under the load (%, mesh-dependent)": 0.6246,
+    "peak strain at the posts' root (%)": 0.4151,
+    "peak strain at the rails' sharp corners (%, this mesh; grows as it is refined)": 0.738,
+    "peak strain at the lip's corner as printed (%)": 1.415,
+    "bearing face's deflection toward the pinion (um)": 372.14,
+    "bearing (MPa)": {
+     "what": "the motor's edge on the outer post: the FE traction on the strip it is spread over, and F per mm of edge (the motor's edge is sharp in the model, so there is no Hertz width)",
+     "edge_on_the_post_mm": 1.075,
+     "F_N": 18.13,
+     "F_per_mm_of_edge_N": 16.87,
+     "FE_mean_traction_on_its_0.4_mm_strip_MPa": 41.86,
+     "FE_most_compressive_within_0.35_mm_MPa": -51.73
+    }
+   }
+  },
+  "clip pressed on, tongue on the wall's top back edge, 17.3 N, all on the outer post": {
+   "chamfer 0 mm": {
+    "peak strain near the chamfer, 0.5 mm or more from the load (%)": 0.2407,
+    "peak strain under the load (%, mesh-dependent)": 0.6787,
+    "peak strain at the posts' root (%)": 0.2414,
+    "peak strain at the rails' sharp corners (%, this mesh; grows as it is refined)": 0.421,
+    "peak strain at the lip's corner as printed (%)": 0.8392,
+    "bearing face's deflection toward the pinion (um)": 220.94,
+    "bearing (MPa)": {
+     "bearing_height_mm": 3.1,
+     "tongue_width_on_the_post_mm (bottom, top, mean)": [
+      3.5,
+      1.95,
+      2.725
+     ],
+     "bearing_area_mm2": 8.448,
+     "average_F_over_hw_MPa": 2.159,
+     "line_contact_length_mm": 1.95,
+     "line_load_N_per_mm": 9.352,
+     "hertz_half_width_mm": 0.0479,
+     "hertz_p_max_MPa": 124.4,
+     "F_N": 18.236,
+     "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 15.31,
+     "FE_most_compressive_within_0.35_mm_MPa": -41.47
+    }
+   },
+   "chamfer 1 mm": {
+    "peak strain near the chamfer, 0.5 mm or more from the load (%)": 0.2164,
+    "peak strain under the load (%, mesh-dependent)": 0.5536,
+    "peak strain at the posts' root (%)": 0.2326,
+    "peak strain at the rails' sharp corners (%, this mesh; grows as it is refined)": 0.4019,
+    "peak strain at the lip's corner as printed (%)": 0.7841,
+    "bearing face's deflection toward the pinion (um)": 204.53,
+    "bearing (MPa)": {
+     "bearing_height_mm": 2.1,
+     "tongue_width_on_the_post_mm (bottom, top, mean)": [
+      3.5,
+      2.45,
+      2.975
+     ],
+     "bearing_area_mm2": 6.248,
+     "average_F_over_hw_MPa": 2.919,
+     "line_contact_length_mm": 2.45,
+     "line_load_N_per_mm": 7.443,
+     "hertz_half_width_mm": 0.0427,
+     "hertz_p_max_MPa": 110.9,
+     "F_N": 18.236,
+     "FE_mean_traction_on_the_0.6_mm_band_round_the_edge_MPa": 12.51,
+     "FE_most_compressive_within_0.35_mm_MPa": -29.41
+    }
+   }
+  }
+ },
+ "wall_seconds": 524.0
+}

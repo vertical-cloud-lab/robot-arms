@@ -1,0 +1,49 @@
+# PR #95 monday/iterations/teach-looks: the checklist's, the same slot as pr115_over_wall.txt; the nudge after the first look is right 2.0.
+# The motor step's dry-run teach session, deck C:
+#   CLIP_DECK=C python motor_step.py teach --dry-run --go --poses dry-run/motor-C/poses.json \
+#       --commands dry-run/motor-C/teach_commands.txt --yes
+# These are the keys a person would press, written out as commands. In the simulated cell
+# (sim_motor.py) the motor in its cradle sits 0.9 mm out and 0.7 mm right of motor_settings'
+# guess, and its seat in the plate 0.6 mm in, 0.8 mm left and 0.2 mm lower, as a real cell's
+# would. `sim` prints what a person would see; the nudges after it close the gap.
+
+# ---- motor_pick: the sleeves either side of the motor, in its cradle
+goto cradle          # over the guessed spot, at the travel height (76 mm)
+gripper 72           # open: 4.5 mm clear of the motor's sides each way
+down 27              # the sleeves' tips about 3 mm over the motor's top
+sim
+out 0.9
+step 0.1
+right 0.5
+2x right             # 0.1 mm at a time
+down 15.5            # 10 mm over the pick
+sim
+down 9.9             # the sleeves' tips 5.6 mm over the motor's underside
+sim
+grip
+save motor_pick sleeves across the motor, 5.6 mm over its underside
+up 52.4              # out of the cradle, to the travel height
+
+# ---- motor_release: holding the motor, its underside 0.3 mm over its seat, 0.5 mm back
+goto slot            # across at the travel height, over the guessed spot
+down 5               # the motor's underside about 2 mm over the wall's top: look, line up
+sim
+in 0.6
+right 2.0
+down 28.5            # 5.45 mm over the let-go
+sim
+down 5.15
+5x down              # the last 0.5 mm in 0.1 mm steps
+sim
+save motor_release underside 0.3 mm over its seat, 0.5 mm back from flush
+check motor_release 3
+
+# ---- what the checks refuse (nothing is sent)
+up 60                # straight down, 60 mm up from here, needs more J5 than it has
+left 100             # past the 80 mm fence around the last goto
+
+# ---- put the motor back where it came from, and finish
+goto motor_pick      # up, across and down onto the saved angles
+gripper 72           # let go: it sits back in its cradle
+up 52.4
+done
