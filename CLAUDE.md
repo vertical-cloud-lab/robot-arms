@@ -93,10 +93,17 @@ client = EdisonClient(api_key=os.environ["EDISON_PLATFORM_API_KEY"])
 scans used. Its answers live in `environment_frame`, not on the task object, which once made a
 fetch helper silently drop every answer.
 
-## The arm Pi (`rpi-5-eufi`) and camera Pis (`rpi-5-76zj`, `rpi-5-mpzy`) over Tailscale
+## The PiPER Pis (`rpi-5-mpzy`, `rpi-5-76zj`, `rpi-5-eufi`) over Tailscale
 
-The Pi that drives the AgileX PiPER is on the lab tailnet as `ARM_PI_HOSTNAME`, tagged
-`tag:rpi-5-eufi`. **Treat it as live hardware that moves an arm.** Inspect read-only first
+The variable names date from October and no longer match the roles:
+
+| Pi | Variables | Role |
+| --- | --- | --- |
+| `tag:rpi-5-mpzy` | `CAM2_PI_*` | **Drives the PiPER** (power relay and `can0`) since 2026-10-30, and has a fixed camera |
+| `tag:rpi-5-76zj` | `CAM_PI_*` | Wrist (gripper) Pi: the arm's two wrist cameras. Does not control the arm |
+| `tag:rpi-5-eufi` | `ARM_PI_*` | Planned as the enclosure's second fixed camera (no camera attached yet on 2026-12-22). Drove the arm until 2026-10-30; its October scripts are still in `~` |
+
+**Treat `rpi-5-mpzy`, and any Pi with the arm attached, as live hardware that moves an arm.** Inspect read-only first
 (`systemctl status`, `journalctl`, `crontab -l` as root, `ip -br link` for the CAN interface)
 before changing anything, and never command arm motion, enable the CAN bus, or start a
 controller unless the request explicitly asks for it and says the workspace is clear. Restart
@@ -104,12 +111,14 @@ services only when necessary and verify the arm is healthy end to end afterwards
 failures as failures. Changes made on the Pi (systemd units, udev rules, cron, config) do not
 live in this repo, so record them here so they can be reproduced.
 
-The PiPER cell's fixed cameras get their own Pis: `CAM_PI_HOSTNAME`, tagged `tag:rpi-5-76zj`
-(login `CAM_PI_USERNAME`, sudo password `CAM_PI_PASSWORD`), and `CAM2_PI_HOSTNAME`, tagged
-`tag:rpi-5-mpzy` (`CAM2_PI_USERNAME`, `CAM2_PI_PASSWORD`). They do not drive the arm, but the
-same rules apply: read-only first, and record every change made on them here.
+Each set of variables is `*_HOSTNAME`, `*_USERNAME` (login) and `*_PASSWORD` (sudo). The same
+rules apply to all three Pis: read-only first, and record every change made on them here.
 
-**The first camera Pi (`rpi-5-76zj`) as found** (read-only check on 2026-10-21,
+**Changes on 2026-12-22.** Automatic login was turned off on `rpi-5-mpzy` and `rpi-5-eufi`
+(`sudo raspi-config nonint do_autologin 0`, from the next reboot; undo with `do_autologin 3`).
+`rpi-5-eufi` got a NetworkManager profile for the lab Wi-Fi and rejoined the tailnet.
+
+**The wrist Pi (`rpi-5-76zj`) as found** (read-only check on 2026-10-21,
 [#33](https://github.com/vertical-cloud-lab/robot-arms/issues/33); nothing on it was changed):
 
 - **Hardware and OS.** Raspberry Pi 5 Model B Rev 1.1, 8 GB RAM, 32 GB microSD (21 GB free),
@@ -250,12 +259,12 @@ sessions.
 | --- | --- | --- |
 | `CLAUDE_CODE_OAUTH_TOKEN` | secret | Claude Code login for the action (from `claude setup-token`). |
 | `TS_OAUTH_CLIENT_ID` / `TS_AUDIENCE` | secret | Tailscale federated identity: client ID and audience (`api.tailscale.com/<client ID>`). Not sensitive, see above. Only useful from this repo's workflows, since the identity checks the GitHub OIDC subject. |
-| `ARM_PI_PASSWORD` | secret | sudo password on the arm Pi. |
-| `ARM_PI_USERNAME` / `ARM_PI_HOSTNAME` | variable | Login user and tailnet name of the arm Pi. Variables, not secrets: a 3-character secret is masked everywhere it appears as a substring, which once rewrote `byu-vcl` as `byu-***` throughout byu-vcl's logs. |
-| `CAM_PI_PASSWORD` | secret | sudo password on the camera Pi. |
-| `CAM_PI_USERNAME` / `CAM_PI_HOSTNAME` | variable | Login user and tailnet name of the camera Pi. Variables for the same reason. |
-| `CAM2_PI_PASSWORD` | secret | sudo password on the second camera Pi. |
-| `CAM2_PI_USERNAME` / `CAM2_PI_HOSTNAME` | variable | Login user and tailnet name of the second camera Pi. |
+| `ARM_PI_PASSWORD` | secret | sudo password on `rpi-5-eufi`, the arm Pi until 2026-10-30. |
+| `ARM_PI_USERNAME` / `ARM_PI_HOSTNAME` | variable | Login user and tailnet name of `rpi-5-eufi`. Variables, not secrets: a 3-character secret is masked everywhere it appears as a substring, which once rewrote `byu-vcl` as `byu-***` throughout byu-vcl's logs. |
+| `CAM_PI_PASSWORD` | secret | sudo password on the wrist Pi, `rpi-5-76zj`. |
+| `CAM_PI_USERNAME` / `CAM_PI_HOSTNAME` | variable | Login user and tailnet name of the wrist Pi. Variables for the same reason. |
+| `CAM2_PI_PASSWORD` | secret | sudo password on `rpi-5-mpzy`, which drives the arm. |
+| `CAM2_PI_USERNAME` / `CAM2_PI_HOSTNAME` | variable | Login user and tailnet name of `rpi-5-mpzy`. |
 | `EDISON_PLATFORM_API_KEY` | secret | Edison Scientific platform API. |
 | `HF_TOKEN` | secret | Hugging Face `byu-vcl` account, fine-grained read + write on its own repos (LeRobot datasets and policies). |
 | `MONGODB_URI` / `MONGODB_DATABASE` | secret | MongoDB user with readWrite on the `robot-arms` database only. See [MongoDB](#mongodb-mongodb_uri-mongodb_database). |
