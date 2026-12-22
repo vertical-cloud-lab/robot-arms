@@ -41,7 +41,7 @@ How the arm could take on the rest of the build too (taking prints off, pressing
 
 The doser itself, changed so the arm can build all of it except the soldering and wiring, with no screws, no tools and no supports to snap off: [`arm-doser/`](arm-doser/README.md).
 
-That doser built by the arm, every move planned and checked for contact, [as a video](https://www.youtube.com/watch?v=7Xg6_tFL4l4): [The whole changed doser, built by the arm](#the-whole-changed-doser-built-by-the-arm-full_assemblypy).
+That doser built by the arm from a bare deck, every part held in a fixture and every move planned and checked for contact, [as a video](https://www.youtube.com/watch?v=YnaTq2RrrnY): [The whole changed doser, built by the arm](#the-whole-changed-doser-built-by-the-arm-full_assemblypy).
 
 The arm times are the sums of the planned move times. The GIFs play them 1.35 times faster, and
 speed up the screw strokes further: all of them on screws 2 to 4, and screw 1's after its first
@@ -540,24 +540,141 @@ bracket, the Base's halves and the splice plate. The short auger is only in its 
 
 ## The whole changed doser, built by the arm (`full_assembly.py`)
 
-[![The arm building the changed doser: six moments from the video](full-assembly/storyboard.png)](https://www.youtube.com/watch?v=7Xg6_tFL4l4)
+[![The arm building the changed doser from a bare deck: six moments from the video](full-assembly/storyboard.png)](https://www.youtube.com/watch?v=YnaTq2RrrnY)
 
-**Video: [https://www.youtube.com/watch?v=7Xg6_tFL4l4](https://www.youtube.com/watch?v=7Xg6_tFL4l4)**: public, posted without notifying subscribers, 3 min 9 s.
+**Video: [https://www.youtube.com/watch?v=YnaTq2RrrnY](https://www.youtube.com/watch?v=YnaTq2RrrnY)**: public, posted without notifying subscribers, 3 min 25 s. The [earlier cut](https://www.youtube.com/watch?v=7Xg6_tFL4l4) (3 min 9 s) started with the deck already set and left its parts on flat slabs.
 
 [`full_assembly.py`](full_assembly.py) plans the PiPER's moves for [arm-doser](arm-doser/README.md)'s whole
 build, everything but the soldering and wiring, and renders them. It uses the
 [175 mm auger](arm-doser/README.md#a-175-mm-auger-for-the-a1-mini) and [Monday](monday/README.md)'s motor clip
-with its tab turned into a fin. The parts are #193's, fetched from Onshape and changed in arm-doser. The 32 steps follow
-[arm-doser's build order](arm-doser/README.md#how-the-arm-builds-it):
+with its tab turned into a fin. The parts are #193's, fetched from Onshape and changed in arm-doser.
+
+**The video starts from a bare bench (15 s).** A person sets the deck up:
+
+1. the stand jig into the well;
+2. the three legs into its sockets;
+3. the 31 nests and the auger station onto the bench;
+4. each part into its nest.
+
+Then the arm builds. The 32 steps follow [arm-doser's build order](arm-doser/README.md#how-the-arm-builds-it):
 
 - **Steps 1–16, the stand:** the back bracket, the Base, then the side brackets, with 12 push pins.
 - **Steps 17–25, on the stand:** the servos, the plate and its hinge caps, then the C-clips, the stepper and
   the motor clip.
-- **Steps 26–29, at the auger station:** the auger, then the tapper built onto it: the collar, the solenoid
-  and its strap.
+- **Steps 26–29, at the auger station:** the tapper first (the collar, the solenoid and its strap), then the
+  auger, slid in through the collar.
 - **Steps 30–32:** the auger and tapper into the C-clips, the collar clip, then the cap.
 
-**What is solved and checked:**
+### What holds each part ([`deck_fixtures.py`](deck_fixtures.py), [`deck_physics.py`](deck_physics.py))
+
+`full_assembly.py` only moves parts along their planned paths. Nothing in it shows whether a part stays
+put once the arm lets go of it, or while it waits on the deck.
+
+[`deck_physics.py`](deck_physics.py) checks that in MuJoCo, with real contacts. Each such part becomes a free
+body: its convex pieces (CoACD), with the printed or bought part's mass. Everything it rests on is fixed.
+Each state runs:
+
+- level, and tilted 10° four ways round, which is a 0.17 g push sideways, as from a bump or a shaking bench;
+- at friction 0.35 (printed PLA or PETG on PLA) and at 0.05 (next to none).
+
+A part that moves when level at 0.35 isn't held at all. One that stays level but slides when tilted at 0.05
+is held by friction. One that stays put even then is held by its shape.
+
+**As first planned, parts were held by friction, or by nothing**
+([`physics_as_planned.json`](full-assembly/physics_as_planned.json)):
+
+| As first planned | Held by shape | Held only by friction | Slides under a 0.17 g push | Falls or rolls with nothing pushing it |
+| --- | --- | --- | --- | --- |
+| The stand (4 states) | legs in 35 mm sockets; a side bracket on the Base's ear | | | the back bracket and the Base, each before its pins go in |
+| On flat 4 mm slabs (31 parts or groups) | none | 11 | 6 | 13 |
+
+The back bracket hangs on the back leg over the well until its two pins go in. The Base sits on the
+bracket's rails, which end 50 mm short of its centre of mass. Both fell about 90 mm before the check
+stopped them, and step 1 is the first thing the video shows. On the slabs:
+
+- the brackets tip onto their flanges;
+- the sideways pins roll;
+- the motor clip, the auger, the collar, the solenoid and the strap topple.
+
+**So every part now waits in a fixture made from the plan itself** ([`deck_fixtures.py`](deck_fixtures.py)):
+
+![The fixtures: the deck from above, the auger station, the stand jig](full-assembly/fixtures.png)
+
+- **31 nests,** one for each part or group on the deck. Each floor is the part's own underside seen from
+  below, 0.4 mm under it and 0.5 mm clear sideways. Walls round it rise 6 mm above the floor beside them,
+  so the part can only leave straight up, the way the arm takes it. The finger slots: wherever the hand
+  (fingers, palm or camera mount) comes low over a nest in any frame of the plan, the nest is cut 1.5 mm
+  below it.
+- **The auger station,** shaped the same way to the collar, the solenoid, its strap and the auger, with each
+  part's path in cut out of its floor.
+  - **The tapper now goes on first.** With the auger in first, the collar slides along the whole tube. Its
+    path would cut away everything under the tube, so nothing could hold the auger up.
+  - **The auger slides in through the collar last.** It then lies on three things: its 44T gear, the
+    collar's bore, and the tube in front of the collar.
+- **A stand jig in the well:**
+  - a socket 60 mm deep round each leg's foot (0.3 mm a side);
+  - posts shaped to the parts' undersides, under both ends of the back bracket's rails and under the Base's
+    two front corners. Each Base post has a peg up into a hole that no pin uses.
+
+Every fixture clears, by the same 0.4 mm and 0.5 mm:
+
+- every other part's path;
+- each part's own way out, as planned. The plan's straight lines are inverse kinematics good to 1–3 mm, so a
+  part drifts as much as 3 mm sideways in its first 25 mm of lift.
+
+[`fixtures/index.json`](full-assembly/fixtures/index.json) lists the 33 fixtures' sizes and volumes. The script
+writes their STLs, 0.5 mm cells (55 MB, not committed).
+
+**With the fixtures** ([`physics_fixtures.json`](full-assembly/physics_fixtures.json)):
+
+| With the fixtures | Held by shape | Held only by friction | Slides under a 0.17 g push | Falls or rolls with nothing pushing it |
+| --- | --- | --- | --- | --- |
+| The stand jig (5 states) | all 5: the legs; the back bracket and the Base, each before its pins go in; each side bracket on the Base's ear | | | |
+| The auger station (3 states) | all 3: the collar; with the solenoid and its strap; with the auger in it too | | | |
+| The nests (31 parts or groups) | all 31 | | | |
+
+Notes on this run:
+
+- **Shorter runs, screened.** Each state runs 0.5 s: level at 0.35 and tilted at 0.05 first. The other four
+  run only if a part moves in one of those, since a part that stays put level with friction, and tilted
+  without it, stays put in the other four too.
+- **What counts as moving: 5 mm or 15°.** In the physics copy of a nest or the station, each part has 1.5 mm
+  beside it rather than the printed 0.5 mm (see the next note), and 0.4 mm below. A part settles and leans
+  into that room: a pin standing 6 mm deep could lean 14°. A part that isn't held keeps going; on the flat
+  slabs, every part that moved went 80 mm in under a second. The largest moves with the fixtures were
+  2.9 mm (the collar alone at the station) and 4.6° (the strap in its nest), so every part would pass at
+  3 mm and 5° as well.
+- **The nests and the station are height fields in 1 mm cells.**
+  - At the printed 0.5 mm cells, one step took 0.2–2 s.
+  - Each fixture is cut again for the physics, the same way, by the convex pieces of what it holds. The
+    pieces stand up to 3.5 mm proud of a part in its hollows.
+  - The cut is 1.5 mm wide, because a height field's triangles reach a cell into a pocket's corners.
+- **The stand jig is boxes,** one per run of equal cells, as it prints, at the printed clearances. The
+  legs are boards, in sockets 0.3 mm a side and 60 mm deep.
+  - Against the height field, one of the long boxes the back bracket collides as came back 140 mm deep on
+    the wrong side, and threw the bracket off its posts. Box against box doesn't do that.
+  - In the height field's 1.5 mm, the legs leaned 3–4° and swung their tops 6–7 mm.
+- **The back bracket and the Base collide as boxes on the stand,** one per run of their own 1.5 mm columns.
+  The boxes keep the bracket's slot for the back leg and the Base's holes open; convex pieces fill them. In
+  their nests nothing passes through those, so there they are convex pieces.
+- **No noslip pass, and a 0.05 mm contact margin.**
+  - A flat part resting on a height field makes 50 contacts per convex piece. The noslip pass's matrix of
+    them outgrew memory: 3,100 contacts under the back bracket. Without that pass, friction creeps a
+    little, which only makes a part likelier to move.
+  - At a 0.2 mm margin, every face resting 0.4 mm over a nest's floor counted as a contact.
+- **At the station, the collar, the solenoid and its strap are one body** once the strap is on, and the
+  auger joins them: their convex pieces overlap round the pegs and in the collar's bore. So the solenoid on
+  its pegs before its strap goes on isn't checked, and nor is the auger in the bore.
+
+**Still held only by friction:**
+
+- **The auger, back along its own path.** Its gear stops it sliding further into the collar, but only
+  friction stops it sliding back out the 95 mm it came in. That is for the few seconds between the arm
+  letting go of it at the station and taking the collar's ears, and while it is carried in the collar's
+  bore. Carried 5° outlet-down, the gear would rest on the collar instead.
+- **The push pins**, which hold by their fit, as in #193.
+
+### What is solved and checked
 
 - **Every pose is inverse kinematics** on Menagerie's PiPER. J5 stays within 69°, and J6 within −55…+180°,
   the limit set out under [the earlier cell](#the-earlier-cell-four-screws-and-a-bit-ratchet). Every step reaches.
@@ -565,10 +682,11 @@ with its tab turned into a fin. The parts are #193's, fetched from Onshape and c
   fingers', palm's and camera mount's meshes are then checked against the parts around them, at the pick
   and along the insertion line.
 - **Every second frame is checked for contact** with python-fcl:
-  - the arm against everything but the part it holds;
+  - the arm against everything but the part it holds, the fixtures included;
   - that part against everything else, until its insertion line starts.
 
-  The doser's parts are cut to 8,000 faces each for this check.
+  The doser's parts are cut to 8,000 faces each for this check. A touch against a fixture, which clears its
+  part by only 0.4 mm, is checked again with the part's full mesh. The fixtures are the printed 0.5 mm cells.
   The insertion lines themselves are [check_doser.py's](arm-doser/README.md#checks). Results are in
   [`full-assembly/plan.json`](full-assembly/plan.json).
 
@@ -611,45 +729,50 @@ with its tab turned into a fin. The parts are #193's, fetched from Onshape and c
    the legs' pins below the bench top. Its near edge is 8 cm from the arm's axis, 4 cm in front of its
    base.
 6. **Joint use, in the real arm's degrees:**
-   - **J1:** −149…147°.
+   - **J1:** −149…150°.
    - **J5:** up to 69°, its limit.
-   - **J6:** −47…154°, outside the camera cable's −52…+38° window (PR #83) on 17 of the 32 steps.
+   - **J6:** −47…124°, outside the camera cable's −52…+38° window (PR #83) on 16 of the 32 steps.
+7. **The arm lifts 8 cm before each swing, and backs 5 cm off a part it has let go.** That was 5 cm and 3 cm.
+   The auger lifts 12 cm, and comes down 10 cm onto its line behind the tapper. Lower, the joint moves
+   swept the auger through the tapper, and parts in hand or open fingers across the parts round them.
+
 
 **What the contact check still finds:**
 
-- **The arm's links and the camera mount touch nothing.**
-- **The fingers touch a part four times,** for 0.3–1 s each:
-  - **The solenoid onto its pegs** (step 28): a finger touches the collar.
-  - **The strap pushed on** (step 29): both fingers touch the solenoid.
-  - **Swinging away** from the sixth pin and from the first C-clip: the opened fingers brush the Base and
-    that clip.
-- **The part in hand touches something three times,** on 2–4 sampled frames each:
-  - a back pin clips the Base on its way to its hole;
+- **The arm's links and the camera mount touch nothing, and nothing touches a fixture.**
+- **The fingers touch a part four times,** for 0.3–0.9 s each:
+  - **Steps 15 and 16, two of the leg pins:** a finger brushes the plate, then the collar clip, where
+    they wait in their nests.
+  - **The solenoid onto its pegs** (step 27): a finger touches the collar.
+  - **The strap pushed on** (step 28): both fingers touch the solenoid.
+- **The part in hand touches something twice,** on 4 sampled frames each:
   - the second C-clip clips the first on its way;
   - the strap touches the solenoid as it comes to the start of its line.
 
-Four of the seven touches are on the joint moves between a tray and the doser, which only this check
-covers. Lifting clear of the doser before each swing should remove them. The other three are at the
-auger station, as the solenoid and the strap go on; the planner's grasp checks had flagged both grasps.
-A printed pusher or narrower fingers would help there.
+Lifting 8 cm before each swing removed the earlier cut's touches on the joint moves between a tray and the
+doser, and the back pin clipping the Base. The two touches at the nests come from nests packed close
+together, and spacing them out should remove them. The station's are as before: the planner's grasp
+checks flag both grasps, and a printed pusher or narrower fingers would help there.
 
 **What this doesn't show:**
 
-- **It's kinematic.** A grasp holds its part rigidly, and a snap is drawn going home; forces, friction
-  and the fingers' give aren't simulated. The pins are held only by their 12 mm heads, so they could
-  slip; a printed pin carrier would be safer.
+- **It's kinematic.** A grasp holds its part rigidly, and a snap is drawn going home. Forces, friction
+  and the fingers' give aren't simulated here; [`deck_physics.py`](deck_physics.py) covers what holds a part
+  that the arm has let go of or hasn't taken yet. The pins are held only by their 12 mm heads, so they
+  could slip; a printed pin carrier would be safer.
 - **Menagerie's stock fingers,** not the lab's 162 mm finger sleeves ([`monday/`](monday/README.md)).
-  The grasps and the reach would change with the sleeves.
+  The grasps, the reach and the finger slots would change with the sleeves.
 - **Not the lab's cell.** J1 swings through ±150°, but [`monday/`](monday/README.md)'s cell keeps it to
-  −20…+70°, between the black shelf and the A1 mini. This bench has:
-  - a well cut through it;
-  - trays the arm can reach;
-  - an auger station.
-
-  All three are boxes. Each part lies in a nest at the angle the arm takes it; the collar, for one, lies
-  tilted 18°.
+  −20…+70°, between the black shelf and the A1 mini. This bench has a well cut through it, and nests and
+  an auger station wherever the arm reaches. Each part lies in its nest at the angle the arm takes it;
+  the collar, for one, lies tilted 18°. The jig's posts stand 280 mm tall from the well's floor and would
+  screw to its sole plate.
+- **Nothing here has been printed or sliced,** fixtures included. Each nest prints flat on its base. Drawn
+  solid, the nests are 3.6–294 cm³ each (1,345 cm³ in all), the auger station 243 cm³ and the stand jig
+  1,480 cm³ ([`fixtures/index.json`](full-assembly/fixtures/index.json)). Sparse infill would print them in
+  a fraction of that.
 - **A person still:**
-  - loads the trays and sets the legs in their jig;
+  - sets out the jig, the nests and the station, and loads the parts (the video's first 15 s);
   - centres the servos and presses their pinions on;
   - does the soldering and wiring.
 
@@ -1205,13 +1328,23 @@ python from_scratch.py --slice all                  # from-scratch/sliced/, queu
 MUJOCO_GL=egl python from_scratch.py --still 0,900  # PNG stills
 MUJOCO_GL=egl python from_scratch.py --video from_scratch.mp4 --workers 3   # the video (about 15 min on 4 CPUs)
 (cd arm-doser && python fetch_193.py && python arm_doser.py && python short_auger.py)   # the parts, assembled, into /tmp/full-assembly/parts
-MUJOCO_GL=egl python full_assembly.py --replan   # full-assembly/plan.json: the plan and its contact check (about 15 min)
+MUJOCO_GL=egl python full_assembly.py --replan --no-check   # the plan alone (about 13 min)
+MUJOCO_GL=egl python deck_fixtures.py            # the nests, station and jig, from the plan; fixtures/index.json (6 min)
+python deck_fixtures.py --figure                 # full-assembly/fixtures.png
+MUJOCO_GL=egl python full_assembly.py            # full-assembly/plan.json: the plan and its contact check, fixtures included
 MUJOCO_GL=egl python full_assembly.py --no-check --stills 2000,4400   # PNG stills of those frames
-MUJOCO_GL=egl python full_assembly.py --no-check --video /tmp/full-assembly/full-assembly.mp4 --workers 4   # about 40 min on 4 CPUs
+MUJOCO_GL=egl python full_assembly.py --no-check --video /tmp/full-assembly/full-assembly.mp4 --workers 4   # about an hour on 4 CPUs
+MUJOCO_GL=egl python full_assembly.py --no-check --storyboard 20,430,644,2994,5044,5690   # full-assembly/storyboard.png
+pip install coacd manifold3d fast-simplification scipy embreex matplotlib   # for deck_fixtures.py and deck_physics.py
+MUJOCO_GL=egl python deck_physics.py --as-planned   # full-assembly/physics_as_planned.json: without the fixtures
+MUJOCO_GL=egl python deck_physics.py --fixtures --only stand   # physics_fixtures.json; also station, nests:1-4, nests:5-31
 ```
 
 `full_assembly.py` keeps its plan in `/tmp/full-assembly/plan.pkl`, and a run without `--replan` reuses it.
-With `--no-check`, it writes `plan.json` without its two contact sections. `fetch_193.py` needs the Onshape
+With `--no-check`, it writes `plan.json` without its two contact sections, so run the checked one last.
+`deck_fixtures.py` writes its fixtures to `/tmp/full-assembly/fixtures.pkl` and their STLs beside it, and the
+other two read them from there. The nests' physics takes about 40 min on 4 CPUs, most of it the back
+bracket's and the Base's. `fetch_193.py` needs the Onshape
 API key pair.
 
 `short_doser.py` reads #193's assembly (`a193.json`: each instance's transform) and every part's
