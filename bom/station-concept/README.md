@@ -1,5 +1,12 @@
 # Prototyping cell concept: the PiPER building powder dosers (#94)
 
+**For the next machine:** what this PR learned is written up as a step-by-step workflow in
+[PR #116](https://github.com/vertical-cloud-lab/robot-arms/pull/116), in [`autonomous-assembly/`](https://github.com/vertical-cloud-lab/robot-arms/tree/ac48579/autonomous-assembly).
+That PR also has [this PR's lessons](https://github.com/vertical-cloud-lab/robot-arms/blob/ac48579/autonomous-assembly/lessons/2026-12-22-powder-doser.md)
+and a [screen](https://github.com/vertical-cloud-lab/robot-arms/blob/ac48579/autonomous-assembly/screen.py)
+that sorts a new machine's joints before any CAD. Once it's on `main`, every `@claude` run on an arm assembly
+starts from it and adds what it learned.
+
 ![PiPER prototyping cell, concept animation: the changed plate, no screws](station_concept.gif)
 
 An animated sketch of the idea in [#94](https://github.com/vertical-cloud-lab/robot-arms/issues/94):
