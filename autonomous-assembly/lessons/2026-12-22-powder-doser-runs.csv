@@ -1,0 +1,26 @@
+comment_id,start,end,minutes,asked_by,request
+7333319312,2026-12-02T02:54:18Z,2026-12-02T03:47:03Z,52.8,sgbaird,@claude stepper motor won't just stay. It will tip over. Use a physics engine like mujocu. You're mi
+7356698992,2026-12-02T19:46:26Z,2026-12-02T20:28:19Z,41.9,sgbaird,@claude Make sure to show me what your 3D printing in terms of custom tooling or jigs as well. This 
+7367922876,2026-12-03T04:40:36Z,2026-12-03T10:02:00Z,321.4,sgbaird,@claude are there simple changes to the powder doser design that would lend itself better to autonom
+7372828616,2026-12-03T08:51:04Z,2026-12-03T10:25:25Z,94.3,sgbaird,"@claude ensure you're slicing in Bambu studio, which you can download the GUI for, and when you're d"
+7750670855,2026-12-15T21:38:01Z,2026-12-15T22:50:48Z,72.8,sgbaird,"@claude show and simulate a workflow of starting from scratch, printing the tools / jigs / fixtures "
+7762317202,2026-12-16T07:07:18Z,2026-12-16T07:14:58Z,7.7,hbaldwin129-lgtm,@claude give me a short overview of this project so far and then next steps to deployment
+7763465529,2026-12-16T08:00:32Z,2026-12-16T08:07:04Z,6.5,hbaldwin129-lgtm,@Claude have you used opensimstudio from uc Berkeley yet in this lab?
+7763927442,2026-12-16T08:20:40Z,2026-12-16T08:49:48Z,29.1,hbaldwin129-lgtm,"@Claude use robosimstudio try it, install it on the runner, load Menagerie's PiPER, and rebuild one "
+7763991359,2026-12-16T08:23:24Z,2026-12-16T08:37:12Z,13.8,hbaldwin129-lgtm,@Claude a few things. Is there a printing queue or something to the lab? Also have we not already pr
+7764091919,2026-12-16T08:27:44Z,2026-12-16T08:37:05Z,9.3,hbaldwin129-lgtm,@Claude give me a short list of things that need to be done in person in the lab and a short list of
+7764153821,2026-12-16T08:30:24Z,2026-12-16T08:46:44Z,16.3,hbaldwin129-lgtm,@Claude what kind of data do we have on uploading code to the robot arm? How many trials of what kin
+7764224969,2026-12-16T08:33:31Z,2026-12-16T08:39:26Z,5.9,hbaldwin129-lgtm,@Claude what model are you running and can I change that or use other Claude code tools like /skills
+7819476322,2026-12-17T20:15:32Z,2026-12-17T21:00:05Z,44.5,hbaldwin129-lgtm,@claude does the lab already have a database of all the robotics trials data? If not make one and re
+7821812226,2026-12-17T21:36:44Z,2026-12-17T21:51:54Z,15.2,hbaldwin129-lgtm,@Claude in the future every time trials are run upload it to the database
+7822957872,2026-12-17T22:18:02Z,2026-12-17T22:41:16Z,23.2,hbaldwin129-lgtm,"@Claude 1. Make a second version of the clip now, so the hand test can compare the two. It has a 0.5"
+7822989230,2026-12-17T22:19:23Z,2026-12-17T22:27:41Z,8.3,hbaldwin129-lgtm,@Claude teach me about the powder doesn't. I'm not that technical so keep it easy to understand. Hel
+7823017938,2026-12-17T22:20:38Z,2026-12-17T22:59:19Z,38.7,hbaldwin129-lgtm,@Claude 3. Redo the simulated layout so it fits the real arm's limits. * The current plan swings the
+7823084592,2026-12-17T22:23:33Z,2026-12-17T23:25:36Z,62.0,hbaldwin129-lgtm,@Claude Write the real-arm script on top of PR Powder-Doser Workflow 1 #83's code. That code already
+7829989394,2026-12-18T04:17:24Z,2026-12-18T04:53:56Z,36.5,hbaldwin129-lgtm,@Claude come up with a plan for the robot todo the rest of this too. List the problems with each par
+7830978991,2026-12-18T05:11:33Z,2026-12-18T08:35:04Z,203.5,hbaldwin129-lgtm,@Claude ok continue that last thread by redesigning the doser so that everything except the solderin
+7831007056,2026-12-18T05:13:07Z,2026-12-18T05:27:09Z,14.0,hbaldwin129-lgtm,@Claude continue the chat Redoing the layout inside the real arm's limits that ran out of usage earl
+7882112701,2026-12-20T06:46:29Z,2026-12-20T12:06:29Z,320.0,sgbaird,@claude plan ahead so that you take your full next 6 hours iteratively improving the process by whic
+7900426782,2026-12-21T03:18:03Z,2026-12-21T07:49:33Z,271.5,hbaldwin129-lgtm,@Claude plan ahead so that you take your full next 6 hours iteratively improving the process by whic
+7918631742,2026-12-21T16:15:00Z,2026-12-21T19:31:56Z,196.9,sgbaird,"@claude I think you have onshape login info, so you don't have to do API. Not sure though. Assume we"
+7927542405,2026-12-21T21:42:10Z,2026-12-22T00:33:10Z,171.0,sgbaird,@claude are you relying on friction to keep things in place during assembly? Something I noticed in 

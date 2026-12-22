@@ -461,6 +461,23 @@ upserts the records. It does nothing while a session is running or when nothing 
   cluster to a public Zenodo record with permanent DOIs. Store nothing private: no personal
   data, no credentials, no free text that names anyone outside the lab.
 
+## Autonomous assembly (`autonomous-assembly/`)
+
+Any run on the PiPER building a machine follows [`autonomous-assembly/README.md`](autonomous-assembly/README.md),
+through the `autonomous-assembly` skill (hbaldwin129-lgtm, 2026-12-22). That covers design changes for the arm,
+fixtures and decks, layouts and simulations of a build, slicing its parts, its arm scripts and its tries on the arm.
+The workflow comes from what the powder doser (#94/#95) learned the slow way, and it keeps learning:
+
+- **Start** with the workflow, `autonomous-assembly/cell/piper-cell.yaml` and the newest files in
+  `autonomous-assembly/lessons/`, read from `origin/main` if the branch predates them. Say which stage the request
+  is and what its gate is.
+- **Plan inside the real cell.** Every layout, simulation and arm script loads the cell file, never a simulator's
+  limits. If PR #83's or PR #114/#115's settings disagree with it, theirs win and the cell file gets fixed.
+- **End every such run with a lessons file**, `autonomous-assembly/lessons/<YYYY-MM-DD>-<slug>.md`, one per run (never
+  edit another run's), even on a branch that doesn't have the rest of the folder yet. Put measured numbers in the
+  cell file, and change the workflow, `IDEAS.md` or `screen.py` when a lesson changes how the next project should
+  work. Mention the lessons file in the final comment.
+
 ## Zenodo
 
 `ZENODO_API_TOKEN` and `ZENODO_SANDBOX_API_TOKEN` can upload *and* publish; `ZENODO_BASE_URL` and `ZENODO_SANDBOX_BASE_URL` end in `/api`. Publishing mints a permanent DOI that only Zenodo support can remove, so test on the sandbox and publish only when asked. `zenodo_client`'s `ensure_zenodo` reads both tokens from env as named: [example](https://github.com/sparks-baird/matsci-opt-benchmarks/blob/c58cd80/notebooks/crabnet_hyperparameter/1.3-sgb-zenodo-upload.ipynb).

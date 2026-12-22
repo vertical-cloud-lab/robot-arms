@@ -1,0 +1,47 @@
+# The powder doser of powder-doser #193, as a person builds it today: the "before" of #94/#95.
+# Joints and fasteners from powder-doser's assembly notes (fastener table), as #95's arm-doser/README.md
+# lists them. Sizes from #95's short-doser/parts.json and the READMEs. Work heights assume it's built on
+# its legs, as a person does (it stands about 34 cm tall, #95 full-build-plan.md's estimate): approximate.
+# Clearances, lead-ins and press forces that #95 doesn't give are rough guesses.
+# Run: python autonomous-assembly/screen.py autonomous-assembly/examples/doser-193.yaml
+
+machine: "Powder doser #193 (powder-doser), as designed; #94"
+sources:
+  cad: "Onshape, via #95 arm-doser/fetch_193.py (pinned document version)"
+  assembly_notes: "https://github.com/vertical-cloud-lab/powder-doser/blob/4093ced/docs/new-dosers/assembly/README.md#fasteners-joint-by-joint"
+  function: "doses powder to a target weight: turn (stepper and gears), tilt (two servos), tap (solenoid)"
+
+parts:
+  - {id: legs, source: bought, count: 3, notes: "wood, with rows of height holes"}
+  - {id: stand-brackets, source: printed, count: 3, size_mm: [72, 213, 25], supports: true, notes: "the back bracket is 212.9 mm long"}
+  - {id: base, source: printed, count: 1, size_mm: [190, 190, 52], supports: true}
+  - {id: servos, source: bought, count: 2}
+  - {id: servo-pinions, source: printed, count: 2, size_mm: [20.4, 20.8, 12.3]}
+  - {id: mounting-plate, source: printed, count: 1, size_mm: [108, 150, 55], mass_g: 63, supports: true, grip_width_mm: 6, notes: "supports under the tilt gears and the hinge knuckles"}
+  - {id: stepper, source: bought, count: 1, size_mm: [28.2, 28.2, 44.5], mass_g: 180, grip_width_mm: 28.2, rests_stably: true, notes: "NEMA-11 11HS18-0674S with a 500 mm lead"}
+  - {id: stepper-pinion, source: printed, count: 1, size_mm: [28.4, 28.4, 16.1]}
+  - {id: c-clips, source: printed, count: 2, size_mm: [60, 50, 12]}
+  - {id: auger, source: printed, count: 1, size_mm: [46, 46, 250], grip_width_mm: 25, supports: true, rests_stably: false, notes: "rolls on a flat tray"}
+  - {id: auger-cap, source: printed, count: 1, size_mm: [29, 29, 27]}
+  - {id: tap-collar, source: printed, count: 1, size_mm: [46, 70, 17]}
+  - {id: tap-collar-base, source: printed, count: 1, size_mm: [60, 18, 21]}
+  - {id: solenoid, source: bought, count: 1, rests_stably: false}
+  - {id: board, source: bought, count: 1, notes: "a person solders seven modules onto it"}
+  - {id: leads, source: bought, count: 4, flexible: true, notes: "stepper, two servos, solenoid"}
+
+joints:
+  - {id: legs-to-brackets, what: "wood legs to the stand brackets", parts: [legs, stand-brackets], fastening: bolt_nut, count: 6, insert: side, nut_behind: true, held_by_shape: false, work_height_mm: 150}
+  - {id: brackets-to-base, what: "stand brackets to the Base", parts: [stand-brackets, base], fastening: bolt_nut, count: 6, insert: side, nut_behind: true, held_by_shape: false, work_height_mm: 250}
+  - {id: servos-to-base, what: "servos to the Base's posts", parts: [servos, base], fastening: bolt_nut, count: 8, size: "M3 x 14", insert: down, nut_behind: true, work_height_mm: 280, sets: ["servo pinion to 28T gear mesh"]}
+  - {id: servo-pinions, what: "pinion onto each servo", parts: [servo-pinions, servos], fastening: screw, count: 2, size: "M3 x 10", insert: down, work_height_mm: 300, sets: ["plate's tilt angle (phase of the pinion)"]}
+  - {id: hinge, what: "plate knuckles, 28T gears and Base towers on two long bolts", parts: [mounting-plate, base], fastening: bolt_nut, count: 2, size: "M5 x 40", insert: side, nut_behind: true, two_hands: true, held_by_shape: false, work_height_mm: 300, sets: ["hinge axis", "28T to servo pinion mesh"]}
+  - {id: stepper-pinion-on, what: "20T pinion pushed onto the stepper's D-shaft", parts: [stepper-pinion, stepper], fastening: press_fit, insert: down, press_n: 75, held_by_shape: false, clearance_mm: 0.05, lead_in_mm: 0, work_height_mm: 60, notes: "no set screw; the flat must line up; 75 N is the 5:1 lever press #95's plan sized for it (estimated)"}
+  - {id: stepper-to-plate, what: "NEMA-11 to the plate's motor wall, boss in the 22 mm bore", parts: [stepper, mounting-plate], fastening: screw, count: 4, size: "M2.5 x 8", insert: side, held_by_shape: false, clearance_mm: 0.1, lead_in_mm: 0, work_height_mm: 300, sets: ["gear centre distance (20T to 44T)"], notes: "let go with only its boss in the bore it sags 9.8 mm and tilts 24.5 deg (#95, MuJoCo)"}
+  - {id: c-clips-to-plate, what: "two C-clips to the plate", parts: [c-clips, mounting-plate], fastening: bolt_nut, count: 4, size: "M3 x 20", insert: down, nut_behind: true, work_height_mm: 300, sets: ["auger axis"]}
+  - {id: collar-base-to-plate, what: "tap-collar base to the plate", parts: [tap-collar-base, mounting-plate], fastening: bolt_nut, count: 2, size: "M3 x 25, M3 x 30", insert: down, nut_behind: true, work_height_mm: 300, sets: ["collar's stop"]}
+  - {id: solenoid-to-collar, what: "solenoid to the tap collar", parts: [solenoid, tap-collar], fastening: screw, count: 2, size: "M3 x 5", insert: side, held_by_shape: false, work_height_mm: 320, sets: ["plunger line", "plunger's gap to the tube"]}
+  - {id: collar-clamp, what: "the collar clamped on the tube", parts: [tap-collar, auger], fastening: bolt_nut, count: 1, size: "M3 x 20 at 50 deg", insert: side, nut_behind: true, work_height_mm: 320, sets: ["collar's fit on the turning tube (the taps)"]}
+  - {id: auger-into-clips, what: "auger pushed down into the C-clips, its 44T meshing the 20T", parts: [auger, c-clips], fastening: snap, insert: down, held_by_shape: true, clearance_mm: 0.5, lead_in_mm: 1, press_n: 10, work_height_mm: 320, sets: ["auger axis", "gear mesh"], notes: "PR #83's arm did this move 182 of 184 times on a test clamp; press_n approximate"}
+  - {id: auger-cap, what: "cap screwed onto the auger", parts: [auger-cap, auger], fastening: thread, turns: 7, driven_by: arm, insert: side, work_height_mm: 320}
+  - {id: board-soldering, what: "seven modules, jack and headers soldered to the board", parts: [board], fastening: solder, heat: true}
+  - {id: wiring, what: "stepper, servo and solenoid leads to the board", parts: [leads, board], fastening: connector}
