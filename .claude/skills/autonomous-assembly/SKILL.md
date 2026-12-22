@@ -34,10 +34,11 @@ keeps it up to date.
 
 ## Close-out, every run (even a short one)
 
-1. Write `autonomous-assembly/lessons/<YYYY-MM-DD>-<slug>.md` from `lessons/TEMPLATE.md`: what was done, what turned
+1. Write `autonomous-assembly/lessons/<YYYY-MM-DD>-<slug>-<comment id>.md` (the id of the comment that started the run, so two runs on one day never pick the same name) from `lessons/TEMPLATE.md`: what was done, what turned
    up late or had to be redone and what it cost, what was measured, and what it changes. Never edit another run's
    lessons file. It's fine to add the file on a branch that doesn't have the rest of the folder.
-2. Put measured numbers into `cell/piper-cell.yaml` (or the machine's file) with their source and status.
+2. Put measured numbers into `cell/piper-cell.yaml` (or the machine's file) with their source and status. On a branch
+   without the folder, list them in the lessons file instead, and a run on a branch that has it moves them in.
 3. If a lesson changes how the next project should work, edit `autonomous-assembly/README.md` and `IDEAS.md` (on a
    branch that has them), and add a check to `screen.py` with a test when it's a rule the screen can check. Run
    `python -m unittest discover -s autonomous-assembly` after changing the screen.

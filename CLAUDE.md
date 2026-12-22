@@ -469,11 +469,11 @@ fixtures and decks, layouts and simulations of a build, slicing its parts, its a
 The workflow comes from what the powder doser (#94/#95) learned the slow way, and it keeps learning:
 
 - **Start** with the workflow, `autonomous-assembly/cell/piper-cell.yaml` and the newest files in
-  `autonomous-assembly/lessons/`, read from `origin/main` if the branch predates them. Say which stage the request
+  `autonomous-assembly/lessons/`, read with `git show origin/main:<path>` if the branch predates them. Say which stage the request
   is and what its gate is.
 - **Plan inside the real cell.** Every layout, simulation and arm script loads the cell file, never a simulator's
   limits. If PR #83's or PR #114/#115's settings disagree with it, theirs win and the cell file gets fixed.
-- **End every such run with a lessons file**, `autonomous-assembly/lessons/<YYYY-MM-DD>-<slug>.md`, one per run (never
+- **End every such run with a lessons file**, `autonomous-assembly/lessons/<YYYY-MM-DD>-<slug>-<comment id>.md`, one per run (never
   edit another run's), even on a branch that doesn't have the rest of the folder yet. Put measured numbers in the
   cell file, and change the workflow, `IDEAS.md` or `screen.py` when a lesson changes how the next project should
   work. Mention the lessons file in the final comment.

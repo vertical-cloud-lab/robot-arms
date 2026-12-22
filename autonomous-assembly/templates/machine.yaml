@@ -36,6 +36,7 @@ joints:
     turns: null                  # thread or bayonet: turns to tighten it (a bayonet is a quarter, 0.25)
     driven_by: arm               # arm | machine (the machine's own motor turns it) | person
     insert: down                 # down | side | up: which way the part moves as it goes in
+    insert_angle_deg:            # optional, instead of insert: 0 is straight down, 90 sideways, 180 straight up
     nut_behind: false            # a nut has to be held on the far side (underneath or behind)
     two_hands: false             # two things have to be held in place at once (a pin through three holes)
     held_by_shape: true          # does it stay where it's put, by shape, before it's fastened?

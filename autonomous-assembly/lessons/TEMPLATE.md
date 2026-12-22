@@ -1,6 +1,6 @@
 # <Machine or project, #issue/#PR>: <what this run did>, <YYYY-MM-DD>
 
-<!-- Copy to lessons/<YYYY-MM-DD>-<slug>.md: one file per run, never edit another run's file. Keep it short:
+<!-- Copy to lessons/<YYYY-MM-DD>-<slug>-<comment id>.md: one file per run, never edit another run's file. Keep it short:
      a few bullets each. Link the run's comment, the commits and the files at a pinned commit. -->
 
 **The run:** <link to the request and to the run's comment>. Stage(s) of the workflow: <0-9>. Took <minutes>.

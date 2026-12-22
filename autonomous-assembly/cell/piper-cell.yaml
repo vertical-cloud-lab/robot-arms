@@ -1,7 +1,7 @@
 # The PiPER cell as it really is: every limit a plan for this cell has to respect, in one place.
 #
 # Start every layout, simulation and arm script from these numbers, not from a simulator's defaults.
-# On #94/#95 the first three weeks of layouts swung J1 from -103 to +140 deg and J6 through 196 deg,
+# On #94/#95 the first two weeks of layouts swung J1 from -103 to +140 deg and J6 through 196 deg,
 # while the real cell allows 90 deg of each; nobody noticed until 16 Dec, and the layout had to be
 # redone (autonomous-assembly/lessons/2026-12-22-powder-doser.md, lesson 2).
 #
@@ -48,7 +48,7 @@ arm:
     calculated_pose_error_mm:
       value: 10
       status: measured
-      source: "PR #83: the auger landed about 10 mm nearer the camera than the arm aimed, until a measured offset corrected it"
+      source: "PR #83 settings.py: in runs 6 and 7 the gripper ended up about 1 cm too far out from the arm, until REACH_SHIFT_MM = -10 corrected it"
     taught_pose_repeat_mm: {value: null, status: assumed, how_to_measure: "PR #114's clip_step.py repeat, on the real arm"}
   stiffness_n_per_mm:
     sideways: {value: 12, range: [7.5, 21], status: estimated}
@@ -58,6 +58,7 @@ arm:
     how_to_measure: "luggage scale on the sleeves, dial gauge, 5 and 10 N (CHECKLIST.md, try 2)"
   press:
     comfortable_n: {value: 15, status: estimated, note: "each newton of press adds about 0.2 N.m on J2 and J3, against the arm's own weight, so the weight covers the first 15 N or so (#95 monday/torques). Keep snaps under this"}
+    station_max_n: {value: 150, status: estimated, note: "a 10:1 lever press at a station, worked by the arm's comfortable push; more stays a person's job (the servo pinion's 280-490 N)", source: "#95 monday/fea/RESULTS.md, the stepper pinion's press"}
     stop_on_current_jump_a: {value: 1.0, status: rule, source: "PR #83's spike check (LIMITS.md)"}
   senses: "joint angles, gripper opening, motor currents. No touch, no force sensor. A camera has to check each step."
 
@@ -114,8 +115,8 @@ printers:
     nozzles: "two; read both diameters off the printer before slicing and before sending"
     rule: "every nozzle the print uses must be 0.2 or 0.4 mm (CLAUDE.md)"
   slicer: {value: "Bambu Studio 02.09.02.62, the desktop app run headless", status: rule}
-  slice_check: "every slice must carry the printer's own start G-code; #95's print_plan.py --check tests it (62 slices had Studio's generic start until 2026-12-21)"
-  sending: "@claude-print and an approver; post the GitHub link in the lab's printing Slack channel"
+  slice_check: "every slice must carry the printer's own start G-code; #95's print_plan.py --check tests it (all 48 slices committed before 2026-12-21 had Studio's generic start; all 62 now pass)"
+  sending: "@claude-print and an approver; a person posts the GitHub link in the lab's printing Slack channel (runs have no Slack)"
 
 materials:
   PETG HF: {E_gpa_along_layers: 1.81, E_gpa_across_layers: 1.54, strength_mpa_along: 34, strength_mpa_across: 23, status: vendor, source: "Bambu's data sheet"}

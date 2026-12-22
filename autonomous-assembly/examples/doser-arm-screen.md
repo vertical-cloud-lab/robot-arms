@@ -28,7 +28,7 @@ Cell: `piper-cell.yaml` (updated 2026-12-22): J6 window 90 deg, comfortable pres
 | 7 | **plate-on-towers**: the bare plate's pins drop into open-top seats in the Base's towers | arm as it is | nothing found |
 | 8 | **hinge-caps**: a snap cap over each hinge pin | arm as it is | nothing found |
 | 9 | **c-clips-snap**: C-clips snap down through slots in the plate | arm as it is | nothing found |
-| 10 | **stepper-pinion-on**: 20T pinion pressed onto the stepper's D-shaft at a lever press | arm, with a printed station | a 75 N push; 0.05 mm a side, 0.5 mm lead-in |
+| 10 | **stepper-pinion-on**: 20T pinion pressed onto the stepper's D-shaft at a lever press | arm, with a printed station | a 150 N push; 0.05 mm a side, 0.5 mm lead-in |
 | 11 | **stepper-into-cradle**: stepper straight down into the plate's slot and cradle | arm as it is | nothing found |
 | 12 | **motor-clip**: motor clip pressed onto the wall over the motor, held by its fin | arm as it is | nothing found |
 | 13 | **collar-on-auger**: at the auger station: the collar slides onto the tube from the outlet end | arm, with checks | goes in sideways |
@@ -38,7 +38,7 @@ Cell: `piper-cell.yaml` (updated 2026-12-22): J6 window 90 deg, comfortable pres
 | 17 | **collar-clip**: a printed U pushed over the collar's ears | arm, with checks | 0.2 mm a side, 0.5 mm lead-in |
 | 18 | **auger-cap**: the arm holds the cap while the doser's own stepper turns the auger into it | arm, with checks | turned by the machine while the arm holds it; goes in sideways |
 | 19 | **board-soldering**: the board, soldered by a person in batches, away from the cell | a person | needs heat |
-| 20 | **wiring**: leads plugged into the board | a person | leads and plugs |
+| 20 | **wiring**: leads plugged into the board | a person | leads and plugs; leads: flexible |
 
 ## Parts
 
@@ -50,8 +50,8 @@ Cell: `piper-cell.yaml` (updated 2026-12-22): J6 window 90 deg, comfortable pres
 ## What each finding means, and what worked on the powder doser
 
 - **Going in sideways** (back-bracket, side-brackets, collar-on-auger, auger-cap). Straight down is what the arm does best. The stand's sideways pins are held from above and pushed along, low on the bench ([full_assembly.py](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/full_assembly.py)). Near the bench the tool tilts at most 45-75 deg from straight down, away from the arm
-- **Hard pushes** (stepper-pinion-on). Each newton of push adds about 0.2 N.m on J2 and J3; the arm's own weight covers about the first 15 N. Every snap in arm-doser was tuned under 15 N ([snap_forces.py](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/arm-doser/snap_forces.py)). The stepper's pinion gets a 5:1 lever press; the servo pinion's 280-490 N stays a person's job
-- **Tight fits** (stepper-pinion-on, solenoid-on-pegs, collar-clip). Calculated poses land about 10 mm off and taught ones repeat far better, but a tight fit still needs a lead-in to forgive the rest. The motor's slot (0.15 mm a side) got a 1 mm chamfer, so the let-go can miss by 0.5 mm toward the wall ([wall-chamfer](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/monday/iterations/wall-chamfer/README.md)). Poses are taught, not calculated: calculated ones were 10 mm off on PR #83
+- **Hard pushes** (stepper-pinion-on). Each newton of push adds about 0.2 N.m on J2 and J3; the arm's own weight covers about the first 15 N. A lever press at a station gives up to about 150 N; more stays a person's job. Every snap in arm-doser was tuned under 15 N ([snap_forces.py](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/arm-doser/snap_forces.py)). The stepper's pinion gets a 10:1 lever press (150 N); the servo pinion's 280-490 N stays a person's job
+- **Tight fits** (stepper-pinion-on, solenoid-on-pegs, collar-clip). Calculated poses land about 1 cm off and taught ones repeat far better, but every insertion still needs a lead-in of about 1 mm to forgive the rest. The motor's slot (0.15 mm a side) got a 1 mm chamfer, so the let-go can miss by 0.5 mm toward the wall ([wall-chamfer](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/monday/iterations/wall-chamfer/README.md)). Poses are taught, not calculated: calculated ones were about 1 cm off on PR #83
 - **Heat** (board-soldering). No soldering iron or heat-set tool in the cell, for fire safety. No heat in the cell: a person solders boards in batches, elsewhere ([#95](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/README.md#heat-set-inserts-and-the-soldering-station))
 - **Leads and plugs** (wiring, leads). Robots plugging in cables is still research, and the arm has no sense of touch. A person wires it, for now. Leads lie away from the arm and stay loose: taped where they lay, they dragged the motor off its seat ([motor-lead](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/monday/iterations/motor-lead/README.md))
 - **Turned by the machine** (auger-cap). The machine's own motor does the turning; the arm holds and follows. The cap goes on while the doser's own stepper turns the auger into it, and the arm only holds the cap

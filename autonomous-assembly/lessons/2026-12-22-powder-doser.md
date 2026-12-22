@@ -16,13 +16,14 @@ its checkout is still on PR #83's branch (read-only check, 22 Dec). So the first
 didn't happen, and every lesson below comes from planning and simulation.
 
 **What it took.** 25 `@claude` runs on #95 before this one, about 35 hours between them, plus the run on #94 that opened it; 108 commits; about 25,700 lines of Python in
-60 scripts, 5,400 lines of README, and 594,000 lines added in all (most of them STEP files and slices).
+55 scripts, 5,400 lines of README, and 594,000 lines added in all (most of them STEP files and slices).
 
 ![25 @claude runs on #95, 34.6 hours, and nothing printed or tried on the arm yet](2026-12-22-powder-doser-runs.png)
 
 Each run's length is its progress comment's last edit minus its creation
 ([`2026-12-22-powder-doser-runs.csv`](2026-12-22-powder-doser-runs.csv), drawn by [`../run_hours.py`](../run_hours.py)).
-The line climbs faster where runs overlapped. The twelve flat days from 4 to 15 Dec are days nobody asked.
+The line climbs faster where runs overlapped. #95 had no runs from 4 to 15 Dec, while PR #83 ran on the real arm
+(pick-and-place tries to 10 Dec, 369 cycle legs on 10 to 12 Dec); #95 later used those logs.
 
 ## Timeline
 
@@ -45,8 +46,8 @@ The line climbs faster where runs overlapped. The twelve flat days from 4 to 15 
 | 18 Dec | [3.4 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7830978991) | the whole doser changed for the arm: arm-doser | an independent review found printing and geometry mistakes |
 | 18 Dec | [14 min](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7831007056) | the layout continued | **the camera mount hits the plate** at the only J6 the nest allows |
 | 20 Dec | [5.3 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7882112701) | Monday's plan: four versions, layouts inside the limits, Shigley and CalculiX, dry runs of PR #114 | **PR #114's run climbs 3 mm before letting go**; five reads of the runbook all found problems |
-| 21 Dec | [4.5 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7900426782) | Monday's plan iterated, PR #115, a one-page checklist | **62 slices had the wrong start G-code**; the motor's 500 mm lead and which way round it goes |
-| 21 Dec | [3.3 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7918631742) | the whole build planned and filmed, a 175 mm auger | the plan leaves J6's window on 17 of 32 steps and uses J1 ±150° |
+| 21 Dec | [4.5 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7900426782) | Monday's plan iterated, PR #115, a one-page checklist | **all 48 slices then committed had the wrong start G-code**; the motor's 500 mm lead and which way round it goes |
+| 21 Dec | [3.3 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7918631742) | the whole build planned and filmed, a 175 mm auger | the plan leaves J6's window on half its 32 steps and uses J1 ±150° |
 | 21–22 Dec | [2.9 h](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-7927542405) | physics of every resting state, 31 nests, a stand jig | Sterling: parts held only by friction. **2 fell and 13 of 31 moved** |
 
 Five more runs answered questions (whether the lab had used OpenSimStudio, what to do in person and what remotely, the
@@ -72,8 +73,10 @@ Each lesson says what happened, what it cost, and the rule it gives the workflow
 
 ### 1. Three weeks and nothing printed
 
-- **What happened:** The clip and the wall test print were designed and sliced on 3 Dec: 44 min and 14 min on the A1 mini. Runs on 3, 16, 20 and 21 Dec
-  each said to print and hand-test them first. As far as GitHub shows, nobody has. Meanwhile the simulations
+- **What happened:** The wall test print and the clip were designed and sliced on 3 Dec: 44 min and 14 min on the A1 mini. Runs on 3, 16, 20 and 21 Dec
+  each said to print and hand-test them first. As far as GitHub shows, nobody has, and until 21 Dec the committed
+  slices carried Studio's generic start G-code ([lesson 8](#8-the-labs-own-tools-the-way-the-lab-uses-them)), so they
+  couldn't have been printed as committed. Meanwhile the simulations
   varied friction from 0.2 to 0.5 and the arm's stiffness from 7.5 to 50 N/mm, because nobody had measured either.
   The let-go maps changed a lot across that range (15 of 15 places at friction 0.35, 7 of 15 at 0.5).
 - **Cost:** much of the 20 and 21 Dec runs (9.8 h between them) went on hedging against those two unknowns: four
@@ -85,11 +88,12 @@ Each lesson says what happened, what it cost, and the rule it gives the workflow
 
 ### 2. Two weeks of plans outside the real cell's limits
 
-- **What happened:** From 1 to 15 Dec every layout used Menagerie's joint limits (J1 ±150°, J6 −55…+180°). On 16 Dec a 7-minute check against PR #83's
+- **What happened:** From 1 to 15 Dec every layout used Menagerie's J1 range (±150°) and the arm's hand-measured J6 range (−55…+180°,
+  from the Teleoperation README), applied in Menagerie's degrees, which are 64.3° off the arm's. On 16 Dec a 7-minute check against PR #83's
   `settings.py` found the plan swinging J1 from −103° to +140° and J6 through 196°, against the real cell's
   −20…+70° and −52…+38°. Fitting the layout inside them took a run that died with nothing committed, a run that
   stopped on a camera-mount collision, and much of the 20 Dec run. Even after that, the 21 Dec full-assembly plan
-  used J1 ±150° and left J6's window on 17 of its 32 steps, because each script carried its own copy of the limits.
+  used J1 ±150° and left J6's window on 16 of its 32 steps: it reported the window but didn't enforce it.
   The J6 window and offset are written into at least six scripts.
 - **Cost:** every layout from before 16 Dec, and the full-assembly plan still, don't fit the real cell.
 - **Rule:** one cell file ([`cell/piper-cell.yaml`](../cell/piper-cell.yaml)) that every script loads, checked
@@ -142,7 +146,7 @@ Each lesson says what happened, what it cost, and the rule it gives the workflow
 - **What happened:** The first try at slicing used PrusaSlicer, and the first snap check took the clip's legs as solid plastic. Sterling
   asked for Bambu Studio and the part as printed (3 Dec): modelled bead by bead, the printed leg came out 0.72 as stiff. Then, for 18 days, every slice carried Bambu Studio's
   generic start G-code. On the A1 mini that meant no filament loaded from the AMS lite and a purge line past the
-  bed's edge. A check written on 21 Dec caught it, and all 62 slices were redone.
+  bed's edge. A check written on 21 Dec caught it: all 48 slices then committed were redone, and all 62 now pass.
 - **Rule:** slice with each printer's own profile, and check every slice before it's committed or sent.
 
 ### 9. Every independent review found real problems
@@ -182,7 +186,7 @@ Each lesson says what happened, what it cost, and the rule it gives the workflow
 
 ### 14. Printing sets the pace
 
-- **What happened:** One short doser takes about 13 h of printing on an A1 mini; the motor step takes the arm about 30 s in simulation.
+- **What happened:** One short doser takes about 14.5 h of printing on an A1 mini (14 h 28 min); the motor step takes the arm about 30 s in simulation.
   Three of #193's parts don't fit the A1 mini.
 - **Rule:** the screen flags parts too big for the A1 mini; split prints across the lab's printers; print fixtures once and reuse them.
 
@@ -200,7 +204,7 @@ Each lesson says what happened, what it cost, and the rule it gives the workflow
 ### 17. Existing logs answer questions
 
 - **What happened:** The arm's stiffness (about 12 N/mm across the wall) was estimated from PR #83's logged currents and joint readings,
-  and the 10 mm error of calculated poses came from PR #83's cycle tests.
+  and the 1 cm error of calculated poses came from Clayton's runs 6 and 7 on PR #83 (`settings.py`'s `REACH_SHIFT_MM`).
 - **Rule:** look in the trials database before assuming a number, and log every new attempt there.
 
 ## Measured

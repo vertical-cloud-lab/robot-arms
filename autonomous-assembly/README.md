@@ -28,16 +28,19 @@ changes this file when a lesson changes how the next project should work ([Keepi
 | [8. Tries on the arm](#8-tries-on-the-arm) | One step at a time, then repeats; every attempt logged; video | lab | half a day to a day | a success rate for each step |
 | [9. Close-out](#9-close-out-every-run) | A lessons file; measured numbers into the cell file; this workflow updated | remote | 15–30 min | done at the end of every run, not just the last |
 
-The times assume a machine about the size of the doser and the tools here. On #94/#95, stages 0, 3, 6, 7 and 8
-hadn't happened after three weeks, while stages 4 and 5 were done several times over.
+The times assume a machine about the size of the doser and the tools here. On #94/#95, stages 0, 3 and 8
+hadn't happened after three weeks, and 6 and 7 stopped short of printing and the arm (slices and dry runs only),
+while stages 4 and 5 were done several times over.
 
 ## The five rules that would have saved the most time
 
 1. **Get a physical answer first** ([lesson 1](lessons/2026-12-22-powder-doser.md#1-three-weeks-and-nothing-printed)).
    The doser's riskiest joint, a printed clip snapping onto the plate's wall over the motor, was sliced on 3 Dec as a 44 min test piece and a 14 min clip.
-   It still hadn't been printed three weeks later, while simulation after simulation varied the two numbers it would
-   have measured: friction (0.2 to 0.5) and the arm's stiffness (7.5 to 50 N/mm). A day of printing and half an hour
-   with a kitchen scale comes before any detailed simulation.
+   It still hadn't been printed three weeks later (until 21 Dec its slices carried the wrong start G-code, so they
+   couldn't have been printed as committed). Meanwhile simulation after simulation varied friction from 0.2 to 0.5,
+   which a hand test of the printed clip would have measured, and the arm's stiffness from 7.5 to 50 N/mm, a few
+   minutes' test on the powered arm. A day of printing and half an hour at the bench come before any detailed
+   simulation.
 2. **Plan inside the real cell from the start** ([lessons 2 and 3](lessons/2026-12-22-powder-doser.md#2-two-weeks-of-plans-outside-the-real-cells-limits)).
    For two weeks the plans used the simulator's joint limits. The real cell allows J1 only −20° to +70° and J6 only
    −52° to +38°, and the simulator's J6 is 64.3° off the arm's. Every layout had to be redone. Load
@@ -89,7 +92,7 @@ python autonomous-assembly/screen.py autonomous-assembly/machines/<machine>.yaml
 
 It sorts each joint into one of five verdicts and says why: the arm as it is, the arm with checks, the arm with a
 printed station, a design change, or a person. Then it explains each finding and what worked on the doser. It
-reproduces what #95 worked out by hand: of #193's 15 joints as designed, 11 need a design change
+reproduces what #95 worked out by hand: of powder-doser#193's 15 joints as designed, 11 need a design change
 ([report](examples/doser-193-screen.md)); of the changed doser's 20, none do, and 3 stay with a person
 ([report](examples/doser-arm-screen.md)). It's a checklist in code, not a simulation, and it lists what the machine
 file is missing instead of guessing.
@@ -114,7 +117,7 @@ start the detailed simulation.**
 
 - **Change the source CAD, not a redrawing of it**, so the checks compare like with like (#95's
   [`arm_doser.py`](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/arm-doser/arm_doser.py)
-  builds each changed part from #193's own part).
+  builds each changed part from powder-doser#193's own part).
 - **Checks:** nothing overlaps at rest (0 mm³ against the bought parts' own STEP files), every part's path in is
   clear, and nothing a joint *sets* moves
   ([`check_doser.py`](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/arm-doser/check_doser.py)).
@@ -155,20 +158,21 @@ start the detailed simulation.**
 ### 6. Print
 
 - **Read the printer first:** nozzle diameters and what's loaded (over the LAN from a Pi, read-only).
-- **Slice with each printer's own profile**, then check every slice before it's committed: on #95, 62 slices
-  carried Bambu Studio's generic start G-code for 18 days
+- **Slice with each printer's own profile**, then check every slice before it's committed: on #95, all 48
+  slices committed before 21 Dec carried Bambu Studio's generic start G-code, for up to 18 days
   ([lesson 8](lessons/2026-12-22-powder-doser.md#8-the-labs-own-tools-the-way-the-lab-uses-them);
   [`print_plan.py --check`](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/monday/print-plan/print_plan.py)).
 - **Split across the lab's printers** ([`print-plan/`](https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/monday/print-plan/README.md)):
   Monday's parts took about 3.5 h on all three printers against 8 h on one A1 mini.
-- **Send** with `@claude-print` (CLAUDE.md has the rules), and post the print's GitHub link in the lab's printing
-  Slack channel.
+- **Send** with `@claude-print` (CLAUDE.md has the rules). A person then posts the print's GitHub link in the lab's
+  printing Slack channel (`@claude` runs have no Slack).
 
 ### 7. Arm code and a dry run
 
-- **Build on the code that already runs the arm:** PR #83 (power, limits, keep-out boxes, stopping on a current
-  jump), PR #114 (teach and repeat, the clip step), PR #115 (the motor step, one `DECK` line).
-- **Teach, don't calculate, the poses that need precision.** Calculated poses landed about 10 mm off on PR #83.
+- **Build on the code that already runs the arm,** PR #83 (power, limits, keep-out boxes, stopping on a current
+  jump), and on what's been built on it and dry-run so far: PR #114 (teach and repeat, the clip step) and PR #115
+  (the motor step, one `DECK` line).
+- **Teach, don't calculate, the poses that need precision.** On PR #83 the gripper ended up about 1 cm further out than calculated.
 - **Dry-run the real arm's own code on the plan's poses.** It behaves differently from the simulation: PR #114's
   run climbed 3 mm before letting go, which only its own dry run showed
   ([lesson 10](lessons/2026-12-22-powder-doser.md#10-the-real-arms-code-has-its-own-behaviour)).
@@ -208,7 +212,7 @@ most of them; the numbers come from the cell file.
 | **Fits the A1 mini** (180 mm) or is worth the shared H2D | Most prints go on the A1 minis | A 175 mm auger, a shorter bracket, the Base in halves |
 | **No heat in the cell** | Fire safety | A person solders boards in batches, elsewhere |
 | **Cables and plugs stay a person's job**, routed away from the arm and loose | The arm can't feel; a taped lead dragged the motor off its seat in simulation | Leads out of the side away from the arm |
-| **Keep what the joint sets** (centre distances, axes) | The machine has to work as before | Every changed joint checked against #193's |
+| **Keep what the joint sets** (centre distances, axes) | The machine has to work as before | Every changed joint checked against powder-doser#193's |
 
 ## Asking `@claude` for each stage
 
@@ -231,11 +235,12 @@ want the arm to move.
 **Every `@claude` run that works on an arm assembly ends like this** (CLAUDE.md and the
 [`autonomous-assembly` skill](../.claude/skills/autonomous-assembly/SKILL.md) tell it to):
 
-1. **A lessons file**, `lessons/<YYYY-MM-DD>-<slug>.md`, one per run, written from
+1. **A lessons file**, `lessons/<YYYY-MM-DD>-<slug>-<comment id>.md`, one per run (the comment that started it), written from
    [`lessons/TEMPLATE.md`](lessons/TEMPLATE.md): what was done, what turned up late or had to be redone and what it
    cost, what was measured, and which rule it changes. One file per run means two branches never edit the same lines.
    A branch that doesn't have this folder yet (such as #95's) can still add its lessons file there.
-2. **Measured numbers into [`cell/piper-cell.yaml`](cell/piper-cell.yaml)**, with their source and status.
+2. **Measured numbers into [`cell/piper-cell.yaml`](cell/piper-cell.yaml)**, with their source and status. On a branch
+   without this folder, list them in the lessons file instead, so there's no second copy of the cell file to merge.
 3. **This README and [`IDEAS.md`](IDEAS.md)**, only when a lesson changes how the next project should work: a new
    rule, a stage in a different order, an idea done or dropped.
 4. **The screen**, when a lesson is a rule it can check: a rule in [`screen.py`](screen.py), a test in

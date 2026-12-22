@@ -76,8 +76,23 @@ class Joints(unittest.TestCase):
         self.assertEqual(joint(clearance_mm=0.15, lead_in_mm=0).level, "checks")
         self.assertEqual(joint(clearance_mm=0.15, lead_in_mm=1.0).level, "arm")
 
-    def test_too_high_is_a_check(self):
-        self.assertEqual(joint(work_height_mm=120).level, "checks")
+    def test_too_high_needs_a_station(self):
+        self.assertEqual(joint(work_height_mm=120).level, "station")
+
+    def test_every_insertion_needs_a_lead_in(self):
+        self.assertEqual(joint(clearance_mm=0.5, lead_in_mm=0).level, "checks")
+        self.assertEqual(joint(clearance_mm=2.0, lead_in_mm=0.5).level, "checks")
+
+    def test_a_push_too_hard_for_a_station_is_a_persons_job(self):
+        self.assertEqual(joint(fastening="press_fit", press_n=100).level, "station")
+        self.assertEqual(joint(fastening="press_fit", press_n=490).level, "person")
+        self.assertEqual(joint(fastening="press_fit", press_n="280-490").level, "person")
+        self.assertEqual(joint(fastening="press_fit", press_n=[280, 490]).level, "person")
+
+    def test_typos_are_errors_not_passes(self):
+        for kw in ({"driven_by": "Arm"}, {"insert": "Down"}, {"insert_angle_deg": -10}, {"press_n": "hard"}):
+            with self.assertRaises(ValueError, msg=str(kw)):
+                joint(fastening="screw", count=4, **kw)
 
     def test_two_hands_and_nuts(self):
         self.assertEqual(joint(two_hands=True).level, "redesign")
@@ -87,7 +102,7 @@ class Joints(unittest.TestCase):
     def test_missing_fields_are_listed_not_guessed(self):
         r = screen.screen_joint({"id": "x", "fastening": "snap"}, LIM)
         self.assertEqual(r.level, "arm")
-        self.assertEqual(len(r.missing), 5)
+        self.assertEqual(len(r.missing), 6)
 
     def test_unknown_fastening_is_an_error(self):
         with self.assertRaises(ValueError):
@@ -115,7 +130,7 @@ class Examples(unittest.TestCase):
         self.assertEqual(sum(x == "redesign" for x in v.values()), 11)
         self.assertEqual(v["stepper-to-plate"], "redesign")
         self.assertEqual(v["hinge"], "redesign")
-        self.assertEqual(v["auger-into-clips"], "checks")   # PR #83's move, but 320 mm up on its legs
+        self.assertEqual(v["auger-into-clips"], "station")   # PR #83's move, but 320 mm up on its legs
         self.assertEqual(v["board-soldering"], "person")
         self.assertEqual(v["wiring"], "person")
 
@@ -136,3 +151,25 @@ class Examples(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Machines(unittest.TestCase):
+    def test_a_parts_problems_count_against_its_joints(self):
+        m = {"parts": [{"id": "coil", "mass_g": 2500, "flexible": True}],
+             "joints": [{"id": "in", "parts": ["coil"], "fastening": "drop_in", "insert": "down", "held_by_shape": True,
+                         "clearance_mm": 1, "lead_in_mm": 1, "work_height_mm": 40}]}
+        results, _ = screen.screen(m, LIM)
+        self.assertEqual(results[0].level, "person")
+        self.assertIn("redesign", [f.level for f in results[0].findings])
+
+    def test_an_empty_machine_file_is_an_error(self):
+        with self.assertRaises(ValueError):
+            screen.screen({}, LIM)
+
+    def test_the_explanations_come_from_the_cell(self):
+        cell = copy.deepcopy(CELL)
+        cell["reach"]["straight_down_tip_height_mm"]["value"] = [90, 100]
+        m = {"joints": [{"id": "high", "fastening": "drop_in", "insert": "down", "held_by_shape": True,
+                         "clearance_mm": 1, "lead_in_mm": 1, "work_height_mm": 150}]}
+        text = screen.report(m, cell, HERE / "cell" / "piper-cell.yaml")
+        self.assertIn("about 90-100 mm above the table", text)
