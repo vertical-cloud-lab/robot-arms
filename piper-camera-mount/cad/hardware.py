@@ -55,14 +55,15 @@ def placed(p: Params) -> dict[str, dict]:
     y_pad = p.collar_y0 + p.pad_t
     out["tab_screws"] = {"shapes": [along(socket_head("M3", p.tab_screw_len), cq.Vector(x, y_pad, z), -Y)
                                     for x, z in p.tab_holes], "dir": -Y, "label": "2 x M3 x 12"}
-    # Collar: heads on the carrier side, shank toward -X into nuts in the bracket's ears.
-    seat_x = p.ax_x + p.clamp_head_seat
+    # Collar: heads on the bracket (camera) side, shank toward +X into nuts in slots in the carrier's
+    # ears (until 2026-12-23 the heads were on the carrier side, under the Pi).
+    seat_x = p.ax_x - p.clamp_head_seat
     clamp = [(y, p.ax_z + sz * p.clamp_r) for sz in (-1, 1) for y in p.clamp_y]
-    out["clamp_screws"] = {"shapes": [along(socket_head("M3", p.clamp_screw_len), cq.Vector(seat_x, y, z), -X)
-                                      for y, z in clamp], "dir": -X, "label": "4 x M3 x 16"}
-    nut_x = p.ax_x - p.ear_w + p.m3_nut_depth - 0.3
-    out["clamp_nuts"] = {"shapes": [along(hex_nut("M3"), cq.Vector(nut_x, y, z), -X) for y, z in clamp],
-                         "dir": X, "label": "4 x M3 nut"}
+    out["clamp_screws"] = {"shapes": [along(socket_head("M3", p.clamp_screw_len), cq.Vector(seat_x, y, z), X)
+                                      for y, z in clamp], "dir": X, "label": "4 x M3 x 18"}
+    nut_x = p.ax_x + p.clamp_nut_seat
+    out["clamp_nuts"] = {"shapes": [along(hex_nut("M3"), cq.Vector(nut_x, y, z), X, spin=30) for y, z in clamp],
+                         "dir": cq.Vector(0, 0, -1), "label": "4 x M3 nut"}
     # Pod: M3 x 16 from the pod's back face into nuts slid into the seat from its top and bottom faces.
     pod = pod_screw_axes(p)
     out["pod_screws"] = {"shapes": [along(socket_head("M3", p.pod_screw_len), a, d) for a, d in pod],

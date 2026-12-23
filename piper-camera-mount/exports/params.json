@@ -31,6 +31,7 @@
     38.5
   ],
   "clamp_head_seat": 5.5,
+  "clamp_nut_seat": 4.5,
   "m3_clear_d": 3.4,
   "m3_head_cb_d": 6.5,
   "m3_nut_af": 5.8,
@@ -117,7 +118,11 @@
   "cm_flex_h": 2.05,
   "cm_flex_dx": -0.169,
   "cm_flex_c": 1.0,
-  "carrier_x0": 27.0,
+  "carrier_x0": 23.0,
+  "lip_notch_z": [
+    -16.5,
+    15.6
+  ],
   "carrier_t": 4.0,
   "carrier_y0": 8.0,
   "web2_z": 24.0,

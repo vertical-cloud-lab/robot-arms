@@ -11,13 +11,15 @@ is for repeatable positioning; the Wide is for streaming. The printed parts are:
     pod        the camera plate: HQ Camera and Camera Module 3 Wide, turned toe_deg toward
                the gripper axis and set back so the lenses sit behind the finger plate's
                front face. Two M3 screws hold it to the web
-    carrier    +X side: the other half of the collar and a plate for the Pi 5
+    carrier    +X side: the other half of the collar and a plate for the Pi 5, which is part
+               of the collar's wall, with a notch round the finger plate's edge
     spacers    4 x Pi 5 standoffs
     tag_wedge  2 x small wedges that turn a 5 mm AprilTag on each finger toward the HQ Camera
 
 The cameras hang on one side of the gripper and the Pi on the other, so the load on J6
-roughly balances, and the collar (4 x M3 across its split) ties them together. The tab
-screws stop the whole ring turning on the gripper body.
+roughly balances, and the collar (4 x M3 across its split, heads on the camera side and nuts
+in slots in the carrier) ties them together. The tab screws stop the whole ring turning on
+the gripper body.
 
 Coordinates are those of AgileX's own gripper STEP (see reference.py), so the real
 gripper drops into every check and render untransformed:
@@ -79,7 +81,11 @@ class Params:
     ear_z1: float = 44.0
     clamp_r: float = 38.65          # clamp screw axes, from the axis along Z
     clamp_y: tuple = (22.0, 38.5)
-    clamp_head_seat: float = 5.5    # carrier side: screw head seat, from the split
+    clamp_head_seat: float = 5.5    # bracket side: screw head seat, from the split. The heads were on
+                                    # the carrier side until 2026-12-23, under the Pi
+    clamp_nut_seat: float = 4.5     # carrier side: the face of the nut's slot nearest the head, from the
+                                    # split (4.2 mm of ear behind it, 1.5 mm in front); the slot opens out
+                                    # of the ear's top (or bottom) face
     m3_clear_d: float = 3.4
     m3_head_cb_d: float = 6.5
     m3_nut_af: float = 5.8          # 5.5 + 0.3, as the OT-2 lid mount after its fit study
@@ -169,7 +175,13 @@ class Params:
     cm_flex_c: float = 1.0                          # the plate's cut-out round both outlines, per side
 
     # --- carrier (+X) and Pi 5 ---------------------------------------------------------
-    carrier_x0: float = 27.0        # inner face; 1.9 mm clear of the finger plate's edge
+    carrier_x0: float = 23.0        # inner face. Until 2026-12-23 it was 27.0, 1.9 mm clear of the finger
+                                    # plate's edge (x = 25.06 at z -5 to +5), which held the Pi out. The
+                                    # plate is now part of the collar's wall (2.3 mm off the bore at its
+                                    # nearest) and a notch clears that edge, so the Pi sits 4 mm nearer
+                                    # the J6 axis and its camera ribbons are that much shorter
+    lip_notch_z: tuple = (-16.5, 15.6)  # the notch, from the axis (z), in front of the collar: the finger
+                                    # plate comes within 1 mm of x = 23 from z = -14.6 to +17.5
     carrier_t: float = 4.0
     carrier_y0: float = 8.0
     web2_z: float = 24.0            # carrier web half height: keeps ring overhangs at <= 45 deg
@@ -569,12 +581,13 @@ def make_bracket(p: Params) -> cq.Workplane:
         out = 40.0 if z > 0 else -40.0
         slot = box(x - p.m3_nut_af / 2, x + p.m3_nut_af / 2, ny0, ny1, min(z, z + out), max(z, z + out))
         part = part.cut(to_world(p, hole.union(nut).union(slot)))
-    # Clamp screws across the split: nuts in the bracket's ears.
+    # Clamp screws across the split: heads in counterbores in the bracket's ears, which open toward -X,
+    # so a screwdriver reaches them with the Pi on. The nuts are in the carrier (make_carrier).
     for sz in (-1, 1):
         for y in p.clamp_y:
             z = zc + sz * p.clamp_r
             part = part.cut(cyl_x(p.m3_clear_d, p.ax_x - p.ear_w - 1, p.ax_x, y, z))
-            part = part.cut(hex_x(p.m3_nut_af, p.ax_x - p.ear_w - 1, p.ax_x - p.ear_w + p.m3_nut_depth, y, z))
+            part = part.cut(cyl_x(p.m3_head_cb_d, p.ax_x - p.ear_w - 1, p.ax_x - p.clamp_head_seat, y, z))
     return part
 
 
@@ -593,12 +606,23 @@ def make_carrier(p: Params) -> cq.Workplane:
         g = (cq.Workplane("XZ").polyline(pts).close().extrude(-(p.collar_y1 - y0)).translate((0, y0, 0)))
         part = part.union(g)
     part = part.cut(cyl_y(2 * p.bore_r, y0 - 1, p.collar_y1 + 1, p.ax_x, zc))
-    # Clamp screws: heads seat 5.5 mm from the split; counterbored channels open toward +X.
+    # The finger plate's edge reaches x = 25.06 between z = -10 and +10 (its widest point), in front
+    # of the collar: a notch through the plate clears it by 1 mm.
+    nz0, nz1 = p.lip_notch_z
+    part = part.cut(box(x0 - 1, x1 + 1, p.carrier_y0 - 1, y0, zc + nz0, zc + nz1))
+    # Clamp screws: clearance past the screw's tip, and the nuts in slots that open out of the ear's
+    # top (or bottom) face, so they drop in from there and can't turn or back out. The heads are on
+    # the bracket's side.
+    circ = p.m3_nut_af / math.cos(math.pi / 6) / 2
     for sz in (-1, 1):
         for y in p.clamp_y:
             z = zc + sz * p.clamp_r
-            part = part.cut(cyl_x(p.m3_clear_d, p.ax_x, p.ax_x + p.clamp_head_seat + 1, y, z))
-            part = part.cut(cyl_x(p.m3_head_cb_d, p.ax_x + p.clamp_head_seat, x1 + 1, y, z))
+            tip = 25.0 - p.clamp_head_seat + 1.5                # room for an M3 x 18 or an M3 x 25 (both in the
+                                                                # Prototyping Lab drawer), with the split closed
+            part = part.cut(cyl_x(p.m3_clear_d, p.ax_x, p.ax_x + tip, y, z))
+            n0 = p.ax_x + p.clamp_nut_seat
+            za, zb = sorted((z - sz * circ, zc + sz * (p.ear_z1 + 1.0)))
+            part = part.cut(box(n0, n0 + p.m3_nut_depth, y - p.m3_nut_af / 2, y + p.m3_nut_af / 2, za, zb))
     # Pi 5: M2.5 through the plate, nuts trapped in its inner face.
     for y, z in pi_holes(p):
         part = part.cut(cyl_x(p.m25_clear_d, x0 - 1, x1 + 1, y, z))

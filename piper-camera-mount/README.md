@@ -23,7 +23,12 @@ pod has a square hole for it that runs on over the flex below it
 on 2026-10-28, the lens's aperture thumbscrew caught the bracket** where its lens cradle narrowed to
 O33 for the lens's last 11 mm. Every bracket printed so far has that strip. This branch's bracket is
 bored out to O43 the whole length of the lens
-([Boring the cradle out to O43](#boring-the-cradle-out-to-o43-2026-10-29)).
+([Boring the cradle out to O43](#boring-the-cradle-out-to-o43-2026-10-29)). **On 2026-12-23 the Pi moved
+4 mm nearer the gripper's axis,** because the camera ribbons only just reached it, and **the collar
+screws turned round**, so their heads face the camera side and can be reached with the Pi on. Five
+places for a 24 V to 5 V converter are drawn in, waiting for one to be picked
+([The Pi moved in](#the-pi-moved-in-and-the-collar-screws-turned-round-2026-12-23)). The carrier and
+bracket from before then need reprinting.
 
 ![Assembly on AgileX's gripper model](renders/assembly.png)
 
@@ -64,7 +69,7 @@ axis for the next 125 mm.
 |---|---|---|
 | `bracket` | The pad on the tab, half the collar, and the **pod seat** (below) | Pad face down; the seat's outer face is at 45 degrees, the collar stands up |
 | `pod` | The camera plate, turned 17 degrees toward the gripper axis: HQ Camera on four M2.5 bosses, Camera Module 3 Wide on four M2 bosses above it | Plate face down |
-| `carrier` | The other half of the collar and a 4 mm plate for the Pi 5, with M2.5 nut traps | Pi plate face down; 45 degree gussets under the clamp ears |
+| `carrier` | The other half of the collar and a 4 mm plate for the Pi 5, with M2.5 nut traps. The plate is part of the collar's wall, with a notch round the finger plate's edge, and the clamp ears have slots for the collar's nuts | Pi plate face down; 45 degree gussets under the clamp ears |
 | `spacers` | 4 x Pi 5 standoffs, 5 mm | Flat |
 | `tag_wedge` | 2 x 35 degree wedges that turn a 5 mm AprilTag on each finger toward the HQ Camera | Base down |
 
@@ -581,10 +586,86 @@ From `envelope.py` (`exports/envelope.json`), fingers 40 mm apart:
 - **The mount adds no width for the first 85.5 mm behind the fingertips** (58 mm in the first
   version, whose cameras sat on the tab). The finger tag wedges are the exception: 5.2 mm on the
   camera side from 14 mm behind the tips.
-- **Behind that, the wrist is 157 mm across in X** (the bare gripper is 75 mm, the first version
-  147 mm): 96 mm out on the camera side and 62 mm on the Pi side. Along the finger travel it is no
-  bigger than the fingers themselves (82 mm).
+- **Behind that, the wrist is 153 mm across in X** (the bare gripper is 75 mm, the first version
+  147 mm): 96 mm out on the camera side and 57.5 mm on the Pi side. Along the finger travel it is no
+  bigger than the fingers themselves (82 mm). These two figures are from `checks.json` since the Pi
+  moved in on 2026-12-23 (157 and 62 mm before); `envelope.py` and the picture above weren't re-run.
 - For working inside a rack or a narrow gap, go in with the camera side facing the open side.
+
+## The Pi moved in and the collar screws turned round (2026-12-23)
+
+On the first assembly the two camera ribbons only just reached the Pi, and the collar screws' heads
+were under the Pi, so the Pi had to come off to reach them
+([#10](https://github.com/vertical-cloud-lab/robot-arms/pull/10)).
+
+![Before and after, cut across the gripper](renders/pi_closer.png)
+
+- **The Pi is 4 mm nearer the J6 axis.** Its board's underside is at x = 32, against 36 before.
+  - **The Pi itself never touched the finger plate.** It was the carrier's plate that did: the
+    finger plate's edge comes out to x = 25.06 at its widest (z from -5 to +5), and the plate sat
+    1.9 mm clear of it at x = 27.
+  - **The plate is now part of the collar's wall.** Its inner face is at x = 23, 2.3 mm off the
+    bore at the nearest point, and a notch through the plate clears the finger plate's edge by
+    1 mm (z from -14.6 to +17.5, in front of the collar).
+  - **The Pi didn't have to move back** past the finger plate to get there. That would have put
+    7.5 mm of it behind the J6 flange face, and moved its camera connectors further from where the
+    ribbons cross the gripper.
+  - **The ribbons' routes are about 3 mm shorter:** 202.5 mm (HQ) and 208.6 mm (Wide), against 206.0
+    and 211.6 mm, by `animate.py`'s indicative routes, which follow the Pi in. Going further in runs
+    the plate into the finger plate's edge beside the Pi's front upper screw, and toward the bore.
+  - **Another 2 mm is possible** with 3 mm spacers in place of the 5 mm ones (and M2.5 × 8 screws
+    from the nylon kit), if the underside of the Pi has room. That isn't modelled.
+- **The collar screws are turned round.**
+  - **The heads** sit in O6.5 counterbores in the bracket's ears, 5.5 mm from the split, the way
+    the carrier had them. A screwdriver reaches them from the camera side with everything on.
+  - **The nuts** drop into slots in the top and bottom faces of the carrier's ears, 4.5 mm from the
+    split. A slot holds its nut both ways, so it can't fall out or turn, and the heads are all you
+    need to reach.
+  - **The same M3 × 18 screws.** The carrier's holes have room for an M3 × 25 too, and the
+    Ø6.5 channels through the Pi's plate are gone.
+  - **Driver access** (`fastener_fit.py`): the old heads had 35 mm of straight run before the Pi.
+    Now three of the four have 150 mm or more. The upper rear one (y = 38.5) has 74.6 mm before a 5 mm
+    shaft meets the pod's front face, so use a short screwdriver there, or take the pod off first.
+- **Unchanged:** the bracket's pad, collar half and pod seat, the pod, the spacers and the tag
+  wedges. All 66 overlap checks are still 0 mm³, nothing is behind the flange face, and the seat
+  contact is still 845 mm². On the bracket, the four nut pockets in its ears became counterbores
+  for the heads; nothing else on it changed.
+
+### Where the 24 V to 5 V converter could go
+
+Five places for the converter, each the size of the LM2596S module in the photo on #10
+(43 × 21 × 14 mm with its parts on, as these modules are sold). Pick one and the part it sits on
+gets a mount for it. [`cad/converter_regions.py`](cad/converter_regions.py) checks each one and
+draws them; the numbers are in [`exports/converter_regions.json`](exports/converter_regions.json).
+
+![Five places for the converter](renders/converter_regions.png)
+
+| Region | Where | On | To the Pi's USB-C | The model's ribbon routes |
+|---|---|---|---|---|
+| **A** | Pi side, past the Pi's USB/Ethernet end: the plate made taller, module flat on it (z 50 to 71) | carrier | 94 mm | The Wide's passes through it |
+| **B** | Pi side, past the Pi's other end: the plate made longer, module flat on it (z -47 to -68) | carrier | **38 mm**, the nearest | Clear of both |
+| **C** | Above the collar, between the clamp ear and the Pi's plate (z 46 to 60) | carrier | 90 mm | The Wide's passes through it |
+| **D** | Below the collar, between the clamp ear and the Pi's plate (z -43 to -57) | carrier | 41 mm | The HQ's passes through it |
+| **E** | Camera side, under the bracket's web and the HQ Camera (z -43 to -57) | bracket | 77 mm | The HQ's passes through it |
+
+- **Every region is clear of everything else.** Each is checked against the gripper body, the
+  fingers closed and fully open, every part, camera and screw of the mount, and the Pi. All are out
+  of both cameras' pictures, in front of the J6 flange face, and clear of the collar screws' driver
+  runs, the collar nuts' slots and the tab screws' channels.
+- **None makes the wrist taller than the gripper.** The finger plate already spans z from -80 to
+  +84; the mount's parts span -42 to +59 now.
+- **About the ribbon column:** the routes are indicative. The HQ's ribbon is drawn under the gripper
+  and the Wide's over it, but the ribbons are dressed by hand. Wherever the converter goes, route the
+  ribbons round it.
+- **It's a step-down (buck) converter.** The LM2596S takes the arm's 24 V down to 5 V, which is what's
+  wanted here; a boost converter steps voltage up.
+  - **Its rating:** 3 A at most, about 2 A without a heatsink. On 24 October the Pi 5 drew
+    1.1 to 1.5 A streaming both cameras ([`compute/`](compute/README.md)).
+  - **On the Pi's side:** without USB-PD the Pi assumes 3 A and limits its USB ports to 600 mA,
+    which is fine for the two CSI cameras.
+  - **On the arm's side:** 1.5 A at 5 V is about 0.35 A at 24 V, out of the 2 A the J6 port shares
+    with the gripper ([Power](#hardware) above).
+  - **Before connecting the Pi,** set the output to 5.1 V with the module's trimmer.
 
 ## Hardware
 
@@ -595,12 +676,12 @@ models on the wrist) is in [`compute/README.md`](compute/README.md).
 | Qty | Part | Where |
 |---|---|---|
 | 2 | M3 x 10 Phillips pan head | Bracket pad into the tab's brass inserts, down the O7 channels with a #1 Phillips (shaft 45 mm or more). Snug only |
-| 4 | M3 x 18 Phillips pan head + 4 M3 nuts | Collar clamp. Heads on the carrier side, nuts in the bracket's ears |
+| 4 | M3 x 18 Phillips pan head + 4 M3 nuts | Collar clamp. Heads in the bracket's ears (camera side), nuts dropped into the slots in the top and bottom of the carrier's ears. Until 2026-12-23 it was the other way round, with the heads under the Pi |
 | 4 | M3 x 18 Phillips pan head + 4 M3 nuts | Pod onto the seat. Nuts dropped into the seat's top and bottom slots |
 | 4 | M2 x 12 Phillips pan head + 4 M2 nuts | HQ Camera: heads in the counterbores on the pod's front, nuts on the camera's back. M2 through the camera's M2.5 holes; all four heads must sit below the face, because the seat covers two |
 | 4 | M2 x 12 Phillips pan head + 4 M2 nuts | Camera Module 3 Wide, the same way |
 | 4 | Nylon M2.5 x 12 pan head + 4 nylon nuts | Pi 5, through the spacers into the nut traps in the carrier |
-| 2 | Raspberry Pi Standard-Mini camera cable, 300 or 500 mm | Routes are about 206 mm (HQ) and 212 mm (Wide), so the 200 mm cable is too short. 500 mm works with the extra folded on the carrier; 300 mm leaves nothing to fold |
+| 2 | Raspberry Pi Standard-Mini camera cable, 300 or 500 mm | Routes are about 202.5 mm (HQ) and 208.6 mm (Wide) since the Pi moved in (206 and 212 before), so the 200 mm cable is still too short. 500 mm works with the extra folded on the carrier; 300 mm leaves nothing to fold |
 | 1 | Pi 5 Active Cooler | Faces outward (+X) |
 | 1 | 24 V supply at the base, a 24 V to 5 V / 5 A USB-C buck converter on the carrier, and a magnetic breakaway | Along the arm; see below and [`power/`](power/README.md) |
 
@@ -644,9 +725,10 @@ its own lead up the arm, with a service loop at each joint. It does not share th
 
 **Assembly order** (the GIF above):
 
-1. Nuts into the bracket: four in the clamp ears and four in the pod seat's slots.
+1. Nuts into the bracket: four in the pod seat's slots.
 2. Bracket onto the gripper, pad against the tab; the two tab screws.
-3. Pi nuts into the carrier, then close the collar with it: the four clamp screws, evenly, until
+3. Pi nuts into the carrier and the four collar nuts into the slots in its ears, then close the
+   collar with it: the four clamp screws from the bracket's side, evenly, until
    the 0.6 mm split just closes at the ears' outer edge (about 130 N per screw, under 0.1 N m), then
    stop. Past that point the faces take most of any extra torque (see
    [The split as a stop](#the-split-as-a-stop)).
@@ -654,7 +736,8 @@ its own lead up the arm, with a service loop at each joint. It does not share th
 5. Pod down its lens axis onto the seat; its four screws.
 6. Pi 5 on its spacers, then the ribbons, then the tag wedges on the fingers.
 
-The pod comes off without disturbing the collar or the tab screws. To take the gripper off its
+The pod comes off without disturbing the collar or the tab screws, and the collar screws can be
+re-tightened with the Pi on. To take the gripper off its
 flange, take the mount off first: it covers two of the four countersunk M3 screws in the flange
 ring that hold the gripper on.
 
@@ -1163,7 +1246,7 @@ pass:
   ([The Camera Module 3 Wide in the pod](#the-camera-module-3-wide-in-the-pod)). The flex below
   the housing is 2.05 mm tall by Raspberry Pi's STEP model, and the opening clears it by 1.0 mm on
   every side ([The flex below the housing](#the-flex-below-the-housing)).
-- **Views:** no printed part is inside the HQ's view. The Wide's view takes in 1,907 mm³ of the
+- **Views:** no printed part is inside the HQ's view. The Wide's view takes in 1,900 mm³ of the
   bracket (its top ear) and 134 mm³ of the carrier's edge. With the Wide's lens 4.94 mm lower, as
   first modelled, the bracket figure was 2,890 mm³.
 - **Split:** the collar halves are 0.6 mm apart (it was 1.0 mm). The clamp closes that at about
@@ -1171,6 +1254,9 @@ pass:
   bore is 0.15 mm over the body per side.
 - **Rear limit:** the rearmost point is 64.98 mm, the HQ Camera's tripod foot, level with the flange
   face at 64.98. The printed parts stop at 63.5 mm and the Pi 5 at 64.5.
+- **The carrier against the finger plate** (since 2026-12-23): the notch keeps the plate 1 mm off
+  the finger plate's edge, and the Pi's M2.5 × 12 tips stay clear of it. The bore is still the
+  nearest point, at 0.15 mm.
 
 **AgileX's flange solid is a special case.** OCC treats it as touching everything: the distance to
 the Pi 5, 15 mm away, comes out as 0. So the checks stand a plain O57 x 10.5 mm cylinder in its place

@@ -136,10 +136,12 @@ def ribbon_routes(p: Params) -> dict[str, np.ndarray]:
     hq0 = vec(station_vec(p, 19.5, 2.2, 0.0))
     cm0 = vec(station_vec(p, 0.0, 0.5, p.cm_dz + p.cm_h - p.cm_lens_from_top + 0.5))
     zc = p.ax_z
+    dx = p.pi_x - 36.0      # the points on the Pi's side follow it in (it moved 4 mm nearer the axis on 2026-12-23)
     hq = [hq0, hq0 + (4, -2, -8), (-60, 52, zc - 26), (-52, 38, zc - 33), (-34, 30, zc - 42), (-8, 28, zc - 47),
-          (18, 30, zc - 46), (35, 38, zc - 47), (44, 48, zc - 36), (44, 54, zc - 12), (42.5, 55, 11.4)]
-    cm = [cm0, cm0 + (0, -2, 8), (-70, 40, 64), (-45, 30, 60), (-8, 28, 56), (20, 30, 53), (36, 40, 52),
-          (56, 50, 47), (57, 56, 22), (48, 56, 12), (42.5, 55, 6.4)]
+          (18, 30, zc - 46), (35 + dx, 38, zc - 47), (44 + dx, 48, zc - 36), (44 + dx, 54, zc - 12),
+          (42.5 + dx, 55, 11.4)]
+    cm = [cm0, cm0 + (0, -2, 8), (-70, 40, 64), (-45, 30, 60), (-8, 28, 56), (20, 30, 53), (36 + dx, 40, 52),
+          (56 + dx, 50, 47), (57 + dx, 56, 22), (48 + dx, 56, 12), (42.5 + dx, 55, 6.4)]
     return {"hq": np.array(hq, float), "cm3w": np.array(cm, float)}
 
 

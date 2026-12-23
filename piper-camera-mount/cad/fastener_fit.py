@@ -72,13 +72,14 @@ def joints(p: Params, hq_pcb_t: float) -> dict[str, dict]:
         size="M3", axes=[(cq.Vector(x, seat, z), -Y) for x, z in p.tab_holes],
         engage=(into, into + p.tab_depth), thread="the tab's insert", counterbore=p.access_d,
         design=p.tab_screw_len)
-    # 2. Collar clamp: heads on the carrier side, nuts in the bracket's ears. The model has the
-    # split open; tightened, it closes and the carrier (with the heads) moves `shift` toward the nuts.
-    seat_x = p.ax_x + p.clamp_head_seat
-    floor = p.ax_x - p.ear_w + p.m3_nut_depth
-    d0 = seat_x - floor - p.split_gap
-    axes = [(cq.Vector(seat_x, y, p.ax_z + sz * p.clamp_r), -X) for sz in (-1, 1) for y in p.clamp_y]
-    out["clamp: carrier -> nuts in the bracket's ears"] = dict(
+    # 2. Collar clamp: heads on the bracket side, nuts in slots in the carrier's ears (2026-12-23; the
+    # heads were on the carrier side, under the Pi). The model has the split open; tightened, it
+    # closes and the bracket (with the heads) moves `shift` toward the nuts.
+    seat_x = p.ax_x - p.clamp_head_seat
+    floor = p.ax_x + p.clamp_nut_seat
+    d0 = floor - seat_x - p.split_gap
+    axes = [(cq.Vector(seat_x, y, p.ax_z + sz * p.clamp_r), X) for sz in (-1, 1) for y in p.clamp_y]
+    out["clamp: bracket -> nuts in the carrier's ears"] = dict(
         size="M3", axes=axes, engage=(d0, d0 + NUT_M["M3"]), thread="nut", shift=p.split_gap,
         counterbore=p.m3_head_cb_d, design=p.clamp_screw_len)
     # 3. Pod onto the seat: heads on the pod's back face, nuts in the seat's slots.
