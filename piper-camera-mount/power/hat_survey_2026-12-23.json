@@ -1,0 +1,2450 @@
+{
+  "title": "Boards that can power a Raspberry Pi 5 from 24 V DC (wrist-mounted Pi with two CSI cameras and the Active Cooler)",
+  "retrieved": "2026-12-23",
+  "general_findings": [
+    {
+      "v": "A Power HAT+ \"must be able to supply at least 3A at 5.1V, but we strongly recommend that Power HAT+s should support 5A at 5.1V\", and it \"must only source current and tolerate accidental use while connected to USB-C power\".",
+      "src": [
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+      ]
+    },
+    {
+      "v": "For the Active Cooler the HAT+ spec says: \"provide at least 15mm board-to-board spacers; 16mm spacers are ideal\", and \"The HAT+ should not interfere with access to camera, display, and PCIe flex connectors\".",
+      "src": [
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+      ]
+    },
+    {
+      "v": "If the firmware sees a Mode 1 Power HAT+ (EEPROM at the ~5 A address), \"it automatically sets usb_max_current_enable=1\". Otherwise the Pi 5 limits USB peripherals to 600 mA unless it has negotiated 5 A over USB-PD or PSU_MAX_CURRENT is set. PSU_MAX_CURRENT is a bootloader-EEPROM setting (\"Raspberry Pi 5 only\"), set with rpi-eeprom-config, not config.txt.",
+      "src": [
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      ]
+    },
+    {
+      "v": "Pins 2 and 4 \"accept 5 V power input to power a Raspberry Pi (for example, through a PoE+ HAT or third-party HAT)\".",
+      "src": [
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      ]
+    },
+    {
+      "v": "This Pi's cameras are on CSI, so the 600 mA USB limit only matters if USB devices are added. Its 1.1-2.5 A load is within every 5 A board here; the deciding factors are 24 V headroom, mass, camera-ribbon and cooler clearance, and whether you can buy it in the US.",
+      "src": [
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      ]
+    },
+    {
+      "v": "Pi 5 MIPI connectors (Raspberry Pi's STEP): vertical-entry, X 47.1-50.2 and 53.3-56.4 mm, Y 0.1-16.9 mm from the USB-C/HDMI edge, ~4 mm tall. The ribbons rise vertically, so a HAT over them needs a slot or the ribbons must be folded under it.",
+      "src": [
+        "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip",
+        "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf"
+      ]
+    },
+    {
+      "v": "Active Cooler: 63.5 x 42.5 mm, 13.70 mm overall including the push-pins below the board; its top is about 10 mm above the Pi PCB (derived from the drawing; Electrokit also says \"max 10 mm\").",
+      "src": [
+        "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf",
+        "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a"
+      ]
+    }
+  ],
+  "picks": [
+    {
+      "name": "Electrokit Power Supply HAT for Raspberry Pi 5 (EKM002), if you can get it from Sweden",
+      "why": "the best fit on paper. 6-36 V in (8-12 V of headroom at 24 V), 5 A at 5.1 V, input reverse-polarity and output back-feed protection, a 10 mm slot that both camera ribbons go straight up through, a window over the fan and 15 mm spacers for the Active Cooler, a bare underside, and a STEP file. About 18 g for the board (my estimate). 249 SEK incl. VAT, 149 in stock, but Electrokit ships only within the EU and to Norway, and no US seller or OEM twin turned up. No EEPROM, so set PSU_MAX_CURRENT=5000 with rpi-eeprom-config; that only matters for USB loads, since the cameras are on CSI."
+    },
+    {
+      "name": "Pololu D42V55F5 (#5571) wired to header pins 2/4 and 6",
+      "why": "the lightest and most robust option you can buy in the US today. 6.5 g, 25.4 x 25.4 x 9 mm, 5-60 V in (36 V of headroom for arm-bus transients), about 7 A at 24 V in, reverse-voltage, over-current and thermal protection, US$47.95 with 383 available. Nothing sits over the Pi, so the ribbons and cooler are untouched. You supply the mount, a short lead to a 2x3 socket on the header and an input fuse (Pololu suggests one). It has no back-feed protection (never plug USB-C in at the same time) and tells the Pi nothing (set PSU_MAX_CURRENT). The D36V28F5 (#3782: 3.3 g, about 3.6 A at 24 V, US$31.95, 11 available) covers the 2.5 A peak with less margin."
+    },
+    {
+      "name": "UUGear Witty Pi 5 HAT+",
+      "why": "the best HAT you can buy in the US now. 6-30 V in, up to 5 A, a Mode 1 Power HAT+ EEPROM so the Pi lifts its USB limit by itself, 28 g, a STEP file, US$59.95 with 84 in stock at Adafruit. Budget for 16 mm standoffs and a ~5 mm header riser, because the supplied 11 mm standoffs leave it only about 1 mm above the Active Cooler (my estimate from the drawings). It has only one undocumented 2 mm slot, beside one camera connector, so expect to fold the second ribbon under it. Set it to boot when power comes on and use firmware v1.8 or later. UUGear states no input protection, and 30 V max leaves 6 V of headroom."
+    }
+  ],
+  "at_a_glance": [
+    {
+      "id": "electrokit-ekm002",
+      "name": "Electrokit Power Supply HAT for Raspberry Pi 5 (EKM002 PowerPi V, art. 41022175)",
+      "product_url": "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+      "kind": "HAT on the 40-pin header",
+      "input": "6-36 V",
+      "current": "5 A",
+      "pi5": "Yes",
+      "fit": "Slot over both MIPI connectors, fan window, 15 mm spacers",
+      "weight": "~18 g board (estimate)",
+      "us": "Not sold to the US (ships EU and Norway only); 249 SEK, 149 in stock",
+      "sources": [
+        "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+        "https://docs.electrokit.com/en/modules/EKM002/index.html",
+        "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+        "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+        "https://docs.electrokit.com/modules/EKM002/dimensions.png",
+        "https://docs.electrokit.com/modules/EKM002/LMR14050SDDAR.pdf",
+        "https://www.electrokit.com/en/general-terms",
+        "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip",
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      ]
+    },
+    {
+      "id": "uugear-witty-pi-5-hat-plus",
+      "name": "UUGear Witty Pi 5 HAT+ (RTC and power management)",
+      "product_url": "https://www.uugear.com/product/witty-pi-5/",
+      "kind": "Mode 1 Power HAT+",
+      "input": "6-30 V",
+      "current": "Up to 5 A",
+      "pi5": "Yes (\"5B\")",
+      "fit": "One 2 mm slot beside one MIPI connector; supplied 11 mm standoffs too short for the cooler",
+      "weight": "28 g",
+      "us": "US$59.95 at Adafruit, 84 in stock",
+      "sources": [
+        "https://www.uugear.com/product/witty-pi-5/",
+        "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+        "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+        "https://www.adafruit.com/product/6449",
+        "https://www.ti.com/product/TPS54540",
+        "https://www.uugear.com/forums/technial-support-discussion/witty-pi-5-sporadic-incorrect-voltage-readings-causing-false-low-voltage-shutdowns/",
+        "https://www.uugear.com/forums/technial-support-discussion/witty-pi-5-cant-turn-on-when-powered-with-vin-port/",
+        "https://www.uugear.com/wordpress/wp-content/uploads/2025/06/01-600x600.jpg",
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+        "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip",
+        "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf"
+      ]
+    },
+    {
+      "id": "joy-it-pienergy-mini-rb-pe01",
+      "name": "Joy-IT PiEnergy Mini (RB-PE01; autostart version RB-PE01-ASV)",
+      "product_url": "https://joy-it.net/en/products/RB-PE01",
+      "kind": "Small board on header pins 1-10",
+      "input": "6-36 V",
+      "current": "3 A",
+      "pi5": "Yes",
+      "fit": "Ribbons clear; likely hits the cooler (inference)",
+      "weight": "15 g",
+      "us": "No US seller found; €16.96 at Kubii (FR), 67 in stock",
+      "sources": [
+        "https://joy-it.net/en/products/RB-PE01",
+        "https://pienergy.joy-it.net/files/files/downloads/datenbl%C3%A4tter/RB-PE01_Datasheet_EN_2024-03-15.pdf",
+        "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf",
+        "https://asset.conrad.com/media10/add/160267/c1/-/en/003450218DS01/podatkovna-tablica-3450218-joy-it-pi-usv-36v-auto-pretvarac-energije.pdf",
+        "https://kubii.com/en/power-supplies/4366-pi-energy-mini-4250236827421.html",
+        "https://www.rapidonline.com/joy-it-rb-pe01-pieenergy-mini-pcb-00-0794",
+        "https://pienergy.joy-it.net/en/family"
+      ]
+    },
+    {
+      "id": "waveshare-2ch-can-hat-plus",
+      "name": "Waveshare 2-CH CAN HAT+ (SKU 27338)",
+      "product_url": "https://www.waveshare.com/2-ch-can-hat-plus.htm",
+      "kind": "CAN HAT+ that also powers the Pi",
+      "input": "7-36 V",
+      "current": "Not rated (5 A buck IC)",
+      "pi5": "Yes",
+      "fit": "Not stated",
+      "weight": "Not found",
+      "us": "US$24.99 at waveshare.com",
+      "sources": [
+        "https://www.waveshare.com/2-ch-can-hat-plus.htm",
+        "https://www.waveshare.com/wiki/2-CH_CAN_HAT+",
+        "https://files.waveshare.com/wiki/2-CH-CAN-HAT%2B/2-CH_CAN_HAT%2B.pdf",
+        "https://docs.rs-online.com/1bc4/A700000013716822.pdf",
+        "https://www.waveshare.com/product/raspberry-pi/hats/interface-power.htm"
+      ]
+    },
+    {
+      "id": "yahboom-yb-mpp01",
+      "name": "Yahboom Power Supply Expansion Board for Raspberry Pi 5 (YB-MPP01-V1.0)",
+      "product_url": "https://geekworm.com/products/yb-mpp01",
+      "kind": "HAT-sized PD board feeding the Pi's USB-C",
+      "input": "6-24 V (24 V max)",
+      "current": "5 A",
+      "pi5": "Yes",
+      "fit": "No slot; stacks over the cooler",
+      "weight": "32 g",
+      "us": "US$27.00 Geekworm, US$16.00 Yahboom; available",
+      "sources": [
+        "https://geekworm.com/products/yb-mpp01",
+        "https://www.yahboom.store/products/power-board-pi5",
+        "https://category.yahboom.net/products/power-board-pi5"
+      ]
+    },
+    {
+      "id": "52pi-ep-0225",
+      "name": "52Pi PD Power Expansion Board for Raspberry Pi 5 (EP-0225)",
+      "product_url": "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5",
+      "kind": "PD board feeding the Pi's USB-C",
+      "input": "9-24 V",
+      "current": "5 A (PD)",
+      "pi5": "Yes",
+      "fit": "Not stated; 18 mm pillars",
+      "weight": "Not stated (60 g shipping)",
+      "us": "US$22.94 at 52pi.com, available",
+      "sources": [
+        "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5",
+        "https://pipci.jeffgeerling.com/hats/52pi-pd-power-hat.html",
+        "https://wiki-md.52pi.com/docs/EP-0225"
+      ]
+    },
+    {
+      "id": "geekworm-pi5-5v5apd",
+      "name": "Geekworm Raspberry Pi 5 5V 5A Dual PD Power Module (Pi5-5V5APD)",
+      "product_url": "https://geekworm.com/products/rpi5-5v5a-pd",
+      "kind": "Separate PD module with a fan",
+      "input": "9-24 V",
+      "current": "5 A (6 A peak)",
+      "pi5": "Yes",
+      "fit": "n/a (off the Pi)",
+      "weight": "Not stated (60 g shipping)",
+      "us": "US$16.50 at geekworm.com, available",
+      "sources": [
+        "https://geekworm.com/products/rpi5-5v5a-pd",
+        "https://wiki.geekworm.com/Pi5-5V5APD"
+      ]
+    },
+    {
+      "id": "sequent-multichemistry-watchdog-sm-i-033",
+      "name": "Sequent Microsystems Multichemistry Watchdog HAT (SM-I-033)",
+      "product_url": "https://sequentmicrosystems.com/products/multichemistry-watchdog-hat-ups-battery-backup-for-raspberry-pi",
+      "kind": "UPS HAT, needs two 18650 cells",
+      "input": "10-24 V",
+      "current": "4 A (5 A peak)",
+      "pi5": "Yes",
+      "fit": "No slot; 18 mm standoffs",
+      "weight": "Not stated, plus two cells",
+      "us": "US$65, available",
+      "sources": [
+        "https://sequentmicrosystems.com/products/multichemistry-watchdog-hat-ups-battery-backup-for-raspberry-pi",
+        "https://sequentmicrosystems.com/products.json",
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/Schematic-W-DOG-MULTI-V2.pdf?v=1786550328",
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/WD-Multi-layout.jpg?v=1764727753",
+        "https://linuxgizmos.com/sequent-microsystems-multichemistry-watchdog-hat-adds-ups-support-for-raspberry-pi/"
+      ]
+    },
+    {
+      "id": "pi-plates-powerplate24",
+      "name": "Pi-Plates POWERplate24 (POW24R1)",
+      "product_url": "https://pi-plates.com/product/powerplate24/",
+      "kind": "UPS HAT with its own blower",
+      "input": "8/9-30 V",
+      "current": "3 A",
+      "pi5": "Not named",
+      "fit": "Not mentioned; 100 x 75 x 25 mm",
+      "weight": "2.5 oz listed",
+      "us": "US$69.99, 45 in stock",
+      "sources": [
+        "https://pi-plates.com/product/powerplate24/",
+        "https://pi-plates.com/powerplate24-users-guide/"
+      ]
+    },
+    {
+      "id": "joy-it-strompi-3",
+      "name": "Joy-IT StromPi 3 (RB-StromPi3)",
+      "product_url": "https://joy-it.net/en/products/RB-StromPi3",
+      "kind": "UPS HAT",
+      "input": "6-61 V",
+      "current": "3 A",
+      "pi5": "No (\"not compatible\")",
+      "fit": "n/a",
+      "weight": "32 g",
+      "us": "No US seller found",
+      "sources": [
+        "https://joy-it.net/en/products/RB-StromPi3",
+        "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-StromPi3_Manual_2025-07-31.pdf",
+        "https://pienergy.joy-it.net/de/helpdesk/544",
+        "https://pienergy.joy-it.net/en/helpdesk/523",
+        "https://pienergy.joy-it.net/de/helpdesk/576",
+        "https://pienergy.joy-it.net/en/helpdesk/613",
+        "https://pienergy.joy-it.net/en/helpdesk/638",
+        "https://kubii.com/en/poe-hat-tarjetas-de-expansion/2557-strompi-3-for-raspberry-4250236816609.html"
+      ]
+    },
+    {
+      "id": "uugear-zero2go-omini-rev2",
+      "name": "UUGear Zero2Go Omini Rev2",
+      "product_url": "https://www.uugear.com/product/zero2go-omini/",
+      "kind": "Power pHAT",
+      "input": "3.5-28 V",
+      "current": "2 A",
+      "pi5": "Not listed",
+      "fit": "Not checked",
+      "weight": "13 g",
+      "us": "US$19.95 at Adafruit, 28 in stock",
+      "sources": [
+        "https://www.uugear.com/product/zero2go-omini/",
+        "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf",
+        "https://www.adafruit.com/product/4114",
+        "https://uugear.com/forums/technial-support-discussion/omini-reboots",
+        "https://www.uugear.com/forums/technial-support-discussion/zero2go-software-compatibility-with-rpi-5/"
+      ]
+    },
+    {
+      "id": "pololu-d36v28f5",
+      "name": "Pololu D36V28F5 (#3782)",
+      "product_url": "https://www.pololu.com/product/3782",
+      "kind": "Bare module, wired to header pins 2/4 + 6",
+      "input": "5.3-50 V",
+      "current": "~3.6 A at 24 V in",
+      "pi5": "n/a",
+      "fit": "Off the Pi",
+      "weight": "3.3 g",
+      "us": "US$31.95, 11 available (rationed)",
+      "sources": [
+        "https://www.pololu.com/product/3782",
+        "https://www.pololu.com/product/3782/specs",
+        "https://www.pololu.com/file/0J1659/d36v28fx-step-down-voltage-regulators-dimensions.pdf",
+        "https://www.pololu.com/file/0J1660/d36v28fx-step-down-voltage-regulators.step",
+        "https://www.pololu.com/file/0J1658/reg24g-drill.dxf"
+      ]
+    },
+    {
+      "id": "pololu-d42v55f5",
+      "name": "Pololu D42V55F5 (#5571)",
+      "product_url": "https://www.pololu.com/product/5571",
+      "kind": "Bare module, wired to header pins 2/4 + 6",
+      "input": "5-60 V",
+      "current": "~7.1 A at 24 V in",
+      "pi5": "n/a",
+      "fit": "Off the Pi",
+      "weight": "6.5 g",
+      "us": "US$47.95, 383 available (rationed)",
+      "sources": [
+        "https://www.pololu.com/product/5571",
+        "https://www.pololu.com/product/5571/specs",
+        "https://www.pololu.com/file/0J2180/d42v55fx-step-down-voltage-regulators-dimensions.pdf",
+        "https://www.pololu.com/file/0J2181/d42v55fx-step-down-voltage-regulator.step",
+        "https://www.pololu.com/file/0J2182/reg34a-drill.dxf"
+      ]
+    },
+    {
+      "id": "pololu-d42v55f5.3",
+      "name": "Pololu D42V55F5.3 (#5572)",
+      "product_url": "https://www.pololu.com/product/5572",
+      "kind": "Bare module (5.3 V out)",
+      "input": "5.3-60 V",
+      "current": "~6.8-7.1 A at 24 V in",
+      "pi5": "n/a",
+      "fit": "Off the Pi",
+      "weight": "6.5 g",
+      "us": "US$47.95, 116 available (rationed)",
+      "sources": [
+        "https://www.pololu.com/product/5572",
+        "https://www.pololu.com/product/5572/specs"
+      ]
+    },
+    {
+      "id": "pololu-d36v50f5",
+      "name": "Pololu D36V50F5 (#4091)",
+      "product_url": "https://www.pololu.com/product/4091",
+      "kind": "Bare module",
+      "input": "5.5-50 V",
+      "current": "~7.3 A at 24 V in",
+      "pi5": "n/a",
+      "fit": "Off the Pi",
+      "weight": "7.0 g",
+      "us": "US$44.95, out of stock",
+      "sources": [
+        "https://www.pololu.com/product/4091",
+        "https://www.pololu.com/product/4091/specs",
+        "https://www.pololu.com/file/0J1732/d36v50fx-step-down-voltage-regulator-dimensions.pdf",
+        "https://www.pololu.com/file/0J1733/d36v50fx-step-down-voltage-regulator.step",
+        "https://www.pololu.com/file/0J1734/reg24d-drill.dxf"
+      ]
+    },
+    {
+      "id": "generic-lm2596s",
+      "name": "Generic LM2596S adjustable buck module (blue, ~43 x 21 mm)",
+      "product_url": "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+      "kind": "Bare adjustable module",
+      "input": "4.5-40 V (chip)",
+      "current": "1.5 A continuous (retailer)",
+      "pi5": "n/a",
+      "fit": "Off the Pi",
+      "weight": "10.5 g",
+      "us": "US$1.59 at ProtoSupplies, 40 in stock",
+      "sources": [
+        "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+        "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+        "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter",
+        "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf",
+        "https://www.seeedstudio.com/Adjustable-DC-DC-Power-Converter-1-25V-35V-3-p-1534.html"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "electrokit-ekm002",
+      "name": "Electrokit Power Supply HAT for Raspberry Pi 5 (EKM002 PowerPi V, art. 41022175)",
+      "maker": "Electrokit Sweden AB (own design; not a rebadged OEM board)",
+      "model": "EKM002 - PowerPi V; art. no. 41022175; EAN 7350161710076",
+      "type": "HAT (40-pin header)",
+      "product_url": "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+      "input": {
+        "v": "6-36 V DC (product page, manual); docs page says 6-32 V recommended and calls 4-40 V (printed on rev 01) the regulator's absolute range; \"designed for use with 12, 15 or 24VDC power supplies\". Regulator TI LMR14050: 4-40 V operating, 44 V abs. max",
+        "src": [
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+          "https://docs.electrokit.com/en/modules/EKM002/index.html",
+          "https://docs.electrokit.com/modules/EKM002/LMR14050SDDAR.pdf"
+        ]
+      },
+      "current": {
+        "v": "5.1 V, \"Maximum current output: 5A\"; no separate peak rating. LMR14050 cycle-by-cycle limit 6.2-9.7 A (datasheet, 12 V in). Efficiency \"Up to 92%\"; quiescent <50 µA",
+        "src": [
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+          "https://docs.electrokit.com/en/modules/EKM002/index.html",
+          "https://docs.electrokit.com/modules/EKM002/LMR14050SDDAR.pdf"
+        ]
+      },
+      "pi5": {
+        "v": "\"Power Supply HAT designed for Raspberry Pi 5 (also for Pi 3 and 4).\"",
+        "src": [
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a"
+        ]
+      },
+      "protections": {
+        "v": "Input reverse polarity (\"will withstand the rated voltage for any length of time\"); 5 V output protected against reverse polarity and back-feed (USB-C may be connected at the same time); page: \"Protected against incorrect connection (polarity), overvoltage, overheating and short circuit.\" LMR14050 adds current limit, thermal shutdown, output OVP. No TVS or fuse listed",
+        "src": [
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+          "https://docs.electrokit.com/modules/EKM002/LMR14050SDDAR.pdf"
+        ]
+      },
+      "firmware_current": {
+        "v": "No EEPROM. Manual: add PSU_MAX_CURRENT=5000 and usb_max_current_enable=1 to config.txt. Raspberry Pi documents PSU_MAX_CURRENT as a bootloader-EEPROM setting (rpi-eeprom-config), so set it there",
+        "src": [
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+          "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+        ]
+      },
+      "price_us": {
+        "v": "249 SEK incl. 25% VAT (199.20 SEK ex VAT); in stock, 149 pcs at electrokit.com. Not sold in the US: Electrokit \"do[es] not deliver outside the EU, with the exception of Norway\". No US reseller or OEM twin found",
+        "src": [
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+          "https://www.electrokit.com/en/general-terms"
+        ]
+      },
+      "size_weight": {
+        "v": "65 x 56 mm, 1.6 mm PCB (drawing, STEP). Weight not published; estimate ~18 g board, ~30-35 g with riser, spacers and screws (from STEP volumes)",
+        "src": [
+          "https://docs.electrokit.com/modules/EKM002/dimensions.png",
+          "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip"
+        ]
+      },
+      "height": {
+        "v": "4 x 15 mm M2.5 spacers included, so HAT underside 15 mm and top 16.6 mm above the Pi PCB. Tallest part the inductor, 5.6 mm, all parts on top (STEP), so ~22.2 mm to its top (derived). Riser pins stick up above the 4.5 mm socket (length not published)",
+        "src": [
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+          "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip"
+        ]
+      },
+      "connector": {
+        "v": "WAGO 2060-452 push-in terminal, 0.2-0.75 mm2 (AWG 24-18), locking tabs \"rated for a limited number of uses\"; alternative solder pads at 2.54 / 3.5 mm pitch (screw terminal 41016487 fits)",
+        "src": [
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a"
+        ]
+      },
+      "feeds": {
+        "v": "40-pin header 5 V pins via the included 40-pin riser header",
+        "src": [
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf"
+        ]
+      },
+      "gpio": {
+        "v": "Yes: \"No GPIO pins are used and any regular expansion board (HAT) can be stacked on top\"; riser pins come through a bottom-entry socket. Also breaks out I2C/UART, SPI and 2x QWIIC",
+        "src": [
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+          "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf"
+        ]
+      },
+      "camera": {
+        "v": "Yes: \"Does not block MIPI (camera/display) or PCI-Express connections.\" 10 x 16.5 mm edge slot at X 47.5-57.5 sits over both Pi 5 MIPI connectors (X 47.1-50.2 and 53.3-56.4 in Raspberry Pi's STEP) (derived)",
+        "src": [
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+          "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+          "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip"
+        ]
+      },
+      "cooler": {
+        "v": "Yes: \"Can be used together with a cooling fan or a heat sink (max 10 mm), e.g. Raspberry Pi Active Cooler\"; 21.6 x 16.5 mm window over the fan (STEP); 15 mm spacers = HAT+ spec minimum (16 mm ideal)",
+        "src": [
+          "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+          "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+          "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Who makes it: Electrokit itself. The silkscreen reads \"electro:kit PowerPi V\"; the MPN EKM002 belongs to Electrokit's own EKM module line on docs.electrokit.com (\"Copyright © 2026 Electrokit Sweden AB\"); the STEP file was exported from DipTrace by \"Rudi\" from a path ending \"Electrokit\\_DipTrace\\ElectroModul\\!prod\\EKM002 Power Pi V\\\"; the manual PDF's author is Rudi Nilsson. No identical board turned up at Waveshare, 52Pi/GeeekPi, Geekworm, Yahboom, SB Components, Seeed, DFRobot or Joy-IT.",
+          "src": [
+            "https://docs.electrokit.com/en/modules/EKM002/index.html",
+            "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+            "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf"
+          ]
+        },
+        {
+          "v": "Input range differs by document: 6-36 V (product page, manual dated 2024-09-12) vs 6-32 V (docs page, which also says rev 01 boards are printed 4-40 V). Either way a 24 V bus has 8-12 V of margin, and the LMR14050's absolute maximum is 44 V.",
+          "src": [
+            "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+            "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+            "https://docs.electrokit.com/en/modules/EKM002/index.html",
+            "https://docs.electrokit.com/modules/EKM002/LMR14050SDDAR.pdf"
+          ]
+        },
+        {
+          "v": "Current revision: the STEP is \"PowerHAT_03\" (rev 03, exported 2026-09-02); the product page says \"Updated version with a small prototyping area on the unused space of the board\". The dimension drawing shows rev 01, whose left-edge recess (Y 15.5-40.5) and two ~5 mm square openings by the right-hand holes differ from rev 03's outline.",
+          "src": [
+            "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+            "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+            "https://docs.electrokit.com/modules/EKM002/dimensions.png"
+          ]
+        },
+        {
+          "v": "Parts (STEP rev 03): LMR14050 in HSOIC-8, a 13.8 x 12.6 x 5.6 mm inductor, 2x 22 µF 63 V electrolytics (4.6 mm), 4x 1210 ceramics, an SMC Schottky catch diode (photo marking SS..45), two SOIC-8 and two SOT-23-6 parts, WAGO 2060-452 and a 2x20 socket. The underside is bare in the photos (no solder tails: the riser passes through).",
+          "src": [
+            "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+            "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a"
+          ]
+        },
+        {
+          "v": "Comes with 4x 15 mm M2.5 spacers, 8x M2.5 screws and one 2x20 (40-pin) riser header (female body with ~12 mm tails in the photo, my estimate).",
+          "src": [
+            "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+            "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a"
+          ]
+        },
+        {
+          "v": "The WAGO 2060 push-in terminal is made for solid wire; flexible wire needs the tab pressed, and Electrokit warns the tabs have limited cycles. On a moving wrist, strain-relieve the 24 V lead or solder to the 3.5 mm pads instead.",
+          "src": [
+            "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf"
+          ]
+        }
+      ],
+      "not_found": [
+        "weight",
+        "riser header dimensions",
+        "PCB thickness tolerance",
+        "any US distributor",
+        "efficiency curve at 24 V in",
+        "a statement on input surge/TVS"
+      ],
+      "sources": [
+        "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a",
+        "https://docs.electrokit.com/en/modules/EKM002/index.html",
+        "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+        "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+        "https://docs.electrokit.com/modules/EKM002/dimensions.png",
+        "https://docs.electrokit.com/modules/EKM002/LMR14050SDDAR.pdf",
+        "https://www.electrokit.com/en/general-terms",
+        "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip",
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+        "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "uugear-witty-pi-5-hat-plus",
+      "name": "UUGear Witty Pi 5 HAT+ (RTC and power management)",
+      "maker": "UUGear (trade name of Dun Cat B.V.)",
+      "model": "Witty Pi 5 HAT+",
+      "type": "Mode 1 Power HAT+ (40-pin header)",
+      "product_url": "https://www.uugear.com/product/witty-pi-5/",
+      "input": {
+        "v": "\"DC 6V~30V (via KF350-2P screw terminal block connector)\", or 5 V on USB-C; TI TPS54540 buck (4.5-42 V, 5 A per TI)",
+        "src": [
+          "https://www.uugear.com/product/witty-pi-5/",
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+          "https://www.ti.com/product/TPS54540"
+        ]
+      },
+      "current": {
+        "v": "\"Up to 5A for Raspberry Pi and its peripherals\"; no continuous/peak split. Reports VOUT and IOUT over I2C",
+        "src": [
+          "https://www.uugear.com/product/witty-pi-5/",
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+        ]
+      },
+      "pi5": {
+        "v": "\"supports all Raspberry Pi models with a 40-pin GPIO header, including ... 4B, and 5B\"; \"categorized as a Mode 1 Power HAT+\"",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+          "https://www.uugear.com/product/witty-pi-5/",
+          "https://www.adafruit.com/product/6449"
+        ]
+      },
+      "protections": {
+        "v": "None stated. Two AO4805 \"ideal\" diodes isolate VIN and VUSB and \"prevent backfeeding\"; firmware shuts down on low voltage or temperature. TPS54540 has cycle-by-cycle current limit and thermal shutdown (TI). No reverse-polarity, TVS or fuse mentioned for the 6-30 V input",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+          "https://www.ti.com/product/TPS54540"
+        ]
+      },
+      "firmware_current": {
+        "v": "Yes: HAT+ ID EEPROM on ID_SD/ID_SC, Mode 1 (~5 A) Power HAT+, so the firmware sets usb_max_current_enable=1 itself (HAT+ spec)",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+          "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+        ]
+      },
+      "price_us": {
+        "v": "US$59.95 at Adafruit (#6449), 84 in stock, \"Order now to ship today\"; UUGear €39.00 ex VAT (US$41.69 shown), 18 in stock",
+        "src": [
+          "https://www.adafruit.com/product/6449",
+          "https://www.uugear.com/product/witty-pi-5/"
+        ]
+      },
+      "size_weight": {
+        "v": "65 x 56 x 19 mm; \"28g (net weight without accessories)\"",
+        "src": [
+          "https://www.uugear.com/product/witty-pi-5/",
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+        ]
+      },
+      "height": {
+        "v": "4 x M2.5 x 11 mm standoffs included, below the HAT+ spec's 15-16 mm for the Active Cooler. Tallest part the screw terminal, 8.4 mm above the PCB (STEP, derived), so ~Z 20.4 on 11 mm standoffs or ~Z 25.4 on 16 mm",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+          "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+          "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+        ]
+      },
+      "connector": {
+        "v": "KF350-2P screw terminal (3.5 mm pitch) for 6-30 V; USB-C for 5 V; VOUT and VUSB solder pads",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+        ]
+      },
+      "feeds": {
+        "v": "40-pin header 5 V pins through its 2x20 stacking header",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+        ]
+      },
+      "gpio": {
+        "v": "Yes, 2x20 stacking header. Uses only I2C (GPIO 2/3, address 0x51) plus the ID EEPROM pins: \"does not use any other GPIO pins\"",
+        "src": [
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+        ]
+      },
+      "camera": {
+        "v": "Not documented. STEP shows one 2.0 x 17.0 mm slot at X 49.0-51.0, Y 3.0-20.0, beside the first MIPI connector (X 47.1-50.2); nothing over the second (X 53.3-56.4) (derived). Whether a 22-pin ribbon passes is unverified",
+        "src": [
+          "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+          "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip",
+          "https://www.uugear.com/wordpress/wp-content/uploads/2025/06/01-600x600.jpg"
+        ]
+      },
+      "cooler": {
+        "v": "Not with the supplied 11 mm standoffs (cooler top ~10 mm above the Pi PCB, derived; HAT+ spec asks 15-16 mm). Needs 16 mm standoffs plus a ~5 mm GPIO riser or longer stacking header, not included (inference)",
+        "src": [
+          "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf",
+          "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+          "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+        ]
+      },
+      "notes": [
+        {
+          "v": "\"By default, Witty Pi 5 will not automatically boot the Raspberry Pi.\" Set \"Default state when powered\" to on (with a delay) and power-source priority to V-IN first, which enables the VIN converter by default.",
+          "src": [
+            "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+          ]
+        },
+        {
+          "v": "An RP2350 microcontroller switches the Pi's power through a P-MOSFET, so firmware bugs can cut the Pi's power. UUGear reproduced false low-voltage shutdowns from single bad readings (manual rev 1.04, 2026-11-16: firmware v1.8 adds confirmation readings) and earlier fixed a failure to power on from the VIN terminal (firmware v1.3). Use firmware v1.8 or later.",
+          "src": [
+            "https://www.uugear.com/forums/technial-support-discussion/witty-pi-5-sporadic-incorrect-voltage-readings-causing-false-low-voltage-shutdowns/",
+            "https://www.uugear.com/forums/technial-support-discussion/witty-pi-5-cant-turn-on-when-powered-with-vin-port/",
+            "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+          ]
+        },
+        {
+          "v": "The HAT+ spec's Power classes are for boards that do \"not electrically connect to GPIOs 2-27\"; the Witty Pi 5 talks to the Pi over GPIO 2/3 (I2C) yet calls itself a Mode 1 Power HAT+. In practice that only matters if something else on the Pi needs address 0x51 on I2C bus 1.",
+          "src": [
+            "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+            "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+          ]
+        },
+        {
+          "v": "30 V maximum leaves 6 V of headroom on a 24 V bus; the TPS54540 itself is rated to 42 V (45 V load dump), but UUGear doesn't say what else on the VIN side limits it to 30 V.",
+          "src": [
+            "https://www.uugear.com/product/witty-pi-5/",
+            "https://www.ti.com/product/TPS54540"
+          ]
+        },
+        {
+          "v": "Most features (RTC, schedules, watchdog, data logging, USB mass-storage configuration) are not needed for a wrist camera Pi; they add parts to the power path but cost no extra GPIOs.",
+          "src": [
+            "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+          ]
+        }
+      ],
+      "not_found": [
+        "input reverse-polarity or surge protection",
+        "efficiency at 24 V in",
+        "purpose and clearance of the 2 mm slot",
+        "a statement about the Active Cooler or camera ribbons"
+      ],
+      "sources": [
+        "https://www.uugear.com/product/witty-pi-5/",
+        "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+        "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+        "https://www.adafruit.com/product/6449",
+        "https://www.ti.com/product/TPS54540",
+        "https://www.uugear.com/forums/technial-support-discussion/witty-pi-5-sporadic-incorrect-voltage-readings-causing-false-low-voltage-shutdowns/",
+        "https://www.uugear.com/forums/technial-support-discussion/witty-pi-5-cant-turn-on-when-powered-with-vin-port/",
+        "https://www.uugear.com/wordpress/wp-content/uploads/2025/06/01-600x600.jpg",
+        "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf",
+        "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip",
+        "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "joy-it-pienergy-mini-rb-pe01",
+      "name": "Joy-IT PiEnergy Mini (RB-PE01; autostart version RB-PE01-ASV)",
+      "maker": "Joy-IT (SIMAC Electronics GmbH)",
+      "model": "RB-PE01 / RB-PE01-ASV",
+      "type": "Mini board on header pins 1-10",
+      "product_url": "https://joy-it.net/en/products/RB-PE01",
+      "input": {
+        "v": "\"6 to 36 V DC\"",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/datenbl%C3%A4tter/RB-PE01_Datasheet_EN_2024-03-15.pdf"
+        ]
+      },
+      "current": {
+        "v": "5.1 V, \"Up to 3 A (active ventilation recommended for additionally connected loads)\"; no peak rating",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/datenbl%C3%A4tter/RB-PE01_Datasheet_EN_2024-03-15.pdf"
+        ]
+      },
+      "pi5": {
+        "v": "\"Raspberry Pi 3, 4, 5\" (product page, datasheet); manual \"written ... for the Raspberry Pi 4 and 5\"",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/datenbl%C3%A4tter/RB-PE01_Datasheet_EN_2024-03-15.pdf",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf"
+        ]
+      },
+      "protections": {
+        "v": "None listed. Manual: \"Note the polarity\" and \"The board can become very hot under load\"",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf"
+        ]
+      },
+      "firmware_current": {
+        "v": "No EEPROM (does not reach the ID pins); talks to the Pi over GPIO4 only. Set PSU_MAX_CURRENT yourself",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf",
+          "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+        ]
+      },
+      "price_us": {
+        "v": "No US seller found (Digi-Key: no results; Amazon 503). Kubii (FR) €16.96 incl. VAT, 67 in stock; Rapid (UK) £13.78, backorder due 2027-01-13",
+        "src": [
+          "https://kubii.com/en/power-supplies/4366-pi-energy-mini-4250236827421.html",
+          "https://www.rapidonline.com/joy-it-rb-pe01-pieenergy-mini-pcb-00-0794"
+        ]
+      },
+      "size_weight": {
+        "v": "23 x 56 x 11 mm; 15 g",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01"
+        ]
+      },
+      "height": {
+        "v": "Plugs straight onto header pins 1-10, held by one screw, nut and spacer (spacer length not stated); 11 mm tall",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf"
+        ]
+      },
+      "connector": {
+        "v": "2-pole input terminal for 0.2-0.75 mm2 wire; 2-pin 2.54 mm fan connector; pads for an external on/off switch",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf"
+        ]
+      },
+      "feeds": {
+        "v": "5 V pins within header pins 1-10 (inference from the pinout)",
+        "src": [
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf"
+        ]
+      },
+      "gpio": {
+        "v": "Only pins 1-10, and only if you solder the supplied 2x5 header on top",
+        "src": [
+          "https://joy-it.net/en/products/RB-PE01",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf"
+        ]
+      },
+      "camera": {
+        "v": "Clear: covers only the pin-1 end of the header, away from the MIPI connectors (inference)",
+        "src": [
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf",
+          "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip"
+        ]
+      },
+      "cooler": {
+        "v": "Not addressed by Joy-IT; very likely collides, since it sits low on the header next to the cooler's heatsink (inference)",
+        "src": [
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf",
+          "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Smallest and lightest board here, with 12 V of headroom at 24 V, but 3 A leaves little margin over the Pi's ~2.5 A peak and there are no stated protections.",
+          "src": [
+            "https://joy-it.net/en/products/RB-PE01"
+          ]
+        },
+        {
+          "v": "The ASV version \"starts the Raspberry Pi immediately when a voltage is applied\"; the standard one waits for its button.",
+          "src": [
+            "https://asset.conrad.com/media10/add/160267/c1/-/en/003450218DS01/podatkovna-tablica-3450218-joy-it-pi-usv-36v-auto-pretvarac-energije.pdf"
+          ]
+        },
+        {
+          "v": "Joy-IT's family page lists it as the only PiEnergy/StromPi board for the Pi 5.",
+          "src": [
+            "https://pienergy.joy-it.net/en/family"
+          ]
+        }
+      ],
+      "not_found": [
+        "protections",
+        "efficiency",
+        "spacer length and stacking height",
+        "any US distributor",
+        "Active Cooler clearance"
+      ],
+      "sources": [
+        "https://joy-it.net/en/products/RB-PE01",
+        "https://pienergy.joy-it.net/files/files/downloads/datenbl%C3%A4tter/RB-PE01_Datasheet_EN_2024-03-15.pdf",
+        "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-PE01_Manual-EN_2025-03-24.pdf",
+        "https://asset.conrad.com/media10/add/160267/c1/-/en/003450218DS01/podatkovna-tablica-3450218-joy-it-pi-usv-36v-auto-pretvarac-energije.pdf",
+        "https://kubii.com/en/power-supplies/4366-pi-energy-mini-4250236827421.html",
+        "https://www.rapidonline.com/joy-it-rb-pe01-pieenergy-mini-pcb-00-0794",
+        "https://pienergy.joy-it.net/en/family"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "waveshare-2ch-can-hat-plus",
+      "name": "Waveshare 2-CH CAN HAT+ (SKU 27338)",
+      "maker": "Waveshare",
+      "model": "2-CH CAN HAT+",
+      "type": "HAT+ (CAN interface board that can also power the Pi)",
+      "product_url": "https://www.waveshare.com/2-ch-can-hat-plus.htm",
+      "input": {
+        "v": "\"DC 7~36V\" terminal input (or 5 V); schematic notes \"Input Voltage 7V to 36V\"",
+        "src": [
+          "https://www.waveshare.com/2-ch-can-hat-plus.htm",
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+",
+          "https://files.waveshare.com/wiki/2-CH-CAN-HAT%2B/2-CH_CAN_HAT%2B.pdf"
+        ]
+      },
+      "current": {
+        "v": "Not stated. Schematic uses an MPS MP9447 buck (a 5 A, 36 V part per its datasheet), so 5 A is plausible but not rated by Waveshare",
+        "src": [
+          "https://www.waveshare.com/2-ch-can-hat-plus.htm",
+          "https://files.waveshare.com/wiki/2-CH-CAN-HAT%2B/2-CH_CAN_HAT%2B.pdf",
+          "https://docs.rs-online.com/1bc4/A700000013716822.pdf"
+        ]
+      },
+      "pi5": {
+        "v": "\"compatible with Raspberry Pi series boards such as Raspberry Pi 5/4/3/Zero\"; \"supports powering the Pi and the HAT at the same time\"",
+        "src": [
+          "https://www.waveshare.com/2-ch-can-hat-plus.htm"
+        ]
+      },
+      "protections": {
+        "v": "Schematic: SMAJ40CA TVS on the 7-36 V input and an AO4485 P-MOSFET in the input path (likely reverse-polarity); SM24CANB TVS and isolation on the CAN side",
+        "src": [
+          "https://files.waveshare.com/wiki/2-CH-CAN-HAT%2B/2-CH_CAN_HAT%2B.pdf",
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+"
+        ]
+      },
+      "firmware_current": {
+        "v": "\"Standard HAT+ design, with onboard EEPROM chip\" (class not stated; it uses GPIOs for SPI, so it cannot be a Power HAT+ class)",
+        "src": [
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+",
+          "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+        ]
+      },
+      "price_us": {
+        "v": "US$24.99 at waveshare.com (no stock text shown)",
+        "src": [
+          "https://www.waveshare.com/2-ch-can-hat-plus.htm"
+        ]
+      },
+      "size_weight": {
+        "v": "65.0 x 56.5 mm; weight not found",
+        "src": [
+          "https://www.waveshare.com/2-ch-can-hat-plus.htm"
+        ]
+      },
+      "height": {
+        "v": "Standoff length not stated; wiki says to use copper standoffs so the CAN terminal's underside doesn't touch the HDMI ports",
+        "src": [
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+"
+        ]
+      },
+      "connector": {
+        "v": "3.5 mm-pitch screw terminals (KF350 on the schematic)",
+        "src": [
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+",
+          "https://files.waveshare.com/wiki/2-CH-CAN-HAT%2B/2-CH_CAN_HAT%2B.pdf"
+        ]
+      },
+      "feeds": {
+        "v": "40-pin header 5 V pins",
+        "src": [
+          "https://www.waveshare.com/2-ch-can-hat-plus.htm"
+        ]
+      },
+      "gpio": {
+        "v": "Not stated",
+        "src": [
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+"
+        ]
+      },
+      "camera": {
+        "v": "Not stated",
+        "src": [
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+"
+        ]
+      },
+      "cooler": {
+        "v": "Not stated",
+        "src": [
+          "https://www.waveshare.com/wiki/2-CH_CAN_HAT+"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Waveshare has no dedicated wide-input power HAT for the Pi 5: its Pi 5 power boards are PoE (37/38-57 V) or battery UPS HATs. This CAN HAT is the only Waveshare HAT found that takes 24 V and powers a Pi 5, and Waveshare gives no 5 V current rating for it.",
+          "src": [
+            "https://www.waveshare.com/product/raspberry-pi/hats/interface-power.htm",
+            "https://www.waveshare.com/2-ch-can-hat-plus.htm"
+          ]
+        }
+      ],
+      "not_found": [
+        "5 V output current",
+        "weight",
+        "standoff length",
+        "GPIO pass-through",
+        "camera/cooler clearance"
+      ],
+      "sources": [
+        "https://www.waveshare.com/2-ch-can-hat-plus.htm",
+        "https://www.waveshare.com/wiki/2-CH_CAN_HAT+",
+        "https://files.waveshare.com/wiki/2-CH-CAN-HAT%2B/2-CH_CAN_HAT%2B.pdf",
+        "https://docs.rs-online.com/1bc4/A700000013716822.pdf",
+        "https://www.waveshare.com/product/raspberry-pi/hats/interface-power.htm"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "yahboom-yb-mpp01",
+      "name": "Yahboom Power Supply Expansion Board for Raspberry Pi 5 (YB-MPP01-V1.0)",
+      "maker": "Yahboom (Geekworm resells the same board under its own listing)",
+      "model": "YB-MPP01-V1.0",
+      "type": "PD power board, HAT-sized (feeds the Pi's USB-C)",
+      "product_url": "https://geekworm.com/products/yb-mpp01",
+      "input": {
+        "v": "6-24 V DC; \"Maximum allowed input is 24V DC\"; 5 V/3 A at 6 V in, 5 V/5 A at 7-24 V in",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "current": {
+        "v": "5 V / 5 A (7-24 V in)",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "pi5": {
+        "v": "\"designed specifically for the Raspberry Pi 5\"; \"Raspberry Pi 5 exclusive PD protocol (5V/5A)\"",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "protections": {
+        "v": "\"Input anti-reverse polarity, output over-current, current limiting, over-voltage, over-temperature\"",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "firmware_current": {
+        "v": "Yes, via the Pi 5 5 V/5 A PD handshake (USB current limit 1.6 A, no config needed)",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "price_us": {
+        "v": "US$27.00 at geekworm.com (available); US$16.00 board + cable at yahboom.store (available)",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01",
+          "https://www.yahboom.store/products/power-board-pi5"
+        ]
+      },
+      "size_weight": {
+        "v": "65 x 56 mm, holes 58 x 49 mm (4x Ø2.7); 32 g net",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "height": {
+        "v": "13.8 mm board height in Yahboom's drawing; copper standoffs included (length not stated); shown stacked over a Pi 5 with the official Active Cooler",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "connector": {
+        "v": "KF301-2P 5.08 mm screw terminal, XH2.54-2P, DC 5.5 x 2.5 mm",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "feeds": {
+        "v": "Rigid dual Type-C bridge adapter (or a PD-capable C-C cable) into the Pi's USB-C",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "gpio": {
+        "v": "Doesn't use the header; a board stacked above covers it",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "camera": {
+        "v": "No slot (full rectangle)",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "cooler": {
+        "v": "Yes, shown stacked over the official Active Cooler",
+        "src": [
+          "https://geekworm.com/products/yb-mpp01"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Zero headroom on a 24 V bus: Yahboom/Geekworm say the maximum allowed input is 24 V. Not recommended unless the 24 V supply is well regulated and spike-free.",
+          "src": [
+            "https://geekworm.com/products/yb-mpp01"
+          ]
+        }
+      ],
+      "not_found": [
+        "standoff length",
+        "regulator part",
+        "efficiency"
+      ],
+      "sources": [
+        "https://geekworm.com/products/yb-mpp01",
+        "https://www.yahboom.store/products/power-board-pi5",
+        "https://category.yahboom.net/products/power-board-pi5"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "52pi-ep-0225",
+      "name": "52Pi PD Power Expansion Board for Raspberry Pi 5 (EP-0225)",
+      "maker": "52Pi (also sold as GeeekPi)",
+      "model": "EP-0225 \"RPi 5 PD Power\" (board codename P01)",
+      "type": "PD power board (feeds the Pi's USB-C)",
+      "product_url": "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5",
+      "input": {
+        "v": "DC 9-24 V via a 1.3 x 4.2 mm DC jack, or USB-C PD (15 V default). 24 V is the top of the range",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5",
+          "https://pipci.jeffgeerling.com/hats/52pi-pd-power-hat.html"
+        ]
+      },
+      "current": {
+        "v": "\"Provides 5.15V@5A output through Power Delivery 3.0\" (page also claims \"40W power at 5V/8A MAX via a USB-C port\")",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "pi5": {
+        "v": "\"Designed specifically for the Raspberry Pi 5\"",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "protections": {
+        "v": "None listed",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "firmware_current": {
+        "v": "Yes, via USB-PD 5.15 V / 5 A on the USB-C cable (no config needed)",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "price_us": {
+        "v": "US$22.94 at 52pi.com, available (store data); shipping weight 60 g",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "size_weight": {
+        "v": "Not stated",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "height": {
+        "v": "Kit has 4x M2.5 x 18 mm copper pillars (sits above the Pi)",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "connector": {
+        "v": "1.3 x 4.2 mm barrel (uncommon plug), USB-C PD, VIN pads",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5",
+          "https://pipci.jeffgeerling.com/hats/52pi-pd-power-hat.html"
+        ]
+      },
+      "feeds": {
+        "v": "USB-C to USB-C cable into the Pi's USB-C port",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "gpio": {
+        "v": "Not connected to the header (not stated)",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "camera": {
+        "v": "Not stated",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "cooler": {
+        "v": "Not stated; 18 mm pillars would clear it",
+        "src": [
+          "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Has an Always-ON switch and a power button that cuts the Pi's power on a long press. The small 1.3 mm DC jack is a poor fit for a vibrating wrist.",
+          "src": [
+            "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5"
+          ]
+        }
+      ],
+      "not_found": [
+        "size",
+        "weight",
+        "protections",
+        "the 52Pi wiki page (timed out)"
+      ],
+      "sources": [
+        "https://52pi.com/products/52pi-pd-power-extension-adapter-board-for-raspberry-pi-5",
+        "https://pipci.jeffgeerling.com/hats/52pi-pd-power-hat.html",
+        "https://wiki-md.52pi.com/docs/EP-0225"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "geekworm-pi5-5v5apd",
+      "name": "Geekworm Raspberry Pi 5 5V 5A Dual PD Power Module (Pi5-5V5APD)",
+      "maker": "Geekworm",
+      "model": "Pi5-5V5APD, 9-24 V versions (DC 5.5x2.1 jack or 3.81 mm terminal)",
+      "type": "Stand-alone PD module (not a HAT)",
+      "product_url": "https://geekworm.com/products/rpi5-5v5a-pd",
+      "input": {
+        "v": "9-24 V DC (5.5 x 2.1 jack or 3.81 mm 2-pin terminal), or USB-C PD at 12 V; needs >30 W in",
+        "src": [
+          "https://geekworm.com/products/rpi5-5v5a-pd",
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "current": {
+        "v": "\"Stable 5 A, peak 6 A\"; fan runs continuously, removable below 3 A",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD",
+          "https://geekworm.com/products/rpi5-5v5a-pd"
+        ]
+      },
+      "pi5": {
+        "v": "\"Designed specifically for the Raspberry Pi 5\"",
+        "src": [
+          "https://geekworm.com/products/rpi5-5v5a-pd"
+        ]
+      },
+      "protections": {
+        "v": "\"built-in protection\" (unspecified); none itemised",
+        "src": [
+          "https://geekworm.com/products/rpi5-5v5a-pd",
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "firmware_current": {
+        "v": "Yes, PD 5 V/5 A on the USB-C output with a C-to-C cable",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "price_us": {
+        "v": "US$16.50 at geekworm.com; both 9-24 V variants available (store data)",
+        "src": [
+          "https://geekworm.com/products/rpi5-5v5a-pd"
+        ]
+      },
+      "size_weight": {
+        "v": "44 x 55 mm; shipping weight 60 g (store data)",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD",
+          "https://geekworm.com/products/rpi5-5v5a-pd"
+        ]
+      },
+      "height": {
+        "v": "Separate module with a fan and a 3D-printed base",
+        "src": [
+          "https://geekworm.com/products/rpi5-5v5a-pd"
+        ]
+      },
+      "connector": {
+        "v": "5.5 x 2.1 mm DC jack or 3.81 mm terminal",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "feeds": {
+        "v": "USB-C cable into the Pi's USB-C",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "gpio": {
+        "v": "n/a",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "camera": {
+        "v": "n/a (not on the Pi)",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "cooler": {
+        "v": "n/a",
+        "src": [
+          "https://wiki.geekworm.com/Pi5-5V5APD"
+        ]
+      },
+      "notes": [
+        {
+          "v": "A desk module with a fan and USB-A output; 24 V is its maximum. Listed for completeness.",
+          "src": [
+            "https://geekworm.com/products/rpi5-5v5a-pd"
+          ]
+        }
+      ],
+      "not_found": [
+        "protections detail",
+        "net weight"
+      ],
+      "sources": [
+        "https://geekworm.com/products/rpi5-5v5a-pd",
+        "https://wiki.geekworm.com/Pi5-5V5APD"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "sequent-multichemistry-watchdog-sm-i-033",
+      "name": "Sequent Microsystems Multichemistry Watchdog HAT (SM-I-033)",
+      "maker": "Sequent Microsystems",
+      "model": "SM-I-033",
+      "type": "UPS/watchdog HAT with two 18650 cells (40-pin header)",
+      "product_url": "https://sequentmicrosystems.com/products/multichemistry-watchdog-hat-ups-battery-backup-for-raspberry-pi",
+      "input": {
+        "v": "\"10-24V via separate 3.5mm pluggable connector\", or 5 V; silkscreen says 10-28 V, and the schematic's SMAJ26A TVS (26 V stand-off) makes 24 V the ceiling",
+        "src": [
+          "https://sequentmicrosystems.com/products.json",
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/Schematic-W-DOG-MULTI-V2.pdf?v=1786550328"
+        ]
+      },
+      "current": {
+        "v": "\"5V / 4A continuous, 5A peak\" over the GPIO bus",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "pi5": {
+        "v": "\"Enhanced converters: 4A continuous / 5A peak - designed for Raspberry Pi 5\"; \"Works with any Raspberry Pi from Zero to 5\"",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "protections": {
+        "v": "\"Onboard resettable fuse\", battery over-temperature protection; schematic shows a TVS and an input MOSFET plus Zener (likely reverse polarity, inference)",
+        "src": [
+          "https://sequentmicrosystems.com/products.json",
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/Schematic-W-DOG-MULTI-V2.pdf?v=1786550328"
+        ]
+      },
+      "firmware_current": {
+        "v": "No ID EEPROM on the schematic. Set PSU_MAX_CURRENT yourself",
+        "src": [
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/Schematic-W-DOG-MULTI-V2.pdf?v=1786550328",
+          "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+        ]
+      },
+      "price_us": {
+        "v": "US$65, available (Sequent store data)",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "size_weight": {
+        "v": "Full 85 x 56 mm footprint with two 18650 holders on top; store weight 70 g (likely shipping, cells not included)",
+        "src": [
+          "https://linuxgizmos.com/sequent-microsystems-multichemistry-watchdog-hat-adds-ups-support-for-raspberry-pi/",
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "height": {
+        "v": "\"Two M2.5x18mm\" standoffs; total height with cells not stated",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "connector": {
+        "v": "3.5 mm pluggable terminal block",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "feeds": {
+        "v": "40-pin header 5 V pins",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "gpio": {
+        "v": "Uses I2C (address 0x30) and optionally GPIO11, \"remaining GPIO pins stay free\"; pass-through header not stated; \"Max stack 1 card\" (fixed address)",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "camera": {
+        "v": "No slot in the layout drawing",
+        "src": [
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/WD-Multi-layout.jpg?v=1764727753"
+        ]
+      },
+      "cooler": {
+        "v": "18 mm standoffs should clear it (inference)",
+        "src": [
+          "https://sequentmicrosystems.com/products.json",
+          "https://datasheets.raspberrypi.com/cooling/raspberry-pi-active-cooler-mechanical-drawing.pdf"
+        ]
+      },
+      "notes": [
+        {
+          "v": "\"Two 18650 batteries (not provided) ... Both sockets must be populated\": two cells add roughly 90-100 g (my estimate from typical 45-50 g 18650 cells; Sequent gives no figure), too heavy for a wrist, and 24 V is the top of its input range.",
+          "src": [
+            "https://sequentmicrosystems.com/products.json"
+          ]
+        }
+      ],
+      "not_found": [
+        "whether it runs with no cells fitted",
+        "net weight",
+        "total height",
+        "efficiency"
+      ],
+      "sources": [
+        "https://sequentmicrosystems.com/products/multichemistry-watchdog-hat-ups-battery-backup-for-raspberry-pi",
+        "https://sequentmicrosystems.com/products.json",
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/Schematic-W-DOG-MULTI-V2.pdf?v=1786550328",
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/WD-Multi-layout.jpg?v=1764727753",
+        "https://linuxgizmos.com/sequent-microsystems-multichemistry-watchdog-hat-adds-ups-support-for-raspberry-pi/"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "pi-plates-powerplate24",
+      "name": "Pi-Plates POWERplate24 (POW24R1)",
+      "maker": "Pi-Plates",
+      "model": "POWERplate24, SKU POW24R1",
+      "type": "UPS/power HAT with its own blower fan (40-pin header)",
+      "product_url": "https://pi-plates.com/product/powerplate24/",
+      "input": {
+        "v": "\"8 to 30VDC\" (product page); \"9 to 30VDC\" (user guide; 8-30 V with a battery jumper); 5 V USB-C input also",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/",
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "current": {
+        "v": "\"15W of power (5V at 3A)\"; separate 5 V output terminal \"limit ... to 1 amp\"",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/",
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "pi5": {
+        "v": "Not named: \"Compatible with all 40-pin versions of Raspberry Pi\"; guide mentions only the Pi 3 and Pi 4",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/",
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "protections": {
+        "v": "\"The high voltage input is reverse voltage protected and has a transient voltage suppressor\"; outputs: \"None of these connectors are fused or protected\"",
+        "src": [
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "firmware_current": {
+        "v": "Not mentioned",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/"
+        ]
+      },
+      "price_us": {
+        "v": "US$69.99, \"45 in stock (can be backordered)\"",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/"
+        ]
+      },
+      "size_weight": {
+        "v": "\"100mm long x 75mm wide X 25mm high\"; 2.5 oz (71 g) listed (page's shipping box 150 x 120 x 40 mm)",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/"
+        ]
+      },
+      "height": {
+        "v": "25 mm high; standoffs not stated",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/"
+        ]
+      },
+      "connector": {
+        "v": "3.5 mm 6-pin terminal block (2 pins input, 4 UPS status), plus USB-C",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/"
+        ]
+      },
+      "feeds": {
+        "v": "40-pin header (pins not stated)",
+        "src": [
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "gpio": {
+        "v": "Implied (\"should be the first Pi-Plate on the stack\")",
+        "src": [
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "camera": {
+        "v": "Not mentioned",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/"
+        ]
+      },
+      "cooler": {
+        "v": "Not addressed; it carries its own 45 mm blower and stick-on heatsinks",
+        "src": [
+          "https://pi-plates.com/product/powerplate24/",
+          "https://pi-plates.com/powerplate24-users-guide/"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Larger than the Pi (100 x 75 mm), 3 A, no Pi 5 statement: not a wrist board.",
+          "src": [
+            "https://pi-plates.com/product/powerplate24/"
+          ]
+        }
+      ],
+      "not_found": [
+        "Pi 5 statement",
+        "net weight",
+        "stacking height",
+        "which header pins carry 5 V"
+      ],
+      "sources": [
+        "https://pi-plates.com/product/powerplate24/",
+        "https://pi-plates.com/powerplate24-users-guide/"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "joy-it-strompi-3",
+      "name": "Joy-IT StromPi 3 (RB-StromPi3)",
+      "maker": "Joy-IT",
+      "model": "RB-StromPi3",
+      "type": "UPS/power HAT (40-pin header)",
+      "product_url": "https://joy-it.net/en/products/RB-StromPi3",
+      "input": {
+        "v": "\"Micro-USB, Wide-Range: 6V-61V\" (wide-range input on a 2-pin screw terminal)",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3",
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-StromPi3_Manual_2025-07-31.pdf"
+        ]
+      },
+      "current": {
+        "v": "\"5V, 3A / RPi-PinHeader + USB\"",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "pi5": {
+        "v": "Not compatible: \"unfortunately the StromPi3 is not compatible with the Raspberry Pi5.\" (Joy-IT, 25.01.24). No StromPi for the Pi 5 yet: successor \"compatible with the Pi 5\" in work, no date (15.07.25)",
+        "src": [
+          "https://pienergy.joy-it.net/de/helpdesk/544",
+          "https://pienergy.joy-it.net/en/helpdesk/523",
+          "https://pienergy.joy-it.net/en/helpdesk/613"
+        ]
+      },
+      "protections": {
+        "v": "None stated; \"Please pay attention to the polarity\"",
+        "src": [
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-StromPi3_Manual_2025-07-31.pdf"
+        ]
+      },
+      "firmware_current": {
+        "v": "n/a",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "price_us": {
+        "v": "No US seller found; Kubii (FR) €59.90 incl. VAT",
+        "src": [
+          "https://kubii.com/en/poe-hat-tarjetas-de-expansion/2557-strompi-3-for-raspberry-4250236816609.html"
+        ]
+      },
+      "size_weight": {
+        "v": "55 x 54 x 20 mm, 32 g",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "height": {
+        "v": "Not stated",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "connector": {
+        "v": "2-pin screw terminal (wide range), micro-USB",
+        "src": [
+          "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-StromPi3_Manual_2025-07-31.pdf"
+        ]
+      },
+      "feeds": {
+        "v": "Header pins plus a USB-A output",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "gpio": {
+        "v": "n/a",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "camera": {
+        "v": "n/a",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "cooler": {
+        "v": "n/a",
+        "src": [
+          "https://joy-it.net/en/products/RB-StromPi3"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Joy-IT gives two reasons: the Pi 5's PoE header pins moved, and the Pi 5 can get too little voltage while the StromPi switches inputs and shut down. The 2026-12-02 v2.0 beta firmware post doesn't mention the Pi 5.",
+          "src": [
+            "https://pienergy.joy-it.net/en/helpdesk/523",
+            "https://pienergy.joy-it.net/de/helpdesk/576",
+            "https://pienergy.joy-it.net/en/helpdesk/638"
+          ]
+        }
+      ],
+      "not_found": [
+        "stacking height",
+        "a Pi 5-compatible successor's date"
+      ],
+      "sources": [
+        "https://joy-it.net/en/products/RB-StromPi3",
+        "https://pienergy.joy-it.net/files/files/downloads/anleitungen/RB-StromPi3_Manual_2025-07-31.pdf",
+        "https://pienergy.joy-it.net/de/helpdesk/544",
+        "https://pienergy.joy-it.net/en/helpdesk/523",
+        "https://pienergy.joy-it.net/de/helpdesk/576",
+        "https://pienergy.joy-it.net/en/helpdesk/613",
+        "https://pienergy.joy-it.net/en/helpdesk/638",
+        "https://kubii.com/en/poe-hat-tarjetas-de-expansion/2557-strompi-3-for-raspberry-4250236816609.html"
+      ],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "uugear-zero2go-omini-rev2",
+      "name": "UUGear Zero2Go Omini Rev2",
+      "maker": "UUGear",
+      "model": "Zero2Go Omini Rev2",
+      "type": "pHAT-size multi-input power board (40-pin header)",
+      "product_url": "https://www.uugear.com/product/zero2go-omini/",
+      "input": {
+        "v": "\"3.5V~28V\" on each of three channels; 5.5-7.0 V \"not recommended\"",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/",
+          "https://www.adafruit.com/product/4114"
+        ]
+      },
+      "current": {
+        "v": "\"maximum 2A\" (product page, Adafruit); Rev2 manual: \"up to 3.5A for Step-Down mode\"",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/",
+          "https://www.adafruit.com/product/4114",
+          "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf"
+        ]
+      },
+      "pi5": {
+        "v": "Not listed (\"... 3A+, Zero, Zero W, and 4B\"); forum users report Pi 5 problems with no fix confirmed",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/",
+          "https://uugear.com/forums/technial-support-discussion/omini-reboots",
+          "https://www.uugear.com/forums/technial-support-discussion/zero2go-software-compatibility-with-rpi-5/"
+        ]
+      },
+      "protections": {
+        "v": "Schottky diodes give each channel \"reverse polarity protection\"; manual warns hot-plugging high voltage can damage it",
+        "src": [
+          "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf"
+        ]
+      },
+      "firmware_current": {
+        "v": "No",
+        "src": [
+          "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf"
+        ]
+      },
+      "price_us": {
+        "v": "US$19.95 at Adafruit (#4114), 28 in stock",
+        "src": [
+          "https://www.adafruit.com/product/4114"
+        ]
+      },
+      "size_weight": {
+        "v": "65 x 30 x 7.7 mm, 13 g",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/"
+        ]
+      },
+      "height": {
+        "v": "Not stated",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/"
+        ]
+      },
+      "connector": {
+        "v": "USB-C, XH2.54-2P and a wire connector",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/"
+        ]
+      },
+      "feeds": {
+        "v": "40-pin header 5 V pins",
+        "src": [
+          "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf"
+        ]
+      },
+      "gpio": {
+        "v": "Not checked",
+        "src": [
+          "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf"
+        ]
+      },
+      "camera": {
+        "v": "Not checked",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/"
+        ]
+      },
+      "cooler": {
+        "v": "Not checked",
+        "src": [
+          "https://www.uugear.com/product/zero2go-omini/"
+        ]
+      },
+      "notes": [
+        {
+          "v": "No Pi 5 support listed and ~2 A: ruled out.",
+          "src": [
+            "https://www.uugear.com/product/zero2go-omini/"
+          ]
+        }
+      ],
+      "not_found": [
+        "Pi 5 statement from UUGear"
+      ],
+      "sources": [
+        "https://www.uugear.com/product/zero2go-omini/",
+        "https://www.uugear.com/doc/Zero2Go_Omini_Rev2_UserManual.pdf",
+        "https://www.adafruit.com/product/4114",
+        "https://uugear.com/forums/technial-support-discussion/omini-reboots",
+        "https://www.uugear.com/forums/technial-support-discussion/zero2go-software-compatibility-with-rpi-5/"
+      ],
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "pololu-d36v28f5",
+      "name": "Pololu D36V28F5 (#3782)",
+      "product_url": "https://www.pololu.com/product/3782",
+      "input": {
+        "v": "5.3-50 V; reverse-voltage protection to -40 V",
+        "src": [
+          "https://www.pololu.com/product/3782",
+          "https://www.pololu.com/product/3782/specs"
+        ]
+      },
+      "current": {
+        "v": "~3.6 A (read off Pololu's graph); headline 3.2 A is \"At 36 V in\"; \"2.5 A to 4 A\" typical",
+        "src": [
+          "https://www.pololu.com/product/3782",
+          "https://a.pololu-files.com/picture/0J10056.1200.png"
+        ]
+      },
+      "size_weight": {
+        "v": "17.8 x 20.3 x 8.8 mm; 3.3 g without headers",
+        "src": [
+          "https://www.pololu.com/product/3782",
+          "https://www.pololu.com/product/3782/specs"
+        ]
+      },
+      "connector": {
+        "v": "0.1 in through-holes (VIN, GND, VOUT, EN, PG); headers included",
+        "src": [
+          "https://www.pololu.com/product/3782"
+        ]
+      },
+      "protections": {
+        "v": "Reverse voltage to 40 V, over-current and short-circuit, over-temperature, output UV/OV, soft-start",
+        "src": [
+          "https://www.pololu.com/product/3782"
+        ]
+      },
+      "efficiency": {
+        "v": "~88-91 % at 1-3 A (graph)",
+        "src": [
+          "https://a.pololu-files.com/picture/0J10051.1200.png"
+        ]
+      },
+      "price_us": {
+        "v": "US$31.95; \"Rationed\", 11 available, backorders allowed",
+        "src": [
+          "https://www.pololu.com/product/3782"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Covers the Pi's ~2.5 A peak but not a full 5 A. Pololu says rationed parts may carry temporarily raised prices.",
+          "src": [
+            "https://www.pololu.com/product/3782",
+            "https://www.pololu.com/product-status"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.pololu.com/product/3782",
+        "https://www.pololu.com/product/3782/specs",
+        "https://www.pololu.com/file/0J1659/d36v28fx-step-down-voltage-regulators-dimensions.pdf",
+        "https://www.pololu.com/file/0J1660/d36v28fx-step-down-voltage-regulators.step",
+        "https://www.pololu.com/file/0J1658/reg24g-drill.dxf"
+      ],
+      "not_found": [],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "pololu-d42v55f5",
+      "name": "Pololu D42V55F5 (#5571)",
+      "product_url": "https://www.pololu.com/product/5571",
+      "input": {
+        "v": "5-60 V; reverse protection (limit not stated)",
+        "src": [
+          "https://www.pololu.com/product/5571"
+        ]
+      },
+      "current": {
+        "v": "~7.1 A (graph); headline 6 A is \"At 42 V in\"; \"5 A to 8 A\" typical",
+        "src": [
+          "https://www.pololu.com/product/5571",
+          "https://a.pololu-files.com/picture/0J13530.1200.png"
+        ]
+      },
+      "size_weight": {
+        "v": "25.4 x 25.4 x 9 mm; 6.5 g",
+        "src": [
+          "https://www.pololu.com/product/5571"
+        ]
+      },
+      "connector": {
+        "v": "0.1 in through-holes, power pins doubled; headers not mentioned as included",
+        "src": [
+          "https://www.pololu.com/product/5571"
+        ]
+      },
+      "protections": {
+        "v": "Reverse voltage, over-current, over-temperature, soft-start; Pololu suggests a fuse as well",
+        "src": [
+          "https://www.pololu.com/product/5571"
+        ]
+      },
+      "efficiency": {
+        "v": "~90.5-91.5 % at 1-2.5 A (graph)",
+        "src": [
+          "https://a.pololu-files.com/picture/0J13522.1200.png"
+        ]
+      },
+      "price_us": {
+        "v": "US$47.95; \"Rationed\", 383 available",
+        "src": [
+          "https://www.pololu.com/product/5571"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Most headroom of the baselines (60 V in, ~7 A at 24 V) in the same size as the D36V50F5.",
+          "src": [
+            "https://www.pololu.com/product/5571"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.pololu.com/product/5571",
+        "https://www.pololu.com/product/5571/specs",
+        "https://www.pololu.com/file/0J2180/d42v55fx-step-down-voltage-regulators-dimensions.pdf",
+        "https://www.pololu.com/file/0J2181/d42v55fx-step-down-voltage-regulator.step",
+        "https://www.pololu.com/file/0J2182/reg34a-drill.dxf"
+      ],
+      "not_found": [],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "pololu-d42v55f5.3",
+      "name": "Pololu D42V55F5.3 (#5572)",
+      "product_url": "https://www.pololu.com/product/5572",
+      "input": {
+        "v": "5.3-60 V",
+        "src": [
+          "https://www.pololu.com/product/5572"
+        ]
+      },
+      "current": {
+        "v": "~6.8-7.1 A (between the 5 V and 6 V graph curves; no 5.3 V curve)",
+        "src": [
+          "https://www.pololu.com/product/5572",
+          "https://a.pololu-files.com/picture/0J13530.1200.png"
+        ]
+      },
+      "size_weight": {
+        "v": "25.4 x 25.4 x 9 mm; 6.5 g",
+        "src": [
+          "https://www.pololu.com/product/5572"
+        ]
+      },
+      "connector": {
+        "v": "As D42V55F5",
+        "src": [
+          "https://www.pololu.com/product/5572"
+        ]
+      },
+      "protections": {
+        "v": "As D42V55F5",
+        "src": [
+          "https://www.pololu.com/product/5572"
+        ]
+      },
+      "efficiency": {
+        "v": "~87.5-90.5 % at 1-2.5 A (graph)",
+        "src": [
+          "https://a.pololu-files.com/picture/0J13523.1200.png"
+        ]
+      },
+      "price_us": {
+        "v": "US$47.95; \"Rationed\", 116 available",
+        "src": [
+          "https://www.pololu.com/product/5572"
+        ]
+      },
+      "notes": [
+        {
+          "v": "5.3 V ±3 % output leaves margin for drop in the wiring and header pins; I found no published maximum 5 V input for the Pi 5 to check its no-load voltage against.",
+          "src": [
+            "https://www.pololu.com/product/5572"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.pololu.com/product/5572",
+        "https://www.pololu.com/product/5572/specs"
+      ],
+      "not_found": [],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "pololu-d36v50f5",
+      "name": "Pololu D36V50F5 (#4091)",
+      "product_url": "https://www.pololu.com/product/4091",
+      "input": {
+        "v": "5.5-50 V; reverse protection to -40 V",
+        "src": [
+          "https://www.pololu.com/product/4091"
+        ]
+      },
+      "current": {
+        "v": "~7.3 A (graph); headline 5.5 A is \"At 36 V in\"",
+        "src": [
+          "https://www.pololu.com/product/4091",
+          "https://a.pololu-files.com/picture/0J10751.1200.png"
+        ]
+      },
+      "size_weight": {
+        "v": "25.4 x 25.4 x 9.5 mm; 7.0 g without headers",
+        "src": [
+          "https://www.pololu.com/product/4091"
+        ]
+      },
+      "connector": {
+        "v": "0.1 in through-holes; headers included, but each pin is rated 3 A, so Pololu advises soldering thick wires",
+        "src": [
+          "https://www.pololu.com/product/4091"
+        ]
+      },
+      "protections": {
+        "v": "Reverse voltage to 40 V, over-current and short-circuit, over-temperature, output UV/OV, soft-start",
+        "src": [
+          "https://www.pololu.com/product/4091"
+        ]
+      },
+      "efficiency": {
+        "v": "~86.5-90 % at 1-2.5 A (graph)",
+        "src": [
+          "https://a.pololu-files.com/picture/0J10746.1200.png"
+        ]
+      },
+      "price_us": {
+        "v": "US$44.95; out of stock (backorder only)",
+        "src": [
+          "https://www.pololu.com/product/4091"
+        ]
+      },
+      "notes": [],
+      "sources": [
+        "https://www.pololu.com/product/4091",
+        "https://www.pololu.com/product/4091/specs",
+        "https://www.pololu.com/file/0J1732/d36v50fx-step-down-voltage-regulator-dimensions.pdf",
+        "https://www.pololu.com/file/0J1733/d36v50fx-step-down-voltage-regulator.step",
+        "https://www.pololu.com/file/0J1734/reg24d-drill.dxf"
+      ],
+      "not_found": [],
+      "retrieved": "2026-12-23"
+    },
+    {
+      "id": "generic-lm2596s",
+      "name": "Generic LM2596S adjustable buck module (blue, ~43 x 21 mm)",
+      "product_url": "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+      "input": {
+        "v": "LM2596: 4.5-40 V operating, 45 V abs. max (TI); listings say 3-40 V",
+        "src": [
+          "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+          "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter"
+        ]
+      },
+      "current": {
+        "v": "Chip rated 3 A (TI). ProtoSupplies rates the module 1.5 A continuous, 2 A peak; listings often say 3 A",
+        "src": [
+          "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+          "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter"
+        ]
+      },
+      "size_weight": {
+        "v": "43 x 21 x 13-14 mm; 10.5 g (AZ-Delivery datasheet)",
+        "src": [
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+          "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter",
+          "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf"
+        ]
+      },
+      "connector": {
+        "v": "Solder pads IN+/IN-/OUT+/OUT-; multi-turn trimpot sets the output",
+        "src": [
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+          "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter"
+        ]
+      },
+      "protections": {
+        "v": "Chip current limit and thermal shutdown only; no input reverse-polarity protection on the module (ProtoSupplies schematic)",
+        "src": [
+          "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/"
+        ]
+      },
+      "efficiency": {
+        "v": "74-77 % measured at 24 V in, 5 V out, 1-2 A; IC reached 80 °C at 2 A",
+        "src": [
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/"
+        ]
+      },
+      "price_us": {
+        "v": "US$1.59, 40 in stock (ProtoSupplies); US$2.48 (Addicore, in stock)",
+        "src": [
+          "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+          "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter"
+        ]
+      },
+      "notes": [
+        {
+          "v": "Too weak for a Pi 5 at full load: 1.5 A continuous per the retailer that measured it, and the trimpot usually ships turned fully up, so it must be set to 5.1 V before connecting the Pi.",
+          "src": [
+            "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/"
+          ]
+        },
+        {
+          "v": "TI: above 2 A, \"double-sided or multilayer PCB with large copper areas or airflow can be required\".",
+          "src": [
+            "https://www.ti.com/lit/ds/symlink/lm2596.pdf"
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+        "https://protosupplies.com/product/lm2596s-adjustable-dc-dc-step-down-module/",
+        "https://www.addicore.com/products/lm2596-step-down-adjustable-dc-dc-switching-buck-converter",
+        "https://cdn.shopify.com/s/files/1/1509/1638/files/AZ-LM2596S_datasheet.pdf",
+        "https://www.seeedstudio.com/Adjustable-DC-DC-Power-Converter-1-25V-35V-3-p-1534.html"
+      ],
+      "not_found": [
+        "any source on trimpot drift under vibration",
+        "a weight on the ProtoSupplies/Addicore pages"
+      ],
+      "retrieved": "2026-12-23"
+    }
+  ],
+  "others_considered": [
+    {
+      "name": "Omzlo Pi Jack v4",
+      "url": "https://www.tindie.com/products/omzlo/pi-jack-power-your-raspberry-pi-from-6v-to-32v/",
+      "why": {
+        "v": "6-32 V in (v4 \"up to 36V, 32V recommended\"), \"up to 3A\", lists the Pi 5, US$11.95, but \"Sold out since Sep 10, 2024\" on Tindie and out of stock on Lectronz.",
+        "src": [
+          "https://www.tindie.com/products/omzlo/pi-jack-power-your-raspberry-pi-from-6v-to-32v/",
+          "https://www.lectronz.com/products/13"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://www.lectronz.com/products/13",
+        "https://www.tindie.com/products/omzlo/pi-jack-power-your-raspberry-pi-from-6v-to-32v/"
+      ]
+    },
+    {
+      "name": "Pi-BB-RPS (Tindie)",
+      "url": "https://www.tindie.com/products/pkawas/pi-bb-rps-redundant-power-supply-for-raspberry-pi/",
+      "why": {
+        "v": "7-25 V in (24 V max recommended), 2.5 A; no Pi 5 statement found.",
+        "src": [
+          "https://www.tindie.com/products/pkawas/pi-bb-rps-redundant-power-supply-for-raspberry-pi/"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://www.tindie.com/products/pkawas/pi-bb-rps-redundant-power-supply-for-raspberry-pi/"
+      ]
+    },
+    {
+      "name": "Waveshare PoE HAT (G), (H), (J), (F) and UPS HAT (B), (D), (E)",
+      "url": "https://www.waveshare.com/product/raspberry-pi/hats/interface-power.htm",
+      "why": {
+        "v": "PoE input (37/38-57 V) or battery UPS boards, not a 24 V DC input.",
+        "src": [
+          "https://www.waveshare.com/poe-hat-j.htm",
+          "https://www.waveshare.com/ups-hat-b.htm"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://www.waveshare.com/poe-hat-j.htm",
+        "https://www.waveshare.com/product/raspberry-pi/hats/interface-power.htm",
+        "https://www.waveshare.com/ups-hat-b.htm"
+      ]
+    },
+    {
+      "name": "Waveshare PCIe to 4-Ch M.2 Adapter Board (B)",
+      "url": "https://www.waveshare.com/pcie-to-4-ch-nvme-board-b.htm",
+      "why": {
+        "v": "7-24 V DC jack, powers the Pi through a 3-pin cable \"up to 5V 5A\", but it is an NVMe carrier that mounts under the Pi.",
+        "src": [
+          "https://www.waveshare.com/pcie-to-4-ch-nvme-board-b.htm"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://www.waveshare.com/pcie-to-4-ch-nvme-board-b.htm"
+      ]
+    },
+    {
+      "name": "DFRobot Raspberry Pi 5 UPS HAT (FIT0992)",
+      "url": "https://www.dfrobot.com/product-2840.html",
+      "why": {
+        "v": "Battery UPS, DC input 6-18 V, so not 24 V.",
+        "src": [
+          "https://www.dfrobot.com/product-2840.html",
+          "https://wiki.dfrobot.com/fit0992/"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://wiki.dfrobot.com/fit0992/",
+        "https://www.dfrobot.com/product-2840.html"
+      ]
+    },
+    {
+      "name": "SunFounder PiPower 5",
+      "url": "https://docs.sunfounder.com/projects/pipower5/en/latest/pipower_hat.html",
+      "why": {
+        "v": "UPS HAT; USB-C PD 5-15 V or terminals 5-15 V, so not 24 V.",
+        "src": [
+          "https://docs.sunfounder.com/projects/pipower5/en/latest/pipower_hat.html"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://docs.sunfounder.com/projects/pipower5/en/latest/pipower_hat.html"
+      ]
+    },
+    {
+      "name": "CarPiHAT PRO 5",
+      "url": "https://thepihut.com/products/carpihat-pro-5-car-interface-dac-for-raspberry-pi-5",
+      "why": {
+        "v": "Car interface + DAC HAT with a 12 V-to-5 V buck that \"can provide 5A to Raspberry Pi 5\"; no input range published (12 V automotive design), and far more board than needed.",
+        "src": [
+          "https://thepihut.com/products/carpihat-pro-5-car-interface-dac-for-raspberry-pi-5"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://thepihut.com/products/carpihat-pro-5-car-interface-dac-for-raspberry-pi-5"
+      ]
+    },
+    {
+      "name": "\"RPi Step-Down DC-DC Converter HAT\" (OONO, Newegg listing)",
+      "url": "https://www.newegg.com/p/3C6-0688-026S5",
+      "why": {
+        "v": "6.5-32 V in, 5 V 3 A max, lists Pi models up to the 4B only (search snippet; the page itself returned 403).",
+        "src": [
+          "https://www.newegg.com/p/3C6-0688-026S5"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://www.newegg.com/p/3C6-0688-026S5"
+      ]
+    },
+    {
+      "name": "Geekworm X1202 / X1205 UPS HATs",
+      "url": "https://geekworm.com/products/x1202",
+      "why": {
+        "v": "Battery UPS boards. Geekworm X1202: \"6-18Vdc via DC5521 Jack\"; X1205: 9-18 V input. Neither takes 24 V.",
+        "src": [
+          "https://geekworm.com/products/x1202",
+          "https://geekworm.com/products/x1205"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://geekworm.com/products/x1202",
+        "https://geekworm.com/products/x1205"
+      ]
+    },
+    {
+      "name": "Sequent Super Watchdog HAT (SM-I-003)",
+      "url": "https://sequentmicrosystems.com/products/super-watchdog-hat-with-battery-backup-for-raspberry-pi",
+      "why": {
+        "v": "\"5V / 2.5A continuous, 3A peak\", 10-24 V; Sequent itself says \"If you are using Raspberry Pi 5, which can consume up to 5A peak, consider the Multichemistry Watchdog\". US$60.",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://sequentmicrosystems.com/products.json",
+        "https://sequentmicrosystems.com/products/super-watchdog-hat-with-battery-backup-for-raspberry-pi"
+      ]
+    },
+    {
+      "name": "Sequent I/O HATs that also power the Pi (Building Automation SM-I-002, Industrial Automation SM-I-001, Multi-IO, Eight MOSFETs, DAQs, Smart Relays)",
+      "url": "https://sequentmicrosystems.com/products/building-automation-8-layer-stackable-hat-for-raspberry-pi",
+      "why": {
+        "v": "12-36 V (Building Automation) or 10/12-24/30 V, 3-5 A to the Pi, \"Works with any Raspberry Pi from ZERO to 5\", US$90-145; but they are ~98 x 64 mm and 102 x 59 mm I/O boards, far too big for a wrist.",
+        "src": [
+          "https://sequentmicrosystems.com/products.json",
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/IND_Mech_8a29dbf9-826c-4aa4-b16c-5ff6ec8044ad_600x600.jpg?v=1633132714",
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/BAS_mech.jpg?v=1616702404"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/BAS_mech.jpg?v=1616702404",
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/IND_Mech_8a29dbf9-826c-4aa4-b16c-5ff6ec8044ad_600x600.jpg?v=1633132714",
+        "https://sequentmicrosystems.com/products.json",
+        "https://sequentmicrosystems.com/products/building-automation-8-layer-stackable-hat-for-raspberry-pi"
+      ]
+    },
+    {
+      "name": "Sequent 24V to 5V 5A Industrial DC-DC Power Supply (SM-A-018)",
+      "url": "https://sequentmicrosystems.com/products/24v-to-5v-5a-industrial-dc-dc-power-supply-for-raspberry-pi-hats",
+      "why": {
+        "v": "Not a HAT: a wired module that \"accepts 12-30 VDC and delivers a regulated 5 VDC at up to 5 A continuously\", \"TVS transient suppression\", 50.8 x 38.1 mm, plugs for input and output; no Pi 5 statement. US$25 but not available (listed 2026-12-11). Worth watching as a baseline-style option.",
+        "src": [
+          "https://sequentmicrosystems.com/products.json",
+          "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/SM-A-018-mechanical_1024x1024.jpg?v=1797043677"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://cdn.shopify.com/s/files/1/0534/4392/0067/files/SM-A-018-mechanical_1024x1024.jpg?v=1797043677",
+        "https://sequentmicrosystems.com/products.json",
+        "https://sequentmicrosystems.com/products/24v-to-5v-5a-industrial-dc-dc-power-supply-for-raspberry-pi-hats"
+      ]
+    },
+    {
+      "name": "Sequent Smart Fan HAT",
+      "url": "https://sequentmicrosystems.com/products/smart-fan-hat-for-raspberry-pi",
+      "why": {
+        "v": "Does not power the Pi: \"powered directly from the Raspberry Pi 5V rail\".",
+        "src": [
+          "https://sequentmicrosystems.com/products.json"
+        ]
+      },
+      "retrieved": "2026-12-23",
+      "sources": [
+        "https://sequentmicrosystems.com/products.json",
+        "https://sequentmicrosystems.com/products/smart-fan-hat-for-raspberry-pi"
+      ]
+    }
+  ],
+  "cad": {
+    "frame": "Coordinates below use Raspberry Pi's own Pi 5 frame (official drawing and STEP): origin at the corner by the PCIe/SD end on the USB-C/HDMI edge, X along the 85 mm edge towards the USB/Ethernet end, Y towards the 40-pin header edge (header centre at X 32.5, Y 52.5), Z up from the top of the Pi PCB. A HAT covers X 0-65 with mounting holes on 58 x 49 mm at (3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5). Values marked derived are my measurements from the makers' STEP files (bounding boxes, mm).",
+    "boards": [
+      {
+        "name": "Electrokit EKM002 PowerPi V (rev 03 STEP)",
+        "rows": [
+          {
+            "v": "Files: STEP (rev 03, DipTrace export, PCB plus component bodies; QWIIC connectors not modelled) and dimension drawing (rev 01, overall and edge dimensions).",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+              "https://docs.electrokit.com/modules/EKM002/dimensions.png"
+            ]
+          },
+          {
+            "v": "STEP frame to Pi frame: X = x + 3.29, Y = y + 52.5 (STEP origin is not a hole centre). Board top at STEP z = 0, bottom at z = -1.59.",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip"
+            ]
+          },
+          {
+            "v": "PCB 65.0 x 56.0 x 1.59 mm (not 56.5), R3 corners; 4 x Ø2.75 holes at the standard 58 x 49 mm positions.",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+              "https://docs.electrokit.com/modules/EKM002/dimensions.png"
+            ]
+          },
+          {
+            "v": "Cut-outs (derived from the STEP): camera slot X 47.5-57.5, Y 0-16.5, open to the Y = 0 edge, R1 inner corners; fan window X 40.76-62.35, Y 18.84-35.36; left-edge recess X 0-5, Y 18.5-37.5 (clears the PCIe FFC connector). Rev 01 drawing differs: recess Y 15.5-40.5, plus two ~5 x 5 mm square openings next to the right-hand holes.",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+              "https://docs.electrokit.com/modules/EKM002/dimensions.png"
+            ]
+          },
+          {
+            "v": "All components on top; underside bare (riser passes through a bottom-entry socket, no solder tails in the photos).",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip",
+              "https://www.electrokit.com/en/stromforsorjningskort-for-raspberry-pi-6-32vin-5a"
+            ]
+          },
+          {
+            "v": "Tallest parts (derived, height above the HAT's top face): inductor X 6.6-20.4, Y 23.4-35.9, 5.6 mm; 2 x electrolytics X 28.8-36.2, Y 16.2-22.8 and 23.8-30.4, 4.6 mm; 2x20 socket X 6.9-58.2, Y 49.1-55.9, 4.5 mm (riser pins stick out above it); WAGO 2060-452 X 8.3-16.1, Y 2.7-15.7, 4.3 mm, wires enter from the Y = 0 edge; SMC diode X 21.0-26.8, Y 19.2-26.1, 1.4 mm; LMR14050 X 23.2-29.2, Y 31.0-36.0.",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip"
+            ]
+          },
+          {
+            "v": "Other connectors (rev 01 drawing): input solder pads (2.54 and 3.5 mm pitch) on the left edge tab below the recess; 5 V-out pads on the tab above it; 2 x QWIIC (JST-SH 4-pin) on the Y = 0 edge at X 21.9-27.9 and 34.6-40.6; unpopulated 6-pin I2C/UART and 7-pin SPI rows at the upper right.",
+            "src": [
+              "https://docs.electrokit.com/modules/EKM002/dimensions.png"
+            ]
+          },
+          {
+            "v": "Stack on the 15 mm spacers: HAT underside Z 15.0, top Z 16.6, inductor top ~Z 22.2 (derived). Riser pin tips: not published.",
+            "src": [
+              "https://www.electrokit.com/upload/quick/00/9e/90ee_Power-Supply-HAT-manual-en.pdf",
+              "https://docs.electrokit.com/modules/EKM002/EKM002_03-STEP.zip"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "UUGear Witty Pi 5 HAT+",
+        "rows": [
+          {
+            "v": "Files: STEP from UUGear (44 MB, Nov 2025) and user manual with a board-layout figure.",
+            "src": [
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+              "https://www.uugear.com/doc/WittyPi5_UserManual.pdf"
+            ]
+          },
+          {
+            "v": "STEP frame to Pi frame: rotate 180°, X = 65 - x, Y = 56 - y (the STEP has the header along y ≈ 3.5). Board top at STEP z = 0, bottom at z = -0.98 (PCB ~1.0 mm in the model).",
+            "src": [
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step"
+            ]
+          },
+          {
+            "v": "PCB 65.0 x 56.5 mm; 4 x Ø2.77 holes at the standard 58 x 49 mm positions; the extra 0.5 mm is on the header edge (Y 0 to 56.5).",
+            "src": [
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+              "https://www.uugear.com/product/witty-pi-5/"
+            ]
+          },
+          {
+            "v": "Cut-outs (derived): one 2.0 x 17.0 mm slot at X 49.0-51.0, Y 3.0-20.0, next to the Pi 5's MIPI connector at X 47.1-50.2 (purpose not documented); nothing over the second MIPI connector (X 53.3-56.4).",
+            "src": [
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+              "https://datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip"
+            ]
+          },
+          {
+            "v": "Underside: the 2x20 stacking socket (8.5 mm below the PCB) and solder tails under ~1 mm; nothing else.",
+            "src": [
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step"
+            ]
+          },
+          {
+            "v": "Tallest parts (derived, above the top face): KF350 screw terminal X 0.2-7.0, Y 10.8-18.8, 8.4 mm, wires enter from the X = 0 (PCIe) edge; stacking-header pins 8.3 mm; ON/OFF switch X -5.5 to 6.8, Y 39.7-47.1, 7.8 mm, overhangs the X = 0 edge by 5.5 mm; CR2032 holder X 46.0-61.7, Y 23.9-47.9, 5.3 mm; inductor X 15.6-25.6, Y 22.1-33.6, 4.8 mm; USB-C X 6.4-16.0, Y -1.5 to 6.0, 3.3 mm, overhangs the Y = 0 edge by 1.5 mm.",
+            "src": [
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step"
+            ]
+          },
+          {
+            "v": "Stack with the included M2.5 x 11 mm standoffs: PCB underside Z 11.0, terminal top ~Z 20.4 (manual: 65 x 56 x 19 mm). For the Active Cooler use 16 mm standoffs and a longer stacking header or a 5 mm GPIO riser, which puts the terminal top near Z 25.4 (derived).",
+            "src": [
+              "https://www.uugear.com/doc/WittyPi5_UserManual.pdf",
+              "https://www.uugear.com/repo/WittyPi5/WittyPi5.step",
+              "https://datasheets.raspberrypi.com/hat/hat-plus-specification.pdf"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Pololu D42V55F5 (#5571), the module option",
+        "rows": [
+          {
+            "v": "Files: dimension drawing (PDF, drawn 18 June 2025), 3D model (STEP, 6 MB) and drill guide (DXF), from the product's Resources tab.",
+            "src": [
+              "https://www.pololu.com/file/0J2180/d42v55fx-step-down-voltage-regulators-dimensions.pdf",
+              "https://www.pololu.com/file/0J2181/d42v55fx-step-down-voltage-regulator.step",
+              "https://www.pololu.com/file/0J2182/reg34a-drill.dxf",
+              "https://www.pololu.com/product/5571/resources"
+            ]
+          },
+          {
+            "v": "Board 25.4 x 25.4 x 1.57 mm; three Ø2.18 mm holes \"intended for #2 and M2 screws\" on a 21.1 mm square, 2.2 mm in from the edges.",
+            "src": [
+              "https://www.pololu.com/file/0J2180/d42v55fx-step-down-voltage-regulators-dimensions.pdf"
+            ]
+          },
+          {
+            "v": "Profile: parts up to 6.1 mm above the board and 1.4 mm below, about 9.1 mm overall without headers; 12 x Ø1.02 mm through-holes on the 2.54 mm grid for VIN, GND, VOUT, EN and PG, power pins doubled.",
+            "src": [
+              "https://www.pololu.com/file/0J2180/d42v55fx-step-down-voltage-regulators-dimensions.pdf",
+              "https://www.pololu.com/product/5571"
+            ]
+          },
+          {
+            "v": "It has no fixed place on the Pi: mount it beside the Pi on the wrist (or on a small bracket off a Pi mounting hole) and run a short twisted pair to header pins 2 or 4 (5 V) and 6 (GND). Nothing sits over the camera connectors or the cooler.",
+            "src": [
+              "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+            ]
+          },
+          {
+            "v": "The same three files exist for the D36V28F5 (17.8 x 20.3 mm) and the D36V50F5 (25.4 x 25.4 mm).",
+            "src": [
+              "https://www.pololu.com/file/0J1659/d36v28fx-step-down-voltage-regulators-dimensions.pdf",
+              "https://www.pololu.com/file/0J1660/d36v28fx-step-down-voltage-regulators.step",
+              "https://www.pololu.com/file/0J1658/reg24g-drill.dxf",
+              "https://www.pololu.com/file/0J1732/d36v50fx-step-down-voltage-regulator-dimensions.pdf",
+              "https://www.pololu.com/file/0J1733/d36v50fx-step-down-voltage-regulator.step",
+              "https://www.pololu.com/file/0J1734/reg24d-drill.dxf"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "not_found": [
+    "A weight for the Electrokit EKM002 (only my estimate from the STEP), and the dimensions of its riser header.",
+    "Any US seller of the Electrokit EKM002 or an identical OEM board: none found; Electrokit ships only within the EU and to Norway.",
+    "A 5 V current rating for the Waveshare 2-CH CAN HAT+ and any Waveshare HAT made just to power a Pi 5 from 24 V.",
+    "Size, weight and protection details for the 52Pi EP-0225 (its wiki timed out).",
+    "An Active Cooler STEP model or a published height above the Pi PCB (only the 13.70 mm overall in the drawing).",
+    "Input range of the CarPiHAT PRO 5.",
+    "Whether the Witty Pi 5's 2 mm slot is meant for a camera ribbon (not in its manual).",
+    "Input protection details for the Witty Pi 5 HAT+ (no reverse-polarity, TVS or fuse statement) and its efficiency at 24 V in.",
+    "Spacer length, stacking height and Active Cooler clearance for the Joy-IT PiEnergy Mini, and any US seller.",
+    "A Pi 5 statement for the Pi-Plates POWERplate24 and the UUGear Zero2Go Omini.",
+    "Net weight and total height of the Sequent Multichemistry Watchdog HAT, and whether it runs without cells.",
+    "A release date for Joy-IT's Pi 5-compatible StromPi successor."
+  ],
+  "blocked_or_rate_limited": [
+    "newegg.com: HTTP 403 (OONO step-down HAT listing).",
+    "core-electronics.com.au: HTTP 403 (52Pi EP-0225 and CarPiHAT PRO 5 pages).",
+    "thepihut.com: HTTP 429 rate limit on every try (CarPiHAT PRO 5, power-management collection).",
+    "52pi.com and geekworm.com product pages: HTTP 429 to the fetch tool; their public Shopify product JSON loaded once each and is what's cited for price and stock.",
+    "wiki.52pi.com and wiki-md.52pi.com: connection timed out.",
+    "raspberrypi.com documentation via curl: Cloudflare challenge (read through the fetch tool instead; not bypassed).",
+    "amazon.com: HTTP 503 (Joy-IT PiEnergy Mini search).",
+    "digikey.com: search \"did not return any results\" for RB-PE01 (not a block, but no listing).",
+    "octopart.com: HTTP 403; findchips.com: HTTP 500 (PiEnergy Mini lookups).",
+    "sequentmicrosystems.com product pages: HTTP 429 to the fetch tool; the store's public products.json was read once instead and is what's cited for Sequent prices, stock and quotes.",
+    "web.archive.org: unavailable, so I couldn't check whether Pololu's \"Rationed\" prices are raised."
+  ]
+}

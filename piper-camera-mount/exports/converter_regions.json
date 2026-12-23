@@ -1,0 +1,194 @@
+{
+  "module_mm": {
+    "long": 43.0,
+    "wide": 21.0,
+    "tall": 14.0
+  },
+  "mount_now_mm": {
+    "x": [
+      -103.7,
+      49.6
+    ],
+    "z": [
+      -42.1,
+      58.9
+    ]
+  },
+  "pi_power_inputs": {
+    "USB-C": [
+      35.2,
+      64.5,
+      -29.4
+    ],
+    "GPIO 5 V (pins 2, 4)": [
+      37.6,
+      9.7,
+      -30.9
+    ]
+  },
+  "regions": {
+    "A": {
+      "box_mm": {
+        "x": [
+          27.0,
+          41.0
+        ],
+        "y": [
+          18.0,
+          61.0
+        ],
+        "z": [
+          50.4,
+          71.4
+        ]
+      },
+      "on": "carrier",
+      "how": "Pi side, past the Pi's USB/Ethernet end: the carrier's plate made taller, module flat on it",
+      "runs_into_mm3": {},
+      "clear_of_gripper_and_mount_mm": 4.0,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks": [],
+      "indicative_ribbon_routes_through_it": [
+        "cm3w"
+      ],
+      "in_front_of_flange_face_mm": 3.98,
+      "centre_to_pi_power_mm": {
+        "USB-C": 94.0,
+        "GPIO 5 V (pins 2, 4)": 97.0
+      }
+    },
+    "B": {
+      "box_mm": {
+        "x": [
+          27.0,
+          41.0
+        ],
+        "y": [
+          18.0,
+          61.0
+        ],
+        "z": [
+          -68.1,
+          -47.1
+        ]
+      },
+      "on": "carrier",
+      "how": "Pi side, past the Pi's other end: the carrier's plate made longer, module flat on it",
+      "runs_into_mm3": {},
+      "clear_of_gripper_and_mount_mm": 5.0,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks": [],
+      "indicative_ribbon_routes_through_it": [],
+      "in_front_of_flange_face_mm": 3.98,
+      "centre_to_pi_power_mm": {
+        "USB-C": 38.0,
+        "GPIO 5 V (pins 2, 4)": 40.0
+      }
+    },
+    "C": {
+      "box_mm": {
+        "x": [
+          0.5,
+          21.5
+        ],
+        "y": [
+          16.0,
+          59.0
+        ],
+        "z": [
+          46.4,
+          60.4
+        ]
+      },
+      "on": "carrier",
+      "how": "Above the collar, between the clamp ear and the Pi's plate: a shelf on the carrier, module flat",
+      "runs_into_mm3": {},
+      "clear_of_gripper_and_mount_mm": 0.5,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks": [],
+      "indicative_ribbon_routes_through_it": [
+        "cm3w"
+      ],
+      "in_front_of_flange_face_mm": 5.98,
+      "centre_to_pi_power_mm": {
+        "USB-C": 90.0,
+        "GPIO 5 V (pins 2, 4)": 93.0
+      }
+    },
+    "D": {
+      "box_mm": {
+        "x": [
+          0.5,
+          21.5
+        ],
+        "y": [
+          16.0,
+          59.0
+        ],
+        "z": [
+          -56.6,
+          -42.6
+        ]
+      },
+      "on": "carrier",
+      "how": "Below the collar, between the clamp ear and the Pi's plate: a shelf on the carrier, module flat",
+      "runs_into_mm3": {},
+      "clear_of_gripper_and_mount_mm": 0.5,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks": [],
+      "indicative_ribbon_routes_through_it": [
+        "hq"
+      ],
+      "in_front_of_flange_face_mm": 5.98,
+      "centre_to_pi_power_mm": {
+        "USB-C": 42.0,
+        "GPIO 5 V (pins 2, 4)": 43.0
+      }
+    },
+    "E": {
+      "box_mm": {
+        "x": [
+          -45.0,
+          -24.0
+        ],
+        "y": [
+          16.0,
+          59.0
+        ],
+        "z": [
+          -56.7,
+          -42.7
+        ]
+      },
+      "on": "bracket",
+      "how": "Camera side, under the bracket's web and the HQ Camera, module flat",
+      "runs_into_mm3": {},
+      "clear_of_gripper_and_mount_mm": 1.52,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks": [],
+      "indicative_ribbon_routes_through_it": [
+        "hq"
+      ],
+      "in_front_of_flange_face_mm": 5.98,
+      "centre_to_pi_power_mm": {
+        "USB-C": 77.0,
+        "GPIO 5 V (pins 2, 4)": 80.0
+      }
+    }
+  }
+}
