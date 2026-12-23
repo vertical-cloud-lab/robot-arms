@@ -207,22 +207,22 @@
         ]
       ]
     },
-    "clamp: carrier -> nuts in the bracket's ears": {
+    "clamp: bracket -> nuts in the carrier's ears": {
       "size": "M3",
       "count": 4,
       "thread": "nut",
       "design_length": 16.0,
       "thread_from_seat_mm": [
-        10.9,
-        13.3
+        9.4,
+        11.8
       ],
-      "longest_clear_mm": null,
+      "longest_clear_mm": 35.8,
       "lengths": [
         {
           "length": 6,
           "on_hand": true,
           "reaches_thread": false,
-          "past_far_face": -7.3,
+          "past_far_face": -5.8,
           "engaged": 0.0,
           "behind_flange_face": -26.48,
           "runs_into": {},
@@ -232,7 +232,7 @@
           "length": 8,
           "on_hand": false,
           "reaches_thread": false,
-          "past_far_face": -5.3,
+          "past_far_face": -3.8,
           "engaged": 0.0,
           "behind_flange_face": -26.48,
           "runs_into": {},
@@ -241,9 +241,9 @@
         {
           "length": 10,
           "on_hand": true,
-          "reaches_thread": false,
-          "past_far_face": -3.3,
-          "engaged": 0.0,
+          "reaches_thread": true,
+          "past_far_face": -1.8,
+          "engaged": 0.6,
           "behind_flange_face": -26.48,
           "runs_into": {},
           "in_a_camera_view_mm3": {}
@@ -252,8 +252,8 @@
           "length": 12,
           "on_hand": false,
           "reaches_thread": true,
-          "past_far_face": -1.3,
-          "engaged": 1.1,
+          "past_far_face": 0.2,
+          "engaged": 2.4,
           "behind_flange_face": -26.48,
           "runs_into": {},
           "in_a_camera_view_mm3": {}
@@ -262,73 +262,63 @@
           "length": 14,
           "on_hand": false,
           "reaches_thread": true,
-          "past_far_face": 0.7,
+          "past_far_face": 2.2,
           "engaged": 2.4,
           "behind_flange_face": -26.48,
           "runs_into": {},
-          "in_a_camera_view_mm3": {
-            "Wide view": 0.619
-          }
+          "in_a_camera_view_mm3": {}
         },
         {
           "length": 16,
           "on_hand": false,
           "reaches_thread": true,
-          "past_far_face": 2.7,
+          "past_far_face": 4.2,
           "engaged": 2.4,
           "behind_flange_face": -26.48,
           "runs_into": {},
-          "in_a_camera_view_mm3": {
-            "Wide view": 4.379
-          }
+          "in_a_camera_view_mm3": {}
         },
         {
           "length": 18,
           "on_hand": true,
           "reaches_thread": true,
-          "past_far_face": 4.7,
+          "past_far_face": 6.2,
           "engaged": 2.4,
           "behind_flange_face": -26.48,
           "runs_into": {},
-          "in_a_camera_view_mm3": {
-            "Wide view": 11.739
-          }
+          "in_a_camera_view_mm3": {}
         },
         {
           "length": 20,
           "on_hand": false,
           "reaches_thread": true,
-          "past_far_face": 6.7,
+          "past_far_face": 8.2,
           "engaged": 2.4,
           "behind_flange_face": -26.48,
           "runs_into": {},
-          "in_a_camera_view_mm3": {
-            "Wide view": 20.669
-          }
+          "in_a_camera_view_mm3": {}
         },
         {
           "length": 25,
           "on_hand": true,
           "reaches_thread": true,
-          "past_far_face": 11.7,
+          "past_far_face": 13.2,
           "engaged": 2.4,
           "behind_flange_face": -26.48,
           "runs_into": {},
-          "in_a_camera_view_mm3": {
-            "Wide view": 43.035
-          }
+          "in_a_camera_view_mm3": {}
         },
         {
           "length": 40,
           "on_hand": true,
           "reaches_thread": true,
-          "past_far_face": 26.7,
+          "past_far_face": 28.2,
           "engaged": 2.4,
           "behind_flange_face": -26.48,
-          "runs_into": {},
-          "in_a_camera_view_mm3": {
-            "Wide view": 110.132
-          }
+          "runs_into": {
+            "carrier": 17.893
+          },
+          "in_a_camera_view_mm3": {}
         }
       ],
       "heads": {
@@ -359,36 +349,36 @@
       },
       "driver_reach_mm": {
         "#1 Phillips screwdriver (shaft 5 mm)": [
-          35.3,
-          35.3,
-          35.3,
-          35.3
+          150.0,
+          150.0,
+          150.0,
+          74.6
         ],
         "hex key (3 mm)": [
-          35.3,
-          35.3,
-          35.3,
-          35.3
+          150.0,
+          150.0,
+          150.0,
+          77.8
         ]
       },
       "seats": [
         [
-          -2.41,
+          -13.41,
           22.0,
           -36.73
         ],
         [
-          -2.41,
+          -13.41,
           38.5,
           -36.73
         ],
         [
-          -2.41,
+          -13.41,
           22.0,
           40.57
         ],
         [
-          -2.41,
+          -13.41,
           38.5,
           40.57
         ]
@@ -1039,7 +1029,7 @@
         8.3,
         10.3
       ],
-      "longest_clear_mm": 16.9,
+      "longest_clear_mm": 12.9,
       "lengths": [
         {
           "length": 6,
@@ -1088,7 +1078,9 @@
           "past_far_face": 3.7,
           "engaged": 2.0,
           "behind_flange_face": -4.98,
-          "runs_into": {},
+          "runs_into": {
+            "gripper body": 2.346
+          },
           "in_a_camera_view_mm3": {}
         },
         {
@@ -1098,7 +1090,9 @@
           "past_far_face": 5.7,
           "engaged": 2.0,
           "behind_flange_face": -4.98,
-          "runs_into": {},
+          "runs_into": {
+            "gripper body": 8.306
+          },
           "in_a_camera_view_mm3": {}
         },
         {
@@ -1109,7 +1103,7 @@
           "engaged": 2.0,
           "behind_flange_face": -4.98,
           "runs_into": {
-            "gripper body": 2.346
+            "gripper body": 14.266
           },
           "in_a_camera_view_mm3": {}
         }
@@ -1148,22 +1142,22 @@
       },
       "seats": [
         [
-          37.6,
+          33.6,
           60.0,
           -37.08
         ],
         [
-          37.6,
+          33.6,
           11.0,
           -37.08
         ],
         [
-          37.6,
+          33.6,
           60.0,
           20.92
         ],
         [
-          37.6,
+          33.6,
           11.0,
           20.92
         ]

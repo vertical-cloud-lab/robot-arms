@@ -667,6 +667,11 @@ draws them; the numbers are in [`exports/converter_regions.json`](exports/conver
     with the gripper ([Power](#hardware) above).
   - **Before connecting the Pi,** set the output to 5.1 V with the module's trimmer.
 
+**Not redone for this change yet:** the slices (the carrier will change again once a region is
+picked, so the plates and their weights are still the 2026-10-29 parts), the Onshape document, the
+FEA, the assembly GIF and its captions (they still show the heads on the carrier side), and
+`envelope.py`.
+
 ## Hardware
 
 The whole bill of materials, with what the lab already has and what is still to buy, is in

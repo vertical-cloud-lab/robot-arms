@@ -85,11 +85,11 @@ are in [`exports/fastener_fit.json`](exports/fastener_fit.json).
 | Joint | Screws | Nuts | Use | How it fits | From |
 |---|---|---|---|---|---|
 | Pad → the gripper tab's brass inserts | 2 | | **M3 × 10** | 4.0 mm into the tab's 6.5 mm insert. The CAD was drawn for a 12, which the drawer doesn't have. An 18 goes right through the tab | Drawer |
-| Collar clamp | 4 | 4 × M3 | **M3 × 18** | 4.7 mm past the nut with the split closed; the 10 doesn't reach the nut | Drawer |
+| Collar clamp | 4 | 4 × M3 | **M3 × 18** | Heads in the bracket's ears, nuts in the slots in the carrier's (since 23 December). 6.2 mm past the nut with the split closed; the 10 catches only 0.6 mm of it. A 25 fits too | Drawer |
 | Pod → seat | 4 | 4 × M3 | **M3 × 18** | 2.8 mm past the nut, and 2.3 mm short of the bottom of the blind hole. A 25 bottoms out | Drawer |
 | HQ Camera → pod | 4 | 4 × M2 | **M2 × 12** | M2 through the camera's M2.5 holes, since the drawer has no M2.5. The Ø4 mm head sits 0.3 to 0.4 mm below the pod's face in its Ø5 × 2 mm counterbore, and the tip is 0.4 mm past the nut on the lab's 2.0 mm board | Drawer |
 | Camera Module 3 Wide → pod | 4 | 4 × M2 | **M2 × 12** | 2.8 mm past the nut | Drawer |
-| Pi 5 → spacers → carrier | 4 | 4 × M2.5 | **Nylon M2.5 × 12**, the kit's longest | 1.7 mm past the nut. An 18 would hit the gripper | Nylon kit |
+| Pi 5 → spacers → carrier | 4 | 4 × M2.5 | **Nylon M2.5 × 12**, the kit's longest | 1.7 mm past the nut, and 0.9 mm short of the finger plate's edge at the front upper hole since the Pi moved in. A 14 would hit it | Nylon kit |
 
 "Past the nut" is from the tip to the nut's far face, with each nut at its thickest (ISO 4032) and
 pulled up against its trap.
@@ -113,14 +113,14 @@ must sit inside their counterbores, which are Ø5.0 mm and 2.0 mm deep.
 **Don't use:**
 
 - Washers under the camera screws, since they lift the heads out of the counterbores.
-- M3 × 6 or × 10 for the clamp or pod. They don't reach the nut.
+- M3 × 6 or × 10 for the clamp or pod. They don't reach the nut, or catch only 0.6 mm of it.
 - M3 × 25 for the pod, which bottoms out at 20.3 mm.
 - M2 × 18 for either camera. Its tip would sit behind the J6 flange face.
 
 **In the Wide's picture:** the Wide already sees the collar's top ear, at the edge of its picture.
-The front upper clamp screw's tip pokes 4.1 mm out of that ear, and lands right on the edge of the
-Wide's 102° view, at mid-height. The design's 16 would just graze it too. If it bothers you, file
-2 mm off that one screw. No other screw shows in either camera.
+Until 23 December the front upper clamp screw's tip poked 4.1 mm out of that ear there. Now that
+screw's head sits down in its counterbore in the ear, at the same edge of the Wide's view, and the
+tips end inside the carrier. No other screw is in either camera's view.
 
 **Tools:** the PSC (107 EB) lends them.
 
@@ -133,8 +133,11 @@ Wide's 102° view, at mid-height. The design's 16 would just graze it too. If it
 **Order of work:** the README's [assembly order](README.md#hardware) already suits these screws.
 Three things to know:
 
-- **Drive the clamp screws before the Pi 5 goes on.** The board covers their channels, 35 mm above
-  the heads.
+- **The clamp screws are driven from the camera side** (since 2026-12-23; before that the Pi's board
+  covered their channels, 35 mm above the heads). Three of the four heads have a clear run for any
+  screwdriver. The upper rear one has 74.6 mm before a 5 mm shaft meets the pod's front face, so use
+  a short screwdriver there, or take the pod off first. Drop the four nuts into the slots in the top
+  and bottom of the carrier's ears before closing the collar.
 - **Fit both cameras to the pod before the pod goes on.** The seat covers two of the HQ heads.
 - **The pod's screws can be driven with the gripper on the arm.** Their heads face the arm, 1.7 to
   4.3 mm in front of the J6 flange face. They sit 44 to 51 mm off the J6 axis, and the arm behind
@@ -189,7 +192,7 @@ thumbscrew caught it on the first fit. This branch's bracket is bored out to O43
 | 1 | Raspberry Pi HQ Camera (CS) | **To buy.** The lab's only HQ Camera is on the OT-2 (meorders 12704). | [#84](https://github.com/vertical-cloud-lab/byu-vcl/pull/84#issuecomment-4407498492) |
 | 1 | 6 mm wide-angle CS lens for the HQ | **To buy.** The OT-2's HQ has a Waveshare 8–50 mm zoom. | [#84](https://github.com/vertical-cloud-lab/byu-vcl/pull/84#issuecomment-4407498492), [#239](https://github.com/vertical-cloud-lab/byu-vcl/issues/239#issuecomment-6046148468) |
 | 1 | Camera Module 3 Wide | **On hand:** 10 bought, 2 on the CubXL | [#164](https://github.com/vertical-cloud-lab/byu-vcl/issues/164#issuecomment-5097723625), [#171](https://github.com/vertical-cloud-lab/byu-vcl/pull/171#issuecomment-5642454946) |
-| 2 | Pi 5 camera cable (Standard–Mini), 300 or 500 mm | **On hand:** 5 × 500 mm, in sgbaird's office (8 October). There's one 200 mm on the OT-2. The routes are 206 and 212 mm, so 200 mm is too short. 500 mm works, with the extra folded flat on the carrier; 300 mm is tidier, so two are on the PiShop order. | [#164](https://github.com/vertical-cloud-lab/byu-vcl/issues/164#issuecomment-5097723625), [#245](https://github.com/vertical-cloud-lab/byu-vcl/pull/245) |
+| 2 | Pi 5 camera cable (Standard–Mini), 300 or 500 mm | **On hand:** 5 × 500 mm, in sgbaird's office (8 October). There's one 200 mm on the OT-2. The routes are 202.5 and 208.6 mm since the Pi moved 4 mm in on 23 December (206 and 212 before), so 200 mm is still too short. 500 mm works, with the extra folded flat on the carrier; 300 mm is tidier, so two are on the PiShop order. | [#164](https://github.com/vertical-cloud-lab/byu-vcl/issues/164#issuecomment-5097723625), [#245](https://github.com/vertical-cloud-lab/byu-vcl/pull/245) |
 
 ### Power
 
@@ -257,7 +260,7 @@ came with a Chinese one ([#259](https://github.com/vertical-cloud-lab/byu-vcl/is
   - Not confirmed: the Active Coolers, the SD cards and the ten 27 W supplies.
 - **That the drawer still has M2 × 12 and M3 × 18.** They were there in the 2 October photo. The PSC
   (107 EB) gives screws away and is the next place to look.
-- **The fits on the printed PLA set**, before the PAHT-CF one: an M3 nut in a clamp-ear trap and a
+- **The fits on the printed PLA set**, before the PAHT-CF one: an M3 nut in a clamp-ear slot and a
   seat slot, an M2 pan head in an HQ counterbore (it should sit below the face), and the bore on the
   gripper body.
 - **Other projects want the same parts.** On 7 October the atomizer's front viewport was asked to
