@@ -10,10 +10,17 @@ A lab Pi 5 has already lost its USB-C socket to a yanked cable
 ([#234](https://github.com/vertical-cloud-lab/byu-vcl/pull/234#issuecomment-5841723129), the CubXL
 Pi). So besides getting power up the arm, the socket must never be what takes the pull.
 
+**2026-12-23: a power HAT in place of the converter.** [`hat.md`](hat.md) compares the HATs that
+take 24 V, fits the two best on the mount, and says where the 24 V should come from (not J6). It
+recommends Electrokit's EKM002, if one can be had from Europe. It also covers what powering
+through the header bypasses, and where `PSU_MAX_CURRENT` goes (the bootloader EEPROM, as below).
+
 ## Why not a USB-C extension
 
-- **At 5 V, every milliohm counts.** The Pi 5 flags under-voltage below **4.63 V**, measured after
-  its input fuse. A 5.1 V supply leaves 0.47 V for everything between the supply and the board.
+- **At 5 V, every milliohm counts.** The Pi 5 flags under-voltage below **4.63 V** at its 5 V input.
+  Raspberry Pi doesn't say whether there's a fuse ahead of that
+  ([header power notes](header_power_2026-12-23.md)). A 5.1 V supply leaves 0.47 V for everything
+  between the supply and the board.
 - **A compliant USB-C cable may drop 0.75 V on its own:** 500 mV on VBUS plus 250 mV on GND at its
   rated current ([Benson Leung](https://medium.com/@leung.benson/what-does-it-mean-when-a-usb-c-cable-is-rated-at-3a-52b4fd66385e),
   from the USB Type-C spec). Longer cables are only compliant because they use thicker wire.
@@ -94,7 +101,8 @@ converter holds the Pi at 5.1 V whatever the lead does.
    the base, and a two-core high-flex lead up the arm with the service loops. A 5 V / 5 A buck
    converter with a USB-C output sits on the carrier, with a 10 to 15 cm USB-C lead to the Pi. It's
    light and cheap, and a breakaway on a two-wire DC lead is easy. Don't take the 24 V from the
-   PiPER's J6 XT30: the gripper shares that 2 A.
+   PiPER's J6 XT30: the gripper shares that 2 A (AgileX's own figure, with the gripper rated up to
+   50 W; [`hat.md`](hat.md#3-where-the-24-v-comes-from)).
    - Almost none of these converters speak USB-PD. Without it, the Pi 5 assumes 3 A and caps its
      USB ports at 600 mA, which CSI cameras don't notice.
    - Setting `PSU_MAX_CURRENT=5000` in the bootloader EEPROM tells the Pi the supply can do 5 A,

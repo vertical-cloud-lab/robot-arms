@@ -221,6 +221,11 @@ supply at the base (36 W or more), a 24 V to 5 V / 5 A USB-C converter on the ca
 3–4 m of lead. The lab has none of these. The search found no supply, from any maker, that gives
 5 V at 3 A or more on a lead long enough to reach the wrist ([`power/shopping_2026-10-08.md`](power/shopping_2026-10-08.md)).
 
+**The extension sagged.** In [issue 61's 10-minute test](https://github.com/vertical-cloud-lab/robot-arms/issues/61#issuecomment-7973969147)
+76zj averaged 4.83 V and was under voltage 2% of the time. [`power/hat.md`](power/hat.md)
+(23 December) recommends a power HAT on the Pi instead of a converter on the carrier: Electrokit's,
+fed from its own 24 V supply at the base, not from J6. Its parts list is there.
+
 ### Tools and consumables
 
 | For | Lab has |

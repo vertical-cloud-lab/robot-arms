@@ -638,6 +638,16 @@ Five places for the converter, each the size of the LM2596S module in the photo 
 gets a mount for it. [`cad/converter_regions.py`](cad/converter_regions.py) checks each one and
 draws them; the numbers are in [`exports/converter_regions.json`](exports/converter_regions.json).
 
+**Or a power HAT on the Pi, with no converter on the mount (2026-12-23).**
+[`power/hat.md`](power/hat.md) compares the HATs and fits the two best on the mount
+([`cad/power_hat.py`](cad/power_hat.py)).
+
+- **Electrokit's EKM002 fits as it comes.** Both ribbons go up through its slot and only the Pi's
+  screws get longer. It is sold in the EU and Norway only.
+- **UUGear's Witty Pi 5 HAT+ doesn't fit as it comes.** It needs taller standoffs, a riser and one
+  standoff left out.
+- **Either one needs a 24 V supply and lead of its own, not J6.**
+
 ![Five places for the converter](renders/converter_regions.png)
 
 | Region | Where | On | To the Pi's USB-C | The model's ribbon routes |
@@ -714,7 +724,10 @@ its own lead up the arm, with a service loop at each joint. It does not share th
 - **The gripper's power/CAN lead is not for the Pi.** It is a short 4-wire jumper from a socket on
   J6 into a notch in the gripper's back cover, right at the flange ring (y ≈ 48 to 54). The mount
   only has to stay out of its way, and it does: the collar stops at y = 46.
-- The PiPER's XT30 at J6 gives 24 V / 2 A that the gripper shares, and
+- The PiPER's XT30 at J6 gives 24 V / 2 A that the gripper shares (AgileX's
+  [user manual](https://cdn.shopify.com/s/files/1/0551/0630/6141/files/PIPER_Product_User_Manual_EN_1.pdf?v=1794214904),
+  p. 34). AgileX rates the gripper alone at up to 50 W, about 2.1 A, and allows only its own devices
+  on that port ([`power/hat.md`](power/hat.md#3-where-the-24-v-comes-from)). And
   [ac-dev-lab#328](https://github.com/AccelerationConsortium/ac-dev-lab/issues/328) came to the same
   conclusion for the UR3e: power the Pi separately.
 - **Make sure a yank can't reach the Pi's socket**, which is how a lab Pi 5 lost its USB-C port

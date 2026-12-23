@@ -1,0 +1,1202 @@
+{
+  "mount": "485abc6, as piper_mount.Params() builds it",
+  "connectors": {
+    "CAM/DISP 0": {
+      "u_mm": [
+        47.1,
+        50.11
+      ],
+      "v_mm": [
+        0.14,
+        16.85
+      ]
+    },
+    "CAM/DISP 1": {
+      "u_mm": [
+        53.3,
+        56.31
+      ],
+      "v_mm": [
+        0.14,
+        16.85
+      ]
+    }
+  },
+  "now": {
+    "ribbon_route_mm": {
+      "hq": 202.5,
+      "cm3w": 208.6
+    },
+    "outermost_x": 49.6,
+    "reach_from_j6_axis_mm": 110.0
+  },
+  "hats": {
+    "electrokit": {
+      "name": "Electrokit Power Supply HAT for Raspberry Pi 5 (EKM002 PowerPi V, rev 03)",
+      "spacer_mm": 15.0,
+      "runs_into_mm3": {},
+      "clear_of_gripper_mm": 11.6,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks_driver_runs": [],
+      "rearmost_y_without_lead": 63.5,
+      "in_front_of_flange_face_mm": 1.48,
+      "lead": "leaves the WAGO terminal toward the arm (+Y), over the Pi's USB-C socket",
+      "ribbons": {
+        "HQ ribbon": {
+          "runs_into_mm3": {},
+          "closest_to_hat_mm": 0.67
+        },
+        "Wide ribbon": {
+          "runs_into_mm3": {},
+          "closest_to_hat_mm": 1.0
+        }
+      },
+      "cameras_on": {
+        "HQ": "CAM/DISP 0",
+        "Wide": "CAM/DISP 1"
+      },
+      "cooling": {
+        "air_gap_over_cooler_mm": 5.0,
+        "cooler_footprint_open_pct": 15.6,
+        "hat_plus_spec": "at least 15 mm board-to-board with the Active Cooler, 16 mm ideal"
+      },
+      "stack_above_pi_board_mm": 25.09,
+      "outermost_x": 58.69,
+      "mass_g": {
+        "board": "18 (estimate from the STEP's volumes; not published)",
+        "riser": 4,
+        "spacers_screws": 6,
+        "total": 28
+      },
+      "fasteners": {
+        "seat": "the HAT's top face, x = 50.19",
+        "thread_from_seat_mm": [
+          24.89,
+          26.89
+        ],
+        "longest_clear_mm": 29.49,
+        "lengths": [
+          {
+            "length": 20,
+            "reaches_nut": false,
+            "past_nut_far_face": -6.89,
+            "engaged": 0.0,
+            "runs_into": {},
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 25,
+            "reaches_nut": true,
+            "past_nut_far_face": -1.89,
+            "engaged": 0.11,
+            "runs_into": {},
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 28,
+            "reaches_nut": true,
+            "past_nut_far_face": 1.11,
+            "engaged": 2.0,
+            "runs_into": {},
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 30,
+            "reaches_nut": true,
+            "past_nut_far_face": 3.11,
+            "engaged": 2.0,
+            "runs_into": {
+              "gripper body": 0.615
+            },
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 35,
+            "reaches_nut": true,
+            "past_nut_far_face": 8.11,
+            "engaged": 2.0,
+            "runs_into": {
+              "gripper body": 15.488
+            },
+            "in_a_camera_view_mm3": {}
+          }
+        ]
+      },
+      "ribbon_route_mm": {
+        "HQ": 234.8,
+        "Wide": 206.2
+      },
+      "reach_from_j6_axis_mm": {
+        "without_lead": 75.3,
+        "with_lead": 75.3
+      }
+    },
+    "wittypi5": {
+      "name": "UUGear Witty Pi 5 HAT+ (RTC and power management)",
+      "spacer_mm": 16.0,
+      "runs_into_mm3": {},
+      "clear_of_gripper_mm": 11.6,
+      "in_a_camera_picture_mm3": {
+        "HQ": 0.0,
+        "Wide": 0.0
+      },
+      "blocks_driver_runs": [],
+      "rearmost_y_without_lead": 65.0,
+      "in_front_of_flange_face_mm": -0.02,
+      "lead": "leaves the screw terminal past the Pi's PCIe end (-Z), then has to turn toward the arm",
+      "ribbons": {
+        "HQ ribbon": {
+          "runs_into_mm3": {
+            "HAT pcb": 0.075
+          },
+          "closest_to_hat_mm": 0.0
+        },
+        "Wide ribbon": {
+          "runs_into_mm3": {
+            "HAT spacers": 2.531
+          },
+          "closest_to_hat_mm": 0.0,
+          "under_the_hat": {
+            "over_ethernet_jack_mm": 1.1,
+            "under_hat_mm": 1.3,
+            "note": "runs into the standoff at the Pi's USB-C/Ethernet corner (u 61.5, v 3.5) unless it is left out"
+          }
+        }
+      },
+      "cameras_on": {
+        "HQ": "CAM/DISP 0",
+        "Wide": "CAM/DISP 1"
+      },
+      "cooling": {
+        "air_gap_over_cooler_mm": 6.0,
+        "cooler_footprint_open_pct": 0.8,
+        "hat_plus_spec": "at least 15 mm board-to-board with the Active Cooler, 16 mm ideal"
+      },
+      "stack_above_pi_board_mm": 25.4,
+      "outermost_x": 59.0,
+      "mass_g": {
+        "board": 28,
+        "riser": 3,
+        "spacers_screws": 6,
+        "total": 37
+      },
+      "fasteners": {
+        "seat": "the HAT's top face, x = 50.60",
+        "thread_from_seat_mm": [
+          25.3,
+          27.3
+        ],
+        "longest_clear_mm": 29.88,
+        "lengths": [
+          {
+            "length": 20,
+            "reaches_nut": false,
+            "past_nut_far_face": -7.3,
+            "engaged": 0.0,
+            "runs_into": {},
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 25,
+            "reaches_nut": false,
+            "past_nut_far_face": -2.3,
+            "engaged": 0.0,
+            "runs_into": {},
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 28,
+            "reaches_nut": true,
+            "past_nut_far_face": 0.7,
+            "engaged": 2.0,
+            "runs_into": {},
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 30,
+            "reaches_nut": true,
+            "past_nut_far_face": 2.7,
+            "engaged": 2.0,
+            "runs_into": {
+              "gripper body": 0.021
+            },
+            "in_a_camera_view_mm3": {}
+          },
+          {
+            "length": 35,
+            "reaches_nut": true,
+            "past_nut_far_face": 7.7,
+            "engaged": 2.0,
+            "runs_into": {
+              "gripper body": 14.266
+            },
+            "in_a_camera_view_mm3": {}
+          }
+        ]
+      },
+      "ribbon_route_mm": {
+        "HQ": 237.2,
+        "Wide": 196.0
+      },
+      "reach_from_j6_axis_mm": {
+        "without_lead": 81.9,
+        "with_lead": 85.3
+      }
+    }
+  },
+  "arm": {
+    "poses_checked": 11160,
+    "grid": "J1-J3 at rest (0, 0, 0) and ready (0, 60, -60); J4 -100 to 100 by 50; J5 -75 to 75 by 5; J6 all the way round by 10",
+    "min_distance_mm": {
+      "gripper": {
+        "base": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              40.0,
+              -180.0
+            ]
+          }
+        },
+        "link1": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              40.0,
+              -180.0
+            ]
+          }
+        },
+        "link2": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              45.0,
+              -180.0
+            ]
+          }
+        },
+        "link3": {
+          "mm": 74.6,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              0.0,
+              75.0,
+              120.0
+            ]
+          }
+        },
+        "link4": {
+          "mm": 58.6,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -100.0,
+              -25.0,
+              -170.0
+            ]
+          }
+        }
+      },
+      "mount now": {
+        "base": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              40.0,
+              0.0
+            ]
+          }
+        },
+        "link1": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              35.0,
+              -180.0
+            ]
+          }
+        },
+        "link2": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              -60.0
+            ]
+          }
+        },
+        "link3": {
+          "mm": 73.2,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              0.0,
+              75.0,
+              -100.0
+            ]
+          }
+        },
+        "link4": {
+          "mm": 61.7,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -100.0,
+              -25.0,
+              -180.0
+            ]
+          }
+        },
+        "link5": {
+          "mm": 2.6,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              -100.0,
+              30.0,
+              -150.0
+            ]
+          }
+        }
+      },
+      "Electrokit EKM002 (with its lead)": {
+        "base": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              75.0,
+              -150.0
+            ]
+          }
+        },
+        "link1": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -100.0,
+              -45.0,
+              -160.0
+            ]
+          }
+        },
+        "link2": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -100.0,
+              -70.0,
+              -180.0
+            ]
+          }
+        },
+        "link3": {
+          "mm": 58.2,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -75.0,
+              -70.0
+            ]
+          }
+        },
+        "link4": {
+          "mm": 54.5,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              -50.0,
+              -75.0,
+              -140.0
+            ]
+          }
+        },
+        "link5": {
+          "mm": 15.3,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              50.0,
+              70.0,
+              -180.0
+            ]
+          }
+        }
+      },
+      "Electrokit EKM002 (board only)": {
+        "base": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              75.0,
+              -150.0
+            ]
+          }
+        },
+        "link1": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              170.0
+            ]
+          }
+        },
+        "link2": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              110.0
+            ]
+          }
+        },
+        "link3": {
+          "mm": 75.7,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              0.0,
+              75.0,
+              60.0
+            ]
+          }
+        },
+        "link4": {
+          "mm": 65.7,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              -50.0,
+              -75.0,
+              170.0
+            ]
+          }
+        },
+        "link5": {
+          "mm": 15.3,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              50.0,
+              70.0,
+              -180.0
+            ]
+          }
+        }
+      },
+      "UUGear Witty Pi 5 HAT+ (with its lead)": {
+        "base": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              50.0,
+              -160.0
+            ]
+          }
+        },
+        "link1": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              160.0
+            ]
+          }
+        },
+        "link2": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              110.0
+            ]
+          }
+        },
+        "link3": {
+          "mm": 75.7,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              0.0,
+              75.0,
+              60.0
+            ]
+          }
+        },
+        "link4": {
+          "mm": 65.7,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              -50.0,
+              -75.0,
+              170.0
+            ]
+          }
+        },
+        "link5": {
+          "mm": 15.3,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              50.0,
+              70.0,
+              -180.0
+            ]
+          }
+        }
+      },
+      "UUGear Witty Pi 5 HAT+ (board only)": {
+        "base": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              60.0,
+              -170.0
+            ]
+          }
+        },
+        "link1": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              160.0
+            ]
+          }
+        },
+        "link2": {
+          "mm": 0.0,
+          "at": {
+            "base_pose": "rest",
+            "q_deg": [
+              0.0,
+              0.0,
+              0.0,
+              -50.0,
+              30.0,
+              110.0
+            ]
+          }
+        },
+        "link3": {
+          "mm": 75.7,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              0.0,
+              75.0,
+              60.0
+            ]
+          }
+        },
+        "link4": {
+          "mm": 65.7,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              -50.0,
+              -75.0,
+              170.0
+            ]
+          }
+        },
+        "link5": {
+          "mm": 15.3,
+          "at": {
+            "base_pose": "ready",
+            "q_deg": [
+              0.0,
+              60.0,
+              -60.0,
+              50.0,
+              70.0,
+              -180.0
+            ]
+          }
+        }
+      }
+    },
+    "J5_free_range": {
+      "gripper": {
+        "rest, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            40.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            35.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            45.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        }
+      },
+      "mount now": {
+        "rest, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            20.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        }
+      },
+      "Electrokit EKM002 (with its lead)": {
+        "rest, J4 -100": {
+          "J5_free_at_every_J6": [
+            -20.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            10.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            10.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            10.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +100": {
+          "J5_free_at_every_J6": [
+            -20.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        }
+      },
+      "Electrokit EKM002 (board only)": {
+        "rest, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        }
+      },
+      "UUGear Witty Pi 5 HAT+ (with its lead)": {
+        "rest, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            20.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        }
+      },
+      "UUGear Witty Pi 5 HAT+ (board only)": {
+        "rest, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            25.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "rest, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 -50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +0": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +50": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        },
+        "ready, J4 +100": {
+          "J5_free_at_every_J6": [
+            -75.0,
+            75.0
+          ],
+          "J6_touching_at_J5_0": []
+        }
+      }
+    },
+    "drawn": {
+      "J5 -75": {
+        "J6": -140.0,
+        "HAT with its lead to link 4 (mm)": 54.5
+      },
+      "J5 +75": {
+        "J6": -170.0,
+        "HAT with its lead to link 4 (mm)": 54.6
+      }
+    }
+  }
+}

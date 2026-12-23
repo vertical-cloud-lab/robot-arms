@@ -15,7 +15,8 @@ Each HAT is checked against the gripper through its travel, every part of the mo
 thumbscrews, both cameras' pictures, the collar screws' driver runs and the J6 flange face. The
 camera ribbons are taken out of the Pi's two connectors past it, the air gap over the Active Cooler
 is measured, the screws that hold the stack are sized, and the arm is swept through J4, J5 and J6
-(arm_sweep.py) to see what the extra height costs.
+(arm_sweep.py) to see what the extra height costs. The sweep takes each HAT twice: with its lead,
+drawn as a stiff 20 mm stub leaving the terminal, and as the board alone, since a real lead bends.
 
     xvfb-run -a -s "-screen 0 1920x1080x24" python power_hat.py [--no-sweep]
         # -> ../exports/power_hat.json, ../renders/power_hat.png, ../renders/power_hat_ribbons.png,
@@ -439,14 +440,22 @@ def tm(wp, tol=0.3, ang=0.5) -> trimesh.Trimesh:
     return trimesh.Trimesh(np.array(V), np.array(F), process=False)
 
 
-def arm(p: Params, parts: dict) -> tuple[dict, dict]:
+def arm_objects(p: Params, parts: dict) -> dict[str, trimesh.Trimesh]:
     mount = trimesh.util.concatenate([tm(parts[n]) for n in ASSEMBLY])
     g = reference.gripper(0.0, for_checks=False)
     grip = trimesh.util.concatenate([tm(g["body"]), tm(g["fingers"])])
     objs = {"gripper": grip, "mount now": mount}
     for key, spec in HATS.items():
-        objs[f"{spec['label']} (with its lead)"] = trimesh.util.concatenate(
-            [tm(s) for s in placed(p, hat_local(spec)).values()])
+        hat = placed(p, hat_local(spec))
+        objs[f"{spec['label']} (with its lead)"] = trimesh.util.concatenate([tm(s) for s in hat.values()])
+        # The lead is drawn as a stiff 20 mm stub; the board alone shows what the HAT itself does.
+        objs[f"{spec['label']} (board only)"] = trimesh.util.concatenate(
+            [tm(s) for k, s in hat.items() if k != "lead"])
+    return objs
+
+
+def arm(p: Params, parts: dict) -> tuple[dict, dict]:
+    objs = arm_objects(p, parts)
     t = time.time()
     res = arm_sweep.sweep(objs, skip={("gripper", "link5")})
     print(f"arm sweep: {res['poses_checked']} poses in {time.time() - t:.0f} s")
@@ -496,7 +505,7 @@ def draw_arm(p: Params, objs: dict, out: Path) -> dict:
     tiles, shown = [], {}
     for a5 in (-75.0, 75.0):
         d, a6 = nearest_j6(objs[key], "link4", arm_sweep.READY, a5)
-        shown[f"J5 {a5:+.0f}"] = {"J6": a6, "HAT to link 4 (mm)": round(d, 1)}
+        shown[f"J5 {a5:+.0f}"] = {"J6": a6, "HAT with its lead to link 4 (mm)": round(d, 1)}
         F = arm_sweep.frames((*arm_sweep.READY, a5, a6))
         pl = plotter((1000, 900))
         for i, n in enumerate(arm_sweep.LINKS):
@@ -506,11 +515,14 @@ def draw_arm(p: Params, objs: dict, out: Path) -> dict:
         pl.add_mesh(pv.wrap(objs["gripper"].copy().apply_transform(T6)), color=(0.65, 0.66, 0.70))
         pl.add_mesh(pv.wrap(objs["mount now"].copy().apply_transform(T6)), color=(0.93, 0.45, 0.13))
         pl.add_mesh(pv.wrap(objs[key].copy().apply_transform(T6)), color=(0.10, 0.10, 0.12))
-        wrist = F[4][:3, 3]
-        pl.camera_position = [tuple(wrist + np.array([120.0, -430.0, 170.0])), tuple(wrist), (0, 0, 1)]
-        pl.camera.zoom(1.5)
+        # Look at the middle of J5 and the HAT, from the side the HAT faces and a little from the
+        # arm's side, far enough back to show link 4, the mount and the HAT together.
+        hat = objs[key].copy().apply_transform(T6)
+        focus = (F[4][:3, 3] + hat.centroid) / 2
+        side = T6[:3, 0] + np.array([0.0, -1.2, 0.4])
+        pl.camera_position = [tuple(focus + 650.0 * side / np.linalg.norm(side)), tuple(focus), (0, 0, 1)]
         tiles.append(label(pl.screenshot(return_img=True),
-                           f"Ready pose, J5 {a5:+.0f}, J6 {a6:+.0f}: HAT {d:.0f} mm from link 4"))
+                           f"Ready pose, J5 {a5:+.0f}, J6 {a6:+.0f}: HAT and lead {d:.1f} mm from link 4"))
         pl.close()
     sheet(tiles, 2, out)
     return shown
