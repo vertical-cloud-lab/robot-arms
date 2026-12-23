@@ -1,0 +1,243 @@
+name: Lab campaign
+
+# Lets Claude work on one lab goal for up to a week after ONE approval: repeated
+# prints on the A1 mini and motion of the PiPER, in legs of at most 6 hours. After
+# each leg, Claude decides whether another is needed. Rules: docs/lab-campaign.md.
+#
+# Setup, by an admin, before the first run:
+#   1. Environment lab-campaign-approval: required reviewers, no admin bypass,
+#      deploys from main only. No secrets.
+#   2. Environment lab-campaign: deploys from main only, no reviewers. Secrets
+#      BAMBU_USERNAME, BAMBU_PASSWORD, BAMBU_TOTP_SEED.
+#   3. A ruleset on main that requires a reviewed PR for .github/workflows/.
+#      Without it, anyone who can push to main can write a workflow that reads
+#      lab-campaign's secrets with no approval.
+# To stop: cancel the run, or put the campaign-stop label on the thread (checked
+# between legs, and before each print or motion). The E-stop always comes first.
+
+on:
+  workflow_dispatch:
+    inputs:
+      thread:
+        description: Issue or PR number to report in
+        required: true
+      goal:
+        description: What to achieve, and when to call it done
+        required: true
+      branch:
+        description: Branch to work on (claude/...)
+        required: true
+      motion:
+        description: May it move the real arm?
+        type: choice
+        options: [none, attended, unattended]
+        default: attended
+      legs:
+        description: Most 6-hour legs to run (28 is a week)
+        type: number
+        default: 4
+
+concurrency:
+  group: lab-campaign
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    environment: lab-campaign-approval
+    outputs:
+      deadline: ${{ steps.start.outputs.deadline }}
+    steps:
+      - name: Check the request and start the clock
+        id: start
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THREAD: ${{ inputs.thread }}
+          BRANCH: ${{ inputs.branch }}
+          LEGS: ${{ inputs.legs }}
+          MOTION: ${{ inputs.motion }}
+          GOAL: ${{ inputs.goal }}
+        run: |
+          [[ "$THREAD" =~ ^[0-9]+$ ]] || { echo "::error::thread must be a number"; exit 1; }
+          [[ "$BRANCH" =~ ^claude/[A-Za-z0-9._/-]+$ ]] || { echo "::error::branch must start with claude/"; exit 1; }
+          [[ "$LEGS" =~ ^[0-9]+$ ]] && [ "$LEGS" -ge 1 ] && [ "$LEGS" -le 28 ] || { echo "::error::legs must be 1 to 28"; exit 1; }
+          # A week at most, however long legs wait for a runner.
+          echo "deadline=$(( $(date +%s) + LEGS * 6 * 3600 ))" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$THREAD/comments" --silent -f body="Lab campaign approved: up to $LEGS legs of 6 hours, arm motion: **$MOTION**. To stop it, cancel [the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) or add the \`campaign-stop\` label here.
+
+          > $GOAL"
+
+  leg1:
+    needs: approve
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 1, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg2:
+    needs: [approve, leg1]
+    if: ${{ needs.leg1.outputs.next == 'continue' && fromJSON(inputs.legs) >= 2 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 2, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg3:
+    needs: [approve, leg2]
+    if: ${{ needs.leg2.outputs.next == 'continue' && fromJSON(inputs.legs) >= 3 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 3, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg4:
+    needs: [approve, leg3]
+    if: ${{ needs.leg3.outputs.next == 'continue' && fromJSON(inputs.legs) >= 4 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 4, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg5:
+    needs: [approve, leg4]
+    if: ${{ needs.leg4.outputs.next == 'continue' && fromJSON(inputs.legs) >= 5 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 5, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg6:
+    needs: [approve, leg5]
+    if: ${{ needs.leg5.outputs.next == 'continue' && fromJSON(inputs.legs) >= 6 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 6, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg7:
+    needs: [approve, leg6]
+    if: ${{ needs.leg6.outputs.next == 'continue' && fromJSON(inputs.legs) >= 7 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 7, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg8:
+    needs: [approve, leg7]
+    if: ${{ needs.leg7.outputs.next == 'continue' && fromJSON(inputs.legs) >= 8 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 8, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg9:
+    needs: [approve, leg8]
+    if: ${{ needs.leg8.outputs.next == 'continue' && fromJSON(inputs.legs) >= 9 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 9, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg10:
+    needs: [approve, leg9]
+    if: ${{ needs.leg9.outputs.next == 'continue' && fromJSON(inputs.legs) >= 10 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 10, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg11:
+    needs: [approve, leg10]
+    if: ${{ needs.leg10.outputs.next == 'continue' && fromJSON(inputs.legs) >= 11 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 11, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg12:
+    needs: [approve, leg11]
+    if: ${{ needs.leg11.outputs.next == 'continue' && fromJSON(inputs.legs) >= 12 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 12, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg13:
+    needs: [approve, leg12]
+    if: ${{ needs.leg12.outputs.next == 'continue' && fromJSON(inputs.legs) >= 13 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 13, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg14:
+    needs: [approve, leg13]
+    if: ${{ needs.leg13.outputs.next == 'continue' && fromJSON(inputs.legs) >= 14 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 14, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg15:
+    needs: [approve, leg14]
+    if: ${{ needs.leg14.outputs.next == 'continue' && fromJSON(inputs.legs) >= 15 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 15, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg16:
+    needs: [approve, leg15]
+    if: ${{ needs.leg15.outputs.next == 'continue' && fromJSON(inputs.legs) >= 16 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 16, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg17:
+    needs: [approve, leg16]
+    if: ${{ needs.leg16.outputs.next == 'continue' && fromJSON(inputs.legs) >= 17 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 17, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg18:
+    needs: [approve, leg17]
+    if: ${{ needs.leg17.outputs.next == 'continue' && fromJSON(inputs.legs) >= 18 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 18, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg19:
+    needs: [approve, leg18]
+    if: ${{ needs.leg18.outputs.next == 'continue' && fromJSON(inputs.legs) >= 19 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 19, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg20:
+    needs: [approve, leg19]
+    if: ${{ needs.leg19.outputs.next == 'continue' && fromJSON(inputs.legs) >= 20 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 20, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg21:
+    needs: [approve, leg20]
+    if: ${{ needs.leg20.outputs.next == 'continue' && fromJSON(inputs.legs) >= 21 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 21, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg22:
+    needs: [approve, leg21]
+    if: ${{ needs.leg21.outputs.next == 'continue' && fromJSON(inputs.legs) >= 22 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 22, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg23:
+    needs: [approve, leg22]
+    if: ${{ needs.leg22.outputs.next == 'continue' && fromJSON(inputs.legs) >= 23 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 23, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg24:
+    needs: [approve, leg23]
+    if: ${{ needs.leg23.outputs.next == 'continue' && fromJSON(inputs.legs) >= 24 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 24, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg25:
+    needs: [approve, leg24]
+    if: ${{ needs.leg24.outputs.next == 'continue' && fromJSON(inputs.legs) >= 25 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 25, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg26:
+    needs: [approve, leg25]
+    if: ${{ needs.leg25.outputs.next == 'continue' && fromJSON(inputs.legs) >= 26 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 26, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg27:
+    needs: [approve, leg26]
+    if: ${{ needs.leg26.outputs.next == 'continue' && fromJSON(inputs.legs) >= 27 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 27, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }
+  leg28:
+    needs: [approve, leg27]
+    if: ${{ needs.leg27.outputs.next == 'continue' && fromJSON(inputs.legs) >= 28 }}
+    uses: ./.github/workflows/claude-campaign-leg.yml
+    secrets: inherit
+    with: { leg: 28, legs: "${{ fromJSON(inputs.legs) }}", thread: "${{ inputs.thread }}", goal: "${{ inputs.goal }}", branch: "${{ inputs.branch }}", motion: "${{ inputs.motion }}", deadline: "${{ needs.approve.outputs.deadline }}" }

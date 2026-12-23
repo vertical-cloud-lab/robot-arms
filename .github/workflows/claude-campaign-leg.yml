@@ -1,0 +1,294 @@
+name: Lab campaign leg
+
+# One leg (at most 6 hours) of a lab campaign. Only claude-campaign.yml calls it,
+# and that workflow holds the approval; read its header first. The job env, the
+# seat picker and bambu-totp are copies from claude.yml and claude-print.yml, so
+# keep them in step.
+
+on:
+  workflow_call:
+    inputs:
+      leg: { type: number, required: true }
+      legs: { type: number, required: true }
+      thread: { type: string, required: true }
+      goal: { type: string, required: true }
+      branch: { type: string, required: true }
+      motion: { type: string, required: true }
+      deadline: { type: string, required: true }
+    outputs:
+      next:
+        description: '"continue" only if this leg asked for another one'
+        value: ${{ jobs.leg.outputs.next }}
+
+jobs:
+  leg:
+    runs-on: ubuntu-latest
+    # Holds the Bambu login. No reviewer here, because GitHub asks again for every
+    # job that uses a reviewed environment. The approval check below stands in.
+    environment: lab-campaign
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    outputs:
+      next: ${{ steps.result.outputs.next }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      EDISON_PLATFORM_API_KEY: ${{ secrets.EDISON_PLATFORM_API_KEY }}
+      GH_READ_PAT_STAGING: ${{ secrets.GH_READ_PAT_STAGING }}
+      ARM_PI_PASSWORD: ${{ secrets.ARM_PI_PASSWORD }}
+      ARM_PI_USERNAME: ${{ vars.ARM_PI_USERNAME }}
+      ARM_PI_HOSTNAME: ${{ vars.ARM_PI_HOSTNAME }}
+      CAM_PI_PASSWORD: ${{ secrets.CAM_PI_PASSWORD }}
+      CAM_PI_USERNAME: ${{ vars.CAM_PI_USERNAME }}
+      CAM_PI_HOSTNAME: ${{ vars.CAM_PI_HOSTNAME }}
+      CAM2_PI_PASSWORD: ${{ secrets.CAM2_PI_PASSWORD }}
+      CAM2_PI_USERNAME: ${{ vars.CAM2_PI_USERNAME }}
+      CAM2_PI_HOSTNAME: ${{ vars.CAM2_PI_HOSTNAME }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      ONSHAPE_ACCESS_KEY: ${{ secrets.ONSHAPE_ACCESS_KEY }}
+      ONSHAPE_SECRET_KEY: ${{ secrets.ONSHAPE_SECRET_KEY }}
+      ONSHAPE_USERNAME: ${{ secrets.ONSHAPE_USERNAME }}
+      ONSHAPE_PASSWORD: ${{ secrets.ONSHAPE_PASSWORD }}
+      H2D_IP: ${{ secrets.H2D_IP }}
+      H2D_ACCESS_CODE: ${{ secrets.H2D_ACCESS_CODE }}
+      H2D_SERIAL: ${{ secrets.H2D_SERIAL }}
+      A1_MINI_IP: ${{ secrets.A1_MINI_IP }}
+      A1_MINI_ACCESS_CODE: ${{ secrets.A1_MINI_ACCESS_CODE }}
+      A1_MINI_SERIAL: ${{ secrets.A1_MINI_SERIAL }}
+      ZENODO_API_TOKEN: ${{ secrets.ZENODO_API_TOKEN }}
+      ZENODO_BASE_URL: ${{ secrets.ZENODO_BASE_URL }}
+      ZENODO_SANDBOX_API_TOKEN: ${{ secrets.ZENODO_SANDBOX_API_TOKEN }}
+      ZENODO_SANDBOX_BASE_URL: ${{ secrets.ZENODO_SANDBOX_BASE_URL }}
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      MONGODB_DATABASE: ${{ secrets.MONGODB_DATABASE }}
+      YOUTUBE_UPLOAD_TOKEN_PICKLE_B64: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_PICKLE_B64 }}
+      LAMBDA_FUNCTION_URL: ${{ secrets.LAMBDA_FUNCTION_URL }}
+      BASH_DEFAULT_TIMEOUT_MS: "900000" # 15 min default per Bash call
+      BASH_MAX_TIMEOUT_MS: "3600000" # 60 min ceiling per Bash call
+      CLAUDE_TOKEN_POOL: "MONGOOSE ELEPHANT DOLPHIN GOSHAWK HEDGEHOG MEERKAT MOOSE NEWT PANTHER PARROT OTTER FALCON BADGER KOALA LLAMA NARWHAL PENGUIN"
+      CLAUDE_TOKEN_PREFERRED: ""
+      THREAD: ${{ inputs.thread }}
+      DEADLINE: ${{ inputs.deadline }}
+
+    steps:
+      # Fails closed: no approval on this run, a stop label or a passed deadline
+      # all end the campaign before anything connects to the lab.
+      - name: Check the approval, the stop label and the deadline
+        run: |
+          ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" --jq '[.[] | select(.state == "approved") | .environments[] | select(.name == "lab-campaign-approval")] | length')
+          [ "${ok:-0}" -ge 1 ] || { echo "::error::Nobody approved lab-campaign-approval on this run."; exit 1; }
+          stop=$(gh api "repos/$GITHUB_REPOSITORY/issues/$THREAD" --jq '[.labels[] | select(.name == "campaign-stop")] | length')
+          [ "$stop" = 0 ] || { echo "::error::The thread has the campaign-stop label."; exit 1; }
+          [ "$(date +%s)" -lt "$DEADLINE" ] || { echo "::error::The campaign's time is up."; exit 1; }
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # all history, all branches
+          filter: blob:none     # ...without historical blobs (i.e., low total size)
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:rpi-5-eufi,tag:rpi-5-76zj,tag:rpi-5-mpzy
+
+      - name: Install the TOTP helper
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          cat > "$HOME/.local/bin/bambu-totp" <<'PY'
+          #!/usr/bin/env python3
+          import base64, hashlib, hmac, os, struct, sys, time
+          seed = os.environ.get("BAMBU_TOTP_SEED", "").replace(" ", "").upper()
+          if not seed:
+              sys.exit("BAMBU_TOTP_SEED is not set")
+          key = base64.b32decode(seed + "=" * (-len(seed) % 8))
+          if 30 - time.time() % 30 < 5:
+              time.sleep(30 - time.time() % 30 + 1)
+          digest = hmac.new(key, struct.pack(">Q", int(time.time()) // 30), hashlib.sha1).digest()
+          offset = digest[-1] & 0x0F
+          code = (struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7FFFFFFF) % 10**6
+          sys.stdout.write(f"{code:06d}")
+          PY
+          chmod +x "$HOME/.local/bin/bambu-totp"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Pick a seat from the token pool
+        id: pick
+        env:
+          # Only the pool's own tokens, named one by one (GitHub flags workflows
+          # that pass toJSON(secrets) to a step as possibly malicious).
+          TOK_STERLING: ${{ secrets.CLAUDE_TOKEN_STERLING }}
+          TOK_MONGOOSE: ${{ secrets.CLAUDE_TOKEN_MONGOOSE }}
+          TOK_ELEPHANT: ${{ secrets.CLAUDE_TOKEN_ELEPHANT }}
+          TOK_DOLPHIN: ${{ secrets.CLAUDE_TOKEN_DOLPHIN }}
+          TOK_GOSHAWK: ${{ secrets.CLAUDE_TOKEN_GOSHAWK }}
+          TOK_HEDGEHOG: ${{ secrets.CLAUDE_TOKEN_HEDGEHOG }}
+          TOK_MEERKAT: ${{ secrets.CLAUDE_TOKEN_MEERKAT }}
+          TOK_MOOSE: ${{ secrets.CLAUDE_TOKEN_MOOSE }}
+          TOK_NEWT: ${{ secrets.CLAUDE_TOKEN_NEWT }}
+          TOK_PANTHER: ${{ secrets.CLAUDE_TOKEN_PANTHER }}
+          TOK_PARROT: ${{ secrets.CLAUDE_TOKEN_PARROT }}
+          TOK_OTTER: ${{ secrets.CLAUDE_TOKEN_OTTER }}
+          TOK_FALCON: ${{ secrets.CLAUDE_TOKEN_FALCON }}
+          TOK_BADGER: ${{ secrets.CLAUDE_TOKEN_BADGER }}
+          TOK_KOALA: ${{ secrets.CLAUDE_TOKEN_KOALA }}
+          TOK_LLAMA: ${{ secrets.CLAUDE_TOKEN_LLAMA }}
+          TOK_NARWHAL: ${{ secrets.CLAUDE_TOKEN_NARWHAL }}
+          TOK_PENGUIN: ${{ secrets.CLAUDE_TOKEN_PENGUIN }}
+          MODEL: opus
+          SKIP_SEATS: ""
+        run: |
+          cat > "$RUNNER_TEMP/pick_seat.py" <<'PY'
+          import json, os, re, subprocess, tempfile
+          from concurrent.futures import ThreadPoolExecutor
+
+          secrets = {"CLAUDE_TOKEN_" + k[4:]: v for k, v in os.environ.items()
+                     if k.startswith("TOK_") and v}
+          seats = sorted(k[len("CLAUDE_TOKEN_"):] for k in secrets)
+          allow = os.environ.get("CLAUDE_TOKEN_POOL", "").split()
+          if allow:
+              missing = [x for x in allow if x not in seats]
+              if missing:
+                  print(f"In CLAUDE_TOKEN_POOL but not a secret here: {' '.join(missing)}")
+              seats = [x for x in allow if x in seats]
+          preferred =[x for x in os.environ.get("CLAUDE_TOKEN_PREFERRED", "").split() if x in seats]
+          rest = [x for x in seats if x not in preferred]
+          if rest:
+              k = int(os.environ.get("GITHUB_RUN_NUMBER", "0")) % len(rest)
+              rest = rest[k:] + rest[:k]
+          skip = set(os.environ.get("SKIP_SEATS", "").split())
+          order = [x for x in preferred + rest if x not in skip]
+          model = os.environ.get("MODEL") or "opus"
+          base = {k: v for k, v in os.environ.items()
+                  if not k.startswith(("TOK_", "ANTHROPIC_", "CLAUDE_CODE_OAUTH"))}
+
+          print(f"{len(seats)} seats in the pool; probing on {model} in this order: {' '.join(order) or '(none)'}")
+
+          # Every seat is probed at once. The one-word probe's stream-json output carries Claude Code's
+          # rate_limit_event, with the seat's 5-hour and 7-day utilization, so the pick can prefer seats
+          # with headroom instead of taking the first that answers (a seat at 93 % of its 5-hour window
+          # once ran out partway through a long run).
+          def probe(name):
+              env = dict(base, CLAUDE_CODE_OAUTH_TOKEN=secrets["CLAUDE_TOKEN_" + name],
+                         CLAUDE_CONFIG_DIR=tempfile.mkdtemp())
+              try:
+                  p = subprocess.run(["claude", "-p", "Reply with the single word ok.", "--model", model,
+                                      "--output-format", "stream-json", "--verbose", "--max-turns", "1"],
+                                     env=env, capture_output=True, text=True, timeout=120,
+                                     stdin=subprocess.DEVNULL)
+              except Exception as exc:
+                  return name, None, f"probe failed ({type(exc).__name__})"
+              res, use = None, {}
+              for line in p.stdout.splitlines():
+                  try:
+                      m = json.loads(line)
+                  except ValueError:
+                      continue
+                  if m.get("type") == "rate_limit_event":
+                      w = (m.get("rate_limit_info") or {}).get("unifiedWindows") or {}
+                      use = {k: (w.get(k) or {}).get("utilization") for k in ("five_hour", "seven_day")}
+                  elif m.get("type") == "result":
+                      res = m
+              if res and not res.get("is_error"):
+                  return name, use, "ok"
+              res = res or {}
+              msg = re.sub(r"\s+", " ", str(res.get("result") or res.get("errors") or "no result"))[:160]
+              return name, None, f"skipped ({msg})"
+
+          # Tier 0: 5-hour under 50 % and 7-day under 80 %. Tier 1: under 80 % and 95 %. Tier 2: the rest.
+          # A seat that reports no usage counts as tier 0, as the old picker treated every seat.
+          def tier(use):
+              f = float(use.get("five_hour") or 0.0)
+              s = float(use.get("seven_day") or 0.0)
+              return 0 if (f < 0.5 and s < 0.8) else 1 if (f < 0.8 and s < 0.95) else 2
+
+          with ThreadPoolExecutor(max_workers=8) as ex:
+              results = {n: (use, why) for n, use, why in ex.map(probe, order)}
+          for n in order:
+              use, why = results[n]
+              shown = "" if use is None else f" (5-hour {use.get('five_hour')}, 7-day {use.get('seven_day')}, tier {tier(use)})"
+              print(f"  {n}: {why}{shown}")
+
+          # The first seat in the rotation order within the best tier, so runs that start together
+          # still spread across seats.
+          ok = [n for n in order if results[n][1] == "ok"]
+          chosen = ""
+          if ok:
+              best = min(tier(results[n][0]) for n in ok)
+              chosen = next(n for n in ok if tier(results[n][0]) == best)
+          # The retry skips the chosen seat and the ones that failed, and re-probes the rest.
+          tried = ([chosen] if chosen else []) + [n for n in order if results[n][1] != "ok"]
+
+          print(f"Seat for this attempt: {chosen or '(none answered; using CLAUDE_CODE_OAUTH_TOKEN)'}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"seat={chosen}\n")
+              fh.write(f"tried={' '.join(tried)}\n")
+          PY
+          command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
+          python3 "$RUNNER_TEMP/pick_seat.py"
+
+      - name: Run this leg
+        id: claude
+        continue-on-error: true
+        # Leaves time for the steps after it inside the 6-hour job limit.
+        timeout-minutes: 335
+        uses: anthropics/claude-code-action@v1
+        env:
+          BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
+          BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
+          BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
+          CAMPAIGN_GOAL: ${{ inputs.goal }}
+          CAMPAIGN_BRANCH: ${{ inputs.branch }}
+          CAMPAIGN_MOTION: ${{ inputs.motion }}
+          CAMPAIGN_LEG: ${{ inputs.leg }}
+          CAMPAIGN_LEGS: ${{ inputs.legs }}
+        with:
+          claude_code_oauth_token: ${{ secrets[format('CLAUDE_TOKEN_{0}', steps.pick.outputs.seat)] || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          additional_permissions: |
+            actions: read
+          prompt: |
+            You are one leg of an approved lab campaign. Read docs/lab-campaign.md on main first
+            (git show origin/main:docs/lab-campaign.md) and follow it. It sets what the approval covers.
+            The campaign's settings are in the environment: CAMPAIGN_GOAL, CAMPAIGN_BRANCH, CAMPAIGN_MOTION,
+            CAMPAIGN_LEG of CAMPAIGN_LEGS, THREAD (the issue or PR to report in) and DEADLINE (Unix time).
+            Pick up from campaign/STATE.md on CAMPAIGN_BRANCH if it exists. Finish within 5 hours 15 minutes.
+            Last of all, write one word to $RUNNER_TEMP/campaign-next: "continue" if the goal needs another
+            leg, or "stop" if it is met, blocked, or waiting on a person.
+          claude_args: |
+            --model opus --effort max
+            --permission-mode bypassPermissions
+
+      - name: Decide whether another leg runs
+        id: result
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.claude.outcome }}
+          LEG: ${{ inputs.leg }}
+        run: |
+          next=stop
+          if [ "$OUTCOME" = success ] && [ "$(tr -d '[:space:]' < "$RUNNER_TEMP/campaign-next" 2>/dev/null)" = continue ]; then next=continue; fi
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          echo "Leg $LEG: session $OUTCOME, next: $next"
+          if [ "$OUTCOME" != success ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$THREAD/comments" --silent -f body="Lab campaign leg $LEG ended without finishing ($OUTCOME), so the campaign has stopped. Check the printer and the arm. [Run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          fi
+
+      - name: Upload new arm sessions to the trials database
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          d="$RUNNER_TEMP/trials-db-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set trials_db
+          if [ -f "$d/trials_db/after_claude_run.sh" ]; then
+            bash "$d/trials_db/after_claude_run.sh"
+          else
+            echo "main has no trials_db/after_claude_run.sh yet; nothing to do."
+          fi
