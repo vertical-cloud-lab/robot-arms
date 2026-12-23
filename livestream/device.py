@@ -457,11 +457,14 @@ class View:
         else:  # rpicam picks the mode, and libcamera crops it to fill the frame
             pic = (out_w, out_h)
         self.out, self.picture = (out_w, out_h), pic
-        # Ask for a width that is a multiple of 64, so that rpicam-vid's raw
-        # rows carry no padding and a frame is exactly width x height. The
-        # picture is scaled to its size after it is turned.
+        # Ask for a width that is a multiple of 128, so that rpicam-vid's raw
+        # frames carry no row padding and a frame is exactly width x height
+        # x 1.5 bytes. The U and V rows are padded to a multiple of 64 bytes
+        # and the Y rows to twice theirs, so a width that is a multiple of 64
+        # but not 128 garbles every frame (960 came out 1024 wide, measured on
+        # 76zj). The picture is scaled to its size after it is turned.
         w, h = (pic[1], pic[0]) if turned else pic
-        cap_w = -(-w // 64) * 64
+        cap_w = -(-w // 128) * 128
         self.capture = (cap_w, 2 * round(cap_w * h / w / 2))
         left, top = (out_w - pic[0]) // 2, (out_h - pic[1]) // 2
         self.border = (top, out_h - pic[1] - top, left, out_w - pic[0] - left)

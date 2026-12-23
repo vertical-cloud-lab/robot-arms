@@ -7,13 +7,16 @@ the Pi**: the cell's two fixed cameras since 2026-11-03 22:48 UTC, and the two g
 76zj since 2026-11-05 02:05 UTC (unlisted from 00:42 UTC; see
 [Gripper cameras](#gripper-cameras-two-streams-on-76zj)).
 
-**As of 2026-11-20 only the front cam (mpzy) streams.** eufi (back cam) has been off the tailnet
-since 2026-11-06 and 76zj (gripper cams) since 2026-11-11; their broadcasts ended on 2026-11-06
-02:43 UTC and 2026-11-05 18:51 UTC. mpzy's stream was stopped by hand on 2026-11-13 02:03 UTC so
-that teleop could use its camera, and started again on 2026-11-20 at 15:28 UTC (`h5TJ0nLUljU`).
-It now [lends its camera](#lending-the-camera) to teleop instead, so it doesn't need stopping. When
-eufi and 76zj are back, check their streams came up, and update their `device.py` to the one here
-so that they lend their cameras too.
+**As of 2026-12-23 all four cameras stream again.** eufi (back cam) was off the tailnet from
+2026-11-06 and 76zj (gripper cams) from 2026-11-11. Both came back at about 00:29 UTC on
+2026-12-23 with their November installs, and each stream started a new broadcast. mpzy's stream
+was stopped by hand on 2026-11-13 02:03 UTC so that teleop could use its camera, and started
+again on 2026-11-20 at 15:28 UTC (`h5TJ0nLUljU`). It now [lends its camera](#lending-the-camera)
+to teleop instead, so it doesn't need stopping.
+
+76zj got the `device.py` here on 2026-12-23. Its HQ stream runs it; the wide stream still runs
+the November code and loads the new file at its next restart. eufi's `device.py` still predates
+lending: update it to the one here so that it lends its camera too.
 
 A restart of a Pi's service goes back to the broadcast that was live, so
 its link keeps working, if a frame went out less than 10 minutes before (`BROADCAST_REUSE_SEC`).
@@ -58,17 +61,28 @@ its camera by sensor (`CAMERA_SENSOR = "imx708_wide"` or `"imx477"`), not by ind
 libcamera renumbers the cameras when one is missing. A stream whose camera isn't there waits for
 it and leaves YouTube alone.
 
-**The HQ stream shows the whole sensor, upright** (since 2026-11-05 01:29 UTC). The HQ camera is
-mounted on its side, so its raw picture has the table along the left edge. Its settings use the
-imx477's full-field 2028×1520 mode (4:3) and `CAMERA_ROTATION = 270`, a quarter turn
-anticlockwise. The upright picture is 540×720, with black bars at the sides of the 1280×720
-stream. Until then it used the 16:9 2028×1080 mode, which leaves out the top and bottom 15% of
-the sensor, and libcamera trimmed another 3% off each side to fit 16:9. So it showed about two
-thirds of the sensor, turned 90°.
+**The HQ stream shows the whole sensor, with the gripper fingers at the bottom** (since
+2026-12-23 01:25 UTC). It uses the imx477's full-field 2028×1520 mode (4:3, 2×2 binned), and
+libcamera reads the whole 4056×3040 sensor except 2 columns at each side (`ScalerCrop`
+`(2, 0)/4052x3040`, which makes the picture exactly 4:3). The camera's own picture has the fingers
+at the bottom, so it isn't turned (`CAMERA_ROTATION = 0`). The picture is 960×720, with black bars
+160 px wide at the sides of the 1280×720 stream, because the sensor is 4:3 and the stream 16:9.
+The camera turns with the wrist, so the room turns in the picture, but the fingers stay at the bottom.
 
-| As sent, 2026-11-05: wide | HQ, upright, whole sensor (01:31 UTC) |
+- **2026-11-05 to 2026-12-23:** `CAMERA_ROTATION = 270`, a quarter turn anticlockwise. In the
+  arm's pose at the time that put the table at the bottom, and it put the fingers along the right
+  edge of a 540×720 picture. jss265 asked for the fingers at the bottom on 2026-12-23 (#61).
+- **Before 2026-11-05 01:29 UTC:** the 16:9 2028×1080 mode, which leaves out the top and bottom
+  15% of the sensor, with another 3% trimmed off each side to fit 16:9. So it showed about two
+  thirds of the sensor, turned 90°.
+
+| As sent, 2026-11-05: wide | HQ, turned 270° (01:31 UTC) |
 | --- | --- |
-| ![The wide gripper camera's view](../docs/images/picam-piper-stream-76zj-wide-2026-11-05.jpg) | ![The HQ gripper camera's view, upright](../docs/images/picam-piper-stream-76zj-hq-upright-2026-11-05.jpg) |
+| ![The wide gripper camera's view](../docs/images/picam-piper-stream-76zj-wide-2026-11-05.jpg) | ![The HQ gripper camera's view, turned 270 degrees](../docs/images/picam-piper-stream-76zj-hq-upright-2026-11-05.jpg) |
+
+| HQ on 2026-12-23: turned 270° (01:19 UTC) | not turned, fingers at the bottom (01:25 UTC) |
+| --- | --- |
+| ![The HQ gripper camera turned 270 degrees, fingers on the right](../docs/images/picam-piper-stream-76zj-hq-turned-270-2026-12-23.jpg) | ![The HQ gripper camera not turned, fingers at the bottom](../docs/images/picam-piper-stream-76zj-hq-grippers-down-2026-12-23.jpg) |
 
 - **No fixed masks or strict rects.** These cameras move with the arm, so nothing stays put in
   their view. Face blurring with both detectors covers the whole frame. The wide camera looks
@@ -120,6 +134,12 @@ thirds of the sensor, turned 90°.
   before), CenterFace, the slower detector, runs on 480×640 instead of 640×360. That is a third
   more pixels, for about the same detail per face. YuNet runs on 540×720 instead of 960×540.
   The HQ stream now sends about 2.9 frames a second, against 3.2 before.
+  - **Since the 2026-12-23 change to fingers at the bottom,** the HQ picture is 960×720. CenterFace
+    runs on 640×480, the same number of pixels as before, and YuNet on the whole 960×720 picture
+    instead of 540×720. That gives YuNet a third more detail per face, but the HQ stream sends
+    2.3 frames a second instead of 2.7 to 2.8 (slowest frame 519 ms against about 420). The wide
+    stream is unchanged at 3.0 to 3.4. For the old frame rate with the same face detail as before,
+    set `FACE_DETECT_WIDTH = 720` in `my_secrets_hq.py`.
 - **In the wide view, CenterFace marks a dark patch under the bench at the far left** (above the
   white PVC tee) as a face, so a small block there is pixelated while the gripper is at rest.
 
@@ -150,11 +170,15 @@ up without one, it logs `No camera found` every minute and leaves YouTube alone.
 It then turns the picture by `CAMERA_ROTATION`, if set, and scales it to the largest size of that
 shape that fits the stream. Whatever is left of the 1280×720 frame is black. A 16:9 mode in a
 16:9 stream fills the frame exactly, so the cell cameras and the wide gripper camera are
-unchanged. Asked sizes are rounded up to a width that's a multiple of 64, because `rpicam-vid`
-pads each raw row to that. Measured on 76zj: three 720×540 frames came to 1,866,240 bytes, the
-size of 768×540 ones. The face detectors run on the upright picture, without the bars, so
+unchanged. Asked sizes are rounded up to a width that's a multiple of 128, because `rpicam-vid`'s
+raw frames keep the ISP's row padding: each U and V row is padded to a multiple of 64 bytes, and
+each Y row to twice that. Measured on 76zj: three 720×540 frames came to 1,866,240 bytes, the
+size of 768×540 ones, and six 960×720 frames to 6,635,520 bytes, the size of 1024×720 ones.
+Until 2026-12-23 widths were rounded to a multiple of 64. That was enough for 768 and 1280 but not
+for 960, so the HQ stream's first 960×720 frames were garbled (01:22 to 01:24 UTC that day). The face detectors run on the upright picture, without the bars, so
 `MASK_RECTS` and `STRICT_RECTS` are fractions of the upright picture. For the HQ stream that is
-`rpicam-vid` 768×576 from the 2028×1520 mode, turned to 576×768 and scaled to 540×720.
+`rpicam-vid` 1024×768 from the 2028×1520 mode, scaled to 960×720. Until 2026-12-23 it was
+768×576, turned to 576×768 and scaled to 540×720.
 
 `device.py --preview /tmp/frame.jpg` (with `PICAM_INSTANCE=<name>` on 76zj) saves one frame made
 by the stream's own code, so it is turned and blurred, then exits without calling the Lambda.

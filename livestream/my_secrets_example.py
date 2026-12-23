@@ -42,8 +42,9 @@ CAMERA_VFLIP = False
 CAMERA_HFLIP = False
 # Degrees clockwise to turn the picture, for a camera mounted on its side or
 # upside down: 0, 90, 180 or 270. Turned on its side, a 16:9 stream shows it
-# upright with black bars at the sides. 76zj's HQ camera: 270 (a quarter turn
-# anticlockwise), with SENSOR_MODE "2028:1520".
+# upright with black bars at the sides. 76zj's HQ camera: 0, which has the
+# gripper fingers at the bottom, with SENSOR_MODE "2028:1520". It was 270 from
+# 2026-11-05 to 2026-12-23, which put the fingers along the right edge.
 CAMERA_ROTATION = 0
 TIMESTAMP_OVERLAY = True
 VIDEO_BITRATE = "1500k"

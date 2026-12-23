@@ -132,6 +132,10 @@ people's links keep working. After a longer stop it makes a new broadcast. It ne
 the relay or the arm. No
 watchdog timer and no reboot cron on either Pi: those reboot the Pi, which would kill an arm run.
 
+**Status on 2026-12-23:** all four cameras stream. eufi and 76zj came back at about 00:29 UTC
+with their November installs. 76zj's `device.py` was updated that night (see the 76zj records
+below). eufi's still predates lending, so copy the current one to it.
+
 **Status on 2026-11-20 (the eighth #61 run):** only mpzy streams. eufi has been off the tailnet
 since 2026-11-06 02:47 UTC and 76zj since 2026-11-11 20:47 UTC, so their streams (and broadcasts)
 are down until someone in the lab brings them back. Then check that their services came up, and
@@ -162,9 +166,10 @@ run (15:21 to 15:45 UTC):
 so they have no masks or strict rects, only face blurring. They started unlisted because the wide
 one looks into the lab. sgbaird then approved public "as long as face blurring is active", so
 **keep both detectors on for every public stream**. Their two playlists are still unlisted (the
-Lambda can't change a playlist's privacy). The HQ camera is mounted on its side, so its stream turns the
-picture upright (`CAMERA_ROTATION = 270`) and uses the full-sensor 2028×1520 mode, with black
-bars at the sides. Stop and start each one separately; its still is
+Lambda can't change a playlist's privacy). The HQ stream uses the full-sensor 2028×1520 mode,
+not turned (`CAMERA_ROTATION = 0`, since 2026-12-23), so the gripper fingers are at the bottom of
+a 960×720 picture with black bars at the sides. It was 270 from 2026-11-05, which put the fingers
+along the right edge. Stop and start each one separately; its still is
 `/tmp/picam-stream-<wide|hq>-latest.jpg`. Changes made on 76zj by the fifth #61 run
 (2026-11-05, 00:36 to 00:44 UTC), after sgbaird reflashed its SD card on 2026-11-04:
 
@@ -216,6 +221,29 @@ gripper streams public:
   `ruxhMLJqZh0` (wide, replacing `Z7DO_7wrgVo`) and `f2l5Qgu7Dik` (HQ, replacing `bK-Dzzfh9gs`).
   Both went into their existing playlists. The wide stream now runs the current `device.py`.
 - mpzy and eufi weren't touched; they were already public.
+
+76zj was off the tailnet from 2026-11-11 to 2026-12-23. It booted at about 00:29 UTC on
+2026-12-23 with the card that has the November install, and both streams started new public
+broadcasts: `B6zsz1nm8qU` (wide) and `UQQPwwxZf3E` (HQ). Changes made on 76zj by the #61 run of
+2026-12-23 (01:22 to 01:25 UTC), which put the gripper fingers at the bottom of the HQ picture
+(jss265). It started only after that night's voltage-monitoring run had finished:
+
+- `~/picam-stream/my_secrets_hq.py`: `CAMERA_ROTATION = 270` → `0`, with a comment. The previous
+  file is `my_secrets_hq.py.bak-2026-12-23-grippers-down` (mode 600).
+- `~/picam-stream/device.py` and the staging copy `~/picam-stream-src/device.py` are now this
+  repo's (camera lending, plus capture widths rounded to a multiple of 128). The previous ones
+  (2026-11-05) are `device.py.bak-2026-12-23-grippers-down` in each directory. Only
+  `picam-stream@hq` was restarted; the wide stream still runs the 2026-11-05 code and loads the
+  new file at its next restart.
+- `picam-stream@hq` was stopped twice, 01:22:17 to 01:22:41 and 01:24:39 to 01:25:04 UTC. Both
+  times it went back to `UQQPwwxZf3E`, so the link didn't change. **From 01:22:42 to 01:24:39 UTC
+  it sent garbled frames.** The first restart used the 2026-11-05 `device.py`, which rounded the
+  capture width only to a multiple of 64. That asked for 960×720, and `rpicam-vid` padded those
+  rows to 1024. The second restart deployed the fix.
+- While it was stopped: `rpicam-vid` runs on camera 1 wrote metadata, logs and raw frames to
+  `/tmp`; only their sizes and `ScalerCrop` were read, and the files were deleted at once. Two
+  `device.py --preview` frames went to `/tmp`, were copied off and then deleted, and the scripts
+  that did all this deleted themselves.
 
 Changes made on both Pis from [PR #40](https://github.com/vertical-cloud-lab/robot-arms/pull/40)
 (2026-11-04, 23:08 to 23:13 UTC), so a restart no longer ends the broadcast:
