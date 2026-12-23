@@ -5,13 +5,15 @@ name: Lab campaign
 # each leg, Claude decides whether another is needed. Rules: docs/lab-campaign.md.
 #
 # Setup, by an admin, before the first run:
-#   1. Environment lab-campaign-approval: required reviewers, no admin bypass,
-#      deploys from main only. No secrets.
-#   2. Environment lab-campaign: deploys from main only, no reviewers. Secrets
-#      BAMBU_USERNAME, BAMBU_PASSWORD, BAMBU_TOTP_SEED.
-#   3. A ruleset on main that requires a reviewed PR for .github/workflows/.
-#      Without it, anyone who can push to main can write a workflow that reads
-#      lab-campaign's secrets with no approval.
+#   1. A lab-campaign branch that only an admin can create, update or delete
+#      (ruleset). Campaigns run from it, not from main: anyone who can push to the
+#      branch these environments trust could read the login with no approval.
+#   2. Environment lab-campaign-approval: required reviewers, no admin bypass,
+#      deploys from lab-campaign only. No secrets.
+#   3. Environment lab-campaign: deploys from lab-campaign only, no reviewers.
+#      Secrets BAMBU_USERNAME, BAMBU_PASSWORD, BAMBU_TOTP_SEED.
+# To change a campaign file: merge it to main, then an admin fast-forwards
+# lab-campaign to main.
 # To stop: cancel the run, or put the campaign-stop label on the thread (checked
 # between legs, and before each print or motion). The E-stop always comes first.
 

@@ -4,7 +4,8 @@
 most 6 hours. A person approves once, at the start. After each leg, Claude decides whether another is
 needed, up to the number of legs approved (28 is a week).
 
-**Start:** Actions → Lab campaign → Run workflow. Give the thread, the goal and when it's done, the
+**Start:** Actions → Lab campaign → Run workflow, with **Use workflow from: `lab-campaign`** (a locked
+branch; a run from any other branch fails). Give the thread, the goal and when it's done, the
 branch, the number of legs, and whether the arm may move. Then an approver approves the run.
 
 **Stop:** press the E-stop if anything is unsafe. Otherwise cancel the run or add the `campaign-stop`

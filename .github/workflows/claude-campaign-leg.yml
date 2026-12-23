@@ -253,8 +253,8 @@ jobs:
           additional_permissions: |
             actions: read
           prompt: |
-            You are one leg of an approved lab campaign. Read docs/lab-campaign.md on main first
-            (git show origin/main:docs/lab-campaign.md) and follow it. It sets what the approval covers.
+            You are one leg of an approved lab campaign. Read docs/lab-campaign.md on lab-campaign first
+            (git show origin/lab-campaign:docs/lab-campaign.md) and follow it. It sets what the approval covers.
             The campaign's settings are in the environment: CAMPAIGN_GOAL, CAMPAIGN_BRANCH, CAMPAIGN_MOTION,
             CAMPAIGN_LEG of CAMPAIGN_LEGS, THREAD (the issue or PR to report in) and DEADLINE (Unix time).
             Pick up from campaign/STATE.md on CAMPAIGN_BRANCH if it exists. Finish within 5 hours 15 minutes.
