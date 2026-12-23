@@ -1,0 +1,484 @@
+{
+ "mpzy": {
+  "role": "front cam, drives the arm",
+  "start_utc": "2026-12-23 00:55:07",
+  "end_utc": "2026-12-23 01:05:07",
+  "wall_s": 600.0,
+  "polls": 119683,
+  "errors": 0,
+  "poll_gap_ms_median": 4.5,
+  "poll_gap_ms_p99": 7.5,
+  "poll_gap_ms_max": 32.0,
+  "poll_call_us_mean": 1040.5,
+  "monitor_cpu_pct_of_one_core": 3.325,
+  "supply_max_current_mA": 5000,
+  "flags_start": "0x0",
+  "flags_end": "0x0",
+  "hwmon_alarm_start": "0",
+  "hwmon_alarm_end": "0",
+  "under_voltage": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0,
+   "total_ms_sample_and_hold_on_pi": 0.0,
+   "ms_per_minute": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "freq_capped": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "throttled": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "soft_temp_limit": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "ext5v": {
+   "n": 6000,
+   "mean": 5.1135851665,
+   "std": 0.016296347086820137,
+   "min": 5.061179,
+   "p1": 5.0853,
+   "p5": 5.09066,
+   "median": 5.11076,
+   "p95": 5.14024,
+   "max": 5.16704,
+   "read_ms_mean": 2.408255719,
+   "pct_below_5.00": 0.0,
+   "pct_below_4.90": 0.0,
+   "pct_below_4.80": 0.0,
+   "pct_below_4.75": 0.0,
+   "pct_below_4.70": 0.0
+  },
+  "rails": {
+   "n": 60,
+   "pmic_rail_power_W_mean": 5.024550574689101,
+   "pmic_rail_power_W_max": 6.313973239956609,
+   "vdd_core_A_mean": 3.852402,
+   "vdd_core_V_mean": 0.8538534516666668,
+   "hdmi_5v_V_mean": 5.113239000000002,
+   "hdmi_5v_V_min": 5.07994,
+   "3v3_sys_V_min": 3.302609,
+   "temp_C_mean": 57.33166666666667,
+   "temp_C_max": 59.5,
+   "load1_mean": 2.3783333333333334
+  },
+  "rail_volts": {
+   "EXT5V_V": {
+    "min": 5.06922,
+    "mean": 5.105042666666667,
+    "max": 5.13756
+   },
+   "HDMI_V": {
+    "min": 5.07994,
+    "mean": 5.113239000000002,
+    "max": 5.14292
+   },
+   "3V7_WL_SW_V": {
+    "min": 3.621828,
+    "mean": 3.634123366666666,
+    "max": 3.656162
+   },
+   "3V3_SYS_V": {
+    "min": 3.302609,
+    "mean": 3.315198866666667,
+    "max": 3.325809
+   },
+   "1V8_SYS_V": {
+    "min": 1.795358,
+    "mean": 1.8085206,
+    "max": 1.825151
+   },
+   "1V1_SYS_V": {
+    "min": 1.101464,
+    "mean": 1.1056766166666667,
+    "max": 1.10879
+   },
+   "DDR_VDD2_V": {
+    "min": 1.101464,
+    "mean": 1.1084481499999999,
+    "max": 1.115017
+   },
+   "DDR_VDDQ_V": {
+    "min": 0.6003657,
+    "mean": 0.60443163,
+    "max": 0.6091569
+   },
+   "0V8_SW_V": {
+    "min": 0.7992666,
+    "mean": 0.8022031149999999,
+    "max": 0.8058601
+   },
+   "0V8_AON_V": {
+    "min": 0.798827,
+    "mean": 0.7994864466666668,
+    "max": 0.8005854
+   },
+   "VDD_CORE_V": {
+    "min": 0.8507196,
+    "mean": 0.8538534516666668,
+    "max": 0.8555547
+   }
+  }
+ },
+ "eufi": {
+  "role": "back cam",
+  "start_utc": "2026-12-23 00:55:07",
+  "end_utc": "2026-12-23 01:05:07",
+  "wall_s": 600.0,
+  "polls": 119673,
+  "errors": 0,
+  "poll_gap_ms_median": 4.5,
+  "poll_gap_ms_p99": 6.5,
+  "poll_gap_ms_max": 34.0,
+  "poll_call_us_mean": 1053.6,
+  "monitor_cpu_pct_of_one_core": 3.8233333333333333,
+  "supply_max_current_mA": 5000,
+  "flags_start": "0x0",
+  "flags_end": "0x0",
+  "hwmon_alarm_start": "0",
+  "hwmon_alarm_end": "0",
+  "under_voltage": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0,
+   "total_ms_sample_and_hold_on_pi": 0.0,
+   "ms_per_minute": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "freq_capped": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "throttled": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "soft_temp_limit": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "ext5v": {
+   "n": 6000,
+   "mean": 5.1406538305,
+   "std": 0.016172801526331278,
+   "min": 5.07994,
+   "p1": 5.1054,
+   "p5": 5.11478,
+   "median": 5.14024,
+   "p95": 5.16704,
+   "max": 5.23136,
+   "read_ms_mean": 2.4633428445,
+   "pct_below_5.00": 0.0,
+   "pct_below_4.90": 0.0,
+   "pct_below_4.80": 0.0,
+   "pct_below_4.75": 0.0,
+   "pct_below_4.70": 0.0
+  },
+  "rails": {
+   "n": 60,
+   "pmic_rail_power_W_mean": 5.081524576807328,
+   "pmic_rail_power_W_max": 6.3062057388718795,
+   "vdd_core_A_mean": 3.4806163333333333,
+   "vdd_core_V_mean": 0.8775949783333332,
+   "hdmi_5v_V_mean": 5.146806,
+   "hdmi_5v_V_min": 5.09602,
+   "3v3_sys_V_min": 3.308177,
+   "temp_C_mean": 57.51833333333334,
+   "temp_C_max": 59.5,
+   "load1_mean": 2.3483333333333336
+  },
+  "rail_volts": {
+   "EXT5V_V": {
+    "min": 5.10004,
+    "mean": 5.171975616666668,
+    "max": 5.22064
+   },
+   "HDMI_V": {
+    "min": 5.09602,
+    "mean": 5.146806,
+    "max": 5.22064
+   },
+   "3V7_WL_SW_V": {
+    "min": 3.683073,
+    "mean": 3.7203153166666665,
+    "max": 3.741535
+   },
+   "3V3_SYS_V": {
+    "min": 3.308177,
+    "mean": 3.311765266666667,
+    "max": 3.318385
+   },
+   "1V8_SYS_V": {
+    "min": 1.800731,
+    "mean": 1.8076988833333332,
+    "max": 1.820755
+   },
+   "1V1_SYS_V": {
+    "min": 1.100732,
+    "mean": 1.1085337833333333,
+    "max": 1.114285
+   },
+   "DDR_VDD2_V": {
+    "min": 1.100732,
+    "mean": 1.1077218,
+    "max": 1.12564
+   },
+   "DDR_VDDQ_V": {
+    "min": 0.6003657,
+    "mean": 0.6042362699999999,
+    "max": 0.6084243
+   },
+   "0V8_SW_V": {
+    "min": 0.7996329,
+    "mean": 0.8023496300000001,
+    "max": 0.8058601
+   },
+   "0V8_AON_V": {
+    "min": 0.7979479,
+    "mean": 0.7989784916666665,
+    "max": 0.7997062
+   },
+   "VDD_CORE_V": {
+    "min": 0.8743581,
+    "mean": 0.8775949783333332,
+    "max": 0.8821481
+   }
+  }
+ },
+ "76zj": {
+  "role": "gripper cams",
+  "start_utc": "2026-12-23 00:55:07",
+  "end_utc": "2026-12-23 01:05:07",
+  "wall_s": 600.0,
+  "polls": 119642,
+  "errors": 0,
+  "poll_gap_ms_median": 4.5,
+  "poll_gap_ms_p99": 7.5,
+  "poll_gap_ms_max": 34.0,
+  "poll_call_us_mean": 1279.2,
+  "monitor_cpu_pct_of_one_core": 6.808333333333334,
+  "supply_max_current_mA": 5000,
+  "flags_start": "0x50000",
+  "flags_end": "0x50000",
+  "hwmon_alarm_start": "1",
+  "hwmon_alarm_end": "1",
+  "under_voltage": {
+   "total_ms": 25513.874986,
+   "pct_of_time": 4.252312497666667,
+   "events": 4791,
+   "events_per_min": 479.1,
+   "event_ms_median": 5.173359,
+   "event_ms_mean": 5.32537570152369,
+   "event_ms_p95": 7.0430085,
+   "event_ms_max": 36.365365,
+   "events_le_1_poll": 4596,
+   "total_ms_sample_and_hold_on_pi": 25513.9,
+   "ms_per_minute": [
+    2597.2,
+    2564.1,
+    2549.1,
+    2517.7,
+    2842.8,
+    2586.0,
+    2604.6,
+    2342.7,
+    2493.0,
+    2416.7
+   ]
+  },
+  "freq_capped": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "throttled": {
+   "total_ms": 25513.874986,
+   "pct_of_time": 4.252312497666667,
+   "events": 4791,
+   "events_per_min": 479.1,
+   "event_ms_median": 5.173359,
+   "event_ms_mean": 5.32537570152369,
+   "event_ms_p95": 7.0430085,
+   "event_ms_max": 36.365365,
+   "events_le_1_poll": 4596
+  },
+  "soft_temp_limit": {
+   "total_ms": 0.0,
+   "pct_of_time": 0.0,
+   "events": 0,
+   "events_per_min": 0.0
+  },
+  "ext5v": {
+   "n": 6000,
+   "mean": 4.832942713166667,
+   "std": 0.06788498020882254,
+   "min": 4.56538,
+   "p1": 4.665866599999999,
+   "p5": 4.71412,
+   "median": 4.83472,
+   "p95": 4.9446,
+   "max": 5.03706,
+   "read_ms_mean": 2.7121125641666666,
+   "pct_below_5.00": 99.21666666666667,
+   "pct_below_4.90": 86.18333333333334,
+   "pct_below_4.80": 27.116666666666667,
+   "pct_below_4.75": 11.116666666666667,
+   "pct_below_4.70": 3.783333333333333,
+   "while_flag_set": {
+    "n": 411,
+    "max": 5.03438,
+    "median": 4.80792
+   },
+   "while_flag_clear": {
+    "n": 5589,
+    "min": 4.56538,
+    "median": 4.8374
+   }
+  },
+  "rails": {
+   "n": 60,
+   "pmic_rail_power_W_mean": 6.505726871335492,
+   "pmic_rail_power_W_max": 8.846483051685881,
+   "vdd_core_A_mean": 4.865361616666665,
+   "vdd_core_V_mean": 0.8579454533333334,
+   "hdmi_5v_V_mean": 4.850241666666666,
+   "hdmi_5v_V_min": 4.72618,
+   "3v3_sys_V_min": 3.295186,
+   "temp_C_mean": 60.548333333333325,
+   "temp_C_max": 62.2,
+   "load1_mean": 5.361166666666667
+  },
+  "rail_volts": {
+   "EXT5V_V": {
+    "min": 4.65248,
+    "mean": 4.853033333333332,
+    "max": 5.00624
+   },
+   "HDMI_V": {
+    "min": 4.72618,
+    "mean": 4.850241666666666,
+    "max": 4.99016
+   },
+   "3V7_WL_SW_V": {
+    "min": 3.513257,
+    "mean": 3.61404845,
+    "max": 3.692353
+   },
+   "3V3_SYS_V": {
+    "min": 3.295186,
+    "mean": 3.3003518,
+    "max": 3.303538
+   },
+   "1V8_SYS_V": {
+    "min": 1.798289,
+    "mean": 1.8006005,
+    "max": 1.803173
+   },
+   "1V1_SYS_V": {
+    "min": 1.098534,
+    "mean": 1.1025325,
+    "max": 1.105494
+   },
+   "DDR_VDD2_V": {
+    "min": 1.101464,
+    "mean": 1.1056765,
+    "max": 1.113552
+   },
+   "DDR_VDDQ_V": {
+    "min": 0.5996331,
+    "mean": 0.6014523900000002,
+    "max": 0.6036624
+   },
+   "0V8_SW_V": {
+    "min": 0.7974351,
+    "mean": 0.79888201,
+    "max": 0.8029296
+   },
+   "0V8_AON_V": {
+    "min": 0.7991202,
+    "mean": 0.7994083166666665,
+    "max": 0.7999992
+   },
+   "VDD_CORE_V": {
+    "min": 0.7389736,
+    "mean": 0.8579454533333334,
+    "max": 0.8767757
+   }
+  }
+ },
+ "76zj_fast_poll": {
+  "start_utc": "2026-12-23 01:07:11",
+  "end_utc": "2026-12-23 01:17:11",
+  "wall_s": 600.002,
+  "polls": 507526,
+  "errors": 0,
+  "poll_gap_ms_mean": 1.1822117137086843,
+  "poll_gap_ms_max": 29.0,
+  "monitor_cpu_pct_of_one_core": 18.316605611314632,
+  "under_voltage": {
+   "total_ms": 11877.884794000001,
+   "pct_of_time": 1.9796408668637773,
+   "events": 5069,
+   "events_per_min": 506.8983103389656,
+   "event_ms_median": 2.187183,
+   "event_ms_mean": 2.3432402434405213,
+   "event_ms_p95": 3.112022599999997,
+   "event_ms_max": 7.712006,
+   "total_ms_sample_and_hold_on_pi": 11877.9,
+   "ms_per_minute": [
+    1057.9,
+    1093.0,
+    1126.6,
+    1158.7,
+    1264.6,
+    1248.8,
+    1222.3,
+    1243.3,
+    1247.0,
+    1214.6,
+    1.1
+   ]
+  },
+  "throttled_total_ms": 11877.884794,
+  "flags_end": "0x50000"
+ }
+}
