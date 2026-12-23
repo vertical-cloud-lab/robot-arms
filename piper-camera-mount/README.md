@@ -645,7 +645,7 @@ draws them; the numbers are in [`exports/converter_regions.json`](exports/conver
 | **A** | Pi side, past the Pi's USB/Ethernet end: the plate made taller, module flat on it (z 50 to 71) | carrier | 94 mm | The Wide's passes through it |
 | **B** | Pi side, past the Pi's other end: the plate made longer, module flat on it (z -47 to -68) | carrier | **38 mm**, the nearest | Clear of both |
 | **C** | Above the collar, between the clamp ear and the Pi's plate (z 46 to 60) | carrier | 90 mm | The Wide's passes through it |
-| **D** | Below the collar, between the clamp ear and the Pi's plate (z -43 to -57) | carrier | 41 mm | The HQ's passes through it |
+| **D** | Below the collar, between the clamp ear and the Pi's plate (z -43 to -57) | carrier | 42 mm | The HQ's passes through it |
 | **E** | Camera side, under the bracket's web and the HQ Camera (z -43 to -57) | bracket | 77 mm | The HQ's passes through it |
 
 - **Every region is clear of everything else.** Each is checked against the gripper body, the
