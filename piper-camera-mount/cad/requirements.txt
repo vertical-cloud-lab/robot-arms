@@ -1,3 +1,8 @@
 cadquery>=2.4
 numpy
 pyvista        # render.py
+trimesh        # arm_sweep.py, power_hat.py
+python-fcl     # arm_sweep.py: distances between the arm's links and the mount
+shapely        # power_hat.py
+pillow         # render sheets
+opencv-python-headless   # fiducials.py, which animate.py imports
