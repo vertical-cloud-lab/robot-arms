@@ -305,6 +305,12 @@ python youtube/yt_service.py upload clip.mp4 --title "PiPER <what it shows>, <da
   from the runner, since only the runner has the token. Nothing YouTube-related is installed on
   the Pi.
 
+## Lab campaigns (`claude-campaign.yml`)
+
+One approval can cover up to a week of A1 mini prints and arm motion, in legs of at most 6 hours. The
+rules are in [`docs/lab-campaign.md`](docs/lab-campaign.md). They apply only inside an approved campaign
+run; every other run keeps the printing and arm rules in this file.
+
 ## Printing on the lab's Bambu Lab printers (`@claude-print`)
 
 A plain `@claude` run cannot log in to the lab's Bambu Lab account, so it cannot send a print.
