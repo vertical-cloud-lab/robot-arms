@@ -1,0 +1,5 @@
+# PRs that change these files need sgbaird's review (ruleset on main). The files
+# decide what a run holding the lab's Bambu login does. Other paths have no
+# owner, so PRs that touch only them merge without review.
+/.github/                 @sgbaird
+/docs/lab-campaign.md     @sgbaird
