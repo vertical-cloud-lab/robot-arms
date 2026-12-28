@@ -7,13 +7,16 @@ the Pi**: the cell's two fixed cameras since 2026-11-03 22:48 UTC, and the two g
 76zj since 2026-11-05 02:05 UTC (unlisted from 00:42 UTC; see
 [Gripper cameras](#gripper-cameras-two-streams-on-76zj)).
 
-**As of 2026-11-20 only the front cam (mpzy) streams.** eufi (back cam) has been off the tailnet
+**As of 2026-12-28 both fixed cameras stream (mpzy and eufi), with the `device.py` here**, including
+the [check that their broadcast is still live](#is-the-broadcast-still-live). 76zj is shut down until
+its power supply is fixed (low voltage while streaming); it still needs this `device.py` and
+`ytlive.py`.
+
+**On 2026-11-20 only the front cam (mpzy) streamed.** eufi (back cam) has been off the tailnet
 since 2026-11-06 and 76zj (gripper cams) since 2026-11-11; their broadcasts ended on 2026-11-06
 02:43 UTC and 2026-11-05 18:51 UTC. mpzy's stream was stopped by hand on 2026-11-13 02:03 UTC so
 that teleop could use its camera, and started again on 2026-11-20 at 15:28 UTC (`h5TJ0nLUljU`).
-It now [lends its camera](#lending-the-camera) to teleop instead, so it doesn't need stopping. When
-eufi and 76zj are back, check their streams came up, and update their `device.py` to the one here
-so that they lend their cameras too.
+It now [lends its camera](#lending-the-camera) to teleop instead, so it doesn't need stopping.
 
 A restart of a Pi's service goes back to the broadcast that was live, so
 its link keeps working, if a frame went out less than 10 minutes before (`BROADCAST_REUSE_SEC`).
@@ -249,7 +252,7 @@ On the Pi, from a copy of this directory with a `my_secrets.py` (from
 the same name):
 
 ```bash
-./install.sh                      # ffmpeg, ~/picam-stream/{device.py,venv (+deface),my_secrets*.py}, the units
+./install.sh                      # ffmpeg, ~/picam-stream/{device.py,ytlive.py,venv (+deface),my_secrets*.py}, the units
 sudo systemctl enable --now picam-stream.service
 ```
 
@@ -308,9 +311,10 @@ link). The stream lent the camera to the mode probe and then to the video withou
 in between, sent the card meanwhile, and went back to the camera 5 s after the video ended. The
 YouTube broadcast stayed live throughout, with its start time unchanged.
 
-**Only mpzy has this `device.py` so far.** eufi's and 76zj's (from 2026-11-04 and 2026-11-05) don't
-lend: teleop's video then fails after 10 s with `camera N is still held by its livestream`. Copy
-this `device.py` to `~/picam-stream/` and `~/picam-stream-src/` on each and restart its streams.
+**mpzy and eufi have this `device.py`** (eufi since 2026-12-28; lending wasn't tested there). 76zj's
+(from 2026-11-05) doesn't lend: teleop's video then fails after 10 s with `camera N is still held by
+its livestream`. Copy this `device.py` and `ytlive.py` to `~/picam-stream/` and `~/picam-stream-src/`
+on it and restart its streams.
 
 ## The camera is held by the stream
 
@@ -340,8 +344,29 @@ sudo systemctl start picam-stream.service
 How it works: `device.py` keeps the live broadcast's ingest URL in `~/picam-stream/broadcast.json`
 (mode 600, since it holds the stream key) and writes the time of the last frame sent there every
 30 s. The Lambda makes broadcasts with `enableAutoStop` off, so YouTube keeps one live through a
-gap in its video. A start waits for the clock to be set by NTP before trusting that time. If a
-broadcast it went back to fails three times within a minute of starting (ended in YouTube Studio,
-say), it deletes the file and exits, and systemd starts over with a new broadcast.
+gap in its video. A start waits for the clock to be set by NTP before trusting that time, then
+[checks the broadcast is still live](#is-the-broadcast-still-live). If a broadcast it went back to
+fails three times within a minute of starting, it starts a new one.
+
+## Is the broadcast still live?
+
+YouTube can end a broadcast while video still reaches it, and nothing in the Pi's logs shows it. On
+2026-12-23 every live broadcast on the channel ended, and on 2026-12-28 mpzy and eufi both restarted
+into broadcasts that were no longer live. They had been off the network for five days, but the saved
+time said a frame went out about a minute before, most likely because `device.py` saves it when it
+hands a frame to `ffmpeg`, whether or not the frame reaches YouTube.
+
+[`ytlive.py`](ytlive.py) reads the broadcast's public watch page, with no credentials or API quota.
+`device.py` uses it before going back to a saved broadcast, and every 3 minutes while streaming
+(`LIVE_CHECK_SEC`; 0 turns it off). Two "ended" answers 30 s apart start a new broadcast; an unclear
+answer, such as no network, keeps the current one. Refused requests for a new broadcast are spaced
+out, 10 minutes and doubling to 2 hours, counted in `pacer.json` next to `device.py`. Private
+broadcasts can't be checked.
+
+`ytlive.py` and the change to `device.py` come from digital-alloy-lab's atomizer cameras
+([`c9f3747`](https://github.com/vertical-cloud-lab/digital-alloy-lab/tree/c9f3747/atomizer-viewport-cameras/panel-stream)),
+which also has the tests (`test_device.py`). All 5 passed on mpzy and eufi on 2026-12-28, against a
+fake YouTube. After the install both found their broadcast live and went back to it. Replacing one
+that has ended hasn't been seen on these Pis yet.
 
 The stream never touches the CAN bus, the relay or the arm.

@@ -39,6 +39,14 @@ Another program on the Pi can borrow the camera without stopping the stream
 Within a frame or so the stream lets go of the camera and sends a "camera in
 use" card instead, so the broadcast and its link stay up, and once that process
 has exited it takes the camera back. See ``borrower()``.
+
+YouTube can end a broadcast while video still reaches it, and nothing on the
+Pi's side shows it. So ``ytlive.py`` (next to this file; from
+vertical-cloud-lab/digital-alloy-lab, atomizer-viewport-cameras/camhub) reads
+the broadcast's public watch page, with no credentials, before going back to a
+saved broadcast and every ``LIVE_CHECK_SEC`` while streaming. Two "ended"
+answers in a row replace it with a new broadcast; an unclear answer keeps it.
+Refused requests for a new broadcast are spaced out (``CREATE_RETRY_SEC``).
 """
 
 import argparse
@@ -57,6 +65,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 import requests
+
+import ytlive  # next to this file
 
 HERE = Path(__file__).resolve().parent
 
@@ -135,6 +145,23 @@ SNAPSHOT_SEC = getattr(S, "SNAPSHOT_SEC", 30)
 # The file holds the stream key, so only its owner can read it. 0 turns it off.
 BROADCAST_STATE = Path(getattr(S, "BROADCAST_STATE", HERE / f"broadcast{SUFFIX}.json"))
 BROADCAST_REUSE_SEC = getattr(S, "BROADCAST_REUSE_SEC", 600)
+# YouTube can end a broadcast while video still reaches it (on 23 December
+# 2026 every live broadcast on the lab's channel ended at 08:22 to 08:53 UTC,
+# and the Pis went on sending to them). So its public page is checked before
+# going back to it and every LIVE_CHECK_SEC while streaming, and one that has
+# ended (two answers LIVE_CONFIRM_SEC apart) is replaced. 0 turns it off.
+LIVE_CHECK_SEC = getattr(S, "LIVE_CHECK_SEC", 180)
+LIVE_CONFIRM_SEC = getattr(S, "LIVE_CONFIRM_SEC", 30)
+# A refused request for a new broadcast, or one that ends within an hour, makes
+# the next request wait CREATE_RETRY_SEC, then twice that each time, up to
+# CREATE_RETRY_MAX_SEC, so a stream that can't get a broadcast doesn't pile up
+# scheduled ones or use up the channel's API quota. Kept in PACER_STATE, so a
+# restart doesn't reset it; delete that file to ask again at once.
+CREATE_RETRY_SEC = getattr(S, "CREATE_RETRY_SEC", 600)
+CREATE_RETRY_MAX_SEC = getattr(S, "CREATE_RETRY_MAX_SEC", 7200)
+PACER_STATE = Path(getattr(S, "PACER_STATE", HERE / f"pacer{SUFFIX}.json"))
+# A private broadcast's page needs a login, so it can't be checked.
+CHECKABLE = bool(LIVE_CHECK_SEC) and PRIVACY_STATUS != "private"
 # Exists once systemd-timesyncd has set the clock since boot.
 CLOCK_SYNCED = Path("/run/systemd/timesync/synchronized")
 # Where another program asks to borrow the camera: PAUSE_DIR/picam-pause-<index>.
@@ -147,6 +174,18 @@ LEND_GRACE_SEC = getattr(S, "LEND_GRACE_SEC", 5)
 CLK_TCK = os.sysconf("SC_CLK_TCK")
 
 
+def log(msg):
+    print(msg, flush=True)
+
+
+class Unreachable(RuntimeError):
+    """The request never reached the Lambda: nothing was made."""
+
+
+class Refused(RuntimeError):
+    """The Lambda answered with an error, or didn't answer in time."""
+
+
 def call_lambda(action, privacy_status="private"):
     payload = {
         "action": action,
@@ -156,12 +195,14 @@ def call_lambda(action, privacy_status="private"):
     }
     print(f"Sending to Lambda: {payload}", flush=True)
     try:
-        response = requests.post(LAMBDA_FUNCTION_URL, json=payload, timeout=60)
-    except requests.exceptions.RequestException as e:
-        raise RuntimeError(f"Lambda request failed: {e}")
+        response = requests.post(LAMBDA_FUNCTION_URL, json=payload, timeout=(15, 60))
+    except requests.exceptions.ConnectionError as e:  # its message holds the URL
+        raise Unreachable(f"Lambda request failed: {type(e).__name__}")
+    except requests.exceptions.RequestException as e:  # it may have acted
+        raise Refused(f"Lambda request failed: {type(e).__name__}")
     print(f"Lambda status code: {response.status_code}", flush=True)
     if not response.ok:
-        raise RuntimeError(f"Lambda HTTP {response.status_code}: {response.text}")
+        raise Refused(f"Lambda HTTP {response.status_code}: {response.text[:300]}")
     try:
         result = response.json()
     except ValueError:
@@ -180,9 +221,10 @@ def save_broadcast(state):
     os.replace(tmp, BROADCAST_STATE)
 
 
-def saved_broadcast():
+def saved_broadcast(pacer):
     """The broadcast this camera was sending to, if a frame went out to it
-    less than BROADCAST_REUSE_SEC ago and the settings still match."""
+    less than BROADCAST_REUSE_SEC ago and the settings still match. One too old
+    to go back to is retired here."""
     if not BROADCAST_REUSE_SEC:
         return None
     # After a power cut the clock starts near the old time until NTP sets it,
@@ -202,27 +244,60 @@ def saved_broadcast():
               and str(state["ffmpeg_url"]).startswith("rtmp"))  # fmt: skip
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    return state if ok and 0 <= age < BROADCAST_REUSE_SEC else None
+    if ok and 0 <= age < BROADCAST_REUSE_SEC:
+        return state
+    retire(state, pacer)
+    return None
 
 
-def create_broadcast():
-    state = saved_broadcast()
+def retire(state, pacer):
+    """A broadcast that won't be sent to again: tell the pacer how long it
+    lasted, and keep its file as .ended."""
+    pacer.lasted(state.get("created"))
+    try:
+        os.replace(BROADCAST_STATE, BROADCAST_STATE.with_name(BROADCAST_STATE.name + ".ended"))
+    except OSError:
+        pass
+
+
+def create_broadcast(pacer):
+    """The broadcast to send to: the saved one, unless YouTube says it has
+    ended, or else a new one."""
+    state = saved_broadcast(pacer)
     if state:
         age = time.time() - state["last_sent"]
-        print(f"Going back to broadcast {state.get('video_id')} (last frame sent "
-              f"{age:.0f} s ago), so its link keeps working", flush=True)  # fmt: skip
-        state["reused"] = True
-        return state
+        status, detail = (ytlive.confirmed(state.get("video_id"), LIVE_CONFIRM_SEC, log)
+                          if CHECKABLE else ("not checked", "LIVE_CHECK_SEC = 0, or private"))  # fmt: skip
+        if status != ytlive.ENDED:
+            print(f"Going back to broadcast {state.get('video_id')} (last frame sent "
+                  f"{age:.0f} s ago; YouTube: {status}, {detail}), so its link keeps "
+                  "working", flush=True)  # fmt: skip
+            state["reused"] = True
+            return state
+        print(f"Not going back to broadcast {state.get('video_id')}: it has ended on "
+              f"YouTube ({detail}), though a frame went to it {age:.0f} s ago. "
+              "Starting a new one", flush=True)  # fmt: skip
+        retire(state, pacer)
+    wait = pacer.wait()
+    if wait > 0:
+        print(f"Waiting {ytlive.span(wait)} before asking for a new broadcast "
+              f"({pacer.why()})", flush=True)  # fmt: skip
+        time.sleep(wait)
     try:
         call_lambda("end")
     except RuntimeError as e:
         print(f"Could not end previous broadcast; continuing: {e}", flush=True)
-    body = call_lambda("create", privacy_status=PRIVACY_STATUS)
-    result = json.loads(body) if isinstance(body, str) else body
     try:
+        body = call_lambda("create", privacy_status=PRIVACY_STATUS)
+        result = json.loads(body) if isinstance(body, str) else body
         ffmpeg_url = result["result"]["ffmpeg_url"]
-    except (KeyError, TypeError) as e:
-        raise RuntimeError(f"ffmpeg_url not in Lambda response: {e}")
+    except Refused:
+        pacer.refused()
+        raise
+    except (KeyError, TypeError, ValueError) as e:
+        pacer.refused()
+        raise Refused(f"ffmpeg_url not in Lambda response: {type(e).__name__} {e}"[:300])
+    pacer.created()
     # Log the watch link but never the stream key.
     info = {k: v for k, v in result["result"].items() if k != "ffmpeg_url"}
     print(f"Broadcast: {info}", flush=True)
@@ -676,10 +751,11 @@ def draw_timestamp(frame):
                 (255, 255, 255), thick, cv2.LINE_AA)  # fmt: skip
 
 
-def stream_once(state, view, blur, index=None):
-    """Run one camera -> blur -> ffmpeg session until something exits. While
-    another program borrows the camera (see borrower()), ffmpeg keeps running
-    on a card, so the broadcast stays live."""
+def stream_once(state, view, blur, index=None, ended=None):
+    """Run one camera -> blur -> ffmpeg session until something exits or the
+    broadcast has ended (`ended`, a threading.Event). While another program
+    borrows the camera (see borrower()), ffmpeg keeps running on a card, so the
+    broadcast stays live."""
     enc = subprocess.Popen(ffmpeg_cmd(state["ffmpeg_url"], *view.out),
                            stdin=subprocess.PIPE)  # fmt: skip
     cam = CameraFeed(view, index)
@@ -687,7 +763,7 @@ def stream_once(state, view, blur, index=None):
     last_snap = last_beat = lent_at = 0.0
     sent = card = lent_to = gone_at = None  # last frame sent; card; borrower; when it exited
     try:
-        while enc.poll() is None:
+        while enc.poll() is None and not (ended and ended.is_set()):
             pid = borrower(index)
             if pid and pid != lent_to:
                 cam.stop()  # the borrower is waiting for this rpicam-vid to exit
@@ -804,25 +880,60 @@ def main(preview_path=None):
     index = wait_for_camera()
     if preview_path:
         return preview(preview_path, view, blur, index)
-    state = create_broadcast()
-    quick = 0
+    pacer = ytlive.Pacer(PACER_STATE, CREATE_RETRY_SEC, CREATE_RETRY_MAX_SEC, log=log)
+    delay, replacing = 30, None
     while True:
-        print("Starting stream", flush=True)
-        t = time.monotonic()
-        stream_once(state, view, blur, index)
-        if state["reused"]:
-            # A broadcast gone back to that keeps failing within a minute was
-            # probably ended (in YouTube Studio, say): forget it, and exit so
-            # systemd starts over with a new one.
-            quick = quick + 1 if time.monotonic() - t < 60 else 0
-            if quick >= 3:
-                BROADCAST_STATE.unlink(missing_ok=True)
-                raise SystemExit("The broadcast gone back to failed 3 times within a "
-                                 "minute; exiting to start a new one")  # fmt: skip
-            if time.monotonic() - t >= 60:
-                state["reused"] = False  # it works; from now on, as before
-        print("Stream ended; retrying in 5 s", flush=True)
-        time.sleep(5)
+        try:
+            state = create_broadcast(pacer)
+        except Unreachable as e:  # nothing was made: try again soon
+            print(f"Could not reach the Lambda ({e}); trying again in {delay} s", flush=True)
+            time.sleep(delay)
+            delay = min(300, delay * 2)
+            continue
+        except Refused as e:  # YouTube may have been asked: the pacer spaces it out
+            print(f"No new broadcast ({e}); asking again in "
+                  f"{ytlive.span(pacer.wait())}", flush=True)  # fmt: skip
+            continue
+        delay = 30
+        if replacing and not state["reused"]:
+            print(f"Replaced broadcast {replacing}, which had ended, with broadcast "
+                  f"{state.get('video_id')}", flush=True)  # fmt: skip
+        replacing = None
+        watch = ytlive.Watch(state.get("video_id"), every=LIVE_CHECK_SEC,
+                             first=min(60, LIVE_CHECK_SEC), confirm=LIVE_CONFIRM_SEC,
+                             log=log)  # fmt: skip
+        if CHECKABLE:
+            watch.start()
+        quick = 0
+        try:
+            while True:
+                if watch.ended.is_set():
+                    print(f"Stopped sending to broadcast {state.get('video_id')}, which "
+                          "has ended; starting a new one", flush=True)  # fmt: skip
+                    replacing = state.get("video_id")
+                    retire(state, pacer)
+                    break
+                print("Starting stream", flush=True)
+                t = time.monotonic()
+                stream_once(state, view, blur, index, watch.ended)
+                if watch.ended.is_set():
+                    continue
+                if state["reused"]:
+                    # A broadcast gone back to that keeps failing within a minute
+                    # was probably ended (in YouTube Studio, say): forget it and
+                    # start a new one.
+                    quick = quick + 1 if time.monotonic() - t < 60 else 0
+                    if quick >= 3:
+                        retire(state, pacer)
+                        print("The broadcast gone back to failed 3 times within a "
+                              "minute; starting a new one", flush=True)  # fmt: skip
+                        break
+                    if time.monotonic() - t >= 60:
+                        state["reused"] = False  # it works; from now on, as before
+                print("Stream ended; retrying in 5 s", flush=True)
+                watch.ended.wait(5)
+        finally:
+            watch.stop()
 
 
 if __name__ == "__main__":

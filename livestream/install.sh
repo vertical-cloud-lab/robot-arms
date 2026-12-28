@@ -13,7 +13,7 @@ settings() { for f in "$1"/my_secrets.py "$1"/my_secrets_*.py; do
 [ -n "$(settings "$SRC")$(settings "$DEST")" ] || { echo "my_secrets.py missing"; exit 1; }
 command -v ffmpeg >/dev/null || sudo apt-get install -y --no-install-recommends ffmpeg
 mkdir -p "$DEST"
-install -m 644 "$SRC"/device.py "$SRC"/requirements.txt "$SRC"/requirements-deface.txt \
+install -m 644 "$SRC"/device.py "$SRC"/ytlive.py "$SRC"/requirements.txt "$SRC"/requirements-deface.txt \
   "$SRC"/face_detection_yunet_2023mar.onnx "$DEST"/
 for f in $(settings "$SRC"); do install -m 600 "$f" "$DEST/"; done
 [ -x "$DEST/venv/bin/python" ] || python3 -m venv --system-site-packages "$DEST/venv"
