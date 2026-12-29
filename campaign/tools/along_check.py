@@ -31,8 +31,8 @@ def clear(ox, oy):
     return best
 t0 = time.time()
 print(f"gap {gap} mm; 'along housing', {len(along['path'])} samples; closest sleeve/gripper to the housing (mm), at sample k, at housing height z")
-for oy in (0.0, 5.0, -5.0):
-    for ox in (-20, -15, -12, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 15, 20):
+for oy in (0.0, 5.0):
+    for ox in (-4, -2, 0, 2, 4, 6, 8, 10):
         d, k, z = clear(ox, oy)
         print(f"  ox {ox:+3d} oy {oy:+3.0f}: {d:6.1f} mm (sample {k}, z {z})", flush=True)
 print(f"({time.time() - t0:.0f} s)")

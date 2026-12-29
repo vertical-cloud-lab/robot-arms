@@ -22,10 +22,30 @@ import math
 # Plate pose (x0, y0, z0, yaw): where the plate's origin (X = Y = 0, its front left corner)
 # is, how high its top is, and which way its X axis points. Fitted to the three parts'
 # outlines in the still (1.5 px mean misfit), with the height from the plate's edges.
-PLATE_POSE = (423.75, -209.83, 88.36, 180.45)
+PLATE_POSE_FITTED = (423.75, -209.83, 88.36, 180.45)
 # The plate's edges, fitted on their own, put it 20 mm further from the camera (y0 -229.8):
 # the plate is taken to cover both, so its keep-out is the larger of the two.
-PLATE_POSE_EDGES = (424.68, -229.80, 88.00, 179.85)
+PLATE_POSE_EDGES_FITTED = (424.68, -229.80, 88.00, 179.85)
+# The arm's own error over the plate, measured at the first real try (leg 2, 2026-12-29;
+# campaign/leg2/20261229T2235Z_gate3_alignment.md): at the hover in front of the housing the
+# gripper landed 15.6 +- 2 mm toward plate -X of where it aimed (about 15.6 mm further out along
+# the arm's +x), and within 5 mm along plate Y. The planner moves the plate this far toward
+# plate +X, so the arm aims that much further and lands about 4 mm on the plate's +X side of
+# the planned grasp, where the slide along the housing's wall has the most room (10.4 mm, and
+# 6.4 mm or more from 0 to +8 mm). Everything placed from the plate pose (the parts, the
+# printer's keep-out boxes) moves with it, because the arm's error moves the arm relative to
+# all of them. The fitted poses above stay as the camera saw them.
+ARM_CORRECTION_PLATE_MM = (19.6, 0.0)
+
+
+def _moved(pose, dX, dY):
+    x0, y0, z0, yaw = pose
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return (round(x0 + c * dX - s * dY, 2), round(y0 + s * dX + c * dY, 2), z0, yaw)
+
+
+PLATE_POSE = _moved(PLATE_POSE_FITTED, *ARM_CORRECTION_PLATE_MM)
+PLATE_POSE_EDGES = _moved(PLATE_POSE_EDGES_FITTED, *ARM_CORRECTION_PLATE_MM)
 PLATE_SIZE_MM = 184.0
 # How well the camera alone places a part: along its line of sight (mostly the arm's y)
 # about +-6 mm, across it about +-2 mm; and the arm's own pose error is about 10 mm

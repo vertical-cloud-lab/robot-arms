@@ -1,0 +1,33 @@
+# remove_parts.py --plan with the corrected plate pose (ARM_CORRECTION_PLATE_MM = (19.6, 0)), on the runner, 2026-12-29 ~22:45 UTC
+housing: grasp at plate (62.3, 100.1), arm (343, -311); fingers close along 162.2 deg (plate), 10.8 mm apart on it, between (63.8, 87.1) and (60.8, 113.1); sleeve tips (centres) 14.2 and 16.6 mm above the plate; reach 462 mm, leaning 13.3 deg; J1 -42.2, J5 69.0, J6 -50.0; squeeze 1.5 (~12 N)
+clip 1: left on the plate, no safe grasp: the other clip is 9 mm away along the only closing lines that reach low enough, and the far sleeve would meet at most its top 2 mm
+clip 2: left on the plate, no safe grasp: the other clip is 9 mm away along the only closing lines that reach low enough, and the far sleeve would meet none of it
+problems: none
+  closest to the housing itself: 8 mm (sleeve, along housing)
+  closest to the clip 2: 12 mm (sleeve tip, along housing)
+  closest to the clip 1: 13 mm (sleeve tip, along housing)
+  closest to the table: 14 mm (sleeve tip, up from housing)
+  closest to the base: 20 mm (part, rock housing)
+  closest to the bed: 20 mm (part, carry housing)
+  closest to the toolhead: 29 mm (gripper, rock housing)
+  closest to the gantry: 36 mm (gripper, lift housing)
+  closest to the screen: 52 mm (part, carry housing)
+  closest to the PTFE tubes: 63 mm (wrist, rock housing)
+  closest to the Z column: 79 mm (gripper, rock housing)
+  closest to the AMS lite: 106 mm (forearm, along housing)
+grasps shifted by up to 10 mm in any direction: ['housing shifted (+5, +0) mm: at r = 179, z = 133, pitch -77.0 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+4.33, +2.5) mm: at r = 179, z = 133, pitch -76.9 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (-2.5, -4.33) mm: at r = 179, z = 133, pitch -76.8 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (-0, -5) mm: at r = 179, z = 133, pitch -77.0 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+2.5, -4.33) mm: at r = 179, z = 133, pitch -77.1 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+4.33, -2.5) mm: at r = 179, z = 133, pitch -77.1 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+10, +0) mm: at r = 455, z = 125, pitch -77.3 needs J5 over 69 (J5 at 69 gives -75.8)', 'housing shifted (+8.66, +5) mm: at r = 179, z = 133, pitch -77.0 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (-5, -8.66) mm: at r = 179, z = 133, pitch -76.9 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (-0, -10) mm: at r = 456, z = 125, pitch -77.3 needs J5 over 69 (J5 at 69 gives -75.8)', 'housing shifted (+5, -8.66) mm: at r = 453, z = 125, pitch -77.5 needs J5 over 69 (J5 at 69 gives -76.0)', 'housing shifted (+8.66, -5) mm: at r = 453, z = 125, pitch -77.5 needs J5 over 69 (J5 at 69 gives -76.0)']
+exit 1
+
+# the same with the sleeves opened to the real 53.6 mm (the gripper read 99.2 at gate 3), campaign/tools/check_open.py
+open 53.6 mm: problems: none (24 s)
+  closest to the housing itself: 6.1 mm (sleeve, along housing)
+  closest to the clip 1: 14.8 mm (sleeve tip, along housing)
+  closest to the clip 2: 14.5 mm (sleeve tip, along housing)
+  closest to the toolhead: 28.8 mm (gripper, rock housing)
+  closest to the gantry: 36.1 mm (gripper, lift housing)
+  closest to the table: 14.0 mm (sleeve tip, up from housing)
+shifted grasps (24, up to 10.0 mm): ['housing shifted (+5, +0) mm: at r = 179, z = 133, pitch -77.0 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+4.33, +2.5) mm: at r = 179, z = 133, pitch -76.9 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+2.5, +4.33) mm: along housing: a sleeve would come within 5.8 mm of the housing itself (needs 6)', 'housing shifted (+0, +5) mm: along housing: a sleeve would come within 5.9 mm of the housing itself (needs 6)', 'housing shifted (-2.5, +4.33) mm: along housing: a sleeve would come within 6.0 mm of the housing itself (needs 6)', 'housing shifted (-2.5, -4.33) mm: at r = 179, z = 133, pitch -76.8 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (-0, -5) mm: at r = 179, z = 133, pitch -77.0 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+2.5, -4.33) mm: at r = 179, z = 133, pitch -77.1 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+4.33, -2.5) mm: at r = 179, z = 133, pitch -77.1 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+10, +0) mm: at r = 455, z = 125, pitch -77.3 needs J5 over 69 (J5 at 69 gives -75.8)', 'housing shifted (+8.66, +5) mm: at r = 179, z = 133, pitch -77.0 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (+5, +8.66) mm: along housing: a sleeve would come within 5.7 mm of the housing itself (needs 6)', 'housing shifted (+0, +10) mm: along housing: a sleeve would come within 5.7 mm of the housing itself (needs 6)', 'housing shifted (-5, +8.66) mm: along housing: a sleeve would come within 5.9 mm of the housing itself (needs 6)', 'housing shifted (-5, -8.66) mm: at r = 179, z = 133, pitch -76.9 needs J5 over 69 (J5 at 69 gives -75.3)', 'housing shifted (-0, -10) mm: at r = 456, z = 125, pitch -77.3 needs J5 over 69 (J5 at 69 gives -75.8)', 'housing shifted (+5, -8.66) mm: at r = 453, z = 125, pitch -77.5 needs J5 over 69 (J5 at 69 gives -76.0)', 'housing shifted (+8.66, -5) mm: at r = 453, z = 125, pitch -77.5 needs J5 over 69 (J5 at 69 gives -76.0)'] (103 s)
+exit 0
+
+# the slide's clearance to the housing by real offset (plate mm), corrected plan, 53.6 mm gap (campaign/tools/along_check.py)
+ox -4: 1.9 | -2: 3.9 | 0: 5.9 | +2: 7.9 | +4: 9.8 | +6: 8.5 | +8: 6.5 | +10: 4.5 (oy +5: within 0.2 mm of these)
