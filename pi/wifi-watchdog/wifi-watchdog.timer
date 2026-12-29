@@ -1,0 +1,11 @@
+# Installed from vertical-cloud-lab/robot-arms: pi/wifi-watchdog/ (README.md there, and CLAUDE.md).
+[Unit]
+Description=Check every minute that the Wi-Fi's gateway answers
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

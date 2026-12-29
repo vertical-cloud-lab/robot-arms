@@ -1,0 +1,11 @@
+# /etc/default/wifi-watchdog, read by /usr/local/sbin/wifi-watchdog every minute.
+# From vertical-cloud-lab/robot-arms: pi/wifi-watchdog/ (README.md there, and CLAUDE.md).
+# The other settings and their defaults are at the top of the script.
+
+# Reboot after an hour with no gateway (then 2, 4, 8 h if reboots don't bring it back).
+# 0 turns reboots off; so does deleting this file.
+REBOOT_AFTER_S=3600
+
+# Never reboot while arm_power.py's relay may be on, its lock is held, or can0 is up.
+# Harmless on a Pi without the arm (eufi), and keeps it safe if the arm moves there.
+ARM_GUARD=1
