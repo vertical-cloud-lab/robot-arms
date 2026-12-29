@@ -21,7 +21,8 @@ with no arm motion. **Only the housing has a safe grasp. The two clips stay on t
   the arm, the gripper and any part it carries away from keep-out boxes for the gantry
   (20 mm), toolhead (20 mm), Z column, screen, AMS lite and its tubes (25 mm), and the printer's
   base. It also keeps 15 mm above the plate, except the sleeves' tips while grasping (1.5 mm),
-  5 mm above the table, and 8 mm from parts still on the plate. The boxes are deliberately
+  5 mm above the table, 8 mm from parts still on the plate, and on the way in the sleeves stay
+  6 mm from the part itself (its camera shelf and bosses). The boxes are deliberately
   oversized: placed with the nearer of the two plate fits, the gantry 11 mm lower than measured.
 - The one limit it changes: J1 may go to −55 (the lab's window is −20..70) to reach the
   bed. J4 stays at 0, J5 at most 69, J6 inside −52..38 (the wrist camera's cable), at most 10 %
@@ -78,7 +79,7 @@ same step waits again.
 The steps:
 
 1. A 10° turn of the base and back, in free space.
-2. Above the housing: over the empty plate in front of it, sleeves open 50 mm.
+2. Above the housing: over the empty plate in front of it, sleeves open 58 mm.
 3. Down in front of it, tips 12 mm above the plate. Then along its wall with a sleeve on each
    side, without touching.
 4. Grip: close to a 10 mm gap, squeezing at 1.5 (about 12 N).

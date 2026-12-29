@@ -155,7 +155,7 @@ KEEPOUT_MARGINS = {"base": 10.0, "gantry": 20.0, "toolhead": 20.0}
 #     body well below the gantry beam.
 PARTS = [
     {"name": "housing", "grasp": (62.28, 100.0), "j6_deg": -50.0, "width_mm": 3.0,
-     "open_mm": 50.0, "tip_z": 12.0, "effort_nm": 1.5, "height_mm": 66.0, "hover_mm": 40.0,
+     "open_mm": 58.0, "tip_z": 12.0, "effort_nm": 1.5, "height_mm": 66.0, "hover_mm": 40.0,
      "rock_deg": 2.0, "lift_mm": 12.0, "slide_from_y": 4.0, "table": (170.0, -55.0),
      "mesh": "body"},
     {"name": "clip 1", "grasp": (122.0, 62.0), "close_deg": 77.0, "width_mm": 46.9,
@@ -175,6 +175,8 @@ PARTS = [
 # (turning the leaning wrist would lower a sleeve tip toward the plate; their lift is the peel)
 CARRY_Z_MM = 20.0                # carried part's lowest point at least this far above the plate
                                  # while it is carried away (then down to the table)
+PART_SELF_CLEARANCE_MM = 6.0     # on the way in, the sleeves stay this far from the part itself
+                                 # (its camera shelf and bosses stand out from the wall)
 PART_CLEARANCE_MM = 8.0          # the arm and a carried part stay this far from parts still on
                                  # the plate (their bounding boxes)
 SET_DOWN_GAP_MM = 4.0            # part's lowest point this far above the table when let go

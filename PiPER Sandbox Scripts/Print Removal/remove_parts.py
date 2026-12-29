@@ -272,12 +272,32 @@ class Plan:
         segs.append(seg(f"up from {name}", back, None, mm_s=S.NEAR_MM_S, gap=width + 15.0))
         segs.append(seg(f"{name}: back to READY", K.joint_line(back[-1], self.ready, 80), None,
                         deg_s=S.JOINT_DEG_S, gap=width + 15.0))
-        return {"part": part, "angle_plate": angle, "width": width, "contacts": (pa, pb),
+        # the part itself, for the sleeves' clearance on the way in (above its brim)
+        self_pts = [S.plate_to_arm(x + dX, y + dY, z)
+                    for x, y, z in surface_points(mesh, 0.5, h, per_mm2=0.1, seed=4)]
+        return {"part": part, "self_pts": self_pts, "angle_plate": angle, "width": width, "contacts": (pa, pb),
                 "centre": centre, "tcp": tcp, "q": grasp_q, "tips_z": [t[2] - S.PLATE_TOP_Z for t in tips],
                 "lean": 90 + pitch, "reach": r, "gap_open": gap_open, "carried": carried,
                 "low_off": low_off, "segments": segs}
 
     # -------------------------------------------------------------- checks
+    @staticmethod
+    def self_clearance(p, sg):
+        """On the way in (grasping, not yet gripping): how close the sleeves come to the part
+        itself, mm, and where."""
+        best = (1e9, None)
+        pts = p["self_pts"]
+        for q in sg["path"][::3] + [sg["path"][-1]]:
+            for name, b, rad in K.body_points(q, sg["gap"]):
+                if not name.startswith("sleeve"):
+                    continue
+                near = [pt for pt in pts if abs(pt[0] - b[0]) < 40 and abs(pt[1] - b[1]) < 40]
+                for pt in near:
+                    d = math.dist(pt, b) - rad
+                    if d < best[0]:
+                        best = (d, sg["label"])
+        return best
+
     def check(self, segments_only=None):
         """Check every move. Returns (problems, clearances): the first problem of each move,
         and the closest each keep-out box, the bed and the table come to the arm."""
@@ -286,6 +306,14 @@ class Plan:
             for sg in p["segments"]:
                 if sg["path"] is None or (segments_only and not segments_only(sg)):
                     continue
+                if sg["grasping"] and not sg["gripping"] and "self_pts" in p:
+                    d, where = self.self_clearance(p, sg)
+                    if d < S.PART_SELF_CLEARANCE_MM:
+                        probs.append(f"{sg['label']}: a sleeve would come within {d:.1f} mm of the "
+                                     f"{p['part']['name']} itself (needs {S.PART_SELF_CLEARANCE_MM:g})")
+                    key = f"{p['part']['name']} itself"
+                    if key not in clear or d < clear[key][0]:
+                        clear[key] = (d, "sleeve", where)
                 cf = p["carried"] if sg["carried"] else None
                 what = sg["label"]
                 for q in sg["path"]:
