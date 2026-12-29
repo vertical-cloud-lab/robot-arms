@@ -7,8 +7,9 @@ After=NetworkManager.service
 [Service]
 Type=oneshot
 ExecStart=/usr/local/sbin/wifi-watchdog
-# Reconnecting, a NetworkManager restart and the waits after them take up to about 4 min.
-TimeoutStartSec=6min
+# Reconnecting, a NetworkManager restart and the waits after them: about 4 min, or 7 if
+# NetworkManager hangs on every call.
+TimeoutStartSec=10min
 SyslogIdentifier=wifi-watchdog
 # Only the script's own events reach the journal, not systemd's Starting/Finished lines
 # every minute. Its lines carry their own level; anything without one (a traceback) is a warning.

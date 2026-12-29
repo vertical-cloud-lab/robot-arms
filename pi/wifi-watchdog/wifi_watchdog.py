@@ -72,7 +72,7 @@ def fmt(seconds):
     return f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min" if m else f"{int(seconds)} s"
 
 
-def run(cmd, timeout=30):
+def run(cmd, timeout=10):
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return p.returncode, (p.stdout + p.stderr).strip()
@@ -107,7 +107,7 @@ def load_config(path=CONFIG):
             for line in f:
                 line = line.strip()
                 if line and not line.startswith("#") and "=" in line:
-                    k, v = (s.strip() for s in line.split("=", 1))
+                    k, v = (s.strip() for s in re.split(r"\s#", line, maxsplit=1)[0].split("=", 1))
                     if k in DEFAULTS:
                         cfg[k] = v.strip("\"'")
     except FileNotFoundError:
@@ -137,7 +137,7 @@ def boot_id():
 
 def fresh_state(now):
     return {"boot_id": boot_id(), "last_ok": now, "last_try": None, "tries": 0, "conn": "",
-            "outage_logged": False, "last_check": ""}
+            "outage_logged": False, "guard_logged": "", "last_check": ""}
 
 
 def load_state(path, now):
@@ -155,6 +155,13 @@ def load_state(path, now):
 
 
 def save_state(path, s):
+    try:
+        _save_state(path, s)
+    except OSError as e:
+        log(ERR, f"can't save {path}: {e}")
+
+
+def _save_state(path, s):
     os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
@@ -172,6 +179,13 @@ def read_reboots(path):
 
 
 def write_reboots(path, n):
+    try:
+        _write_reboots(path, n)
+    except OSError as e:
+        log(ERR, f"can't save {path}: {e}")
+
+
+def _write_reboots(path, n):
     os.makedirs(os.path.dirname(path), mode=0o755, exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w") as f:
@@ -204,7 +218,7 @@ def gateway_answers(simulate_down=False):
     for gw, dev in gws:
         if run(["ping", "-n", "-q", "-c", "3", "-W", "2", "-I", dev, gw], timeout=20)[0] == 0:
             return f"{gw} on {dev} answered ping", None
-        if run(["arping", "-q", "-c", "2", "-w", "3", "-I", dev, gw], timeout=10)[0] == 0:
+        if run(["arping", "-q", "-c", "1", "-w", "3", "-I", dev, gw], timeout=10)[0] == 0:
             return f"{gw} on {dev} answered ARP but not ping", None
     return None, "no answer from " + ", ".join(f"{gw} on {dev}" for gw, dev in gws)
 
@@ -290,9 +304,10 @@ def relay_off(gpio, fake=None):
     if rc != 0 or "|" not in line or ":" not in line.partition("|")[0]:
         return False, f"can't read GPIO{gpio} with pinctrl ({line or f'exit {rc}'})"
     left, _, right = line.partition("|")
-    func = (left.split(":", 1)[1].split() or ["?"])[0]
+    fields = left.split(":", 1)[1].split() or ["?"]
+    func, pull = fields[0], fields[-1]
     level = right.split("//")[0].strip()
-    return level == "lo" or (func == "no" and level in ("--", "")), line
+    return level == "lo" or (func == "no" and pull == "pd" and level in ("--", "")), line
 
 
 def can_is_up(iface):
@@ -354,24 +369,29 @@ def take_lock(path):
 def arm_guard(cfg, args, hold):
     """(safe to reboot, lock fd to keep, reasons not to). With hold=False (status, dry run)
     it only looks at /proc/locks and never takes the lock."""
-    reasons, fd = [], None
-    if hold:
-        fd, why = take_lock(cfg["ARM_LOCK"])
-        if why:
-            reasons.append(why)
-    else:
-        holders = lock_holders(cfg["ARM_LOCK"])
+    def look(lock_too=True):
+        found = []
+        holders = lock_holders(cfg["ARM_LOCK"]) if lock_too else []
         if holders:
-            reasons.append(f"arm_power.py's lock is held (pid {', '.join(holders)})")
-    off, line = relay_off(cfg["RELAY_GPIO"], args.fake_pinctrl)
-    if not off:
-        reasons.append(f"the relay may be on: {line}")
-    up, what = can_is_up(cfg["CAN_IFACE"])
-    if up:
-        reasons.append(what)
-    pids = arm_power_pids()
-    if pids:
-        reasons.append(f"arm_power.py is running (pid {', '.join(pids)})")
+            found.append(f"arm_power.py's lock is held (pid {', '.join(holders)})")
+        off, line = relay_off(cfg["RELAY_GPIO"], args.fake_pinctrl)
+        if not off:
+            found.append(f"the relay may be on: {line}")
+        up, what = can_is_up(cfg["CAN_IFACE"])
+        if up:
+            found.append(what)
+        pids = arm_power_pids()
+        if pids:
+            found.append(f"arm_power.py is running (pid {', '.join(pids)})")
+        return found
+
+    # Look first without the lock, so a blocked reboot never makes arm_power.py wait. Only
+    # then take it, and look again in case a session started in between.
+    reasons = look()
+    if reasons or not hold:
+        return not reasons, None, reasons
+    fd, why = take_lock(cfg["ARM_LOCK"])
+    reasons = [why] if why else look(lock_too=False)  # the lock is ours now
     if reasons and fd is not None:
         os.close(fd)
         fd = None
@@ -398,7 +418,8 @@ def check(cfg, args, now):
             log(NOTICE, f"back after {reboots} watchdog reboot(s)")
             if not DRY or args.reboots != REBOOTS:
                 write_reboots(args.reboots, 0)
-        st.update(last_ok=now, last_try=None, tries=0, outage_logged=False, last_check=f"ok: {ok}",
+        st.update(last_ok=now, last_try=None, tries=0, outage_logged=False, guard_logged="",
+                  last_check=f"ok: {ok}",
                   conn=active_uuid(cfg["WIFI_IFACE"]) or st["conn"])
         save_state(args.state, st)
         return "ok"
@@ -422,7 +443,10 @@ def check(cfg, args, now):
             if rc == 0 and fd is not None:
                 sleep(HOLD_LOCK_S)  # keep arm_power.py's lock until shutdown stops this
             return "reboot" if rc == 0 else "reboot failed"
-        log(WARNING, f"no gateway for {fmt(offline)}, but not rebooting: {'; '.join(reasons)}")
+        why_not = "; ".join(reasons)
+        if why_not != st.get("guard_logged"):
+            log(WARNING, f"no gateway for {fmt(offline)}, but not rebooting: {why_not}")
+            st["guard_logged"] = why_not
 
     if offline >= cfg["RECONNECT_AFTER_S"] and (
             st["last_try"] is None or now - st["last_try"] >= cfg["RETRY_EVERY_S"]):

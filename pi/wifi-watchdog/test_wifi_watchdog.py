@@ -239,3 +239,52 @@ def test_real_run_executes_and_holds_lock(tmp_path, monkeypatch):
 def test_dry_run_flags_need_dry_run():
     with pytest.raises(SystemExit):
         ww.main(["--gateway-down"])
+
+
+def test_pulled_up_no_function_counts_as_maybe_on():
+    assert not ww.relay_off(17, "17: no    pu | -- // GPIO17 = none")[0]
+
+
+def test_inline_comments_in_settings(tmp_path):
+    conf = tmp_path / "default"
+    conf.write_text("REBOOT_AFTER_S=3600  # an hour\nARM_GUARD=1 # on\n")
+    cfg = ww.load_config(str(conf))
+    assert cfg["REBOOT_AFTER_S"] == 3600 and cfg["ARM_GUARD"] is True
+
+
+def test_blocked_reboot_logged_once_per_reason(env, capsys):
+    env(0)
+    env(3601, "--gateway-down", "--fake-pinctrl", RELAY_ON)
+    env(3661, "--gateway-down", "--fake-pinctrl", RELAY_ON)
+    assert capsys.readouterr().out.count("not rebooting") == 1
+
+
+def test_guard_never_takes_lock_while_relay_on(tmp_path, monkeypatch):
+    net = Net(up=False, pinctrl=RELAY_ON)
+    monkeypatch.setattr(ww, "run", net)
+    monkeypatch.setattr(ww, "arm_power_pids", lambda: [])
+    monkeypatch.setattr(ww, "can_is_up", lambda iface: (False, "can0 down"))
+    taken = []
+    monkeypatch.setattr(ww, "take_lock", lambda path: taken.append(path) or (None, None))
+    cfg = ww.load_config(str(tmp_path / "missing"))
+
+    class A:
+        fake_pinctrl = None
+
+    safe, fd, reasons = ww.arm_guard(cfg, A, hold=True)
+    assert not safe and not taken and "relay may be on" in reasons[0]
+
+
+def test_failed_writes_dont_stop_recovery(env, capsys, monkeypatch):
+    env(0)
+
+    def broken(*a):
+        raise OSError(30, "Read-only file system")
+
+    monkeypatch.setattr(ww, "_write_reboots", broken)
+    env(3601, "--gateway-down")  # can't count the reboot, reboots anyway
+    out = capsys.readouterr().out
+    assert "can't save" in out and "would run: systemctl reboot" in out
+    monkeypatch.setattr(ww, "_save_state", broken)
+    env(0)  # nothing saved, but no crash
+    assert "can't save" in capsys.readouterr().out
