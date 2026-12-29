@@ -124,12 +124,16 @@ class MitSimPiper(simulation.SimPiper):
         """The clips' push on the tube (N, + = up) with the TCP at x (mm)."""
         found = self._seat()
         if found is None:
+            self._clear = False
             return 0.0
         seat, holder = found
-        if math.hypot(x[0] - seat[0], x[1] - seat[1]) > 40.0:
-            return 0.0  # not over the clips
         h = x[2] - seat[2]
-        if self.gear_on_clip and h < GEAR_STOP_MM:
+        over = math.hypot(x[0] - seat[0], x[1] - seat[1]) <= 40.0
+        if not over or h > GEAR_STOP_MM + 5.0:
+            self._clear = True  # this hold has had the auger clear of the clips (not the pull)
+        if not over:
+            return 0.0
+        if self.gear_on_clip and self._clear and h < GEAR_STOP_MM:
             return SEAT_N_MM * (GEAR_STOP_MM - h)
         f = 0.0
         if h < 0:
@@ -141,6 +145,7 @@ class MitSimPiper(simulation.SimPiper):
         return f
 
     _vz = 0.0
+    _clear = False
 
     def _sim(self, period_s):
         while not self.stop.is_set():

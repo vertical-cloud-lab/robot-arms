@@ -77,7 +77,8 @@ ZETA = 0.8                 # damping ratio of each joint's spring
 M_EFF_KG = 1.0             # effective mass at the gripper, for "cartesian" mode's damping
 RATE_HZ = 200.0            # the MIT stream
 FEEDBACK_STOP_S = 0.1      # joint feedback older than this ends the step (a fault)
-LOOP_STOP_S = 0.05         # a loop iteration this late ends the step
+LOOP_STOP_S = 0.10         # a loop iteration this late ends the step ("stuck": back up and park;
+                           # the driver keeps applying the last spring command meanwhile)
 ENTRY_S = 0.25             # stiff hold at entry while the bias is measured
 SOFTEN_S = 0.3             # then the springs soften to the step's stiffness over this long
 EXIT_S = 0.15              # leaving: the springs stiffen over this long before MOVE J takes over
@@ -406,7 +407,7 @@ class Impedance:
         while result is None:
             now = self.clock()
             if now - last > LOOP_STOP_S and tick > 0:
-                result = Result("fault", f"{label}: the loop ran {1000 * (now - last):.0f} ms late")
+                result = Result("stuck", f"{label}: the loop ran {1000 * (now - last):.0f} ms late")
                 break
             last = now
             t = now - t_start
