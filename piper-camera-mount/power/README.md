@@ -202,7 +202,7 @@ turns the model through the limits in AgileX's URDF: J4 ±100°, J5 ±69.9°, J6
     cross-cylinders on J5's axis. The STEP's link 4 mesh has open edges, which flip the sign of the
     distance to it about 12 mm out, so the cylinders stand in for the meshes.
   - Started from the drawn loop instead of the surface route, the band gives the same 7.7 cm.
-  - The first render drew that stretch 8.4 cm long, which is taut. It now shows a 20 cm loop over J5.
+  - The first render drew that stretch 8.4 cm long, nearly taut. It now shows a 20 cm loop over J5.
 
 To rebuild (needs `ffmpeg` and `gifsicle`):
 
