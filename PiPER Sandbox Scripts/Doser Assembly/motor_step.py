@@ -266,8 +266,8 @@ def grade(rec, args):
     answer = CS.ask(f"run {rec['run']}: suggested {g}, {GRADES[g]} ({why}).\n  Enter = {g}, or "
                     "type A/B/C/D/F and an optional note: ", args, "")
     letter = answer[:1].upper()
-    rec["grade"] = letter if letter and letter in "ABCDF" else g
-    rec["note"] = answer[1:].strip() if letter and letter in "ABCDF" else answer
+    rec["grade"] = letter if letter in GRADES else g
+    rec["note"] = answer[1:].strip() if letter in GRADES else answer
     return rec["grade"]
 
 
@@ -392,6 +392,10 @@ def teach_mode(arm, poses, args, sim):
             t.say(f"teach: {t.moves} moves; saved: {', '.join(poses.names()) or 'none'}")
         except T.Stop as e:
             raise A.ArmError(str(e))
+        except T.Closed:  # nobody at the keyboard: no way back to READY, no question asked
+            t.say(f"teach: {t.moves} moves; saved: {', '.join(poses.names()) or 'none'}; log: "
+                  f"{os.path.join(args.results, name)}")
+            raise
         if not t.ready():
             raise A.ArmError("couldn't get back to READY")
     print(f"teach log: {os.path.join(args.results, name)}", flush=True)
@@ -609,6 +613,10 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Ctrl-C", flush=True)
         rc = recover(arm, args)
+    except T.Closed as e:
+        print("IF IT IS HOLDING THE MOTOR, hold the motor before running --recover: the gripper "
+              "opens first", flush=True)
+        rc = CS.left_holding(arm, e, script="motor_step.py")
     finally:
         if sim:
             arm.piper.close()

@@ -30,7 +30,8 @@ Keys (no Enter needed; a terminal on mpzy, or `ssh -t` to it):
     :         type a command (below)
     h or ?    this help
     q         finish: up, back to READY, park
-Ctrl-C stops: the arm holds where it is and asks what to do.
+Ctrl-C stops: the arm holds where it is and asks what to do. If the terminal closes (an SSH
+drop), nothing more moves: the arm holds where it is, motors on, for --recover.
 
 Typed commands (also what --commands FILE holds, one per line; # starts a comment):
     out|in|left|right|up|down [MM]   move that way MM (default: the step)
@@ -69,6 +70,11 @@ def say_now(text):
 
 class Stop(Exception):
     """A fault (E-stop, power, the arm's own protection, no feedback): stop teaching."""
+
+
+class Closed(Exception):
+    """The terminal the keys come from has closed (an SSH drop): nobody can see the arm or press
+    a key, so nothing more moves. The arm is left holding where it is, motors on."""
 
 
 class Teacher:
@@ -443,7 +449,9 @@ class Teacher:
     # ---------------------------------------------------------------- the keyboard
     def keys(self):
         """Single key presses from a terminal. Keys pressed while the arm is moving are thrown
-        away, so holding a key down can't queue up moves."""
+        away, so holding a key down can't queue up moves. A closed terminal (an SSH drop) reads
+        as "" (no key), and its settings can't be read or set: nothing moves, and Closed is
+        raised. Keys are compared with tuples, never strings: "" is in every string."""
         import termios
         import tty
         fd = sys.stdin.fileno()
@@ -463,11 +471,16 @@ class Teacher:
         try:
             while True:
                 select.select([sys.stdin], [], [])
-                k = sys.stdin.read(1)
+                try:
+                    k = sys.stdin.read(1)
+                except OSError:  # (EIO: how some systems report the hang-up)
+                    k = ""
+                if not k:  # the end of input, not a key: the terminal has closed
+                    raise EOFError
                 if k in KEYS:
                     self.say(f"[{k}] {KEYS[k]}")
                     self.move(KEYS[k])
-                elif k in "[]":
+                elif k in ("[", "]"):
                     self.say(f"[{k}] turn")
                     self.turn(C.TURNS_DEG[self.step] * (1 if k == "[" else -1))
                 elif k in STEP_KEYS:
@@ -475,7 +488,7 @@ class Teacher:
                     self.say(f"[{k}] step {C.STEPS_MM[self.step]:g} mm, turn "
                              f"{C.TURNS_DEG[self.step]:g} deg")
                     continue
-                elif k in "oc":
+                elif k in ("o", "c"):
                     mm = max(0.1, C.STEPS_MM[self.step])
                     self.gripper(self.arm.gripper_mm() + (mm if k == "o" else -mm))
                 elif k == "g":
@@ -499,7 +512,7 @@ class Teacher:
                 elif k == ":":
                     if not self.command(ask(": ")):
                         return
-                elif k in "h?":
+                elif k in ("h", "?"):
                     self.out(HELP)
                 elif k == "q":
                     held = (f"STILL HOLDING {self.thing.upper()}: it will be parked in the fingers. "
@@ -510,8 +523,14 @@ class Teacher:
                     continue
                 self.say("  " + self.where())
                 termios.tcflush(fd, termios.TCIFLUSH)  # drop keys pressed during the move
+        except (EOFError, termios.error):  # an empty read, input() at its end, or a setting
+            # that can't be set: the terminal has closed. Between moves, so nothing is moving.
+            self.say("  THE TERMINAL CLOSED (an SSH drop?): no key, so nothing more moves. The "
+                     "arm holds here, motors on: " + self.where())
+            raise Closed("the terminal closed while teaching") from None
         finally:
-            termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+            with contextlib.suppress(termios.error):  # (fails once the terminal has closed)
+                termios.tcsetattr(fd, termios.TCSADRAIN, saved)
 
 
 def stdin_is_terminal():

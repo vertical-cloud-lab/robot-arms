@@ -387,8 +387,8 @@ def grade(rec, args):
     answer = ask(f"run {rec['run']}: suggested {g}, {GRADES[g]} ({why}).\n  Enter = {g}, or "
                  "type A/B/C/D/F and an optional note: ", args, "")
     letter = answer[:1].upper()
-    rec["grade"] = letter if letter and letter in "ABCDF" else g
-    rec["note"] = answer[1:].strip() if letter and letter in "ABCDF" else answer
+    rec["grade"] = letter if letter in GRADES else g
+    rec["note"] = answer[1:].strip() if letter in GRADES else answer
     return rec["grade"]
 
 
@@ -557,6 +557,16 @@ def recover(arm, args, top=None, script="clip_step.py"):
     return 1
 
 
+def left_holding(arm, why, script="clip_step.py"):
+    """Nobody can answer (the terminal closed): leave the arm holding where it is, motors on,
+    and exit 1, so arm_power.py leaves the relay on. Nothing is sent to the arm."""
+    print(f"STOPPED: {why}. Nothing more moves: holding at {UD.fmt(arm.joints())}, motors on",
+          flush=True)
+    print(f"left holding, motors on: the relay stays on. From a new terminal, run `{script} "
+          "--recover`, or hold the arm and use the E-stop", flush=True)
+    return 1
+
+
 def recover_only(args, sim):
     """--recover: an arm a stopped run left holding: straight up, READY, park (as PR #83's)."""
     arm = A.connect(args.dry_run, sim, args.can)
@@ -624,6 +634,10 @@ def teach_mode(arm, poses, args, sim):
             t.say(f"teach: {t.moves} moves; saved: {', '.join(poses.names()) or 'none'}")
         except T.Stop as e:
             raise A.ArmError(str(e))
+        except T.Closed:  # nobody at the keyboard: no way back to READY, no question asked
+            t.say(f"teach: {t.moves} moves; saved: {', '.join(poses.names()) or 'none'}; log: "
+                  f"{os.path.join(args.results, name)}")
+            raise
         if not t.ready():
             raise A.ArmError("couldn't get back to READY")
     print(f"teach log: {os.path.join(args.results, name)}", flush=True)
@@ -802,6 +816,8 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("Ctrl-C", flush=True)
         rc = recover(arm, args)
+    except T.Closed as e:
+        rc = left_holding(arm, e)
     finally:
         if sim:
             arm.piper.close()
