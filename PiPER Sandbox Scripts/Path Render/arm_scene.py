@@ -278,7 +278,7 @@ class Hand:
         """[(name, mesh in its own frame, 4x4 from that frame to link6, rgba)]."""
         G = T(R=rot_z(self.turn_deg)) @ STEP_TO_LINK6
         dz = self.dz_for_gap(gap_mm)
-        black, steel, dark = (0.09, 0.09, 0.10, 1), (0.62, 0.63, 0.66, 1), (0.16, 0.16, 0.18, 1)
+        black, steel, dark = (0.06, 0.06, 0.07, 1), (0.62, 0.63, 0.66, 1), (0.26, 0.26, 0.28, 1)
         out = [("gripper body", self.body, G, dark),
                ("finger +", self.finger_up, G @ T((0, 0, dz)), dark),
                ("finger -", self.finger_lo, G @ T((0, 0, -dz)), dark),

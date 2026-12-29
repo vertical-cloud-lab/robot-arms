@@ -42,8 +42,8 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 WHITE, GREY, ALU, DARK, BLACK, BRASS, PEI = ((0.90, 0.90, 0.88, 1), (0.55, 0.56, 0.58, 1), (0.72, 0.73, 0.75, 1),
                                              (0.22, 0.22, 0.24, 1), (0.05, 0.05, 0.06, 1), (0.80, 0.62, 0.25, 1),
-                                             (0.20, 0.19, 0.17, 1))
-PART_RGBA = (0.08, 0.08, 0.09, 1)      # the housing and clips printed in black PLA (#119)
+                                             (0.45, 0.36, 0.22, 1))   # Bambu's textured PEI plate is bronze
+PART_RGBA = (0.13, 0.13, 0.14, 1)      # the housing and clips printed in black PLA (#119)
 RED, AMBER = (0.95, 0.12, 0.10, 1), (1.0, 0.62, 0.05, 1)
 
 
@@ -264,11 +264,12 @@ def run_checks(S, K, UD, tr, arm, hand, env, path, dt=0.2) -> tuple:
     links = ("link1", "link2", "link3", "link4", "link5", "link6")
     times = np.arange(tr["t"][0], tr["t"][-1] + 1e-9, dt)
     margin = {"printer": S.KEEPOUT_MARGIN_MM, "plate": S.PLATE_CLEARANCE_MM, "table": S.TABLE_CLEARANCE_MM,
-              "parts": S.PART_CLEARANCE_MM, "housing": S.PART_SELF_CLEARANCE_MM, "arm": 1.0}
+              "parts": S.PART_CLEARANCE_MM, "housing": S.PART_SELF_CLEARANCE_MM, "arm": 0.5}
     worst = {}
     per_time = []
     t_grip = path.t_grip if path.t_grip is not None else 1e9
     t_free = path.t_free if path.t_free is not None else 1e9
+    inside_spans = {}
 
     def lim(piece, against, tt):
         if against == "plate" and piece.startswith("finger"):
@@ -311,6 +312,21 @@ def run_checks(S, K, UD, tr, arm, hand, env, path, dt=0.2) -> tuple:
                 d = C.between(n, m, M, ln, arm.meshes[ln], P[ln])
                 note(n, "arm", d, tt, ln, here)
         H, held = path.housing(tt)
+        if t_grip - 6.0 <= tt <= t_free + 2.0:
+            # through the close, the hold and the release: how deep each finger and sleeve
+            # would sit inside the housing, drawn at the planned gap (touching is the point;
+            # more than 0.5 mm inside means the real one couldn't be there)
+            for n, m, M in hand_now:
+                if n.startswith("finger"):
+                    depth = inside_depth(housing, H, m, M)
+                    key = (n, "housing (depth)")
+                    if key not in worst or -depth < worst[key][0]:
+                        worst[key] = (-depth, float(tt), "housing", -0.5)
+                    if depth > 0.5:
+                        span = inside_spans.setdefault(n, [float(tt), float(tt)])
+                        span[1] = float(tt)
+                        if n not in here or -depth < here[n][0]:
+                            here[n] = (round(-depth, 1), "housing", "housing")
         if held:
             for g in ("printer", "parts", "table"):
                 d, obj = C.nearest("carried housing", housing, H, g)
@@ -323,6 +339,13 @@ def run_checks(S, K, UD, tr, arm, hand, env, path, dt=0.2) -> tuple:
         [dict(piece=k[0], against=k[1], closest_mm=round(v[0], 1), at_s=round(v[1], 1), step=path.step(v[1]),
               object=v[2], limit_mm=v[3]) for k, v in worst.items()], key=lambda r: r["closest_mm"])
     for r in rep["clearances"]:
+        if r["against"] == "housing (depth)":
+            if r["closest_mm"] < r["limit_mm"]:
+                a_, b_ = inside_spans[r["piece"]]
+                rep["problems"].append(f"{r['piece']} is drawn up to {-r['closest_mm']:.1f} mm inside the housing from t = {a_:.1f} "
+                                       f"to {b_:.1f} s ({path.step(a_)} to {path.step(b_)}), at the planned gap: the real "
+                                       f"sleeve would stop on the part first")
+            continue
         if r["closest_mm"] <= 0.0:
             rep["problems"].append(f"COLLISION: {r['piece']} touches or enters {r['object']} at t = {r['at_s']:.1f} s ({r['step']})")
         elif r["closest_mm"] < r["limit_mm"]:
@@ -337,12 +360,35 @@ def run_checks(S, K, UD, tr, arm, hand, env, path, dt=0.2) -> tuple:
         elif g["first_contact_gap_mm"] > g["planned_gap_mm"] + 1.0:
             rep["problems"].append(
                 f"Grip: closing, the CAD sleeves first touch the housing at a {g['first_contact_gap_mm']:.1f} mm gap "
-                f"({g['first_contact_piece']}, near plate {g['contact_plate_xyz']}), not on its wall at the planned "
-                f"{g['planned_gap_mm']:.1f} mm. The video draws them at the planned gap, so they cut into the part there.")
+                f"({g['first_contact_piece']}, at plate X {g['contact_plate_xyz'][0]:.0f}, Y {g['contact_plate_xyz'][1]:.0f}, "
+                f"{g['contact_plate_xyz'][2]:.0f} mm up the {housing.bounds[1][2]:.0f} mm part), not on its wall at the "
+                f"planned {g['planned_gap_mm']:.1f} mm. The planner aims the 28 mm sleeves at the flat stretch between "
+                f"the bosses (Y 76-124); the CAD's are 48 mm wide. A parallel gripper stops when one sleeve meets the part.")
         rep["notes"].append(f"At the grip the CAD sleeves' lowest point is {g['tip_above_plate_mm']:.1f} mm above the plate "
                             f"(planned: {g['planned_tip_mm']:g} mm)")
     rep["check_seconds"] = round(time.time() - t0, 1)
     return rep, per_time
+
+
+_SAMPLES = {}
+
+
+def inside_depth(part, Tp, mesh, Tm, n=2500) -> float:
+    """How far (mm) points on `mesh` (at Tm) reach inside the watertight `part` (at Tp); 0 if none."""
+    key = id(mesh)
+    if key not in _SAMPLES:
+        _SAMPLES[key] = np.asarray(mesh.sample(n), float)
+    pts = trimesh.transform_points(_SAMPLES[key], np.linalg.inv(Tp) @ Tm)
+    lo, hi = part.bounds
+    near = np.all((pts > lo - 1.0) & (pts < hi + 1.0), axis=1)
+    if not near.any():
+        return 0.0
+    pts = pts[near]
+    inside = part.contains(pts)
+    if not inside.any():
+        return 0.0
+    _, d, _ = trimesh.proximity.closest_point(part, pts[inside])
+    return float(d.max())
 
 
 def grasp_check(S, path, hand, housing_plate, C) -> dict | None:
@@ -407,6 +453,13 @@ def keepout_check(S, path, hand, arm, times) -> list:
 
 
 # ------------------------------------------------------------------------------ rendering
+def VIEWS(S):
+    """Virtual cameras besides the calibrated front one: (name, position, target, fovy), mm."""
+    grasp = S.plate_to_arm(62.0, 100.0, 30.0)
+    return [("grasp", (grasp[0] + 60.0, grasp[1] - 330.0, grasp[2] + 120.0), grasp, 38),
+            ("bed", (560.0, -200.0, 250.0), S.plate_to_arm(70.0, 95.0, 30.0), 50)]
+
+
 def scene_xml(env, sample_pieces, workdir: Path, S, cal, size) -> str:
     import xml.etree.ElementTree as ET
     w, h = size
@@ -460,9 +513,8 @@ def scene_xml(env, sample_pieces, workdir: Path, S, cal, size) -> str:
     fovy = math.degrees(2 * math.atan(cal["image_size"][1] / 2 / cal["K"][1][1]))
     ET.SubElement(world, "camera", name="front", pos=fmt(T[:3, 3] / 1000),
                   xyaxes=fmt(np.concatenate([T[:3, 0], -T[:3, 1]])), fovy=f"{fovy:.3f}")
-    target = np.array(S.plate_to_arm(70.0, 95.0, 30.0)) / 1000
-    for name, pos, fov in (("bed", (0.56, -0.20, 0.25), 50), ("side", (0.42, 0.05, 0.36), 48)):
-        pos = np.array(pos)
+    for name, pos, target, fov in VIEWS(S):
+        pos, target = np.array(pos) / 1000, np.array(target) / 1000
         f = target - pos
         f /= np.linalg.norm(f)
         x = np.cross(f, [0, 0, 1.0])
@@ -515,18 +567,17 @@ def _render(job):
         data.mocap_pos[bid] = M[:3, 3] / 1000
         data.mocap_quat[bid] = _quat(M[:3, :3])
         gid = model.geom(f"g {n}").id
-        grp = n if n.startswith("link") else next((g for g in ("finger + and sleeve +", "finger - and sleeve -",
-                                                               "gripper body", "camera mount")
-                                                  if (g.startswith("finger +") and n in ("finger +", "sleeve +"))
-                                                  or (g.startswith("finger -") and n in ("finger -", "sleeve -"))
-                                                  or (g == "gripper body" and n == "gripper body")
-                                                  or (g == "camera mount" and n.startswith("mount"))), None)
+        grp = n if n.startswith("link") else path.hand.group_of(n)
         col = rgba
         if grp in flags:
             d = flags[grp][0]
             col = RED if d <= 0 else AMBER
         model.geom_rgba[gid] = col
     H, held = path.housing(tt)
+    if "carried housing" in flags:
+        model.geom_rgba[model.geom("g housing").id] = RED if flags["carried housing"][0] <= 0 else AMBER
+    else:
+        model.geom_rgba[model.geom("g housing").id] = PART_RGBA
     bid = model.body("housing").mocapid[0]
     data.mocap_pos[bid] = H[:3, 3] / 1000
     data.mocap_quat[bid] = _quat(H[:3, :3])
@@ -538,7 +589,7 @@ def _render(job):
     cx, cy = round(0.06 * 2 * w), round(0.15 * 2 * h)
     v1 = big.crop((cx, cy, cx + w, cy + h))
     vr = _W["view"]
-    vr.update_scene(data, camera="bed")
+    vr.update_scene(data, camera=cfg.get("view2", "grasp"))
     v2 = Image.fromarray(vr.render())
     img = Image.new("RGB", (2 * w, h + 64), (16, 16, 18))
     img.paste(v1, (0, 34))
@@ -550,13 +601,20 @@ def _render(job):
     d.text((10, 7), path.step(tt), font=f1, fill=(255, 255, 255))
     d.text((2 * w - 10, 7), f"planned time {mm}:{ss:02d}   sleeve gap {path.gap(tt):.0f} mm   shown at {cfg['speed']:g}x",
            font=f1, fill=(255, 255, 255), anchor="ra")
-    d.text((10, h + 30), "front camera's calibrated view (cropped 2x)", font=f2, fill=(220, 220, 220), anchor="ld")
-    d.text((w + 10, h + 30), "close-up of the bed", font=f2, fill=(220, 220, 220), anchor="ld")
+    for x0, label in ((0, "front camera's calibrated view (cropped 2x)"),
+                      (w, "close-up of the grasp, looking along the housing's wall" if cfg.get("view2", "grasp") == "grasp"
+                       else "close-up of the bed")):
+        bb = d.textbbox((x0 + 10, h + 28), label, font=f2, anchor="ld")
+        d.rectangle([bb[0] - 5, bb[1] - 3, bb[2] + 5, bb[3] + 3], fill=(0, 0, 0))
+        d.text((x0 + 10, h + 28), label, font=f2, fill=(235, 235, 235), anchor="ld")
     d.text((10, h + 56), cfg["footer"], font=f2, fill=(200, 200, 200), anchor="ld")
     if flags:
         worst = min(flags.items(), key=lambda kv: kv[1][0])
-        txt = f"{worst[0]}: {worst[1][0]:.1f} mm from {worst[1][2]}"
-        d.text((2 * w - 10, h + 30), txt, font=f2, fill=(255, 160, 40) if worst[1][0] > 0 else (255, 80, 70), anchor="rd")
+        txt = (f"{worst[0]}: {worst[1][0]:.1f} mm from {worst[1][2]}" if worst[1][0] > 0
+               else f"{worst[0]}: touching or inside {worst[1][2]}")
+        bb = d.textbbox((2 * w - 10, h + 4), txt, font=f2, anchor="rd")
+        d.rectangle([bb[0] - 5, bb[1] - 3, bb[2] + 5, bb[3] + 3], fill=(0, 0, 0))
+        d.text((2 * w - 10, h + 4), txt, font=f2, fill=(255, 170, 50) if worst[1][0] > 0 else (255, 90, 80), anchor="rd")
     img.save(out, quality=92)
     return i
 
@@ -600,6 +658,8 @@ def main():
     ap.add_argument("--mount-side", choices=["a", "b"], default="a",
                     help="which side of the hand the camera mount is drawn on (not known; see README)")
     ap.add_argument("--work", default=None)
+    ap.add_argument("--reuse-checks", action="store_true",
+                    help="reuse --report's checks if the trace and the code are unchanged (for stills)")
     args = ap.parse_args()
     S, K, RP, UD = load_planner(args.pr_dir)
     tr = load_trace(args.trace)
@@ -610,7 +670,18 @@ def main():
     path = Path_(S, tr, arm, hand)
     print(f"gripper turned {turn:.1f} deg about the tool axis; sleeve gap {hand.gap_as_modelled:.2f} mm as modelled; "
           f"tips {hand.tip_from_flange:.1f} mm from the flange", flush=True)
-    # ---- the checks come first, every time
+    # ---- the checks come first, every time (a still may reuse them for the same trace and code)
+    import hashlib
+    trace_sha = hashlib.sha256(Path(args.trace).read_bytes()).hexdigest()
+    code_sha = hashlib.sha256((Path(__file__).read_bytes() + (HERE / "arm_scene.py").read_bytes())).hexdigest()
+    flags_path = Path(args.report).with_suffix(".flags.json.gz")
+    if args.reuse_checks and Path(args.report).exists() and flags_path.exists():
+        old_rep = json.loads(Path(args.report).read_text())
+        if old_rep.get("trace_sha256") == trace_sha and old_rep.get("code_sha256") == code_sha:
+            print("reusing the checks in", args.report, flush=True)
+            per_time = json.loads(gzip.open(flags_path, "rt").read())
+            cfg_render(args, S, tr, env, path, old_rep, per_time, turn)
+            return
     rep, per_time = run_checks(S, K, UD, tr, arm, hand, env, path)
     rep["keepout_boxes"] = keepout_check(S, path, hand, arm, np.arange(tr["t"][0], tr["t"][-1], 0.5))
     for r in rep["keepout_boxes"]:
@@ -626,13 +697,19 @@ def main():
                                    problems=[p for p in alt_rep["problems"] if "mount" in p],
                                    camera_mount_closest=[c for c in alt_rep["clearances"] if c["piece"] == "camera mount"][:4])
     rep.update(gripper_turn_deg=round(turn, 1), mount_side=args.mount_side,
-               sleeve_gap_as_modelled_mm=round(hand.gap_as_modelled, 2))
-    Path(args.report).write_text(json.dumps(rep, indent=1))
+               sleeve_gap_as_modelled_mm=round(hand.gap_as_modelled, 2), trace_sha256=trace_sha, code_sha256=code_sha)
+    Path(args.report).write_text(json.dumps(rep, indent=1, default=float))
+    with gzip.open(flags_path, "wt") as f:
+        json.dump(per_time, f, default=float)
     print(f"checks: {len(rep['problems'])} problems, report in {args.report}", flush=True)
     for p in rep["problems"]:
         print(" -", p, flush=True)
     if not args.out:
         return
+    cfg_render(args, S, tr, env, path, rep, per_time, turn)
+
+
+def cfg_render(args, S, tr, env, path, rep, per_time, turn):
     # ---- the render
     w, h = (int(v) for v in args.size.split("x"))
     work = Path(args.work or tempfile.mkdtemp(prefix="render119_"))

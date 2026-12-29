@@ -305,6 +305,11 @@ python youtube/yt_service.py upload clip.mp4 --title "PiPER <what it shows>, <da
   from the runner, since only the runner has the token. Nothing YouTube-related is installed on
   the Pi.
 
+## Arm videos (`arm-path-videos` skill)
+
+Simulated or rendered clips of an arm moving follow the `arm-path-videos` skill (sgbaird, #127): the planned path with
+the real arm, tool, fixture and parts in 3D, collisions and reach checked first, problems listed, approximations labelled.
+
 ## Lab campaigns (`claude-campaign.yml`)
 
 One approval can cover up to a week of A1 mini prints and arm motion, in legs of at most 6 hours. The
