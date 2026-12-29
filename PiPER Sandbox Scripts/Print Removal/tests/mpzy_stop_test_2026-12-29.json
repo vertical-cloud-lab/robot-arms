@@ -1,0 +1,65 @@
+{
+ "what": "The stop signal's real path, GitHub -> campaign_watch.py on the runner -> SSH -> hb_receiver.py on mpzy -> stop_guard in remove_parts.py --dry-run (simulated arm; relay and can0 untouched), 2026-12-29, issue 119 leg 1.",
+ "commit": "2c92d21",
+ "test_comment": "https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8197408967",
+ "how": "Each trial: start the watcher on that comment, start the script on mpzy, release the first move and the 305 mm move over the bed at the gate, then 3-10 s into that move do the thing below. Times are from the moment it was done (for a thumbs-down, the start of the POST that adds it) on the runner's clock. halt_after_s is when the script's HALTED line reached the runner over SSH, so it includes the trip back.",
+ "modes": {
+  "thumbs": "a thumbs-down added to the test comment through the API (as claude[bot])",
+  "kill": "the watcher killed with SIGKILL (a crash or a cancelled run)",
+  "drop": "the watcher's SSH connection to mpzy killed (a dropped connection)",
+  "hang": "the watcher's SSH frozen with SIGSTOP: the connection stays open but nothing more arrives (a hung link)"
+ },
+ "trials": [
+  {
+   "trial": 1,
+   "mode": "thumbs",
+   "post_s": 0.537,
+   "watcher_stop_after_s": 0.547,
+   "guard_tripped_after_s": 0.57,
+   "halt_after_s": 0.8,
+   "stop_line": "STOP (loop (MotionCtrl_2)) at 19:34:16.006 UTC: stop signal: thumbs-down from claude[bot] on the motion comment. Holding at [-3.49, 26.47, -25.67, 0.00, 9.97, -51.84] with the motors on."
+  },
+  {
+   "trial": 2,
+   "mode": "thumbs",
+   "into_move_s": 9.44,
+   "post_s": 0.557,
+   "halt_after_s": 1.91,
+   "stop_line": "1798572979.140 STOP (loop (MotionCtrl_2)) at 19:36:18.909 UTC: stop signal: thumbs-down from claude[bot] on the motion comment. Holding at [-4.95, 30.61, -29.30, 0.00, 13.15, -51.74] with the motors on. Not parking, retreating or resuming until released.",
+   "watcher_stop_after_s": 1.66
+  },
+  {
+   "trial": 3,
+   "mode": "thumbs",
+   "into_move_s": 9.72,
+   "post_s": 0.472,
+   "halt_after_s": 1.47,
+   "stop_line": "1798573047.145 STOP (loop (MotionCtrl_2)) at 19:37:26.913 UTC: stop signal: thumbs-down from claude[bot] on the motion comment. Holding at [-4.84, 30.31, -29.04, 0.00, 12.92, -51.75] with the motors on. Not parking, retreating or resuming until released.",
+   "watcher_stop_after_s": 1.201
+  },
+  {
+   "trial": 4,
+   "mode": "kill",
+   "into_move_s": 3.43,
+   "halt_after_s": 0.25,
+   "stop_line": "1798573108.193 STOP (loop (MotionCtrl_2)) at 19:38:27.958 UTC: stop signal: heartbeat connection closed (stdin ended). Holding at [-1.58, 21.07, -20.93, 0.00, 5.82, -51.97] with the motors on. Not parking, retreating or resuming until released.",
+   "watcher_stop_after_s": null
+  },
+  {
+   "trial": 5,
+   "mode": "drop",
+   "into_move_s": 6.99,
+   "halt_after_s": 0.27,
+   "stop_line": "1798573172.046 STOP (watchdog) at 19:39:31.809 UTC: stop signal: heartbeat connection closed (stdin ended). Holding at [-2.75, 24.37, -23.83, 0.00, 8.36, -51.90] with the motors on. Not parking, retreating or resuming until released.  peak current (A, J1-J6) 0",
+   "watcher_stop_after_s": null
+  },
+  {
+   "trial": 6,
+   "mode": "hang",
+   "into_move_s": 8.35,
+   "halt_after_s": 3.63,
+   "stop_line": "1798573257.089 STOP (loop (MotionCtrl_2)) at 19:40:56.858 UTC: heartbeat 5.0 s old (limit 5 s). Holding at [-5.37, 31.79, -30.33, 0.00, 14.05, -51.72] with the motors on. Not parking, retreating or resuming until released.",
+   "watcher_stop_after_s": null
+  }
+ ]
+}
