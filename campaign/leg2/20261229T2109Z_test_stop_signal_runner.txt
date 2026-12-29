@@ -1,0 +1,95 @@
+test_bot_comment_ignored (tests.test_stop_signal.StopSignalTests.test_bot_comment_ignored) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7401 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_check_rate (tests.test_stop_signal.StopSignalTests.test_check_rate) ... ok
+test_connection_hangs (tests.test_stop_signal.StopSignalTests.test_connection_hangs)
+A dropped connection that doesn't close (Wi-Fi gone, no FIN): freeze the receiver ... /usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7419 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Print Removal/tests/test_stop_signal.py:251: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7nkimaos/hb.json' mode='r' encoding='UTF-8'>
+  rec = json.load(open(rig.hb))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7434 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_garbage_heartbeat (tests.test_stop_signal.StopSignalTests.test_garbage_heartbeat) ... ok
+test_github_down (tests.test_stop_signal.StopSignalTests.test_github_down)
+GitHub answers 500 (or the token expired): the watcher can't see a stop, so it stops. ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7452 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_github_hangs (tests.test_stop_signal.StopSignalTests.test_github_hangs) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7472 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_label (tests.test_stop_signal.StopSignalTests.test_label) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7493 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_latch_and_release (tests.test_stop_signal.StopSignalTests.test_latch_and_release) ... /home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Arm Control/fake_piper.py:93: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 38143)>
+  js = NS(**{f"joint_{i + 1}": round(v * 1000) for i, v in enumerate(self.q)})
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Arm Control/fake_piper.py:93: ResourceWarning: unclosed <socket.socket fd=4, family=2, type=1, proto=0, laddr=('127.0.0.1', 46493)>
+  js = NS(**{f"joint_{i + 1}": round(v * 1000) for i, v in enumerate(self.q)})
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Arm Control/fake_piper.py:93: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('127.0.0.1', 45981)>
+  js = NS(**{f"joint_{i + 1}": round(v * 1000) for i, v in enumerate(self.q)})
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Arm Control/fake_piper.py:93: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=0, laddr=('127.0.0.1', 42835)>
+  js = NS(**{f"joint_{i + 1}": round(v * 1000) for i, v in enumerate(self.q)})
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Arm Control/fake_piper.py:93: ResourceWarning: unclosed <socket.socket fd=7, family=2, type=1, proto=0, laddr=('127.0.0.1', 40601)>
+  js = NS(**{f"joint_{i + 1}": round(v * 1000) for i, v in enumerate(self.q)})
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/runner/work/robot-arms/robot-arms/PiPER Sandbox Scripts/Arm Control/fake_piper.py:93: ResourceWarning: unclosed <socket.socket fd=11, family=2, type=1, proto=0, laddr=('127.0.0.1', 41215)>
+  js = NS(**{f"joint_{i + 1}": round(v * 1000) for i, v in enumerate(self.q)})
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7521 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_new_comment (tests.test_stop_signal.StopSignalTests.test_new_comment) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7558 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_no_watcher_no_start (tests.test_stop_signal.StopSignalTests.test_no_watcher_no_start) ... ok
+test_run_cancelled (tests.test_stop_signal.StopSignalTests.test_run_cancelled)
+The runner kills the whole process tree (a cancelled run): same as above, and the ... ok
+test_thumbs_down (tests.test_stop_signal.StopSignalTests.test_thumbs_down) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7600 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_thumbs_down_already_there (tests.test_stop_signal.StopSignalTests.test_thumbs_down_already_there) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7618 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_token_refused (tests.test_stop_signal.StopSignalTests.test_token_refused) ... ok
+/usr/lib/python3.14/subprocess.py:1139: ResourceWarning: subprocess 7629 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_watcher_killed (tests.test_stop_signal.StopSignalTests.test_watcher_killed)
+SIGKILL the watcher only: its SSH (here, the receiver) loses its stdin and writes a ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 110.748s
+
+OK
+
+stop-signal results:
+  bot's own comment: {'stopped': False}
+  check rate while moving: {'checks_per_s': 150}
+  connection hangs (heartbeat stale): {'trigger_to_still_s': 3.991, 'trigger_to_trip_s': 4.001, 'drift_after_trip_deg': 0.0, 'reason': 'heartbeat 5.0 s old (limit 5 s)', 'last_heartbeat_to_still_s': 4.992}
+  corrupt heartbeat file: {'ok': False, 'reason': 'heartbeat file unreadable (JSONDecodeError)'}
+  GitHub unreachable (HTTP 500): {'trigger_to_still_s': 3.991, 'trigger_to_trip_s': 3.991, 'drift_after_trip_deg': 0.0, 'reason': "stop signal: GitHub hasn't answered the reactions read for 5.0 s"}
+  GitHub hangs (no answer): {'trigger_to_still_s': 3.948, 'trigger_to_trip_s': 3.954, 'drift_after_trip_deg': 0.0, 'reason': 'heartbeat 5.0 s old (limit 5 s)'}
+  campaign-stop label: {'trigger_to_still_s': 14.469, 'trigger_to_trip_s': 14.483, 'drift_after_trip_deg': 0.0, 'reason': 'stop signal: the campaign-stop label is on the thread'}
+  latch and release: {'benign comment acked': True, 'stop request needs sgbaird': True}
+  new comment in the thread: {'trigger_to_still_s': 14.475, 'trigger_to_trip_s': 14.49, 'drift_after_trip_deg': 0.0, 'reason': "stop signal: new comment from a-person: 'looks good so far'"}
+  no watcher running: {'refused_to_start': True}
+  run cancelled (whole process group killed): {'trigger_to_still_s': 3.991, 'trigger_to_trip_s': 4.001, 'drift_after_trip_deg': 0.0, 'reason': 'heartbeat 5.0 s old (limit 5 s)'}
+  thumbs-down (GitHub -> arm): {'trigger_to_still_s': 0.688, 'trigger_to_trip_s': 0.693, 'drift_after_trip_deg': 0.0, 'reason': 'stop signal: thumbs-down from a-writer on the motion comment'}
+  thumbs-down before the start: {'refused_to_start': True}
+  token refused (HTTP 401): {'trigger_to_still_s': 3.991, 'trigger_to_trip_s': 4.004, 'drift_after_trip_deg': 0.0, 'reason': "stop signal: GitHub hasn't answered the reactions read for 5.0 s"}
+  watcher crashed (SIGKILL): {'trigger_to_still_s': 0.009, 'trigger_to_trip_s': 0.006, 'drift_after_trip_deg': 0.0, 'reason': 'stop signal: heartbeat connection closed (stdin ended)'}
