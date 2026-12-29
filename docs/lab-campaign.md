@@ -34,6 +34,10 @@ the same step, or when a pose needs teaching.
 
 ## Each leg
 
+Within the first few minutes, post one progress comment in the thread (`gh`): the leg, a link to the run and a
+checklist. Edit that same comment at every step, and at least every 10 minutes, so people can follow along.
+Edits don't notify anyone, so post a new comment only when a person has to act and in step 5.
+
 1. Read `campaign/STATE.md` on the campaign branch, then check the printer, the arm and the cameras. Don't
    trust the last leg's word for the state of the hardware.
 2. Work on the goal. Commit and push often, and re-mint the GitHub token hourly (CLAUDE.md).
