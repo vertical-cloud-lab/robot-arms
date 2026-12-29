@@ -193,7 +193,10 @@ SPIKE_A = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0)   # a joint's current jumping this much
 SPIKE_WINDOW_S = 0.5
 SPIKE_SAMPLES = 3
 LAG_DEG = 3.0                    # a joint this far behind its target = stalled (PR #83: 5)
-LIFT_PEAK_A = (2.0, 3.0, 3.0, 1.5, 3.0, 1.5)  # while gripping and lifting: stop above these
+LIFT_EXTRA_A = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0)  # while gripping (rock, lift, carry): stop if a
+                                 # joint draws this much more than it did just before the move
+                                 # (holding the arm out this far already takes ~3 A on J2, so a
+                                 # fixed ceiling like PR #83's 3 A would mean nothing here)
 GRIP_TOLERANCE_MM = 6.0          # the closed gripper must read within this of the part's width
 TRY_LIMIT = 2                    # at most two tries per part
 STEP_GATE = "/dev/shm/print_removal_go"      # the run waits here between steps (see README)

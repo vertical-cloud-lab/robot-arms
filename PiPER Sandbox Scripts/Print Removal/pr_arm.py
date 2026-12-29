@@ -14,7 +14,7 @@ spike check (lifting is meant to pull).
 - park(): back to READY, down, land, lower the gripper onto the rest, disable, limits back.
 - follow(): streamed at 50 Hz with a smooth start and stop. A SPIKE (a joint's current jumping
   over SPIKE_A within half a second, where nothing should touch), a PEAK (while gripping or
-  lifting, a joint over LIFT_PEAK_A) or a STALL (a joint over LAG_DEG behind) holds the arm
+  lifting, a joint LIFT_EXTRA_A over what it drew before the move) or a STALL (a joint over LAG_DEG behind) holds the arm
   where it is and returns ("stuck", why).
 """
 import math
@@ -110,6 +110,10 @@ class Arm:
     # ---------------------------------------------------------------- reading the arm
     def joints(self):
         return UD.joints_deg(self.piper)
+
+    def off_by(self, q):
+        """How far (deg, the worst joint) the arm is from q."""
+        return max(abs(a - b) for a, b in zip(self.joints(), q))
 
     def gripper_mm(self):
         return self.piper.GetArmGripperMsgs().gripper_state.grippers_angle / 1000
@@ -220,10 +224,15 @@ class Arm:
         """Stream the arm along path (joint angles a few mm apart). Duration from the TCP's
         path at mm_s and the joints' travel at deg_s, whichever is slower. gripping: the
         fingers hold a part that may still be stuck to the plate: each joint's current is
-        held under LIFT_PEAK_A instead of the spike check. Returns None once there, else
+        held under what it drew just before the move plus LIFT_EXTRA_A, instead of the
+        spike check. Returns None once there, else
         ("stuck", why) or ("fault", why); after a snag the arm holds where it is. A stop from
         the guard raises stop_guard.Halt (the guard has already halted and is holding)."""
         self.label = label
+        here = self.joints()
+        start_off = max(abs(x - y) for x, y in zip(here, path[0]))
+        if start_off > 1.0:  # never jump: every path starts where the arm is
+            return "stuck", f"{label}: the path starts {start_off:.1f} deg from where the arm is, at {UD.fmt(here)}"
         length = sum(math.dist(K.tcp(a), K.tcp(b)) for a, b in zip(path, path[1:]))
         travel = max(sum(abs(b[j] - a[j]) for a, b in zip(path, path[1:])) for j in range(6))
         mean_s = max(length / mm_s, travel / deg_s, 0.3)
@@ -235,6 +244,14 @@ class Arm:
               + (" (gripping: current ceiling, no spike check)" if gripping else ""), flush=True)
         peak, jump = [0.0] * 6, [0.0] * 6
         recent = deque(maxlen=round(S.SPIKE_WINDOW_S / PERIOD_S) + S.SPIKE_SAMPLES)
+        ceiling = None
+        if gripping:  # what each joint draws holding still here, plus the allowance
+            samples = []
+            for _ in range(5):
+                samples.append([abs(x) for x in UD.currents_a(self.piper)])
+                time.sleep(PERIOD_S)
+            ceiling = [statistics.mean(c) + extra for c, extra in zip(zip(*samples), S.LIFT_EXTRA_A)]
+            print("  current ceiling (A) " + slashed(ceiling), flush=True)
         t0 = time.time()
         try:
             while True:
@@ -255,10 +272,10 @@ class Arm:
                 jump = [max(a, b) for a, b in zip(jump, now)]
                 why = None
                 if gripping:
-                    over = [j for j in range(6) if abs(amps[j]) > S.LIFT_PEAK_A[j]]
+                    over = [j for j in range(6) if abs(amps[j]) > ceiling[j]]
                     if over:
                         why = "; ".join(f"peak: J{j + 1} drew {amps[j]:+.1f} A (ceiling "
-                                        f"{S.LIFT_PEAK_A[j]:g} A)" for j in over)
+                                        f"{ceiling[j]:.1f} A)" for j in over)
                 else:
                     spiked = [j for j in range(6) if now[j] > S.SPIKE_A[j]]
                     if spiked:

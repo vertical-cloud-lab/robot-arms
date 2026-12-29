@@ -11,27 +11,31 @@ a heartbeat over 5 s old, halts and holds the arm (motors on) at any moment (sto
     ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python \\
         ~/print_removal/remove_parts.py --go         # the real arm (leg 2 only)
 
-The steps, each followed by a wait at the gate (--gate, on by default with --go): the arm
-holds still, the person or agent running it looks at fresh frames from both cameras and
-writes "go N" (or "go N shift dx dy" at an "above" step, plate mm, at most SHIFT_MAX_MM) to
-STEP_GATE to carry on, or "park" to give up and park:
+The steps, each behind a wait at the gate (--gate, on by default with --go): the arm holds
+still, the person or agent running it looks at fresh frames from both cameras and writes
+"go N" to STEP_GATE to carry on, or "park" to give up and park. At the step after "above"
+(the arm is then over the part) "go N shift dx dy" moves the grasp by dx, dy (plate mm, at
+most SHIFT_MAX_MM, from the measured position): the part is re-planned and re-checked, the
+arm moves over, and the same step waits again.
 
-    first        a short turn of the base in free space
-    for each part (clip 1, clip 2, housing):
-      above      the sleeves open, their tips hover_mm (25-30) above the part
-      down       straight down until the tips are beside the part (not touching)
+    first        turn the base 10 deg toward the printer and back, in free space
+    for each part with a safe grasp (only the housing: pr_settings.py says why not the clips):
+      above      over the empty plate in front of it, the sleeves open
+      down       down in front of it (tips 12 mm above the plate), then along its wall with a
+                 sleeve either side (not touching)
       grip       close on it, then check the gripper's reading matches the part
-      rock       turn the wrist rock_deg each way and back, gripping (the housing only)
-      lift       straight up LIFT_MM at LIFT_MM_S, gripping; checks it's still held
+      rock       turn the wrist rock_deg each way and back, gripping
+      lift       straight up lift_mm at LIFT_MM_S, gripping; checks it's still held
+      out        back the way it came, gripping
       carry      up and round to above the part's spot on the table
       set down   down until it's SET_DOWN_GAP_MM above the table, let go, back up
     park         back to READY, down onto the rest, motors off
 
-If a grasp misses (the gripper closes past the part) it opens, goes back up and tries once
+If a grasp misses (the gripper closes past the part) it opens, backs out and tries once
 more; at most TRY_LIMIT tries per part. A snag (a spike, a stall, a current over the lift
-ceiling) holds the arm and waits at the gate for "park". A stop holds it and waits for
-"release" (the heartbeat must be ok again, i.e. Sterling has replied and the watcher has
-been released), then for "go" or "park".
+ceiling) holds the arm and waits at the gate for "park". A stop holds it (motors on) and
+waits until the stop is released (the heartbeat must be ok again, i.e. Sterling has replied
+and the watcher has been released) and "park" is written; it never resumes by itself.
 """
 import argparse
 import json
@@ -183,10 +187,11 @@ class Plan:
             front_q = K.ik(front, None, grasp_q, J6)
             segs.append(seg(f"above {name}", K.joint_line(self.ready, above_q, 80),
                             f"above {name}: over the empty plate in front of it, sleeves open "
-                            f"{gap_open:.0f} mm", deg_s=S.JOINT_DEG_S, gap=gap_open, allow_shift=True))
+                            f"{gap_open:.0f} mm", deg_s=S.JOINT_DEG_S, gap=gap_open))
             segs.append(seg(f"down in front of {name}", K.line(above_q, above, front, 2.0, None, J6),
-                            f"down in front of {name}: tips to {part['tip_z']:.0f} mm above the plate",
-                            mm_s=S.APPROACH_MM_S, gap=gap_open, grasping=True))
+                            f"down in front of {name}: tips to {part['tip_z']:.0f} mm above the plate "
+                            f"(check the frames: the sleeves should straddle its wall's line)",
+                            mm_s=S.APPROACH_MM_S, gap=gap_open, grasping=True, allow_shift=True))
             segs.append(seg(f"along {name}", K.line(front_q, front, tcp, 2.0, None, J6),
                             f"along {name}: {math.dist(front, tcp):.0f} mm, the sleeves either side of its wall",
                             mm_s=S.APPROACH_MM_S, gap=gap_open, grasping=True))
@@ -195,11 +200,10 @@ class Plan:
             hover_q = K.ik(hover, None, grasp_q, J6)
             segs.append(seg(f"above {name}", K.joint_line(self.ready, hover_q, 80),
                             f"above {name}: sleeves open {gap_open:.0f} mm, tips "
-                            f"{part['hover_mm']:g} mm above it", deg_s=S.JOINT_DEG_S, gap=gap_open,
-                            allow_shift=True))
+                            f"{part['hover_mm']:g} mm above it", deg_s=S.JOINT_DEG_S, gap=gap_open))
             segs.append(seg(f"down to {name}", K.line(hover_q, hover, tcp, 2.0, None, J6),
                             f"down to {name}: the lower sleeve's tip to {part['tip_z']:g} mm above the plate",
-                            mm_s=S.APPROACH_MM_S, gap=gap_open, grasping=True))
+                            mm_s=S.APPROACH_MM_S, gap=gap_open, grasping=True, allow_shift=True))
         segs.append(seg(f"grip {name}", None, f"grip {name}: close to {width:.1f} mm",
                         action=("grip", width, part["effort_nm"])))
         if part["rock_deg"]:
@@ -344,6 +348,19 @@ class SimPiper:
                 self.grip = self.grip_cmd = 60.0
                 self.object_width = None
 
+            def _currents(self):
+                # FakePiper puts J5 on its rest whenever J5 passes 23.3 deg; here it rests only
+                # near the parked pose, and otherwise carries the gripper's weight in
+                # proportion to how far the tool points sideways, which changes smoothly
+                amps = FakePiper._currents(self)
+                if self.enabled:
+                    q, rest = self.q, self.rest
+                    on_rest = abs(q[1] - rest[1]) < 3 and abs(q[2] - rest[2]) < 3 and q[4] >= rest[4] - 1
+                    if not on_rest:
+                        R, _ = UD.fk(q)
+                        amps[4] = -max(0.1, 1.8 * math.hypot(R[0][2], R[1][2]))
+                return amps
+
             def _sim(self, period_s):  # as FakePiper's, the gripper clamped to the sleeves
                 while not self.stop.is_set():
                     time.sleep(period_s)
@@ -461,22 +478,77 @@ def run(args):
         if why:
             stuck_wait(why[1])
 
+    # where the job is, for backing out after a snag or a stop
+    st = {"p": None, "segs": None, "i": 0, "released": False}
+
+    def nearest(path):
+        q = arm.joints()
+        return min(range(len(path)), key=lambda k: max(abs(a - b) for a, b in zip(path[k], q)))
+
+    def retreat():
+        """Back to READY without leaving the checked paths: the way it came if the part is
+        still held or on the plate (it goes back down where it was gripped, the sleeves open,
+        and the arm backs out), or on up to READY if the part is already on the table."""
+        segs, i = st["segs"], st["i"]
+        if segs is None:
+            return
+        if st["released"]:
+            later = [s2 for s2 in segs[i:] if s2["path"]]
+            for s2 in later:
+                path = s2["path"][nearest(s2["path"]):] if s2 is later[0] else s2["path"]
+                why = arm.follow([arm.joints()] + path, f"on: {s2['label']}", mm_s=s2["mm_s"],
+                                 deg_s=s2["deg_s"])
+                if why:
+                    raise A.ArmError(f"backing out: {why[1]}")
+            return
+        for k in range(min(i, len(segs) - 1), -1, -1):
+            s2 = segs[k]
+            if s2["action"] and s2["action"][0] == "grip" and k < i:
+                arm.label = f"back: {s2['label']}"
+                arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + st["p"]["gap_open"], 1.0)
+            elif s2["path"]:
+                path = s2["path"][:nearest(s2["path"]) + 1][::-1] if k == i else s2["path"][::-1]
+                why = arm.follow([arm.joints()] + path, f"back: {s2['label']}", mm_s=s2["mm_s"],
+                                 gripping=s2["gripping"], deg_s=s2["deg_s"])
+                if why:
+                    raise A.ArmError(f"backing out: {why[1]}")
+
+    def back_out_and_park():
+        while True:
+            try:
+                retreat()
+                break
+            except A.ArmError as e:
+                print(f"SNAG while backing out: {e}. Holding; write 'park' to try again from here.",
+                      flush=True)
+                if not args.gate:
+                    raise
+                while gate.wait("after a snag backing out: park (tries again)") != "park":
+                    pass
+        arm.park()
+
     ok = False
     try:
         arm.start()
-        if gate.wait("first: turn the base 10 deg toward the printer, in free space") == "park":
+        if gate.wait("first: turn the base 10 deg toward the printer and back, in free space") == "park":
             raise A.ArmError("parked at the gate")
         note("first move")
-        why = arm.go([arm.ready[0] - 10.0, *arm.ready[1:]], "first: base 10 deg toward the printer")
-        if why:
-            stuck_wait(why[1])
+        for target, what in (([arm.ready[0] - 10.0, *arm.ready[1:]], "first: base 10 deg toward the printer"),
+                             (arm.ready, "first: back to READY")):
+            why = arm.go(target, what)
+            if why:
+                stuck_wait(why[1])
+        if arm.off_by(arm.ready) > 1.0:  # every move below starts from READY
+            stuck_wait(f"not back at READY after the first move ({arm.off_by(arm.ready):.1f} deg off)")
         for p in plan.parts:
             name = p["part"]["name"]
             tries = 0
             segs = p["segments"]
             i = 0
+            st.update(p=p, segs=segs, i=0, released=False)
             while i < len(segs):
                 sg = segs[i]
+                st.update(p=p, segs=segs, i=i)
                 if sg["gate"]:
                     g = gate.wait(sg["gate"], allow_shift=sg["allow_shift"])
                     if g == "park":
@@ -484,13 +556,21 @@ def run(args):
                     if isinstance(g, tuple):  # the hover check's shift: re-plan this part
                         # (the parts sit fixed to each other, so the ones left move with it)
                         shifts = {o["name"]: (g[1], g[2]) for o in S.PARTS}
-                        p = Plan(parts_mesh, shifts, only=name, ready=arm.ready).parts[0]
-                        bad, _ = Plan.check(type("P", (), {"parts": [p]})())
+                        newp = Plan(parts_mesh, shifts, only=name, ready=arm.ready).parts[0]
+                        hover_new = newp["segments"][i - 1]["path"][-1]
+                        over = seg(f"shift over {name}", K.joint_line(arm.joints(), hover_new, 10),
+                                   mm_s=S.APPROACH_MM_S, gap=p["gap_open"])
+                        newp["segments"].insert(i, over)
+                        bad, _ = Plan.check(type("P", (), {"parts": [newp]})(),
+                                            lambda s2, k=i: newp["segments"].index(s2) >= k)
                         if bad:
                             stuck_wait(f"{name} shifted ({g[1]:+g}, {g[2]:+g}) mm fails a check: {bad[0]}")
+                        p = newp
                         segs = p["segments"]
                         sg = segs[i]
-                        print(f"{name}: grasp shifted ({g[1]:+.1f}, {g[2]:+.1f}) mm (plate)", flush=True)
+                        st.update(p=p, segs=segs, i=i)
+                        print(f"{name}: grasp shifted ({g[1]:+.1f}, {g[2]:+.1f}) mm (plate); the step "
+                              "it was asked at waits again once there, for another look", flush=True)
                 kind = sg["action"][0] if sg["action"] else None
                 if kind == "open":
                     arm.label = sg["label"]
@@ -511,9 +591,11 @@ def run(args):
                         back = [s2 for s2 in segs[:i] if s2["path"] and s2["grasping"]]
                         for s2 in reversed(back):
                             move(s2, list(reversed(s2["path"])))
+                        # back above it, at the start of the first step down
+                        i = next(k for k, s2 in enumerate(segs) if s2["grasping"])
+                        st["i"] = i
                         if tries >= S.TRY_LIMIT:
                             raise A.ArmError(f"{name}: {S.TRY_LIMIT} tries and no grip")
-                        i = next(k for k, s2 in enumerate(segs) if s2["grasping"])
                         continue
                     if gap > width + S.GRIP_TOLERANCE_MM:
                         stuck_wait(f"{sg['label']}: stopped {gap:.1f} mm apart, wider than the part")
@@ -523,6 +605,7 @@ def run(args):
                     arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + sg["action"][1] + 15.0, 1.0)
                     if args.dry_run:
                         raw.object_width = None
+                    st["released"] = True
                     note(f"let go of {name}")
                 else:
                     move(sg)
@@ -549,13 +632,14 @@ def run(args):
             except OSError:
                 words = []
             if words[:1] == ["park"] and guard.release("park after a stop"):
-                arm.park()
+                print("released: backing out the way it came, then parking", flush=True)
+                back_out_and_park()
                 break
     except A.ArmError as e:
         print(f"STOPPED: {e}", flush=True)
         if arm.enabled:
-            print("parking", flush=True)
-            arm.park()
+            print("backing out the way it came, then parking", flush=True)
+            back_out_and_park()
     finally:
         arm.stop_record()
         save_trace(args, arm, events, shifts)
