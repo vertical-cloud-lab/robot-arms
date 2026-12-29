@@ -10,6 +10,186 @@ A lab Pi 5 has already lost its USB-C socket to a yanked cable
 ([#234](https://github.com/vertical-cloud-lab/byu-vcl/pull/234#issuecomment-5841723129), the CubXL
 Pi). So besides getting power up the arm, the socket must never be what takes the pull.
 
+## Wiring it now with borrowed parts: the doser's brick and D24V22F5, no soldering (29 December 2026)
+
+Under the 27 W supply and the AINOPE extension, the wrist Pi still drops to low voltage within a few
+minutes of streaming both cameras. sgbaird asked on
+[#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) to fix it now with parts on loan
+rather than wait for the $46 kit: the powder doser's 12 V brick and its Pololu D24V22F5 (5 V, 2.5 A).
+The highest draw measured on this Pi is about 1.8 A. The answers to his four questions (supplies on
+hand, what to buy, the electrical work, what the doser loses) are in the
+[PR thread](https://github.com/vertical-cloud-lab/robot-arms/pull/41#issuecomment-8195172129). This
+section is the procedure, and [`cad/power_assembly.py`](../cad/power_assembly.py) animates it.
+
+![The wiring, step by step](../renders/power_assembly.gif)
+
+The same animation as an [MP4](../renders/power_assembly.mp4), with one still per step in
+[`renders/power_assembly_steps/`](../renders/power_assembly_steps/). A one-page wiring sheet to print
+and take to the arm: [`renders/power_wiring_sheet.pdf`](../renders/power_wiring_sheet.pdf)
+([PNG](../renders/power_wiring_sheet.png)).
+
+**The build, end to end:**
+
+- The doser's brick plugs into a screw-terminal jack at the arm's base.
+- 3 m of twisted red/black wire runs up the arm.
+- At the wrist, a crimped 3-pin socket sits on the regulator's VIN, GND and VOUT pins.
+- Three lever connectors join the 12 V wires, the regulator's leads and a cut USB-C lead.
+- The regulator goes in 1 in heat shrink, zip-tied to the J6 motor housing.
+- Nothing is soldered, and the doser's regulator goes back untouched.
+
+| # | Joint | How |
+|---|---|---|
+| 1 | Brick's 5.5 × 2.1 mm plug into the jack (centre positive) | plug-in |
+| 2, 3 | Red to the jack's **+**, black to its **−** | screw terminals. A jack on flying leads instead needs 2 more two-way lever connectors |
+| 4 to 6 | 22 AWG leads, about 10 cm, crimped into a 3-way 0.1 in housing on pins 3 to 5: **VIN red, GND black, VOUT orange** (any colour but red or black). PG and EN stay empty | 3 crimps |
+| 7 | VIN lead + the 12 V red | two-way lever connector |
+| 8 | GND lead + the 12 V black + the USB-C lead's GND | **three-way** lever connector |
+| 9 | VOUT lead + the USB-C lead's VBUS | two-way lever connector |
+| 10 | The USB-C plug into the Pi | plug-in |
+
+### Steps
+
+The numbers match the animation's.
+
+1. **Overview.** No soldering. You crimp three wires, make the joints with lever connectors, and cut one
+   USB-C lead.
+2. **Shut the Pi down, then unplug it.**
+   - `sudo shutdown -h now`, and wait until the green LED stops flashing.
+   - Unplug the USB-C lead at the Pi and the 27 W supply at the wall.
+   - The old AINOPE extension then comes off the arm, and it can be the lead you cut in step 6.
+3. **Borrow from the doser.**
+   - First unplug the doser's Pico USB lead and its brick. The Pi Zero back-feeds the doser's 5 V rail
+     otherwise.
+   - Photograph the regulator in place, then lift it out of its header.
+   - Take the brick and the mains cord it uses with it.
+4. **Pin order,** from Pololu's labelled photo
+   ([`pololu_d24v22f5_pinout_2026-12-29.jpg`](pololu_d24v22f5_pinout_2026-12-29.jpg), Pololu's picture
+   0J6802).
+   - With the pin row on the left: **PG, EN, VIN, GND, VOUT** from top to bottom.
+   - The square GND pad at the top right is a second ground, not used here.
+5. **Crimp the socket.**
+   - Crimp the three leads into a 3-way housing in the order VIN, GND, VOUT.
+   - Push it onto pins 3 to 5, leaving PG and EN empty.
+   - Check it against the photo before going on.
+6. **Cut the USB-C lead** 25 to 30 cm from its C plug, and keep the plug end.
+   - Strip about 3 cm of jacket.
+   - Plug the C end into the USB-C breakout.
+   - With the meter on continuity, beep from the breakout's VBUS pin to each wire, then from GND.
+     Don't go by colour.
+   - Cut back the other wires and tape each one separately.
+7. **Lever connectors at the regulator end,** wired as in the table above.
+   - Strip 11 mm.
+   - Lift the lever, push the wire home, close the lever, and tug-test each wire.
+8. **The jack** at the other end of the 3 m lead: red to **+**, black to **−**, screws tight. Plug the
+   brick's barrel into it, but leave the brick out of the wall.
+9. **Meter check, with the Pi not connected.**
+   - USB-C plug in the breakout, meter on DC volts.
+   - Red probe on VBUS, black probe on GND.
+   - The brick's mains cord goes into the wall **last**.
+
+   | Reading at the plug | Meaning |
+   |---|---|
+   | **+4.80 to +5.20 V** | Good (5 V ±4 %). Unplug the brick from the wall and go on |
+   | about −5 V | The USB-C lead's red and black are swapped in the lever connectors. Swap them and measure again |
+   | about +12 V | 12 V reaches the plug: the VIN and VOUT leads, or the red 12 V and the VOUT lead, are mixed up. Unplug, re-check against the table, measure again. Never connect the Pi at this reading |
+   | 0 V | Measure across the VIN and GND lever connectors. About 12 V there means a socket or USB-C joint is open. 0 V there means check the jack's + and − and the brick. The regulator blocks a reversed input ("built-in reverse-voltage protection", [Pololu](https://www.pololu.com/product/2858)), so a reversed jack reads 0 V rather than doing damage |
+
+10. **Heat shrink,** with the brick out of the wall.
+    - 30 mm of **1 in (25 mm) clear heat shrink** over the board and the socket, leads out of the socket
+      end, shrunk on low heat.
+    - This corrects the ¾ in tube in the PR's parts list. The board's 17.8 mm square needs 71 mm of
+      perimeter, and ¾ in tube opens to about 60 mm.
+    - The lever connectors stay outside the tube.
+11. **Mount it behind J6.**
+    - Put it on link 5's Ø57 J6 motor housing, which doesn't turn with J6. It's bare between about 12
+      and 50 mm behind the flange face.
+    - Lay the package along the housing with its socket end toward J5, and the lever connectors beside
+      it, entries toward J5.
+    - Hold them with two zip ties round the housing, about 24 and 41 mm behind the flange face.
+    - Keep everything at least 12 mm behind the flange face, since the flange turns.
+    - In the animation the package sits on the top, about 140° round from the Pi's side.
+12. **Run the 12 V lead down the arm** along the old USB-C lead's path.
+    - Zip-tie it to each link, with a loose loop at every joint.
+    - Put the jack at the base and the brick on the table, still unplugged.
+13. **USB-C into the Pi,** fully seated. Tie the lead to link 5 under the front zip tie, leaving about
+    16 cm free between that tie and the plug.
+14. **Slack through J6's travel (±120°).**
+    - With the workspace clear, jog J6 slowly to each end and watch the loop. It mustn't pull the plug
+      or catch on the mount.
+    - In the model, the free loop needs 11.5 cm at the worst end (+120°), so 16 cm leaves 4.5 cm spare
+      ([`exports/power_assembly.json`](../exports/power_assembly.json)).
+    - Check J5 (±70°) the same way for the 12 V lead's loop.
+15. **Power on:** the brick's mains cord into the wall last. The Pi's green LED flickers as it boots.
+16. **Check under load.** Stream both cameras for 10 minutes, then run:
+
+    ```bash
+    vcgencmd pmic_read_adc EXT5V_V    # should stay at 4.75 V or more
+    vcgencmd get_throttled            # throttled=0x0 means never short of power; 0x50005 = it sagged
+    ```
+
+    If it reads under 4.75 V, or anything other than `0x0`, work through these in order:
+    - feel the lever connectors and socket for warmth;
+    - re-make any that are warm;
+    - try a shorter or thicker USB-C lead.
+
+**What the Pi should see at 1.8 A** (the summary of the model in the PR thread):
+
+- The D24V22F5 gives 5.00 V, or 4.80 V at the bottom of its ±4 %.
+- The lever connectors, socket and USB-C contacts take about 0.07 V.
+- The 30 cm USB-C lead takes 0.04 V at 20 AWG, 0.09 V at 24 AWG and 0.23 V at 28 AWG.
+
+That leaves:
+
+| USB-C lead | Typical regulator | Lowest regulator in tolerance |
+|---|---|---|
+| 20 AWG | 4.90 V | 4.70 V |
+| 24 AWG | 4.84 V | 4.64 V, at the Pi's 4.63 V warning |
+| 28 AWG | 4.70 V | 4.50 V, low |
+
+- **The lead's gauge matters.** Use the thickest USB-C cable on hand. The AINOPE 240 W extension
+  carries 5 A, so its power wires are heavy.
+- **The 12 V side doesn't matter:** about 0.85 A in at 12 V, and the 3 m lead drops 0.1 to 0.3 V.
+- **No extra input capacitor.** Pololu asks for one only on its ceramic-input regulators, and the
+  D24V22F5 has a 47 µF electrolytic on its input. Details are in the PR thread.
+
+**The animation is built from real CAD where it exists:**
+
+- the PiPER from `CAD/PIPER.STEP`, in its folded pose;
+- AgileX's gripper;
+- this branch's mount (`piper_mount.build()`);
+- Raspberry Pi's official Pi 5 STEP;
+- Pololu's D24V22F5 STEP;
+- Mean Well's GST60A STEP.
+
+The vendor models are fetched into `cad/.cache/` at run time and not committed. The connectors,
+plugs, jack, lever connectors, meter and heat shrink are drawn from published dimensions in
+[`cad/power_assets.py`](../cad/power_assets.py).
+
+**How the visibility check works.** The script renders each step's active part alone, then with every
+solid part in front of it, and scores the fraction still in view. Ghosted parts don't count as hiding
+it. All 16 steps' results are in the JSON. The weakest is step 13, where the lead's own loop crosses
+in front of the plug.
+
+To rebuild (needs `ffmpeg` and `gifsicle`):
+
+```bash
+cd cad
+xvfb-run -a -s "-screen 0 1920x1080x24" python power_assembly.py --frames /tmp/frames --report /tmp/rep.json
+python power_assembly.py --assemble /tmp/frames --reports /tmp/rep.json
+```
+
+**Check by eye; the records don't settle these:**
+
+- **The brick.** Read its label: the BOM says GST60A12-P1J, an ME order said Adafruit #352. Both are
+  12 V 5 A on a 2.1 mm plug. Also find the mains cord it uses.
+- **The regulator's pins.** Check it has straight male header pins, as the doser's female headers
+  imply ([William's photo](https://github.com/vertical-cloud-lab/powder-doser/pull/76#issuecomment-5219697229)).
+  Right-angle pins still take the socket.
+- **The USB-C lead's conductors,** by continuity.
+- **The housing behind J6.** Check it's bare on the real arm, and which side faces up at your J6 zero.
+- **That the doser team can spare both parts.** The doser can't run until they go back; the PR thread
+  covers how to refit them.
+
 ## Parts for the 12 V route: a Mean Well supply, the cord, the pigtail, the housing (28 November 2026, second pass)
 
 sgbaird asked on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) for the four things

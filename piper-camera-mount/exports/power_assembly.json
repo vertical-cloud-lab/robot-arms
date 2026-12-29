@@ -1,0 +1,296 @@
+{
+ "note": "Visibility of each step's active part at its still (see the module docstring), and the USB-C lead's free loop through J6's travel.",
+ "frames": 1902,
+ "fps": 20,
+ "size": [
+  1280,
+  720
+ ],
+ "mp4_bytes": 6470434,
+ "gif_bytes": 2442000,
+ "steps": [
+  {
+   "step": 1,
+   "title": "What we're building",
+   "active": [
+    "brick",
+    "pair_red",
+    "pair_black",
+    "board",
+    "plug_new"
+   ],
+   "visible_fraction": 0.925,
+   "frame_share": 0.0159
+  },
+  {
+   "step": 2,
+   "title": "Shut the Pi down, then unplug it",
+   "active": [
+    "plug_old"
+   ],
+   "visible_fraction": 1.0,
+   "frame_share": 0.0055
+  },
+  {
+   "step": 3,
+   "title": "Borrow from the doser",
+   "active": [
+    "brick",
+    "board"
+   ],
+   "visible_fraction": 0.997,
+   "frame_share": 0.0294
+  },
+  {
+   "step": 4,
+   "title": "Pin order, from Pololu's photo",
+   "active": [
+    "board"
+   ],
+   "visible_fraction": 0.977,
+   "frame_share": 0.1569
+  },
+  {
+   "step": 5,
+   "title": "Crimp a 3-pin socket onto VIN, GND, VOUT",
+   "active": [
+    "socket",
+    "lead_vin",
+    "lead_gnd",
+    "lead_vout"
+   ],
+   "visible_fraction": 0.992,
+   "frame_share": 0.0305
+  },
+  {
+   "step": 6,
+   "title": "Cut the USB-C lead, find VBUS and GND",
+   "active": [
+    "plug_new",
+    "lead_usb",
+    "usb_red",
+    "usb_black",
+    "breakout"
+   ],
+   "visible_fraction": 0.989,
+   "frame_share": 0.0099
+  },
+  {
+   "step": 7,
+   "title": "Lever connectors at the regulator end",
+   "active": [
+    "wago_VIN",
+    "wago_GND",
+    "wago_VOUT",
+    "wago_VIN_open",
+    "wago_GND_open",
+    "wago_VOUT_open"
+   ],
+   "visible_fraction": 1.0,
+   "frame_share": 0.0422
+  },
+  {
+   "step": 8,
+   "title": "Jack at the other end of the 3 m lead",
+   "active": [
+    "jack",
+    "dc_plug"
+   ],
+   "visible_fraction": 0.99,
+   "frame_share": 0.0395
+  },
+  {
+   "step": 9,
+   "title": "Meter check before the Pi sees it",
+   "active": [
+    "meter",
+    "plug_new",
+    "breakout"
+   ],
+   "visible_fraction": 0.977,
+   "frame_share": 0.1271
+  },
+  {
+   "step": 10,
+   "title": "Heat shrink over the board and socket",
+   "active": [
+    "shrink"
+   ],
+   "visible_fraction": 0.827,
+   "frame_share": 0.0337
+  },
+  {
+   "step": 11,
+   "title": "Mount it behind J6",
+   "active": [
+    "board",
+    "shrink",
+    "wago_VIN",
+    "wago_GND",
+    "wago_VOUT"
+   ],
+   "visible_fraction": 0.948,
+   "frame_share": 0.048
+  },
+  {
+   "step": 12,
+   "title": "Run the 12 V lead down the arm",
+   "active": [
+    "pair_red",
+    "pair_black"
+   ],
+   "visible_fraction": 0.852,
+   "frame_share": 0.0038
+  },
+  {
+   "step": 13,
+   "title": "Plug the lead into the Pi",
+   "active": [
+    "plug_new"
+   ],
+   "visible_fraction": 0.703,
+   "frame_share": 0.0144
+  },
+  {
+   "step": 14,
+   "title": "Check the slack through J6's travel",
+   "active": [
+    "lead_usb"
+   ],
+   "visible_fraction": 0.951,
+   "frame_share": 0.0192
+  },
+  {
+   "step": 15,
+   "title": "Power on",
+   "active": [
+    "mains_plug",
+    "strip"
+   ],
+   "visible_fraction": 0.98,
+   "frame_share": 0.0386
+  },
+  {
+   "step": 16,
+   "title": "Check it under load",
+   "active": [
+    "pi",
+    "plug_new"
+   ],
+   "visible_fraction": 0.992,
+   "frame_share": 0.0876
+  }
+ ],
+ "usb_c_loop": {
+  "tie_on_link5": {
+   "s_mm": 24.0,
+   "phi_deg": 28.0,
+   "r_mm": 30.6
+  },
+  "free_length_mm": 160.0,
+  "shortest_needed_mm": 115.4,
+  "spare_at_worst_mm": 44.6,
+  "by_angle": [
+   {
+    "j6_deg": -120,
+    "shortest_mm": 107.1
+   },
+   {
+    "j6_deg": -110,
+    "shortest_mm": 99.9
+   },
+   {
+    "j6_deg": -100,
+    "shortest_mm": 92.8
+   },
+   {
+    "j6_deg": -90,
+    "shortest_mm": 85.8
+   },
+   {
+    "j6_deg": -80,
+    "shortest_mm": 79.0
+   },
+   {
+    "j6_deg": -70,
+    "shortest_mm": 72.3
+   },
+   {
+    "j6_deg": -60,
+    "shortest_mm": 65.9
+   },
+   {
+    "j6_deg": -50,
+    "shortest_mm": 59.9
+   },
+   {
+    "j6_deg": -40,
+    "shortest_mm": 54.3
+   },
+   {
+    "j6_deg": -30,
+    "shortest_mm": 49.6
+   },
+   {
+    "j6_deg": -20,
+    "shortest_mm": 46.1
+   },
+   {
+    "j6_deg": -10,
+    "shortest_mm": 44.2
+   },
+   {
+    "j6_deg": 0,
+    "shortest_mm": 44.3
+   },
+   {
+    "j6_deg": 10,
+    "shortest_mm": 46.5
+   },
+   {
+    "j6_deg": 20,
+    "shortest_mm": 50.2
+   },
+   {
+    "j6_deg": 30,
+    "shortest_mm": 55.1
+   },
+   {
+    "j6_deg": 40,
+    "shortest_mm": 60.7
+   },
+   {
+    "j6_deg": 50,
+    "shortest_mm": 66.8
+   },
+   {
+    "j6_deg": 60,
+    "shortest_mm": 73.2
+   },
+   {
+    "j6_deg": 70,
+    "shortest_mm": 79.9
+   },
+   {
+    "j6_deg": 80,
+    "shortest_mm": 86.8
+   },
+   {
+    "j6_deg": 90,
+    "shortest_mm": 93.8
+   },
+   {
+    "j6_deg": 100,
+    "shortest_mm": 101.0
+   },
+   {
+    "j6_deg": 110,
+    "shortest_mm": 108.2
+   },
+   {
+    "j6_deg": 120,
+    "shortest_mm": 115.4
+   }
+  ]
+ }
+}

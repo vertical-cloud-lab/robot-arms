@@ -215,6 +215,12 @@ own, in [Optional](#optional). The reasoning is in
 [`power/README.md`](power/README.md#is-the-extension-enough-not-for-a-busy-pi-12-v-and-a-pololu-step-down-28-november-2026)
 and the parts in [its second pass](power/README.md#parts-for-the-12-v-route-a-mean-well-supply-the-cord-the-pigtail-the-housing-28-november-2026-second-pass).
 
+**Until those parts come: borrow the powder doser's** (29 December). Its 12 V brick and its D24V22F5
+(5 V, 2.5 A) cover the Pi's measured 1.8 A peak. A screw-terminal jack, 3 m of red/black wire, a crimped
+3-pin socket on the regulator's own header pins and three lever connectors join them with no
+soldering, for about $10 from the ELC and PSC. The doser can't run until both parts go back. Steps and
+an animation are in [`power/README.md`](power/README.md#wiring-it-now-with-borrowed-parts-the-dosers-brick-and-d24v22f5-no-soldering-29-december-2026).
+
 If you'd rather keep the extension, a PD step-down board on the carrier asks the official supply
 for 12 V and makes 5 V next to the Pi ($20.99). The fallback after that is 24 V: a
 supply at the base (36 W or more), a 24 V to 5 V / 5 A USB-C converter on the carrier, and about

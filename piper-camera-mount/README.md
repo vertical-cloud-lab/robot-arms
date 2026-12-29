@@ -426,6 +426,10 @@ its own lead up the arm, with a service loop at each joint. It does not share th
   regulator. Most converters like these don't speak USB-PD, so the Pi assumes 3 A, which the CSI
   cameras don't notice. Set `PSU_MAX_CURRENT=5000` in the Pi's EEPROM only if the converter really
   gives 5 A. Power over Ethernet is the alternative if the streams should be on a wire too.
+- **Until then, on borrowed parts (29 December).** The powder doser's 12 V brick and D24V22F5 can power
+  the Pi now, with a crimped socket and lever connectors instead of solder. The doser is out of action
+  while they're on loan. Steps and an animation are in
+  [`power/README.md`](power/README.md#wiring-it-now-with-borrowed-parts-the-dosers-brick-and-d24v22f5-no-soldering-29-december-2026).
 - **Or send 12 V over USB-C.** A PD step-down board on the carrier asks the supply for 12 V and makes
   5 V next to the Pi, so the official supply and a USB-C extension, or any charger that offers 12 V
   and a 10 ft cable, will reach. No 5 V supply, from any maker, was found that both reaches and
