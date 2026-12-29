@@ -15,7 +15,7 @@ The steps, each behind a wait at the gate (--gate, on by default with --go): the
 still, the person or agent running it looks at fresh frames from both cameras and writes
 "go N" to STEP_GATE to carry on, or "park" to give up and park. At the step after "above"
 (the arm is then over the part) "go N shift dx dy" moves the grasp by dx, dy (plate mm, at
-most SHIFT_MAX_MM, from the measured position): the part is re-planned and re-checked, the
+most SHIFT_MAX_MM in total, from the measured position; no turn): the part is re-planned and re-checked, the
 arm moves over, and the same step waits again.
 
     first        turn the base 10 deg toward the printer and back, in free space
@@ -334,10 +334,14 @@ class Plan:
         return probs, clear
 
     def check_shifts(self):
-        """The approach and grasp again with the hover check's largest shifts, plate mm."""
+        """The approach and grasp again over the range of shifts the hover check allows (up to
+        SHIFT_MAX_MM in total, any direction; plate mm): rings at half and all of it, every 30
+        degrees. Returns the shifts that fail a check."""
         out = []
         m = S.SHIFT_MAX_MM
-        for dx, dy in ((m, 0), (-m, 0), (0, m), (0, -m), (m, m), (-m, -m), (m, -m), (-m, m)):
+        ring = [(round(r * math.cos(math.radians(a)), 2), round(r * math.sin(math.radians(a)), 2))
+                for r in (m / 2, m) for a in range(0, 360, 30)]
+        for dx, dy in ring:
             for part in S.PARTS:
                 n = part["name"]
                 if "skip" in part:
@@ -448,8 +452,8 @@ class Gate:
             if words[:2] == ["go", str(self.step)]:
                 if allow_shift and len(words) >= 5 and words[2] == "shift":
                     dx, dy = float(words[3]), float(words[4])
-                    if max(abs(dx), abs(dy)) > S.SHIFT_MAX_MM:
-                        print(f"shift ({dx}, {dy}) is over {S.SHIFT_MAX_MM:g} mm: refused; "
+                    if math.hypot(dx, dy) > S.SHIFT_MAX_MM:  # in total, any direction
+                        print(f"shift ({dx}, {dy}) is over {S.SHIFT_MAX_MM:g} mm in total: refused; "
                               "waiting", flush=True)
                         time.sleep(1.0)
                         continue
@@ -534,6 +538,9 @@ def run(args):
             later = [s2 for s2 in segs[i:] if s2["path"]]
             for s2 in later:
                 path = s2["path"][nearest(s2["path"]):] if s2 is later[0] else s2["path"]
+                if arm.off_by(path[0]) > 2.0:
+                    raise A.ArmError(f"backing out: {arm.off_by(path[0]):.1f} deg off the path of "
+                                     f"'{s2['label']}'")
                 why = arm.follow([arm.joints()] + path, f"on: {s2['label']}", mm_s=s2["mm_s"],
                                  deg_s=s2["deg_s"])
                 if why:
@@ -546,6 +553,9 @@ def run(args):
                 arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + st["p"]["gap_open"], 1.0)
             elif s2["path"]:
                 path = s2["path"][:nearest(s2["path"]) + 1][::-1] if k == i else s2["path"][::-1]
+                if arm.off_by(path[0]) > 2.0:  # not on the way it came: a person decides
+                    raise A.ArmError(f"backing out: {arm.off_by(path[0]):.1f} deg off the path of "
+                                     f"'{s2['label']}'")
                 why = arm.follow([arm.joints()] + path, f"back: {s2['label']}", mm_s=s2["mm_s"],
                                  gripping=s2["gripping"], deg_s=s2["deg_s"])
                 if why:
@@ -594,21 +604,27 @@ def run(args):
                     if isinstance(g, tuple):  # the hover check's shift: re-plan this part
                         # (the parts sit fixed to each other, so the ones left move with it)
                         shifts = {o["name"]: (g[1], g[2]) for o in S.PARTS}
-                        newp = Plan(parts_mesh, shifts, only=name, ready=arm.ready).parts[0]
+                        newplan = Plan(parts_mesh, shifts, only=name, ready=arm.ready)
+                        newp = newplan.parts[0]
                         hover_new = newp["segments"][i - 1]["path"][-1]
-                        over = seg(f"shift over {name}", K.joint_line(arm.joints(), hover_new, 10),
-                                   mm_s=S.APPROACH_MM_S, gap=p["gap_open"])
-                        newp["segments"].insert(i, over)
-                        bad, _ = Plan.check(type("P", (), {"parts": [newp]})(),
-                                            lambda s2, k=i: newp["segments"].index(s2) >= k)
+                        over_path = K.joint_line(arm.joints(), hover_new, 10)
+                        # check the move over and every move after it, with the parts where they are
+                        newp["segments"][i - 1] = dict(newp["segments"][i - 1], path=over_path)
+                        later = {id(s2) for s2 in newp["segments"][i - 1:]}
+                        bad, _ = newplan.check(lambda s2: id(s2) in later)
                         if bad:
                             stuck_wait(f"{name} shifted ({g[1]:+g}, {g[2]:+g}) mm fails a check: {bad[0]}")
+                        # then the way the arm has really come, for backing out from here on
+                        newp["segments"][i - 1] = dict(newp["segments"][i - 1],
+                                                       path=segs[i - 1]["path"] + over_path[1:])
+                        st.update(p=newp, segs=newp["segments"], i=i - 1)
+                        move(seg(f"shift over {name}", over_path, mm_s=S.APPROACH_MM_S, gap=p["gap_open"]))
                         p = newp
                         segs = p["segments"]
-                        sg = segs[i]
                         st.update(p=p, segs=segs, i=i)
-                        print(f"{name}: grasp shifted ({g[1]:+.1f}, {g[2]:+.1f}) mm (plate); the step "
-                              "it was asked at waits again once there, for another look", flush=True)
+                        print(f"{name}: grasp shifted ({g[1]:+.1f}, {g[2]:+.1f}) mm (plate); the same "
+                              "step waits again, for another look", flush=True)
+                        continue
                 kind = sg["action"][0] if sg["action"] else None
                 if kind == "open":
                     arm.label = sg["label"]
@@ -720,7 +736,7 @@ def main():
         for k, (d, who, what) in sorted(clear.items(), key=lambda kv: kv[1][0]):
             print(f"  closest to the {k}: {d:.0f} mm ({who}, {what})")
         sh = plan.check_shifts() if not args.quick else []
-        print(f"grasps shifted by up to {S.SHIFT_MAX_MM:g} mm:", sh or "all pass")
+        print(f"grasps shifted by up to {S.SHIFT_MAX_MM:g} mm in any direction:", sh or "all pass")
         if args.plan_json:
             json.dump({"parts": [{"name": p["part"]["name"], "angle_plate": p["angle_plate"],
                                   "width": p["width"], "contacts": p["contacts"],

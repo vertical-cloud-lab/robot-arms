@@ -13,7 +13,7 @@ with no arm motion. **Only the housing has a safe grasp. The two clips stay on t
 | `stop_guard.py`, `hb_receiver.py`, `campaign_watch.py` | The stop signal: the watcher on the runner, the heartbeat receiver on mpzy, the guard inside the motion program. |
 | `parts_plate.json`, `front_camera_calibration.json` | The sliced parts (plate frame) and mpzy's front camera calibration (2026-12-04). |
 | `render_sim.py` | Draws a trace from the front camera's calibrated viewpoint and close up. |
-| `tests/` | The stop signal's tests: 15 on the runner against a stand-in GitHub, and the real path on mpzy (`mpzy_stop_test_2026-12-29.json`). |
+| `tests/` | The stop signal's tests: 15 on the runner against a stand-in GitHub, and the real path on mpzy (`mpzy_stop_test_2026-12-29.json`). `test_remove_parts.py` drives the whole program on the simulated arm through a refused shift, a shift, and backing out (~3 min). `shift_range_2026-12-29.json` is the check over the whole range of grasp shifts. |
 
 ## What it may and may not do
 
@@ -72,9 +72,13 @@ python3 remove_parts.py --plan                       # the plan and its checks, 
 At each step it prints `WAITING at the gate` and holds. Look at fresh frames from both
 cameras, then on mpzy write `echo 'go N' > /dev/shm/print_removal_go` to carry on, or
 `echo park > /dev/shm/print_removal_go` to back out the way it came and park. At the step after
-"above", `go N shift dx dy` moves the grasp up to 10 mm (plate frame) if the frames show the
-gripper off the wall's line. The part is re-planned and re-checked, the arm moves over, and the
-same step waits again.
+"above", `go N shift dx dy` moves the grasp if the frames show the gripper off the wall's line:
+up to 10 mm in total, in any direction (plate frame), measured from the planned grasp, so a
+second shift replaces the first rather than adding to it. It never turns the grasp. This is the
+correction Sterling allowed without a new simulation (issue 119, 18:28 UTC on 2026-12-29: 10 mm
+and 5°). `tests/shift_range_2026-12-29.json` has the checks over that whole range. The part is
+re-planned and re-checked, the arm moves over, and the same step waits again under the next
+step number.
 
 The steps:
 

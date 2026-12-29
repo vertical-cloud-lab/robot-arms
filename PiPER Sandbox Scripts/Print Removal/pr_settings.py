@@ -30,7 +30,9 @@ PLATE_SIZE_MM = 184.0
 # How well the camera alone places a part: along its line of sight (mostly the arm's y)
 # about +-6 mm, across it about +-2 mm; and the arm's own pose error is about 10 mm
 # (piper-cell.yaml, PR #83 runs 6-7). The fingers open wide along the line of sight, and the
-# hover check (remove_parts.py, step "above") may shift a grasp by up to SHIFT_MAX_MM.
+# hover check (remove_parts.py, step "above") may shift a grasp by up to SHIFT_MAX_MM in total,
+# in any direction (Sterling, issue 119, 2026-12-29: up to 10 mm and 5 deg without asking;
+# the script never turns a grasp).
 SHIFT_MAX_MM = 10.0
 
 
