@@ -15,8 +15,8 @@ label to the thread.
 
 - **Prints on the A1 mini only.** The login works for every printer on the account, so this is a rule,
   not a lock. Follow CLAUDE.md's printing section: fresh camera frame, empty plate, nozzle check, 90 s
-  wait. If the plate isn't clear, the arm may clear it only with a step that has already passed attended.
-  Otherwise ask a person.
+  wait. If the plate isn't clear, the arm may clear it only with a step that has already passed
+  attended or remote. Otherwise ask a person.
 - **Arm motion, by the `motion` setting.** It replaces "the request says the workspace is clear" for this
   campaign only:
   - `none`: dry runs only.
@@ -33,8 +33,8 @@ label to the thread.
       position with the power on: the arm has no brakes. Then wait for a reply. Test every one of these on
       the simulated arm first.
     - **Go slowly:** at most 10% speed, in small steps, with fresh frames from two cameras between steps.
-  - `unattended`: only steps that have already passed `attended` or `remote` on the same setup, at the same or lower
-    speed, with taught poses. Look at a fresh frame from every camera before each motion and don't move
+  - `unattended`: only steps that have already passed `attended` or `remote` on the same setup, at the
+    same or lower speed, with taught poses. Look at a fresh frame from every camera before each motion and don't move
     if a person, or anything unexpected, is in view, or if a camera is down.
 - **Never:** raise or bypass a limit, move while another run is using the arm, buy anything, or change
   the workflows.
