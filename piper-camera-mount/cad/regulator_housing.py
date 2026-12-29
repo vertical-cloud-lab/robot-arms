@@ -49,32 +49,51 @@ import reference
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
 RENDERS = HERE.parent / "renders"
-BOARD_URL = "https://www.pololu.com/file/0J1660/d36v28fx-step-down-voltage-regulators.step"
-BOARD_SHA256 = "78e0d5084186903f29fc2c422b7a39790b7cdc6ef16312d105acf9b9ac1f8eff"   # as fetched 2026-11-28
-DRAWING_URL = "https://www.pololu.com/file/0J1659/d36v28fx-step-down-voltage-regulators-dimensions.pdf"
+BOARDS = {
+    "d36v28f5": {
+        "part": "Pololu D36V28F5, 5 V 3.2 A step-down (#3782)", "short": "D36V28F5",
+        "step_url": "https://www.pololu.com/file/0J1660/d36v28fx-step-down-voltage-regulators.step",
+        "step_sha256": "78e0d5084186903f29fc2c422b7a39790b7cdc6ef16312d105acf9b9ac1f8eff",   # as fetched 2026-11-28
+        "drawing_url": "https://www.pololu.com/file/0J1659/d36v28fx-step-down-voltage-regulators-dimensions.pdf",
+        "suffix": ""},
+    # Borrowed from the powder doser (29 December 2026). Pololu's file is byte-identical to the copy in
+    # powder-doser's hardware/vendor-files/pololu-2858-d24v22f5/cad/.
+    "d24v22f5": {
+        "part": "Pololu D24V22F5, 5 V 2.5 A step-down (#2858)", "short": "D24V22F5",
+        "step_url": "https://www.pololu.com/file/0J1413/d24v22fx-step-down-voltage-regulator.step",
+        "step_sha256": "f887d4ee47b068fcd9935b71d46f82366295e2eb7c5a464b5db8aac8bf2ac266",   # as fetched 2026-12-29
+        "drawing_url": "https://www.pololu.com/file/0J1031/d24v22fx-step-down-voltage-regulator-dimension-diagram.pdf",
+        "suffix": "_d24v22f5"},
+}
+BOARD_URL = BOARDS["d36v28f5"]["step_url"]
+BOARD_SHA256 = BOARDS["d36v28f5"]["step_sha256"]
+DRAWING_URL = BOARDS["d36v28f5"]["drawing_url"]
 
 
-def fetch_board() -> Path:
+def fetch_board(key: str = "d36v28f5") -> Path:
+    b = BOARDS[key]
     reference.CACHE.mkdir(exist_ok=True)
-    path = reference.CACHE / "d36v28fx-step-down-voltage-regulators.step"
+    path = reference.CACHE / b["step_url"].rsplit("/", 1)[1]
     if not path.exists():
-        req = urllib.request.Request(BOARD_URL, headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(b["step_url"], headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=120) as r:
             path.write_bytes(r.read())
     digest = reference.sha256(path)
-    if digest != BOARD_SHA256:
-        raise SystemExit(f"{path.name}: sha256 {digest}, expected {BOARD_SHA256}; Pololu may have changed it")
+    if digest != b["step_sha256"]:
+        raise SystemExit(f"{path.name}: sha256 {digest}, expected {b['step_sha256']}; Pololu may have changed it")
     return path
 
 
 @lru_cache(maxsize=None)
-def board_solid() -> cq.Solid:
-    """Pololu's model: one solid, PCB at z = 0..1.575, parts to 7.675 above and 1.1 below."""
-    return cq.importers.importStep(str(fetch_board())).solids().vals()[0]
+def board_solid(key: str = "d36v28f5") -> cq.Solid:
+    """Pololu's model, one solid. D36V28F5: PCB at z = 0..1.575, parts to 7.675 above and 1.1 below.
+    D24V22F5: PCB at z = 0..1.02, parts to 7.119 above and 1.1 below."""
+    return cq.importers.importStep(str(fetch_board(key))).solids().vals()[0]
 
 
 @dataclass
 class Params:
+    board: str = "d36v28f5"         # a key of BOARDS; params_for() sets the fields below for it
     # --- D36V28F5, from Pololu's STEP (which matches the dimension drawing) ---------------------
     board_x: float = 17.78          # along the pin edge (0.7 in)
     board_y: float = 20.32          # 0.8 in
@@ -85,6 +104,7 @@ class Params:
     pin_y: float = 1.27
     pins: tuple = (("EN", 6.35), ("VIN", 8.89), ("GND in", 11.43), ("GND out", 13.97), ("VOUT", 16.51))
     pg: tuple = (6.35, 3.81)
+    m25_a: tuple | None = None      # M2.5 hole (A), board frame; None: under the far corner by x = 1.6
 
     # --- shell ---------------------------------------------------------------------------------
     wall: float = 2.0               # side walls
@@ -238,9 +258,29 @@ class Params:
         return x0, x0 + self.tie_w
 
 
+def params_for(board: str) -> Params:
+    """Params for a board in BOARDS. The shell, clamps and fasteners are the same for both; only the
+    board's outline, holes, pins and heights change, and with them the pod's width and length."""
+    if board == "d36v28f5":
+        return Params()
+    if board == "d24v22f5":
+        # From Pololu's STEP, which matches the dimension diagram (0.7 x 0.7 in; Ø2.18 holes 0.52 in apart
+        # both ways). Pin order from the labels in Pololu's photo (picture 0J6802) and on the PCB:
+        # PG, EN, VIN, GND, VOUT along the y = 0 edge at 0.1 in, and a second GND off that row.
+        # The 12 V lead's ground goes to that second GND, which faces the inlet; the pigtail's to the
+        # GND in the row, beside VOUT.
+        return Params(board="d24v22f5", board_x=17.78, board_y=17.78, pcb_t=1.02, top_h=6.1, bot_h=1.1,
+                      holes=((15.494, 2.286), (2.286, 15.494)), pin_y=1.27,
+                      pins=(("PG", 1.27), ("EN", 3.81), ("VIN", 6.35), ("GND out", 8.89), ("VOUT", 11.43),
+                            ("GND in", 1.27, 11.938)),
+                      pg=(1.27, 1.27), m25_a=(15.9, 15.2))
+    raise SystemExit(f"unknown board {board!r}; one of {', '.join(BOARDS)}")
+
+
 def pin_xy(p: Params, name: str) -> tuple[float, float]:
     o = p.board_origin
-    return o.x + dict(p.pins)[name], o.y + p.pin_y
+    row = {r[0]: r[1:] for r in p.pins}[name]
+    return o.x + row[0], o.y + (row[1] if len(row) > 1 else p.pin_y)
 
 
 def hole_xy(p: Params) -> list[tuple[float, float]]:
@@ -252,7 +292,8 @@ def m25_xy(p: Params) -> list[tuple[float, float]]:
     """The two M2.5 holes for a flat face, diagonally apart: (A) under the board's corner away from
     the pins (screw the base down before the board goes in), (B) in the gutter by the outlet."""
     o = p.board_origin
-    return [(o.x + 1.6, o.y + p.board_y - 1.3), (o.x + p.board_x - 2.2, -p.w_in / 2 + p.gutter / 2)]
+    ax, ay = p.m25_a if p.m25_a else (1.6, p.board_y - 1.3)
+    return [(o.x + ax, o.y + ay), (o.x + p.board_x - 2.2, -p.w_in / 2 + p.gutter / 2)]
 
 
 # --- helpers ---------------------------------------------------------------------------------
@@ -423,7 +464,7 @@ CABLES = {"inlet": ("12 V lead, two-core, 5 mm", 5.0, 4.3),             # name, 
 
 
 def place_board(p: Params) -> cq.Workplane:
-    return cq.Workplane("XY").add(board_solid().translate(p.board_origin))
+    return cq.Workplane("XY").add(board_solid(p.board).translate(p.board_origin))
 
 
 def tube(pts, d) -> cq.Solid:
@@ -452,7 +493,11 @@ def make_cables(p: Params, cut_by: cq.Workplane) -> dict[str, cq.Workplane]:
         d = 1.6 if sx < 0 else 1.1
         zc = p.z_rib + CABLES["inlet" if sx < 0 else "outlet"][1] / 2
         x0 = sx * (-p.x_in - 1.0)
-        if sx < 0:
+        if sx < 0 and y_pin > o.y + p.pin_y + 1.0:
+            # Off the pin row, at the inlet end (the D24V22F5's second GND): straight in over the edge.
+            pts = [(x0, p.ch_y + dy, zc), (x0 + 2.5, p.ch_y + dy + 1.5, zc + 1.0), (o.x - 2.0, y_pin, z_top + 3.2),
+                   (x_pin - 0.6, y_pin, z_top + 2.4), (x_pin, y_pin, z_top + 1.0)]
+        elif sx < 0:
             y_g = -p.w_in / 2 + p.gutter / 2 + (0.9 if name == "VIN" else -0.5)
             pts = [(x0, p.ch_y + dy, zc), (x0 + 3.0, p.ch_y + dy - 1.0, zc + 1.2), (x0 + 6.5, y_g, z_top + 2.6),
                    (x_pin - 4.0, y_g, z_top + 3.0), (x_pin - 1.6, y_g + 1.4, z_top + 3.0),
@@ -732,17 +777,18 @@ def overhangs(p: Params) -> dict:
 
 def export(p: Params, parts: dict, report: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    assy = cq.Assembly(name="regulator_housing")
+    stem = f"regulator_housing{BOARDS[p.board]['suffix']}"
+    assy = cq.Assembly(name=stem)
     for name in PRINTED:
         assy.add(parts[name], name=name, color=cq.Color(*COLORS[name]))
-    assy.export(str(out / "regulator_housing.step"))
+    assy.export(str(out / f"{stem}.step"))
     tol = dict(tolerance=0.02, angularTolerance=0.1)
-    cq.exporters.export(print_pose(p, "base", parts["base"]), str(out / "regulator_housing_base.stl"), **tol)
-    cq.exporters.export(print_pose(p, "lid", parts["lid"]), str(out / "regulator_housing_lid.stl"), **tol)
+    cq.exporters.export(print_pose(p, "base", parts["base"]), str(out / f"{stem}_base.stl"), **tol)
+    cq.exporters.export(print_pose(p, "lid", parts["lid"]), str(out / f"{stem}_lid.stl"), **tol)
     bar = make_bar_local(p)
     bars = bar.translate((-(p.bar_w / 2 + 2.0), 0, 0)).union(bar.translate((p.bar_w / 2 + 2.0, 0, 0)))
-    cq.exporters.export(bars, str(out / "regulator_housing_clamps.stl"), **tol)
-    (out / "regulator_housing.json").write_text(json.dumps(report, indent=2) + "\n")
+    cq.exporters.export(bars, str(out / f"{stem}_clamps.stl"), **tol)
+    (out / f"{stem}.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 def section(wp: cq.Workplane, keep: cq.Workplane) -> cq.Workplane | None:
@@ -818,7 +864,7 @@ def render_all(p: Params, parts: dict, out: Path) -> None:
     callouts(pl, [
         ((6, p.W / 2 + 12, p.H + 50), (6, p.W / 2 - 4, p.H + 38), "lid, 2 x M2 x 6"),
         ((-p.L / 2 - 8, -p.W / 2 - 14, 46), (p.x_clamp, p.ch_y - 8.8, top_in + 24), "clamp bars, 2 x M2 x 8 each"),
-        ((-p.L / 2 - 26, -p.W / 2 - 14, 12), (o.x + 2, o.y + 2, o.z + p.pcb_t + 18), "D36V28F5 (Pololu's STEP), 2 x M2 x 6"),
+        ((-p.L / 2 - 26, -p.W / 2 - 14, 12), (o.x + 2, o.y + 2, o.z + p.pcb_t + 18), f"{BOARDS[p.board]['short']} (Pololu's STEP), 2 x M2 x 6"),
         ((16, -p.W / 2 - 18, -6), (o.x + 9.3, -p.W / 2, 7), "base: vents, nut slots, zip-tie grooves"),
         ((hx - 14, -p.W / 2 - 12, -16), (hx, hy, p.z_board_nut - 12.8), "8 x M2 nut"),
         ((-p.L / 2 - 16, p.ch_y - 8, 30), (-p.L / 2 - 12, p.ch_y, p.z_rib + 2.5 + 18), "12 V in"),
@@ -826,7 +872,7 @@ def render_all(p: Params, parts: dict, out: Path) -> None:
     pl.camera_position = [(120, -190, 105), (0, 0, 20), (0, 0, 1)]
     pl.add_text("Exploded. The bars are reversible: flat face down for both cables here,\n"
                 "ridge down for 0.8 to 3.2 mm (two loose 20 AWG wires)", font_size=11, color="black")
-    pl.screenshot(out / "regulator_housing.png")
+    pl.screenshot(out / f"regulator_housing{BOARDS[p.board]['suffix']}.png")
     pl.close()
 
     # 2: sections. Top: along the cable channels; below: across the 12 V clamp, and across the board.
@@ -870,7 +916,7 @@ def render_all(p: Params, parts: dict, out: Path) -> None:
         pl.enable_parallel_projection()
         pl.camera.parallel_scale = scale
         pl.add_text(title, font_size=11, color="black")
-    pl.screenshot(out / "regulator_housing_section.png")
+    pl.screenshot(out / f"regulator_housing{BOARDS[p.board]['suffix']}_section.png")
     pl.close()
 
 
@@ -878,18 +924,25 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check-only", action="store_true")
     ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--board", choices=sorted(BOARDS), default="d36v28f5",
+                    help="d36v28f5 (the 12 V route's regulator) or d24v22f5 (the one borrowed from the doser)")
     args = ap.parse_args()
-    p = Params()
+    p = params_for(args.board)
+    b = BOARDS[p.board]
     parts = build(p)
     checks = run_checks(p, parts)
     report = {
-        "board": {"part": "Pololu D36V28F5, 5 V 3.2 A step-down (#3782)", "step_url": BOARD_URL,
-                  "step_sha256": BOARD_SHA256, "drawing_url": DRAWING_URL,
+        "board": {"part": b["part"], "step_url": b["step_url"],
+                  "step_sha256": b["step_sha256"], "drawing_url": b["drawing_url"],
                   "pcb": [p.board_x, p.board_y, p.pcb_t], "parts above the PCB": p.top_h,
                   "parts below it": p.bot_h, "overall": round(p.pcb_t + p.top_h + p.bot_h, 3),
-                  "note": "Pololu's 8.8 mm is the board with its parts on both sides; no header pins",
+                  "note": ("Pololu's 8.8 mm is the board with its parts on both sides; no header pins"
+                           if p.board == "d36v28f5" else
+                           "Pololu gives 0.31 in (8 mm) overall; its STEP has 8.22 with the parts on both sides; "
+                           "no header pins"),
                   "holes (board frame, Ø2.18)": p.holes,
-                  "pins (board frame, y = 1.27, Ø1.02)": {k: v for k, v in p.pins}, "PG": p.pg},
+                  "pins (board frame, y = 1.27 unless given, Ø1.02)": {r[0]: list(r[1:]) if len(r) > 2 else r[1]
+                                                                       for r in p.pins}, "PG": p.pg},
         "outer_mm": {"length": round(p.L, 2), "width": round(p.W, 2), "height": round(p.H, 3),
                      "height over the lid screw heads": round(p.H + PAN["M2"][1], 3)},
         "walls_mm": {"side walls": p.wall, "end walls": p.inner_wall, "outside the clamp pockets": p.outer_wall,
