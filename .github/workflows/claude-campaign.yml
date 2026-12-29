@@ -57,12 +57,12 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           say() { gh api "repos/$GITHUB_REPOSITORY/issues/$THREAD/comments" --silent -f body="$1"; }
-          # Optional anywhere in the comment: legs=1..28 and motion=none|attended|unattended.
+          # Optional anywhere in the comment: legs=1..28 and motion=none|attended|remote|unattended.
           legs=$(grep -oE '\blegs=[^[:space:]]*' <<< "$BODY" | head -1 | cut -d= -f2 || true)
           motion=$(grep -oE '\bmotion=[^[:space:]]*' <<< "$BODY" | head -1 | cut -d= -f2 || true)
           legs=${legs:-4}; motion=${motion:-attended}
-          if ! [[ "$legs" =~ ^([1-9]|1[0-9]|2[0-8])$ && "$motion" =~ ^(none|attended|unattended)$ ]]; then
-            say "Campaign not started: use \`legs=1\` to \`legs=28\`, and \`motion=none\`, \`attended\` or \`unattended\`."
+          if ! [[ "$legs" =~ ^([1-9]|1[0-9]|2[0-8])$ && "$motion" =~ ^(none|attended|remote|unattended)$ ]]; then
+            say "Campaign not started: use \`legs=1\` to \`legs=28\`, and \`motion=none\`, \`attended\`, \`remote\` or \`unattended\`."
             exit 1
           fi
           other=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/claude-campaign.yml/runs?per_page=100" --jq "[.workflow_runs[] | select(.status != \"completed\" and .display_title == \"Lab campaign\" and .id != $GITHUB_RUN_ID) | .html_url] | first // empty")

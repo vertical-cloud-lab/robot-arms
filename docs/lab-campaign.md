@@ -5,8 +5,8 @@ most 6 hours. A person approves once, at the start. After each leg, Claude decid
 needed, up to the number of legs approved (28 is a week).
 
 **Start:** comment `@claude-campaign` in an issue or PR, as with `@claude-print`, and say what to achieve and
-when it's done. Optional: `legs=8` (1 to 28, default 4) and `motion=none`, `attended` (default) or
-`unattended`. Then an approver approves the run. Only one campaign can run or wait at a time.
+when it's done. Optional: `legs=8` (1 to 28, default 4) and `motion=none`, `attended` (default),
+`remote` or `unattended`. Then an approver approves the run. Only one campaign can run or wait at a time.
 
 **Stop:** press the E-stop if anything is unsafe. Otherwise cancel the run or add the `campaign-stop`
 label to the thread.
@@ -22,7 +22,18 @@ label to the thread.
   - `none`: dry runs only.
   - `attended`: before each session of motion, ask in the thread and wait for someone with write access
     to reply that they're at the E-stop and the workspace is clear.
-  - `unattended`: only steps that have already passed attended on the same setup, at the same or lower
+  - `remote`: nobody is at the E-stop; a person watches the live streams instead.
+    - **First,** run the whole job in simulation with the exact script, poses and speeds, and post the video,
+      forces and clearances. Tag the person in one motion comment with that video and the stream links.
+    - **👍 on that comment** from someone with write access means "I've seen it and I'm watching". Wait for
+      it, for up to 2 hours, before powering the arm. If the plan changes, post a new simulation and wait for
+      a new 👍.
+    - **👎 on it means stop everything now.** Check for it about every 2 s while the arm is powered, and send
+      mpzy a heartbeat, so that a 👎, a cancelled run or a lost connection halts the arm. Halt means hold
+      position with the power on: the arm has no brakes. Then wait for a reply. Test every one of these on
+      the simulated arm first.
+    - **Go slowly:** at most 10% speed, in small steps, with fresh frames from two cameras between steps.
+  - `unattended`: only steps that have already passed `attended` or `remote` on the same setup, at the same or lower
     speed, with taught poses. Look at a fresh frame from every camera before each motion and don't move
     if a person, or anything unexpected, is in view, or if a camera is down.
 - **Never:** raise or bypass a limit, move while another run is using the arm, buy anything, or change
