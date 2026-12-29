@@ -16,7 +16,7 @@ pipe instead, friction could hold it ±4.4° away.
 
 ## Parts
 
-| Printed (one A1 mini plate, white PETG Basic, no supports) | Qty |
+| Printed (one A1 mini plate, no supports; printed 2026-12-29 in black PLA Basic) | Qty |
 |---|---|
 | [`models/body.stl`](models/body.stl): Pi plate, camera shelf at 25°, pivot barrel. 18 × 121 mm footprint, 66 mm tall, 35 g | 1 |
 | [`models/rail-clip.stl`](models/rail-clip.stl): snap clip, Ø27.0 bore, M4 pivot hole, #6 pin hole. 3.9 g | 2 |
@@ -75,10 +75,18 @@ pipe instead, friction could hold it ±4.4° away.
 
 ## Printing ([`slice_a1mini.py`](slice_a1mini.py) → [`report.json`](report.json), [`plate_view.py`](plate_view.py))
 
-[`top_camera_A1mini_PETG.3mf`](top_camera_A1mini_PETG.3mf): **1 h 53 min, 42.7 g** of white PETG Basic
-(AMS A4), on the Textured PEI plate at 70 °C.
+**Printed on 2026-12-29 in black PLA**, as asked for on #119:
 
-- **Settings:** 0.20 mm layers, Bambu Studio 02.08.02.61 CLI. The body gets 3 walls, 25 % infill
+- [`top_camera_A1mini_PLA.3mf`](top_camera_A1mini_PLA.3mf) ([`report_PLA.json`](report_PLA.json)), from
+  `python slice_a1mini.py --bambu ~/bambu/squashfs-root --material pla`. It slices to **1 h 31 min, 44.9 g**
+  of Bambu PLA Basic (AMS A3), on the Textured PEI plate at 65 °C, with Bambu Studio 02.09.02.65's CLI.
+- Sent to the A1 mini from Studio's GUI. [`print-20261229/`](print-20261229/) has the camera frames,
+  the Send dialog, the 3MF Studio uploaded and [`print.json`](print-20261229/print.json).
+
+The first plate, [`top_camera_A1mini_PETG.3mf`](top_camera_A1mini_PETG.3mf), was **1 h 53 min, 42.7 g**
+of white PETG Basic (AMS A4), on the Textured PEI plate at 70 °C. It was never printed.
+
+- **Settings:** 0.20 mm layers, Bambu Studio 02.08.02.61 CLI for PETG and 02.09.02.65 for PLA. The body gets 3 walls, 25 % infill
   and a 5 mm brim, because it stands 66 mm tall on a thin profile. The clips get 4 walls and 40 %
   infill.
 - **No supports.** Every part is a 2.5D profile standing on the bed. The pads and bosses have 45°
@@ -91,4 +99,4 @@ To regenerate everything: `python build.py && xvfb-run -a python render.py`, the
 `python slice_a1mini.py --bambu ~/bambu/squashfs-root && xvfb-run -a python plate_view.py`.
 You'll need `trimesh`, `manifold3d`, `shapely`, `pyvista`, `matplotlib` and `scipy`.
 
-**Nothing has been printed, fitted or tested.**
+**Printed once (2026-12-29, black PLA); not yet fitted or tested.**
