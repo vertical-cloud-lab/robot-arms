@@ -8,8 +8,8 @@ a heartbeat over 5 s old, halts and holds the arm (motors on) at any moment (sto
 
     python3 remove_parts.py --plan                  # the plan and its checks; no arm
     python3 remove_parts.py --dry-run --trace t.json # the whole job on the simulated arm
-    ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python \\
-        ~/print_removal/remove_parts.py --go         # the real arm (leg 2 only)
+    cd ~/print_removal/"Print Removal" && ~/piper-venv/bin/python ~/arm_power.py run -- \\
+        ~/piper-venv/bin/python remove_parts.py --go  # the real arm (leg 2 only)
 
 The steps, each behind a wait at the gate (--gate, on by default with --go): the arm holds
 still, the person or agent running it looks at fresh frames from both cameras and writes
