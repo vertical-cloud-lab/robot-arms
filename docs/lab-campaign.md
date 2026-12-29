@@ -32,6 +32,10 @@ label to the thread.
       mpzy a heartbeat, so that a 👎, a cancelled run or a lost connection halts the arm. Halt means hold
       position with the power on: the arm has no brakes. Then wait for a reply. Test every one of these on
       the simulated arm first.
+    - **Taking a reaction back:** track reactions by ID, not by count, so a quick remove and re-add is noticed.
+      Removing the 👍 while the arm is powered halts it, like a 👎. Removing the 👎 never restarts it. To go
+      again, the 👎 must be gone and a 👍 added after the halt, once a new comment has said what happened and
+      what the next move is. A 👍 from before the halt or the latest simulation doesn't count.
     - **Go slowly:** at most 10% speed, in small steps, with fresh frames from two cameras between steps.
   - `unattended`: only steps that have already passed `attended` or `remote` on the same setup, at the
     same or lower speed, with taught poses. Look at a fresh frame from every camera before each motion and don't move
