@@ -151,11 +151,14 @@ None of this has run on the arm. In this order, with someone at the E-stop:
 | `sim11.py` | the dry run's arm: workflow 1's simulated arm, which also answers MIT mode, with clip and gear contact |
 | `docs/` | the figures and the script that makes them |
 | `twin/` | MuJoCo twin comparisons and a path renderer |
+| `tests/test_11.py` | unit tests |
 
 ## Not done
 
 - Not run on the arm. No powered tests at all.
-- No unit tests yet beyond the dry runs (`--dry-run`, with and without `--gear-on-clip`).
+- Tests: `python -m pytest tests -q` (motion limits, the gain fit, the torque split) and the dry
+  runs (`--dry-run`, with and without `--gear-on-clip` and `--impedance off`). No test yet runs
+  the dry run itself.
 - `--impedance cartesian` is written but has had only a sanity check, no dry run.
 - `PULL_MM` and `APPROACH_MM` are still 70 mm. The 70 → 45 and 70 → 30 proposals
   ([1](https://github.com/vertical-cloud-lab/robot-arms/pull/83#issuecomment-7601588478),
