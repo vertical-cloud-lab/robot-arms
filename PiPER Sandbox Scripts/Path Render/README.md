@@ -5,6 +5,9 @@ checking that path for collisions and reach on those same meshes. It is the tool
 [`arm-path-videos`](../../.claude/skills/arm-path-videos/SKILL.md) skill. [`CLIP_AUDIT.md`](CLIP_AUDIT.md) lists
 the recent clips that break that rule.
 
+Its first clip, issue 119's print removal: [vE3HdizSJ8o](https://youtu.be/vE3HdizSJ8o) (unlisted, 29 Dec 2026),
+which replaces [Q1Hue16FM5c](https://youtu.be/Q1Hue16FM5c). Its checks are in `runs/print-removal-119/checks.json`.
+
 | File | What it is |
 | --- | --- |
 | `arm_scene.py` | The arm (`Arm`: AgileX's URDF chain and meshes), the hand (`Hand`: AgileX's gripper, the sleeves, the camera mount), and `Clearance`, exact mesh-to-mesh distances with python-fcl. Shared by every scene |
