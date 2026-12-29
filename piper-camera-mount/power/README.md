@@ -167,8 +167,9 @@ plugs, jack, lever connectors, meter and heat shrink are drawn from published di
 
 **How the visibility check works.** The script renders each step's active part alone, then with every
 solid part in front of it, and scores the fraction still in view. Ghosted parts don't count as hiding
-it. All 16 steps' results are in the JSON. The weakest is step 13, where the lead's own loop crosses
-in front of the plug.
+it. All 16 steps' results are in the JSON. The lowest is step 13, at 0.70, and that's mostly as it
+should be. Of the 0.30 hidden, 0.20 is behind the Pi: once the plug is seated, its metal shell is
+inside the USB-C socket. The other 0.09 is the lead, where it leaves the back of the plug.
 
 To rebuild (needs `ffmpeg` and `gifsicle`):
 
