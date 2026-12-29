@@ -1,0 +1,14 @@
+#!/bin/sh
+# NetworkManager can stop retrying Wi-Fi after a failed rejoin. Run every minute by
+# wifi-reconnect.timer: after 3 minutes without a connection, ask it to connect again;
+# every 15 minutes, also switch the Wi-Fi radio off and on. Never restarts the Pi.
+F=/run/wifi-reconnect.count
+[ "$(nmcli -g WIFI radio 2>/dev/null)" = enabled ] || exit 0
+case "$(nmcli -g GENERAL.STATE device show wlan0 2>/dev/null)" in
+  100*) [ -f "$F" ] && echo "Wi-Fi is back after about $(cat "$F") minutes" && rm -f "$F"; exit 0 ;;
+esac
+n=$(( $(cat "$F" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F"
+[ "$n" -ge 3 ] || exit 0
+if [ $((n % 15)) -eq 0 ]; then echo "Wi-Fi down for about $n minutes: switching the radio off and on"; nmcli radio wifi off; sleep 3; nmcli radio wifi on; sleep 10; fi
+echo "Wi-Fi down for about $n minutes: reconnecting"
+nmcli -w 40 device connect wlan0 2>&1 || true

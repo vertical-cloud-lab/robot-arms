@@ -238,6 +238,33 @@ it, centre the base the old way and set the zero again. mpzy's own `~/Up_and_Dow
 2026-11-06 copy: it enables with `EnablePiper()`, which also enables the gripper and sets it
 closing onto its finger sleeves, so replace it with the repo copy before running it on its own.
 
+**mpzy and eufi rejoin the Wi-Fi on their own (2026-12-28 and 2026-12-29).** On 23 Dec
+mpzy, eufi and 76zj dropped off the Wi-Fi and stayed off, still running, until a person
+power-cycled them on 28 Dec ([PR 95](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-8168274859)).
+[`pi/`](pi/README.md) has a copy of every file below; 76zj has none of them yet.
+
+- **2026-12-28, 14:04 MST, after the power-cycle** (who did it wasn't recorded):
+  `/etc/systemd/journald.conf.d/60-keep-logs.conf` (`Storage=persistent`, `SystemMaxUse=200M`) on
+  both, so the next drop leaves a record; undo by deleting it and running
+  `systemctl restart systemd-journald`. Also a `wifi-reconnect` timer that asked NetworkManager
+  to reconnect after 3 minutes without a connection. It's still installed, but its timer has been
+  disabled since 2026-12-29.
+- **2026-12-29: `wifi-watchdog` replaced `wifi-reconnect`.** Every minute it pings the
+  gateway, then tries ARP. After 10 minutes with no answer, it runs `nmcli connection up` on the
+  Wi-Fi connection, then restarts NetworkManager if the gateway still doesn't answer. It repeats
+  that every 10 minutes. After 1 h it reboots, then waits 2, 4 and 8 h before each further
+  reboot. On both Pis it never reboots while `pinctrl get 17` reads anything but low or the
+  boot default, `/tmp/arm_power.lock` is held, an `arm_power.py` runs, or `can0` is up. It
+  takes that lock itself before rebooting. Check it with `wifi-watchdog --status`; it logs only
+  events (`journalctl -t wifi-watchdog`).
+- **2026-12-29: Wi-Fi power saving off** on both:
+  `/etc/NetworkManager/conf.d/60-wifi-powersave-off.conf` (`wifi.powersave = 2`), applied at
+  once with `iw dev wlan0 set power_save off`.
+- **Undo the 29 Dec changes:** copy [`pi/wifi-watchdog/`](pi/wifi-watchdog/README.md) to the
+  Pi and run `sudo ./uninstall.sh`. That removes the watchdog, turns power saving back on and
+  switches `wifi-reconnect` back on. Install on another Pi with `sudo ./install.sh` from the
+  same folder.
+
 ## Secret inventory
 
 Names and purposes only — **never** echo, grep, or print the values. Every secret below is

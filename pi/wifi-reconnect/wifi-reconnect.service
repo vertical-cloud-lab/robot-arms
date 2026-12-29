@@ -1,0 +1,6 @@
+[Unit]
+Description=Reconnect Wi-Fi if NetworkManager has given up
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wifi-reconnect
+TimeoutStartSec=90

@@ -1,0 +1,17 @@
+# Installed from vertical-cloud-lab/robot-arms: pi/wifi-watchdog/ (README.md there, and CLAUDE.md).
+[Unit]
+Description=Bring the Wi-Fi back if the gateway stops answering
+Documentation=https://github.com/vertical-cloud-lab/robot-arms/tree/main/pi/wifi-watchdog
+After=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/wifi-watchdog
+# Reconnecting, a NetworkManager restart and the waits after them: about 4 min, or 7 if
+# NetworkManager hangs on every call.
+TimeoutStartSec=10min
+SyslogIdentifier=wifi-watchdog
+# Only the script's own events reach the journal, not systemd's Starting/Finished lines
+# every minute. Its lines carry their own level; anything without one (a traceback) is a warning.
+SyslogLevel=warning
+LogLevelMax=notice
