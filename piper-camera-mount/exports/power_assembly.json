@@ -1,13 +1,13 @@
 {
  "note": "Visibility of each step's active part at its still (see the module docstring), and the USB-C lead's free loop through J6's travel.",
- "frames": 1902,
+ "frames": 1922,
  "fps": 20,
  "size": [
   1280,
   720
  ],
- "mp4_bytes": 6470434,
- "gif_bytes": 2442000,
+ "mp4_bytes": 6355369,
+ "gif_bytes": 2254904,
  "steps": [
   {
    "step": 1,
@@ -19,8 +19,8 @@
     "board",
     "plug_new"
    ],
-   "visible_fraction": 0.925,
-   "frame_share": 0.0159
+   "visible_fraction": 0.927,
+   "frame_share": 0.0163
   },
   {
    "step": 2,
@@ -139,8 +139,8 @@
     "pair_red",
     "pair_black"
    ],
-   "visible_fraction": 0.852,
-   "frame_share": 0.0038
+   "visible_fraction": 0.861,
+   "frame_share": 0.0041
   },
   {
    "step": 13,
@@ -157,8 +157,8 @@
    "active": [
     "lead_usb"
    ],
-   "visible_fraction": 0.951,
-   "frame_share": 0.0192
+   "visible_fraction": 0.886,
+   "frame_share": 0.0096
   },
   {
    "step": 15,

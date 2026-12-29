@@ -1,0 +1,980 @@
+{
+ "made_by": "cad/power_clearance.py",
+ "limits_deg": {
+  "J4": 100,
+  "J5": 69.9,
+  "J6": 120,
+  "source": "agilexrobotics/piper_ros piper_description.urdf"
+ },
+ "j6": {
+  "bands_by_distance_behind_flange": [
+   {
+    "s_mm": [
+     0,
+     5
+    ],
+    "turning_min_r": 0.1,
+    "turning_part": "gripper",
+    "new_parts_max_r": null,
+    "new_part": null
+   },
+   {
+    "s_mm": [
+     5,
+     10
+    ],
+    "turning_min_r": 0.0,
+    "turning_part": "flange",
+    "new_parts_max_r": null,
+    "new_part": null
+   },
+   {
+    "s_mm": [
+     10,
+     15
+    ],
+    "turning_min_r": 0.0,
+    "turning_part": "flange",
+    "new_parts_max_r": null,
+    "new_part": null
+   },
+   {
+    "s_mm": [
+     15,
+     20
+    ],
+    "turning_min_r": 51.7,
+    "turning_part": "plug_new",
+    "new_parts_max_r": 49.0,
+    "new_part": "shrink"
+   },
+   {
+    "s_mm": [
+     20,
+     25
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 50.1,
+    "new_part": "ties"
+   },
+   {
+    "s_mm": [
+     25,
+     30
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 49.0,
+    "new_part": "shrink"
+   },
+   {
+    "s_mm": [
+     30,
+     35
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 49.0,
+    "new_part": "shrink"
+   },
+   {
+    "s_mm": [
+     35,
+     40
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 48.0,
+    "new_part": "shrink"
+   },
+   {
+    "s_mm": [
+     40,
+     45
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 50.1,
+    "new_part": "ties"
+   },
+   {
+    "s_mm": [
+     45,
+     50
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 37.0,
+    "new_part": "shrink"
+   },
+   {
+    "s_mm": [
+     50,
+     55
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 34.4,
+    "new_part": "pair_red"
+   },
+   {
+    "s_mm": [
+     55,
+     60
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 34.3,
+    "new_part": "lead_vout"
+   },
+   {
+    "s_mm": [
+     60,
+     65
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 33.1,
+    "new_part": "pair_red"
+   },
+   {
+    "s_mm": [
+     65,
+     70
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 38.3,
+    "new_part": "pair_black"
+   },
+   {
+    "s_mm": [
+     70,
+     75
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 53.3,
+    "new_part": "pair_red"
+   },
+   {
+    "s_mm": [
+     75,
+     80
+    ],
+    "turning_min_r": null,
+    "turning_part": null,
+    "new_parts_max_r": 66.5,
+    "new_part": "pair_black"
+   }
+  ],
+  "closest": {
+   "j6_deg": 100,
+   "mm": 4.3,
+   "turning": "plug_new",
+   "fixed": "shrink"
+  },
+  "every_20_deg": [
+   {
+    "j6_deg": -120,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": -100,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": -80,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": -60,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": -40,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": -20,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 0,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 20,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 40,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 60,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 80,
+    "mm": 8.5,
+    "turning": "flange",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 100,
+    "mm": 4.3,
+    "turning": "plug_new",
+    "fixed": "shrink"
+   },
+   {
+    "j6_deg": 120,
+    "mm": 4.3,
+    "turning": "plug_new",
+    "fixed": "shrink"
+   }
+  ]
+ },
+ "j5": {
+  "closest_new_part": {
+   "j5_deg": 68.1,
+   "new_parts_mm": 21.3,
+   "part": "lead_vout",
+   "link": "c5",
+   "pi_mount_gripper_mm": "over 60"
+  },
+  "sweep": [
+   {
+    "j5_deg": -69.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -67.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -65.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -63.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -61.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -59.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -57.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -55.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -53.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -51.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -49.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -47.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -45.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -43.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -41.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -39.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -37.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -35.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -33.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -31.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -29.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -27.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -25.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -23.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -21.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -19.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -17.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -15.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -13.9,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -11.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -9.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -7.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -5.9,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -3.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": -1.9,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 0.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 2.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 4.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 6.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 8.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 10.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 12.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 14.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 16.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 18.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 20.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 22.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 24.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 26.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 28.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 30.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 32.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 34.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 36.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 38.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 40.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 42.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 44.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 46.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 48.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 50.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 52.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 54.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 56.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 58.1,
+    "new_parts_mm": 22.4,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 60.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 62.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 64.1,
+    "new_parts_mm": 22.5,
+    "part": "lead_vin",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 66.1,
+    "new_parts_mm": 22.2,
+    "part": "lead_vout",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   },
+   {
+    "j5_deg": 68.1,
+    "new_parts_mm": 21.3,
+    "part": "lead_vout",
+    "link": "c5",
+    "pi_mount_gripper_mm": "over 60"
+   }
+  ]
+ },
+ "pair_ties": [
+  {
+   "route_point": 1,
+   "nearest_component": "c3",
+   "gap_mm": 31.8,
+   "s": 98.8,
+   "r": 136.4,
+   "phi": -76.0,
+   "along_pair_mm": 142.5
+  },
+  {
+   "route_point": 4,
+   "nearest_component": "c3",
+   "gap_mm": 2.3,
+   "s": 161.4,
+   "r": 63.3,
+   "phi": -68.9,
+   "along_pair_mm": 273.7
+  },
+  {
+   "route_point": 7,
+   "nearest_component": "c3",
+   "gap_mm": 2.5,
+   "s": 358.7,
+   "r": 51.7,
+   "phi": -17.6,
+   "along_pair_mm": 482.9
+  },
+  {
+   "route_point": 10,
+   "nearest_component": "c4",
+   "gap_mm": 2.3,
+   "s": 267.8,
+   "r": 24.8,
+   "phi": 25.2,
+   "along_pair_mm": 619.8
+  },
+  {
+   "route_point": 12,
+   "nearest_component": "c4",
+   "gap_mm": 2.4,
+   "s": 145.2,
+   "r": 30.8,
+   "phi": 34.1,
+   "along_pair_mm": 743.7
+  },
+  {
+   "route_point": 14,
+   "nearest_component": "c6",
+   "gap_mm": 2.3,
+   "s": 72.3,
+   "r": 29.9,
+   "phi": 67.7,
+   "along_pair_mm": 945.7
+  }
+ ],
+ "pair_j4_j5": {
+  "model_length_between_ties_mm": 202.0,
+  "taut_at_zero_mm": 77.3,
+  "taut_at_zero_from_the_drawn_loop_mm": 77.3,
+  "grid": [
+   {
+    "j4_deg": -100,
+    "j5_deg": -69.9,
+    "taut_mm": 120.6,
+    "band_clearance_mm": 1.59
+   },
+   {
+    "j4_deg": -100,
+    "j5_deg": -35.0,
+    "taut_mm": 102.3,
+    "band_clearance_mm": 1.8
+   },
+   {
+    "j4_deg": -100,
+    "j5_deg": 0.0,
+    "taut_mm": 81.5,
+    "band_clearance_mm": 1.99
+   },
+   {
+    "j4_deg": -100,
+    "j5_deg": 35.0,
+    "taut_mm": 63.8,
+    "band_clearance_mm": 1.98
+   },
+   {
+    "j4_deg": -100,
+    "j5_deg": 69.9,
+    "taut_mm": 45.7,
+    "band_clearance_mm": 1.97
+   },
+   {
+    "j4_deg": -50,
+    "j5_deg": -69.9,
+    "taut_mm": 113.9,
+    "band_clearance_mm": 1.62
+   },
+   {
+    "j4_deg": -50,
+    "j5_deg": -35.0,
+    "taut_mm": 94.5,
+    "band_clearance_mm": 1.77
+   },
+   {
+    "j4_deg": -50,
+    "j5_deg": 0.0,
+    "taut_mm": 73.8,
+    "band_clearance_mm": 1.99
+   },
+   {
+    "j4_deg": -50,
+    "j5_deg": 35.0,
+    "taut_mm": 53.2,
+    "band_clearance_mm": 1.99
+   },
+   {
+    "j4_deg": -50,
+    "j5_deg": 69.9,
+    "taut_mm": 29.6,
+    "band_clearance_mm": 1.99
+   },
+   {
+    "j4_deg": 0,
+    "j5_deg": -69.9,
+    "taut_mm": 115.9,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 0,
+    "j5_deg": -35.0,
+    "taut_mm": 96.7,
+    "band_clearance_mm": 1.85
+   },
+   {
+    "j4_deg": 0,
+    "j5_deg": 0.0,
+    "taut_mm": 77.3,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 0,
+    "j5_deg": 35.0,
+    "taut_mm": 58.1,
+    "band_clearance_mm": 1.99
+   },
+   {
+    "j4_deg": 0,
+    "j5_deg": 69.9,
+    "taut_mm": 36.9,
+    "band_clearance_mm": 2.07
+   },
+   {
+    "j4_deg": 50,
+    "j5_deg": -69.9,
+    "taut_mm": 132.9,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 50,
+    "j5_deg": -35.0,
+    "taut_mm": 113.8,
+    "band_clearance_mm": 1.97
+   },
+   {
+    "j4_deg": 50,
+    "j5_deg": 0.0,
+    "taut_mm": 94.6,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 50,
+    "j5_deg": 35.0,
+    "taut_mm": 75.9,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 50,
+    "j5_deg": 69.9,
+    "taut_mm": 58.0,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 100,
+    "j5_deg": -69.9,
+    "taut_mm": 157.2,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 100,
+    "j5_deg": -35.0,
+    "taut_mm": 138.1,
+    "band_clearance_mm": 1.91
+   },
+   {
+    "j4_deg": 100,
+    "j5_deg": 0.0,
+    "taut_mm": 119.0,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 100,
+    "j5_deg": 35.0,
+    "taut_mm": 100.3,
+    "band_clearance_mm": 2.0
+   },
+   {
+    "j4_deg": 100,
+    "j5_deg": 69.9,
+    "taut_mm": 82.5,
+    "band_clearance_mm": 2.0
+   }
+  ],
+  "longest": {
+   "j4_deg": 100,
+   "j5_deg": -69.9,
+   "taut_mm": 157.2,
+   "band_clearance_mm": 2.0
+  },
+  "note": "Obstacles: the J4/J5 housings as capped cylinders fitted to the STEP (see Cyls). The band keeps 2 mm off them, about a 3.4 mm pair's half-width. Joint signs are this script's (right-handed about +D6 for J4, +x for J5), not the controller's."
+ }
+}

@@ -31,10 +31,11 @@ and take to the arm: [`renders/power_wiring_sheet.pdf`](../renders/power_wiring_
 **The build, end to end:**
 
 - The doser's brick plugs into a screw-terminal jack at the arm's base.
-- 3 m of twisted red/black wire runs up the arm.
+- 3 m of twisted red/black wire runs up the arm, with about 20 cm of loop where it crosses J4 and J5.
 - At the wrist, a crimped 3-pin socket sits on the regulator's VIN, GND and VOUT pins.
 - Three lever connectors join the 12 V wires, the regulator's leads and a cut USB-C lead.
-- The regulator goes in 1 in heat shrink, zip-tied to the J6 motor housing.
+- The regulator goes in 1 in heat shrink, zip-tied to the J6 motor housing 19 to 50 mm behind the
+  flange face.
 - Nothing is soldered, and the doser's regulator goes back untouched.
 
 | # | Joint | How |
@@ -105,20 +106,34 @@ The numbers match the animation's.
       and 50 mm behind the flange face.
     - Lay the package along the housing with its socket end toward J5, and the lever connectors beside
       it, entries toward J5.
+    - Keep all of it at least 19 mm behind the flange face, and short of 50 mm.
+      - The USB-C plug sticks out over the first 18 mm of the housing, 52 mm or more out from its axis.
+      - Turning J6 carries the plug round over the package.
+      - The animation puts the package's front end at 19 mm, and the plug clears it by 4.3 mm at about
+        100° of J6.
+      - Further forward the gap shrinks to 2.7 mm, the plug's underside over the package's top.
     - Hold them with two zip ties round the housing, about 24 and 41 mm behind the flange face.
-    - Keep everything at least 12 mm behind the flange face, since the flange turns.
     - In the animation the package sits on the top, about 140° round from the Pi's side.
 12. **Run the 12 V lead down the arm** along the old USB-C lead's path.
     - Zip-tie it to each link, with a loose loop at every joint.
+    - **Leave about 20 cm of pair between the last tie on the forearm and the tie on link 5,** and no
+      less than 16 cm.
+      - That stretch crosses J4 and J5 together. Pulled straight it's about 8 cm.
+      - In the model it needs up to 15.7 cm with both joints at the ends of their travel.
+      - The animation leaves 20 cm there, drawn as a loop over J5.
     - Put the jack at the base and the brick on the table, still unplugged.
 13. **USB-C into the Pi,** fully seated. Tie the lead to link 5 under the front zip tie, leaving about
     16 cm free between that tie and the plug.
-14. **Slack through J6's travel (±120°).**
-    - With the workspace clear, jog J6 slowly to each end and watch the loop. It mustn't pull the plug
-      or catch on the mount.
-    - In the model, the free loop needs 11.5 cm at the worst end (+120°), so 16 cm leaves 4.5 cm spare
-      ([`exports/power_assembly.json`](../exports/power_assembly.json)).
-    - Check J5 (±70°) the same way for the 12 V lead's loop.
+14. **Slack through the wrist's travel.** With the workspace clear, jog slowly and watch the cables.
+    - **J6 (±120°):** take it to each end and watch the USB-C loop.
+      - The loop mustn't pull the plug or catch on the mount.
+      - Where the plug comes round to the package, it mustn't snag the lever connectors' levers.
+      - In the model, the loop needs 11.5 cm at the worst end, so 16 cm leaves 4.5 cm spare
+        ([`exports/power_assembly.json`](../exports/power_assembly.json)).
+    - **J4 (±100°) and J5 (±70°):**
+      - Take each to both ends.
+      - Then try all four corners: each end of J4 with each end of J5.
+      - The pair between the forearm tie and the link 5 tie mustn't go taut.
 15. **Power on:** the brick's mains cord into the wall last. The Pi's green LED flickers as it boots.
 16. **Check under load.** Stream both cameras for 10 minutes, then run:
 
@@ -171,12 +186,31 @@ it. All 16 steps' results are in the JSON. The lowest is step 13, at 0.70, and t
 should be. Of the 0.30 hidden, 0.20 is behind the Pi: once the plug is seated, its metal shell is
 inside the USB-C socket. The other 0.09 is the lead, where it leaves the back of the plug.
 
+**Clearance and slack through the wrist's travel.** [`cad/power_clearance.py`](../cad/power_clearance.py)
+turns the model through the limits in AgileX's URDF: J4 ±100°, J5 ±69.9°, J6 ±120°. It writes
+[`exports/power_clearance.json`](../exports/power_clearance.json).
+
+- **J6.** Nothing that turns comes more than 18 mm behind the flange face within 80 mm of the axis. The
+  closest pass is the USB-C plug over the package's front corner: 4.3 mm, at about 100°. The flange
+  comes within 8.5 mm and the Pi and gripper 19 mm; the mount never gets near.
+- **J5.** The new parts stay at least 21 mm from links 3 and 4.
+- **The pair across J4 and J5.** Its last tie before the wrist is on link 3, the forearm, so the
+  stretch to the tie on link 5 crosses both joints.
+  - An elastic band kept 2 mm off the joint housings measures 7.7 cm there with both joints at zero.
+    It needs up to 15.7 cm at the worst corner of J4's and J5's travel.
+  - The housings are modelled as capped cylinders fitted to the STEP: the 57 mm tubes, and the
+    cross-cylinders on J5's axis. The STEP's link 4 mesh has open edges, which flip the sign of the
+    distance to it about 12 mm out, so the cylinders stand in for the meshes.
+  - Started from the drawn loop instead of the surface route, the band gives the same 7.7 cm.
+  - The first render drew that stretch 8.4 cm long, which is taut. It now shows a 20 cm loop over J5.
+
 To rebuild (needs `ffmpeg` and `gifsicle`):
 
 ```bash
 cd cad
 xvfb-run -a -s "-screen 0 1920x1080x24" python power_assembly.py --frames /tmp/frames --report /tmp/rep.json
 python power_assembly.py --assemble /tmp/frames --reports /tmp/rep.json
+xvfb-run -a python power_clearance.py     # clearances and slack, about 30 min
 ```
 
 **Check by eye; the records don't settle these:**

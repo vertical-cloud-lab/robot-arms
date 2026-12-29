@@ -136,6 +136,8 @@ WAGO_S = 29.3               # centre; 18.6 deep, so s 20..38.6, entries toward J
 TIE_S = (24.0, 41.0)
 LEAD_TIE = (24.0, 28.0, 30.6)   # where the USB-C lead is tied to link 5 (s, phi, r)
 LEAD_FREE = 160.0           # USB-C lead between that tie and the plug, mm (worked out in slack())
+PAIR_J45 = 200.0            # 12 V pair between its last tie on link 3 and its tie on link 5, mm: that
+                            # stretch crosses J4 and J5, and power_clearance.py finds it needs up to 15.7 cm
 
 
 def pkg_frame() -> np.ndarray:
@@ -777,11 +779,41 @@ class Paths:
 
     def pair_arm(self):
         rj, bj, start = self.jack_ends(JACK_BASE)
-        common = [start, np.array([80.0, 153.0, 70.0]), np.array([58.0, 156.0, 52.0])] + list(self.route) \
-            + [cyl(72, 90, 31.5), cyl(60, 95, 31.0)]
+        r = list(self.route)
+        common = [start, np.array([80.0, 153.0, 70.0]), np.array([58.0, 156.0, 52.0])] + r[:13] \
+            + self.j45_loop() + r[14:] + [cyl(72, 90, 31.5), cyl(60, 95, 31.0)]
         red = self.into([common[-1], cyl(52, 103, 33.5)], self.wrist_entry("VIN", 1), approach=8)
         black = self.into([common[-1], cyl(52, 86, 33.5)], self.wrist_entry("GND", 1), approach=8)
         return common, rj + [start], red, bj + [start], black
+
+    def j45_loop(self, target: float = PAIR_J45) -> list:
+        """In place of route point 13: a loop between the last tie on link 3 (route point 12) and the tie on
+        link 5 (14), bulging away from the arm, so the pair between those ties is `target` long."""
+        r = self.route
+        a, b = r[11:13], r[14:16]
+        A, Bp = r[12], r[14]
+        mid = 0.5 * (A + Bp)
+        ch = unit(Bp - A)
+        out = mid - (F + ((mid - F) @ D6) * D6)
+        out = unit(out - (out @ ch) * ch)
+        side = unit(np.cross(ch, out))
+
+        def pts(h):
+            return [A + 0.22 * (Bp - A) + 0.55 * h * out + 0.12 * h * side,
+                    mid + h * out + 0.18 * h * side,
+                    A + 0.78 * (Bp - A) + 0.55 * h * out + 0.12 * h * side]
+
+        def between(h):
+            c = spline(list(a) + pts(h) + list(b), 800)
+            ia = int(np.argmin(np.linalg.norm(c - A, axis=1)))
+            ib = int(np.argmin(np.linalg.norm(c - Bp, axis=1)))
+            return length(c[ia:ib + 1])
+
+        lo, hi = 0.0, 150.0
+        for _ in range(30):
+            h = 0.5 * (lo + hi)
+            lo, hi = (h, hi) if between(h) < target else (lo, h)
+        return pts(0.5 * (lo + hi))
 
     @staticmethod
     def pair_tubes(common, r_start, r_end, b_start, b_end, r_wire=0.85):
@@ -840,6 +872,7 @@ class Step:
     extra: object = None
     reset: bool = False        # start from the initial state rather than the previous step's end
     measure: float = 1.0       # where in the motion the still and the visibility are taken (1 = hold)
+    cam_by: float = 1.0        # the camera move ends this far into the motion
 
 
 class Director:
@@ -1281,9 +1314,9 @@ def make_steps() -> list[Step]:
         st["ties"] = (pv.merge([d.ties_wrist(), d.ties_arm()]) if u > 0.75 else d.ties_wrist(), 1.0)
         r = d.p.route
         return [Label("Zip-tie it to each link", r[ROUTE_TIES[3]], (0.03, 0.16)),
-                Label("Leave a loose loop at every joint", r[4], (0.40, 0.16), "#fff3c4"),
+                Label("20 cm loop at J4 + J5", d.p.j45_loop()[1], (0.60, 0.10), "#fff3c4"),
                 Label("Jack and brick at the base", xf(JACK_BASE, [(0, 6, -10)])[0], (0.55, 0.80))]
-    S.append(Step("Run the 12 V lead down the arm", "Follow the old USB-C lead's path. Keep the brick unplugged.",
+    S.append(Step("Run the 12 V lead down the arm", "Follow the old lead's path, a loose loop at every joint. Brick unplugged.",
                   3.6, 2.6, Cam((90, 265, 120), 76, 16, 1050), ("pair_red", "pair_black"), s12))
 
     # 13 --------------------------------------------------------------------------------------------
@@ -1302,7 +1335,7 @@ def make_steps() -> list[Step]:
 
     # 14 --------------------------------------------------------------------------------------------
     def s14(d, st, u):
-        th = 120.0 * math.sin(2 * math.pi * u)
+        th = 120.0 * math.sin(2 * math.pi * min(1.0, max(0.0, (u - 0.3) / 0.7)))   # once the camera is there
         d.j6(st, th)
         plug_M = plug_pose(th)
         st["plug_new"] = (plug_M, 1.0)
@@ -1312,8 +1345,8 @@ def make_steps() -> list[Step]:
                 Label("16 cm free between the tie and the plug", None, (0.03, 0.80)),
                 Label("USB-C lead", spline(jacket, 60)[45], (0.62, 0.16), JACKET, "#ffffff")]
     S.append(Step("Check the slack through J6's travel", "Jog J6 slowly to each end, workspace clear, and watch the loop.",
-                  6.0, 1.6, Cam(tuple(cyl(12, 60, 36)), 135, 36, 330), ("lead_usb",), s14,
-                  measure=0.25))
+                  7.0, 1.6, Cam(tuple(cyl(12, 60, 36)), 135, 36, 330), ("lead_usb",), s14,
+                  measure=0.475, cam_by=0.3))
 
     # 15 --------------------------------------------------------------------------------------------
     def s15(d, st, u):
@@ -1476,7 +1509,7 @@ def render_steps(d: Director, which, fps: int, frame_dir: Path | None, stills: b
             dyn = callable(step.extra)
             ex = step.extra(d, st, u) if dyn else extra
             sc.apply(st)
-            sc.camera(lerp_cam(cam_from, step.cam, ease(u)))
+            sc.camera(lerp_cam(cam_from, step.cam, ease(min(1.0, u / step.cam_by))))
             img = sc.render()
             fade = seg(u, 0.7, 1.0) if i > 0 else 1.0
             if f == f_still:
@@ -1650,10 +1683,21 @@ def wiring_sheet() -> tuple[Path, Path]:
              ("Anything else: check the joints for warmth, then a shorter or thicker USB-C lead.", "#ffb4a8")]
     for k, (t, col) in enumerate(lines):
         dr.text((110, y2 + 26 + 54 * k), t, font=f(30, "mono"), fill=col)
-    dr.text((80, PH - 100), "Order: shut the Pi down and unplug it, wire, meter check, heat shrink, mount behind J6,",
-            font=f(24, "reg"), fill="#333333")
-    dr.text((80, PH - 66), "route the lead, USB-C into the Pi, J6 slack check, brick into the wall last.",
-            font=f(24, "reg"), fill="#333333")
+    order = ("Order: shut the Pi down and unplug it, wire, meter check, heat shrink, mount it 19-50 mm behind J6's "
+             "face, route the lead with about 20 cm loose (16 cm at least) between the forearm tie and the link 5 "
+             "tie (it crosses J4 and J5), USB-C into the Pi, jog J4, J5 and J6 to their ends and watch the slack, brick into the wall last.")
+    rows, cur = [], ""
+    for wd in order.split():
+        t = (cur + " " + wd).strip()
+        if dr.textlength(t, font=f(24, "reg")) > PW - 160 and cur:
+            rows.append(cur)
+            cur = wd
+        else:
+            cur = t
+    rows.append(cur)
+    assert len(rows) <= 3, rows
+    for k, t in enumerate(rows):
+        dr.text((80, PH - 112 + 34 * k), t, font=f(24, "reg"), fill="#333333")
     png = RENDERS / "power_wiring_sheet.png"
     pdf = RENDERS / "power_wiring_sheet.pdf"
     page.save(png, optimize=True)
