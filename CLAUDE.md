@@ -346,6 +346,25 @@ gets that login:
   camera over LAN from a Pi, need no login. End the prep run by asking the person to comment
   `@claude-print` naming the exact file (branch and path) and printer, so the approver can see
   what they are approving.
+- **A print the arm will take off the plate must leave nothing else on it** (jss265,
+  2026-12-29, [#119](https://github.com/vertical-cloud-lab/robot-arms/issues/119)). Before
+  every print, the A1 mini's stock start G-code primes the nozzle by drawing a line along the
+  front edge of the plate: X 68–113 at Y −2.5, and a second one at Y −4 when flow calibration
+  is on. The line is 0.3 mm high and stays stuck to the PEI, so the gripper can't pick it up and
+  the plate is never empty. [`scripts/a1mini_prime_off_plate.py`](scripts/a1mini_prime_off_plate.py)
+  moves that prime to the purge spot left of the bed (X −13.5), where the start G-code
+  already purges:
+  - `patch` the flattened machine preset before the CLI slices it, then `patch` the exported
+    project too, so that Studio keeps the change when it opens the project.
+  - `check` the file you are about to send, the one Studio exports after its own slice, and
+    don't send it unless the check passes. A skirt or prime tower also fails it. A brim is
+    fine, because it comes off with the part.
+  - It only knows the A1 mini's start G-code. On another printer, look at what its start
+    G-code leaves on the plate first.
+  - Nothing had been printed with it as of 2026-12-29. Watch the first layer of the first print
+    that uses it, and note here how it went.
+
+  A person has to scrape off a line that an earlier print left.
 - **Check the installed nozzle diameters before printing.** Read them off the printer, not
   the slice or an earlier comment: Studio's Device page, or the status report over LAN from
   a Pi. Check while preparing, before you slice, and again in the `@claude-print` run before

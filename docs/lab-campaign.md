@@ -16,6 +16,10 @@ label to the thread.
   not a lock. Follow CLAUDE.md's printing section: fresh camera frame, empty plate, nozzle check, 90 s
   wait. If the plate isn't clear, the arm may clear it only with a step that has already passed attended.
   Otherwise ask a person.
+- **Every print the arm will take off leaves nothing else on the plate.** Move the A1 mini's prime line
+  off the plate with `scripts/a1mini_prime_off_plate.py`, and send only a file that passes its `check`
+  (CLAUDE.md's printing section). A prime line left by an earlier print means the plate isn't clear,
+  because the arm can't pick it up.
 - **Arm motion, by the `motion` setting.** It replaces "the request says the workspace is clear" for this
   campaign only:
   - `none`: dry runs only.
