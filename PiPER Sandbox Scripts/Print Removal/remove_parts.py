@@ -213,15 +213,18 @@ class Plan:
             segs.append(seg(f"rock {name}", [grasp_q, [*grasp_q[:5], a], [*grasp_q[:5], b], grasp_q],
                             f"rock {name}: wrist to {a:.0f} and {b:.0f} deg and back, gripping",
                             deg_s=S.PEEL_DEG_S, gripping=True, gap=width, grasping=True, carried=True))
+        # from the grip on, the tool keeps the grasp's pitch (and J6), so the part stays as
+        # upright as it stood: turning J1 only turns it about the vertical
+        hold_pitch = K.reach_and_pitch(grasp_q)[2]
         lift_tcp = [tcp[0], tcp[1], tcp[2] + part["lift_mm"]]
-        lift = K.line(grasp_q, tcp, lift_tcp, 1.0, None, J6)
+        lift = K.line(grasp_q, tcp, lift_tcp, 1.0, None, J6, hold_pitch)
         segs.append(seg(f"lift {name}", lift, f"lift {name}: {part['lift_mm']:g} mm straight up at "
                         f"{S.LIFT_MM_S:g} mm/s", mm_s=S.LIFT_MM_S, gripping=True, gap=width,
                         grasping=True, carried=True))
         last_q, last_tcp = lift[-1], lift_tcp
         if "slide_from_y" in part:
             out_tcp = [front[0], front[1], lift_tcp[2]]
-            out = K.line(last_q, last_tcp, out_tcp, 2.0, None, J6)
+            out = K.line(last_q, last_tcp, out_tcp, 2.0, None, J6, hold_pitch)
             segs.append(seg(f"out with {name}", out, f"out with {name}: back along its line, "
                             f"{math.dist(lift_tcp, out_tcp):.0f} mm", mm_s=S.APPROACH_MM_S,
                             gripping=True, gap=width, carried=True, grasping=True))
@@ -242,21 +245,30 @@ class Plan:
         carry_z = max(last_tcp[2], S.PLATE_TOP_Z + S.CARRY_Z_MM + low_off)
         if carry_z > last_tcp[2] + 1.0:
             up_tcp = [last_tcp[0], last_tcp[1], carry_z]
-            segs.append(seg(f"up with {name}", K.line(last_q, last_tcp, up_tcp, 2.0, None, J6),
+            segs.append(seg(f"up with {name}", K.line(last_q, last_tcp, up_tcp, 2.0, None, J6, hold_pitch),
                             None, mm_s=S.NEAR_MM_S, gripping=True, gap=width, carried=True,
                             grasping=True))
             last_q, last_tcp = segs[-1]["path"][-1], up_tcp
         tx, ty = part["table"]
         above_table = [tx, ty, carry_z]
-        carry = K.swing(last_q, last_tcp, above_table, 0, 0, 4.0, j6=(J6, J6))
+        carry = K.swing(last_q, last_tcp, above_table, 0, 0, 4.0, j6=(J6, J6), pitch=hold_pitch)
         segs.append(seg(f"carry {name}", carry, f"carry {name}: round to its spot on the table",
                         mm_s=S.MOVE_MM_S, gripping=True, gap=width, carried=True))
+        # down until the part's lowest point is SET_DOWN_GAP_MM above the table, measured at
+        # the pose it ends in: the tool leans differently here than at the grasp, so the part
+        # arrives tilted and its lowest corner isn't where it was on the plate
         set_tcp = [tx, ty, S.SET_DOWN_GAP_MM + low_off]
-        segs.append(seg(f"set down {name}", K.line(carry[-1], above_table, set_tcp, 2.0, None, J6),
+        for _ in range(4):
+            down = K.line(carry[-1], above_table, set_tcp, 2.0, None, J6, hold_pitch)
+            lowest = min(pt[2] for pt in carried(down[-1]))
+            if abs(lowest - S.SET_DOWN_GAP_MM) < 0.1:
+                break
+            set_tcp = [tx, ty, set_tcp[2] + S.SET_DOWN_GAP_MM - lowest]
+        segs.append(seg(f"set down {name}", K.line(carry[-1], above_table, set_tcp, 2.0, None, J6, hold_pitch),
                         f"set down {name}: down to {S.SET_DOWN_GAP_MM:g} mm above the table, then let go",
                         mm_s=S.APPROACH_MM_S, gripping=True, gap=width, carried=True, set_down=True))
         segs.append(seg(f"let go of {name}", None, action=("release", width)))
-        back = K.line(segs[-2]["path"][-1], set_tcp, [tx, ty, set_tcp[2] + 50.0], 2.0, None, J6)
+        back = K.line(segs[-2]["path"][-1], set_tcp, [tx, ty, set_tcp[2] + 50.0], 2.0, None, J6, hold_pitch)
         segs.append(seg(f"up from {name}", back, None, mm_s=S.NEAR_MM_S, gap=width + 15.0))
         segs.append(seg(f"{name}: back to READY", K.joint_line(back[-1], self.ready, 80), None,
                         deg_s=S.JOINT_DEG_S, gap=width + 15.0))
@@ -278,9 +290,7 @@ class Plan:
                 what = sg["label"]
                 for q in sg["path"]:
                     c = cf(q) if cf else None
-                    bad = K.problems(q, sg["gap"], sg["grasping"], c, p["on_plate"])
-                    if sg["set_down"]:  # the carried part goes down to the table to be set down
-                        bad = [b for b in bad if not (b.startswith("the carried part") and "table" in b)]
+                    bad = K.problems(q, sg["gap"], sg["grasping"], c, p["on_plate"], sg["set_down"])
                     if bad:
                         probs.append(f"{what}: {bad[0]}")
                         break

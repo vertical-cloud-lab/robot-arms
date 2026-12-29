@@ -168,17 +168,35 @@ def j6_for(q, yaw):
                   f"outside J6's window {lo:g}..{hi:g}")
 
 
-def ik(target, yaw=None, seed=None, j6=None):
+PITCH_SLACK_DEG = 1.5  # with J5 at its cap, a held pitch may give this much (the part tilts as much)
+
+
+def ik(target, yaw=None, seed=None, j6=None, pitch=None):
     """Joints that put the TCP at target with the fingers' closing line at yaw (deg, arm
-    frame), or with J6 at j6 if given, pointing as straight down as J5 (<= 69) allows."""
+    frame), or with J6 at j6 if given, pointing as straight down as J5 (<= 69) allows, or at
+    exactly pitch (deg from horizontal, in the arm's plane) if given. A held part keeps its
+    tilt while pitch and J6 stay fixed: J1 only turns it about the vertical."""
     x, y, z = target
     r = math.hypot(x, y)
     q = list(seed) if seed else [0.0, 90.0, -50.0, S.J4_DEG, 50.0, S.FINGERS_ALONG_REACH_J6_DEG]
     q[0], q[3] = math.degrees(math.atan2(y, x)), S.J4_DEG
-    q = _solve_plane(q, r, z, pitch=-90.0)
-    if q[4] > S.J5_MAX_DEG:
-        q[4] = S.J5_MAX_DEG
-        q = _solve_plane(q, r, z)
+    if pitch is not None:
+        want = pitch
+        q = _solve_plane(q, r, z, pitch=want)
+        if q[4] > S.J5_MAX_DEG + 1e-6:  # J5 at its cap: as close to that pitch as it allows
+            q[4] = S.J5_MAX_DEG
+            q = _solve_plane(q, r, z)
+            got = reach_and_pitch(q)[2]
+            if abs(got - want) > PITCH_SLACK_DEG:
+                raise IKError(f"at r = {r:.0f}, z = {z:.0f}, pitch {want:.1f} needs J5 over "
+                              f"{S.J5_MAX_DEG:g} (J5 at {S.J5_MAX_DEG:g} gives {got:.1f})")
+        elif abs(reach_and_pitch(q)[2] - want) > 0.2:
+            raise IKError(f"can't point at {want:.1f} deg at r = {r:.0f}, z = {z:.0f}")
+    else:
+        q = _solve_plane(q, r, z, pitch=-90.0)
+        if q[4] > S.J5_MAX_DEG:
+            q[4] = S.J5_MAX_DEG
+            q = _solve_plane(q, r, z)
     rr, zz, pitch = reach_and_pitch(q)
     if math.hypot(rr - r, zz - z) > 0.5:
         raise IKError(f"can't reach r = {r:.0f} mm, z = {z:.0f} mm")
@@ -196,20 +214,21 @@ def ik(target, yaw=None, seed=None, j6=None):
     return q
 
 
-def line(seed, start, end, step_mm=2.0, yaw=None, j6=None):
-    """Joints every step_mm along the straight TCP line start -> end, fingers' line fixed."""
+def line(seed, start, end, step_mm=2.0, yaw=None, j6=None, pitch=None):
+    """Joints every step_mm along the straight TCP line start -> end, fingers' line fixed
+    (and the tool's pitch, if given)."""
     n = max(1, math.ceil(math.dist(start, end) / step_mm))
     path, q = [], seed
     for k in range(n + 1):
         s = k / n
-        q = ik([a + s * (b - a) for a, b in zip(start, end)], yaw, q, j6)
+        q = ik([a + s * (b - a) for a, b in zip(start, end)], yaw, q, j6, pitch)
         path.append(q)
     return _continuous(path)
 
 
-def swing(seed, start, end, yaw_start, yaw_end, step_mm=4.0, j6=None):
+def swing(seed, start, end, yaw_start, yaw_end, step_mm=4.0, j6=None, pitch=None):
     """Around the base: angle about J1, reach and height change evenly. j6=(a, b) turns J6
-    evenly from a to b instead of holding a yaw."""
+    evenly from a to b instead of holding a yaw; pitch, if given, is held."""
     a0, a1 = (math.atan2(p[1], p[0]) for p in (start, end))
     r0, r1 = (math.hypot(p[0], p[1]) for p in (start, end))
     length = math.hypot(abs(a1 - a0) * max(r0, r1), r1 - r0, end[2] - start[2])
@@ -220,9 +239,9 @@ def swing(seed, start, end, yaw_start, yaw_end, step_mm=4.0, j6=None):
         a, r = a0 + s * (a1 - a0), r0 + s * (r1 - r0)
         p = [r * math.cos(a), r * math.sin(a), start[2] + s * (end[2] - start[2])]
         if j6 is not None:
-            q = ik(p, None, q, j6[0] + s * (j6[1] - j6[0]))
+            q = ik(p, None, q, j6[0] + s * (j6[1] - j6[0]), pitch)
         else:
-            q = ik(p, yaw_start + s * wrap90(yaw_end - yaw_start), q)
+            q = ik(p, yaw_start + s * wrap90(yaw_end - yaw_start), q, None, pitch)
         path.append(q)
     return _continuous(path)
 
@@ -305,7 +324,7 @@ def clearances(q, gap_mm, carried=None, on_plate=()):
     return out
 
 
-def problems(q, gap_mm, grasping=False, carried=None, on_plate=()):
+def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=False):
     """What is wrong with pose q (empty = fine). grasping: the sleeves' tips may go down to
     FINGER_PLATE_CLEARANCE_MM above the plate (else everything stays PLATE_CLEARANCE_MM up).
     on_plate: (name, box) of the other parts still on the plate, which everything (the
@@ -323,8 +342,10 @@ def problems(q, gap_mm, grasping=False, carried=None, on_plate=()):
         out.append(f"J5 = {q[4]:.1f} is over {S.J5_MAX_DEG:g}")
     pts = body_points(q, gap_mm) + [("carried part", p, 0.0) for p in (carried or [])]
     for name, p, rad in pts:
-        if p[2] - rad < S.TABLE_CLEARANCE_MM:
-            out.append(f"the {name} would be {p[2] - rad:.0f} mm above the table")
+        # (setting a part down, it goes to SET_DOWN_GAP_MM above the table before it's let go)
+        floor = S.SET_DOWN_GAP_MM - 0.5 if (set_down and name == "carried part") else S.TABLE_CLEARANCE_MM
+        if p[2] - rad < floor:
+            out.append(f"the {name} would be {p[2] - rad:.1f} mm above the table (needs {floor:g})")
             break
     for box_name, box in S.KEEP_OUT_BOXES.items():
         m = S.KEEPOUT_MARGINS.get(box_name, S.KEEPOUT_MARGIN_MM)

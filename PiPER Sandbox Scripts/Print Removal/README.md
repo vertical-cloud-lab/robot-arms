@@ -83,7 +83,9 @@ The steps:
    side, without touching.
 4. Grip: close to a 10 mm gap, squeezing at 1.5 (about 12 N).
 5. Rock the wrist 2° each way, lift 12 mm at 3 mm/s, then back out the way it came.
-6. Up, carry it round, set it down on the table 4 mm up, let go.
+6. Up, carry it round, set it down with its lowest point 4 mm above the table, let go. From the
+   grip on, the tool keeps the grasp's pitch, so the housing stays upright: within 1.4° on the
+   lift and 0.3° from the carry on.
 7. Back to READY and park on the rest, motors off.
 
 ## Rebuilding the video
