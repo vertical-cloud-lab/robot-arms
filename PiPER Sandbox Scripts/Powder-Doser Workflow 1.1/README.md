@@ -53,12 +53,15 @@ pauses included):
 | | Leg 1 out (from READY) | Leg 2 in | Leg 3 out | Leg 4 in | Round trip (legs 3+4) |
 | --- | --- | --- | --- | --- | --- |
 | Workflow 1 at 3× | 23.5 s | 15.6 s | 17.4 s | 15.3 s | 32.8 s |
-| 1.1 | 13.4 s | 13.4 s | 10.6 s | 13.3 s | 24.0 s |
+| 1.1, `--impedance off` (its motion only) | 11.8 s | 8.4 s | 8.9 s | 8.4 s | 17.3 s |
+| 1.1 (impedance control) | 13.4 s | 13.4 s | 10.6 s | 13.3 s | 24.0 s |
 
 The carry alone (lift, swing, lower), from workflow 1's own paths: 11.9 s in 4 moves at 1×
 becomes 7.5 s in one move at the same speeds, and 4.5 s becomes 2.7 s at 3×. Peak jerk at 3× is
-about 2,900°/s³. Most of what is left of 1.1's round trip is the contact steps: the slow push and
-pull at `PULL_MM_S`, and about 0.7 s per step to enter and leave MIT mode.
+about 2,900°/s³. Impedance control currently costs 6.7 s per round trip over `--impedance off`:
+each of its three contact steps spends about 0.7 s entering and leaving MIT mode, and its
+gripper moves wait inside the step. Trimming that (closing the gripper during the softening,
+shorter entry once the float test has checked the gravity model) is the next thing to do.
 
 ## Impedance control: what it is, and what the PiPER can measure
 
