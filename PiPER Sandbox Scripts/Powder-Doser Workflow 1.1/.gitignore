@@ -1,0 +1,4 @@
+__pycache__/
+results/
+twin/out/
+*.pyc

@@ -1,0 +1,141 @@
+{
+ "fitted_utc": "2026-12-29T16:36:31Z",
+ "traces": [
+  "Powder-Doser Workflow 1/session-20261210/cycles/traces",
+  "Powder-Doser Workflow 1/session-20261211/cycles/session1/traces",
+  "Powder-Doser Workflow 1/session-20261211/cycles/session2/traces",
+  "Powder-Doser Workflow 1/session-20261211/cycles/session3/traces.tar.xz",
+  "Powder-Doser Workflow 1/session-20261211/speed/run/traces.tar.xz",
+  "Powder-Doser Workflow 1/session-20261212/speed/run/traces.tar.xz"
+ ],
+ "legs": 369,
+ "samples_used": 141882,
+ "samples_train": 113332,
+ "samples_held_out": 28550,
+ "held_out": "every 5th leg: 73 of 369",
+ "joints_without_friction_fit": [
+  "J4"
+ ],
+ "holdout_every": 5,
+ "overall_sign_from": "AgileX URDF (digital twin inertials)",
+ "rank": 29,
+ "current_std_held_out_a": [
+  0.0949,
+  0.3338,
+  0.1842,
+  0.0385,
+  0.2028,
+  0.0657
+ ],
+ "rms_nm": [
+  0.0831,
+  0.1387,
+  0.1398,
+  0.0334,
+  0.0904,
+  0.0507
+ ],
+ "effort_nm_per_a": [
+  1.18125,
+  1.18125,
+  1.18125,
+  0.95844,
+  0.95844,
+  0.95844
+ ],
+ "selection": {
+  "steps_holding": [
+   "lower into the box",
+   "carry to the box",
+   "carry to the clips",
+   "lift",
+   "lower over the clips",
+   "lower"
+  ],
+  "steps_empty": [
+   "down to the auger",
+   "down to the auger in the box",
+   "rise from the box",
+   "rise from the clips",
+   "down",
+   "over the auger in the box",
+   "above the auger"
+  ],
+  "skip_s": 0.3,
+  "max_target_accel_deg_s2": 30.0,
+  "thin": 2,
+  "ridge": 0.0001
+ },
+ "units": "theta: 6 links x (m kg, m*rx, m*ry, m*rz kg.m) in DH frames 1-6, then the auger's 4 on link 6; torques in piper_sdk effort N.m (current x effort_nm_per_a)",
+ "theta": [
+  0.0,
+  -0.0,
+  0.0,
+  -0.0,
+  0.0,
+  0.0801257,
+  0.0124393,
+  -0.0,
+  0.2811133,
+  -0.0288309,
+  -0.0198433,
+  -0.0,
+  0.068454,
+  -0.0288309,
+  0.0073004,
+  0.0198433,
+  0.068454,
+  -0.0015233,
+  -0.0509947,
+  0.0073004,
+  0.0653879,
+  -0.0056698,
+  -0.010346,
+  0.0509947,
+  0.0018418,
+  -0.0014814,
+  -0.0036433,
+  0.0209426
+ ],
+ "sign": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1
+ ],
+ "coulomb": [
+  0.12492,
+  0.16615,
+  0.16667,
+  0.0,
+  0.06782,
+  0.06359
+ ],
+ "viscous": [
+  0.03839,
+  0.0534,
+  0.02397,
+  0.0,
+  -0.01495,
+  0.07748
+ ],
+ "offset": [
+  0.01329,
+  0.17205,
+  -0.02207,
+  0.08209,
+  0.02574,
+  0.04078
+ ],
+ "rms_a": [
+  0.0703,
+  0.1174,
+  0.1184,
+  0.0348,
+  0.0943,
+  0.0529
+ ],
+ "note": "Fitted to workflow 1's 50 Hz traces (no contact steps). sign: the arm's current direction against the DH joint angle's, per joint. MIT mode's t_ref units against this effort scale are unverified."
+}
