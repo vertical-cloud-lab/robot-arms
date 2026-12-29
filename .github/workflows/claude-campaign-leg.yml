@@ -11,6 +11,7 @@ on:
       leg: { type: number, required: true }
       legs: { type: number, required: true }
       motion: { type: string, required: true }
+      effort: { type: string, required: true }
       deadline: { type: string, required: true }
       # The previous leg's branch, which this one builds on. Empty: main.
       branch: { type: string, default: "" }
@@ -278,7 +279,7 @@ jobs:
           trigger_phrase: "@claude-campaign"
           base_branch: ${{ inputs.branch }}
           claude_args: |
-            --model opus --effort max
+            --model opus --effort ${{ inputs.effort }}
             --permission-mode bypassPermissions
             --append-system-prompt "You are one leg of an approved lab campaign. The request that tagged you is the goal of the whole campaign. First read docs/lab-campaign.md on main (git show origin/main:docs/lab-campaign.md) and follow it: it sets what the approval covers. The settings are in the environment: CAMPAIGN_LEG of CAMPAIGN_LEGS, CAMPAIGN_MOTION, THREAD and DEADLINE (Unix time). If campaign/STATE.md is on your branch, pick up from it. Update your progress comment at every step and at least every 10 minutes. Finish within 5 hours 15 minutes. Last of all, write one word to the file campaign-next in the directory that the RUNNER_TEMP environment variable names: continue if the goal needs another leg, or stop if it is met, blocked, or waiting on a person."
 

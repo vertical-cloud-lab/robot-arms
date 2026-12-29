@@ -5,8 +5,9 @@ most 6 hours. A person approves once, at the start. After each leg, Claude decid
 needed, up to the number of legs approved (28 is a week).
 
 **Start:** comment `@claude-campaign` in an issue or PR, as with `@claude-print`, and say what to achieve and
-when it's done. Optional: `legs=8` (1 to 28, default 4) and `motion=none`, `attended` (default),
-`remote` or `unattended`. Then an approver approves the run. Only one campaign can run or wait at a time.
+when it's done. Optional: `legs=8` (1 to 28, default 4), `motion=none`, `attended` (default), `remote` or
+`unattended`, and `effort=high` (`low`, `medium`, `high`, `xhigh` or `max`, the default; lower is faster).
+Then an approver approves the run. Only one campaign can run or wait at a time.
 
 **Stop:** press the E-stop if anything is unsafe. Otherwise cancel the run or add the `campaign-stop`
 label to the thread.
@@ -36,6 +37,10 @@ label to the thread.
       Removing the 👍 while the arm is powered halts it, like a 👎. Removing the 👎 never restarts it. To go
       again, the 👎 must be gone and a 👍 added after the halt, once a new comment has said what happened and
       what the next move is. A 👍 from before the halt or the latest simulation doesn't count.
+    - **Comments:** a new comment halts the arm only if a person asks in it to stop or wait. Read the others
+      between steps.
+    - **Close miss:** if a grip misses or the part shifts, stay there, open, measure again, correct within what
+      the 👍 covers, and retry, rather than parking and starting over.
     - **Go slowly:** at most 10% speed, in small steps, with fresh frames from two cameras between steps.
   - `unattended`: only steps that have already passed `attended` or `remote` on the same setup, at the
     same or lower speed, with taught poses. Look at a fresh frame from every camera before each motion and don't move
