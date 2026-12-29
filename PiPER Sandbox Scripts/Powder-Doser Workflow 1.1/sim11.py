@@ -38,7 +38,8 @@ import impedance as I  # noqa: E402
 
 GRAVITY_ERROR = 1.15          # the "real" gravity is 15% more than the model's ...
 GRAVITY_OFFSET_NM = [0.0, 0.15, -0.1, 0.0, 0.05, 0.0]  # ... plus these (N m)
-FRICTION_NM = [0.15, 0.15, 0.12, 0.05, 0.05, 0.03]     # Coulomb (N m)
+FRICTION_NM = [0.15, 0.15, 0.12, 0.12, 0.05, 0.03]     # Coulomb (effort N m; J4's is a guess:
+                                                     # it never moved in workflow 1)
 VISCOUS = [0.3, 0.3, 0.2, 0.05, 0.05, 0.03]            # N m s/rad
 CLIP_TOP_MM = 9.0             # the tube's axis this far above its seat meets the clips' lips
 CLIP_SNAP_MM = 3.0            # ... and is past them (snapped in) this far above it
@@ -47,6 +48,13 @@ SEAT_N_MM = 60.0              # the seat, a stiff floor under the tube
 GEAR_STOP_MM = 14.0           # gear_on_clip: the gear lands on a clip this far above the seat
 EFFORT = [1.18125] * 3 + [0.95844] * 3
 DEG = math.pi / 180.0
+FIRMWARE = "S-V1.8-1"         # what the lab's arm read (PR #16)
+# What the simulated drivers make of JointMitCtrl's numbers at the joint (impedance.Units): t and
+# effort are AgileX's 4x on J1-J3 for this firmware; kp and kd are a guess (4x too), which
+# mit_units.py --dry-run has to find without being told. The real arm's are measured there.
+TRUE_UNITS = I.Units(t=[4.0] * 3 + [1.0] * 3, kp=[4.0] * 3 + [1.0] * 3,
+                     kd=[4.0] * 3 + [1.0] * 3, effort=[4.0] * 3 + [1.0] * 3,
+                     firmware=FIRMWARE, source="sim11")
 
 
 def fallback_gravity(q_deg):
@@ -68,6 +76,11 @@ class MitSimPiper(simulation.SimPiper):
         self.peak_contact_n = 0.0
         self.gear_on_clip = gear_on_clip
         self.mit_frames = 0
+        self.true_units = TRUE_UNITS
+        self.ext_tau = [0.0] * 6      # a person pushing on a joint (N m), mit_units.py's pull
+        self.last_mit_t = 0.0
+        self.mit_timeout_s = None     # None: the drivers keep the last MIT command when frames stop
+        self.fw_asked = False
         model = G.Gravity.load()
         self.g_model = model.torque if getattr(model, "fitted", False) else fallback_gravity
         super().__init__(cell)
@@ -91,6 +104,18 @@ class MitSimPiper(simulation.SimPiper):
             self.mit_on = False
         super().MotionCtrl_2(ctrl_mode, move_mode, move_spd_rate_ctrl, 0x00)
 
+    def SearchPiperFirmwareVersion(self):
+        self.fw_asked = True
+
+    def GetPiperFirmwareVersion(self):
+        return FIRMWARE if self.fw_asked else -0x4AF
+
+    def GetArmStatus(self):
+        st = super().GetArmStatus()
+        with self.lock:
+            st.arm_status.mode_feed = 0x04 if self.mit_on else (self.mode or (0, 0x01))[1]
+        return st
+
     def JointMitCtrl(self, motor_num, pos_ref, vel_ref, kp, kd, t_ref):
         if not 1 <= motor_num <= 6:
             raise AssertionError("JointMitCtrl motor 1-6 only")
@@ -99,17 +124,20 @@ class MitSimPiper(simulation.SimPiper):
         with self.lock:
             self.mit_cmd[motor_num - 1] = (pos_ref, vel_ref, kp, kd, t_ref)
             self.mit_frames += 1
+            self.last_mit_t = time.time()
 
     def _currents(self):
         if not self.enabled:
             return [0.0] * 6
+        u = self.true_units.effort
         if self.mit_on:
-            return [t / e for t, e in zip(self.tau_motor, EFFORT)]
-        return [t / e for t, e in zip(self.g_true(self.q), EFFORT)]
+            return [t / e / s for t, e, s in zip(self.tau_motor, EFFORT, u)]
+        return [t / e / s for t, e, s in zip(self.g_true(self.q), EFFORT, u)]
 
-    # ---------------------------------------------------------------- physics
+    # ---------------------------------------------------------------- physics (joint N m)
     def g_true(self, q):
-        return [GRAVITY_ERROR * g + o for g, o in zip(self.g_model(q), GRAVITY_OFFSET_NM)]
+        return [(GRAVITY_ERROR * g + o) * s for g, o, s
+                in zip(self.g_model(q), GRAVITY_OFFSET_NM, self.true_units.effort)]
 
     def _seat(self):
         """(seat TCP, holder axis) when the gripper holds the auger over the clips, else None."""
@@ -181,22 +209,38 @@ class MitSimPiper(simulation.SimPiper):
                 self.peak_contact_n = max(self.peak_contact_n, abs(fz))
                 tau_contact = J[:3].T @ np.array([0.0, 0.0, fz]) / 1000.0  # N m
             g = self.g_true(q)
+            u = self.true_units
+            limp = (self.mit_timeout_s is not None
+                    and time.time() - self.last_mit_t > self.mit_timeout_s)
             for j in range(6):
                 p_ref, v_ref, kp, kd, t_ref = self.mit_cmd[j]
                 qr, vr = q[j] * DEG, self.qd[j] * DEG
-                tau = kp * (p_ref - qr) + kd * (v_ref - vr) + t_ref
+                tau = (u.kp[j] * kp * (p_ref - qr) + u.kd[j] * kd * (v_ref - vr) + u.t[j] * t_ref)
+                if limp:
+                    tau = 0.0
                 self.tau_motor[j] = tau
-                net = tau - g[j] + float(tau_contact[j]) - VISCOUS[j] * vr
+                fric, visc = FRICTION_NM[j] * u.effort[j], VISCOUS[j] * u.effort[j]
+                net = tau - g[j] + float(tau_contact[j]) + self.ext_tau[j] - visc * vr
                 if abs(vr) > 1e-3:
-                    net -= math.copysign(FRICTION_NM[j], vr)
-                elif abs(net) <= FRICTION_NM[j]:
+                    net -= math.copysign(fric, vr)
+                elif abs(net) <= fric:
                     self.qd[j] = 0.0
                     continue
                 else:
-                    net -= math.copysign(FRICTION_NM[j], net)
+                    net -= math.copysign(fric, net)
                 acc = net / I.INERTIA[j]
                 self.qd[j] += acc * h / DEG
                 q[j] += self.qd[j] * h
+            self._rest_support(q)
+
+    def _rest_support(self, q):
+        """The rest the folded arm lies on: J2 can't go below it, J3 above it, J5 past its droop."""
+        if q[1] > 3.0 or q[2] < -3.0:
+            return
+        for j, sign in ((1, -1), (2, 1), (4, 1)):
+            if (q[j] - self.rest[j]) * sign > 0:
+                q[j] = self.rest[j]
+                self.qd[j] = 0.0
 
 
 class SimCell11(simulation.SimCell):

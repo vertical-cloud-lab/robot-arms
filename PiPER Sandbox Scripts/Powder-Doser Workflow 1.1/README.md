@@ -124,19 +124,76 @@ On top of workflow 1's checks (spike, stall, arrival, feedback gap, grip width, 
 
 ## Before the first powered test
 
-None of this has run on the arm. In this order, with someone at the E-stop:
+`--impedance joint` and `cartesian` refuse to start until `mit_units.py` has measured, on the
+arm, what MIT mode's numbers mean at each joint (`impedance.Units`, read from `mit_units.json`).
+`--impedance off` needs none of this.
 
-1. **Units of `kp`, `kd` and `t_ref`.** The SDK's ranges are `kp` 0–500, `kd` −5..5 and `t_ref`
-   ±8 (the public docstring says ±18). Nothing here confirms their units. Start at a tenth of
-   the gains, at a safe pose.
-2. **A float test.** With `kp = kd = 0` and `t_ref = gravity.torque(q)`, the arm should neither
-   sag nor rise. Scale the gravity model until it doesn't, since the current-to-torque factor
-   looks about 3× low.
-3. **The switch between MOVE J and MOVE M**, both ways, at rest, and **what the drivers do
-   if MIT frames stop.** Unplug CAN in the middle of a hold, with the arm over a soft surface.
-4. **A stiffness test.** Pull on the gripper with a luggage scale. The deflection should match
-   `impedance.effective_stiffness` to within about 30%.
-5. Then `--impedance off` for the motion alone, then one leg with impedance at `--speeds 0.5:1`.
+**Why it has to be measured** ([#121](https://github.com/vertical-cloud-lab/robot-arms/issues/121)):
+each driver applies `tau = kp (pos_ref - q) + kd (vel_ref - qdot) + t_ref`, but nobody documents
+what one unit of `kp` or `kd` is at the joint, and the rest depends on the firmware:
+
+| What | Source | For this arm (firmware S-V1.8-1, read in PR #16) |
+| --- | --- | --- |
+| A torque sent in MIT mode is executed 4x; J1-J3's `effort` reads 4x low up to firmware 1.8-2 | AgileX, [piper_sdk `assets/Q&A.MD`, section 3](https://github.com/agilexrobotics/piper_sdk/blob/master/assets/Q%26A.MD) | `t_ref` and `effort` are both 4x on J1-J3, 1x on J4-J6. That is why `gravity.py`'s fit found the current reading "about 3x low". |
+| Before S-V1.7-3, J1, J2, J4 and J6 run reversed in MIT mode | [piper_control](https://github.com/Reimagine-Robotics/piper_control) (`piper_control.py`) | not affected, if the version still reads S-V1.8-1 |
+| From S-V1.8-8, MOVE M is `0x06` and the MIT frame changed (12-bit `t_ref`, no CRC) | piper_sdk 0.7's V3 notes; piper_control | not affected; 1.1 refuses to run on it |
+| `t_ref`'s range is ±8, not the docstring's ±18, and piper_sdk doesn't clamp: 9 is sent as -7.1 | piper_sdk 0.6.2's `__JointMitCtrl` and its encoder | 1.1 clamps every number before sending |
+| `kp` and `kd` at the joint | nowhere | measured by `mit_units.py rest` |
+
+### What you need
+
+- Someone at the E-stop for every stage, and the workspace clear: on the rest, J1 swings the
+  folded arm a few degrees either way; the float stage rises to READY like any workflow 1 run.
+- A **luggage scale** (any hanging spring or digital scale that reads to about 0.05 kg, up to
+  2-3 kg), a loop of string to hook it on the wrist, and a **tape measure**.
+- mpzy with this branch checked out (`P=~/piper-venv/bin/python`, `A=~/arm_power.py`):
+
+```bash
+cd ~/robot-arms && git fetch origin && git checkout claude/issue-121-20261229-2131 && git pull
+cd "PiPER Sandbox Scripts/Powder-Doser Workflow 1.1"
+```
+
+  (once the 1.1 PR is merged, `git checkout main && git pull` instead).
+
+### The stages, in order
+
+Each stage stops if it doesn't pass; don't go on to the next. Each adds its results to
+`mit_units.json` in this folder, and exits 0 only with the arm parked and its motors off. Try them
+first with `$P mit_units.py --dry-run all`, which runs all three on the simulated arm.
+
+1. **Firmware** (nothing enabled, nothing moves): `$A run -- $P mit_units.py firmware`.
+   It must print `S-V1.8-1` (or anything from S-V1.7-3 up to S-V1.8-7) and "OK". Anything else:
+   stop and post what it printed.
+2. **On the rest** (motors on; only J1 and J6 move, by a few degrees):
+   `$A run -- $P mit_units.py rest`. Before you start, measure the **radius**: the horizontal
+   distance from J1's axis (the centre of the base) to where you'll hook the scale on the wrist.
+   It runs five tests and prints a line for each:
+   - **hold**: MOVE M with every spring where its joint is. Nothing may move more than 1 deg
+     (1.5 deg for J4-J6). This checks that `pos_ref` has the same zero and sign as the readings.
+   - **step**: J1, then J6, follow their spring's target 2 deg and back. This checks that
+     `pos_ref` is in radians and not reversed.
+   - **ratio**: J1, then J6, are pushed by `t_ref` steps against a fixed `kp`. How far they give
+     per step gives `kp`'s unit relative to `t_ref`'s. Friction cancels because it uses slopes.
+   - **pull**: it asks for the radius, then for three scale readings in turn (about 1, 2 and 3 deg
+     of J1 if the units are right). For each, pull **sideways, square to the arm, horizontally**,
+     until the scale shows it, hold steady, press Enter, then type what the scale actually read.
+     Force × radius / deflection gives `kp`'s unit in N m/rad, independently of AgileX's note.
+     It has to agree with the ratio test within about 40% (it allows 0.6x to 1.6x), or the stage fails.
+   - **dropout**: J2 presses lightly down on its rest, then the MIT frames stop for 0.3 s and 1 s.
+     It reports whether the drivers keep the last command, go limp or fault. On the rest any
+     answer is safe, but it tells us what happens if the Pi stalls mid-step.
+   It ends back in MOVE J, disables on the rest, and writes the units.
+3. **Float at READY**: `$A run -- $P mit_units.py float`. Workflow 1's start rises to READY,
+   then 1.1's MIT entry runs there: stiff, with the gravity model as `t_ref`. The sag shows how far
+   off the gravity model is. If it's within 35% it softens to the push step's springs for 2 s;
+   J1-J3 must sag under 1 deg. Any joint 3 deg off ends it stiff, back in MOVE J, and it parks.
+   Keep a hand near the arm: a wrong unit shows here as a quick sag or rise of a few degrees.
+4. **The motion alone:** `$A run -- $P cycle_test.py --go --legs 2 --impedance off`.
+5. **One leg with impedance, at half speed:** `$A run -- $P cycle_test.py --go --legs 1 --speeds 0.5:1`.
+   It prints the units it loaded and refuses if the arm's firmware no longer matches.
+
+Afterwards, put `mit_units.json` on #121 (or commit it) so the numbers are on record. A firmware
+update means running all three stages again: 1.1 checks the version every time it connects.
 
 ## Files
 
@@ -146,6 +203,7 @@ None of this has run on the arm. In this order, with someone at the E-stop:
 | `arm11.py` | workflow 1's `Arm` with blended moves, the overlapping gripper and `comply()` |
 | `motion.py` | blending, time-optimal timing with bounded jerk, stream statistics |
 | `impedance.py` | MIT-mode impedance control: gain fitting, the control loop, the safety layer |
+| `mit_units.py`, `mit_units.json` | measures what MIT mode's numbers mean on this arm (the stages above); 1.1 reads the result |
 | `gravity.py`, `gravity_fit.json` | gravity and friction model fitted to workflow 1's 50 Hz traces |
 | `settings11.py` | 1.1's settings (`apply()` patches workflow 1's `settings`) |
 | `sim11.py` | the dry run's arm: workflow 1's simulated arm, which also answers MIT mode, with clip and gear contact |
@@ -156,6 +214,9 @@ None of this has run on the arm. In this order, with someone at the E-stop:
 ## Not done
 
 - Not run on the arm. No powered tests at all.
+- `mit_units.py` has only been dry-run. Its tests' sizes (springs, torque steps, the 2 deg
+  step, the pull's readings) are chosen to stay small whatever the units turn out to be, but
+  they are first guesses.
 - Tests: `python -m pytest tests -q` (motion limits, the gain fit, the torque split) and the dry
   runs (`--dry-run`, with and without `--gear-on-clip` and `--impedance off`). No test yet runs
   the dry run itself.

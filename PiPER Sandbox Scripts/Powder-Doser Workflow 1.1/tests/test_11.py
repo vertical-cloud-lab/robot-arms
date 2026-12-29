@@ -75,3 +75,67 @@ def test_split_torque_keeps_t_ref_in_range_and_delivers_the_rest_through_the_spr
     for j in range(6):
         assert abs(t_ref[j]) <= I.T_MAX[j] + 1e-12
         assert math.isclose(t_ref[j] + kp[j] * pos[j], tau[j], abs_tol=1e-9)
+
+
+def test_firmware_gate():
+    assert I.firmware_problem("S-V1.8-1") is None          # the lab's arm (PR #16)
+    assert I.firmware_problem("S-V1.7-3") is None
+    assert "reverses" in I.firmware_problem("S-V1.7-2")    # J1, J2, J4, J6 reversed in MIT mode
+    assert "V3" in I.firmware_problem("S-V1.8-8")          # new MIT frame, MOVE M = 0x06
+    assert "unreadable" in I.firmware_problem(-0x4AF)
+    assert I.Units.agilex("S-V1.8-1").t == [4.0] * 3 + [1.0] * 3
+    assert I.Units.agilex("S-V1.8-3").t == [1.0] * 6
+
+
+def test_impedance_refuses_without_measured_units(tmp_path):
+    import pytest
+    with pytest.raises(RuntimeError):
+        I.Units.load(str(tmp_path / "mit_units.json"))
+    p = tmp_path / "mit_units.json"
+    p.write_text('{"stages": {"firmware": {"passed": true}, "rest": {"passed": true}}, '
+                 '"units": {"t": [4,4,4,1,1,1], "kp": [4,4,4,1,1,1], "kd": [4,4,4,1,1,1], '
+                 '"effort": [4,4,4,1,1,1]}, "firmware": "S-V1.8-1"}')
+    with pytest.raises(RuntimeError):            # the float stage hasn't passed
+        I.Units.load(str(p))
+    assert I.Units.load(str(p), need=("firmware", "rest")).kp[0] == 4.0
+    with pytest.raises(RuntimeError):
+        I.Impedance(None, A.UD.DH, S.TCP_MM, None)   # no units: no MIT mode
+
+
+def test_send_converts_to_the_arms_units_and_never_wraps():
+    sent = []
+
+    class P:
+        def MotionCtrl_2(self, *a):
+            pass
+
+        def JointMitCtrl(self, *a):
+            sent.append(a)
+    u = I.Units([4.0] * 3 + [1.0] * 3, [4.0] * 3 + [1.0] * 3, [4.0] * 3 + [1.0] * 3,
+                [4.0] * 3 + [1.0] * 3)
+    imp = I.Impedance(P(), A.UD.DH, S.TCP_MM, None, units=u)
+    imp.active = True                                   # (KP_MAX applies inside a step)
+    imp._send([0.0] * 6, [0.0] * 6, [120.0] * 6, [2.0] * 6, [8.0, -100.0, 0.4, 2.0, 9.0, -1.0])
+    kp = [a[3] for a in sent]
+    t = [a[5] for a in sent]
+    assert kp[:3] == [30.0] * 3 and kp[3:] == [60.0, 60.0, 40.0]   # joint 120 / 4; KP_MAX on J4-J6
+    assert t[0] == 2.0 and t[2] == 0.1                             # joint N m / 4 on J1-J3
+    assert all(abs(v) <= m for v, m in zip(t, I.T_MAX))            # clamped, never wrapped
+    assert t[1] < 0 and t[4] > 0                                   # signs kept
+
+
+def test_mit_units_dry_run_finds_the_simulated_arms_units():
+    import mit_units as MU
+    import sim11
+    path = MU.results_path(True)
+    if os.path.exists(path):
+        os.remove(path)
+    try:
+        assert MU.main(["all", "--dry-run"]) == 0
+        u = I.Units.load(path)
+        for got, true in zip(u.kp, sim11.TRUE_UNITS.kp):
+            assert abs(got - true) < 0.15 * true
+        assert u.t == sim11.TRUE_UNITS.t and u.effort == sim11.TRUE_UNITS.effort
+    finally:
+        if os.path.exists(path):
+            os.remove(path)

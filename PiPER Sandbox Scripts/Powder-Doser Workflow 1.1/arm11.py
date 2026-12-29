@@ -85,8 +85,14 @@ class GripperJob:
             self.last_send = now
             w = self.arm.gripper_mm()
             self.history.append((t, w, cmd))
+            # still: no more than 0.2 mm of movement since GRIPPER_STILL_S ago. The window reaches
+            # back to the last reading before it, so it holds at any loop rate (a fixed count of
+            # readings inside the window never filled when the loop ran at ~60 Hz).
             recent = [h for h in self.history if h[0] >= t - S11.GRIPPER_STILL_S]
-            still = (len(recent) >= 3 and t - recent[0][0] >= S11.GRIPPER_STILL_S * 0.9
+            older = [h for h in self.history if h[0] < t - S11.GRIPPER_STILL_S]
+            if older:
+                recent = [older[-1]] + recent
+            still = (len(recent) >= 3 and t - recent[0][0] >= S11.GRIPPER_STILL_S
                      and max(r[1] for r in recent) - min(r[1] for r in recent) < 0.2)
             there = abs(w - self.target) < 0.5
             blocked = cmd < w - 2.0 and self.target < self.start  # stopped on something
@@ -109,7 +115,8 @@ class Arm11(A.Arm):
         self.gravity = G.Gravity.load()
         self.imp = None
         if self.impedance_mode != "off":
-            self.imp = I.Impedance(piper, UD.DH, S.TCP_MM, self.gravity, mode=self.impedance_mode)
+            self.imp = I.Impedance(piper, UD.DH, S.TCP_MM, self.gravity, mode=self.impedance_mode,
+                                   units=mit_units(piper))
         self.grip_job = None
         self.timing = []      # per move: (label, planned s, taken s)
         self.contact = []     # per impedance step: its Result and peak spring force
@@ -320,6 +327,28 @@ class Arm11(A.Arm):
         if res.ok:
             return None
         return ("fault" if res.kind == "fault" else "stuck"), res.why
+
+
+def mit_units(piper):
+    """The units the MIT commands are sent in: the dry run's simulated arm knows its own; on the
+    arm, mit_units.json once all of mit_units.py's stages have passed, measured on the firmware
+    the arm reports now. Raises A.ArmError (nothing sent but the version query) otherwise."""
+    units = getattr(piper, "true_units", None)
+    if units is not None:
+        return units
+    try:
+        units = I.Units.load()
+    except RuntimeError as e:
+        raise A.ArmError(str(e)) from None
+    fw = I.read_firmware(piper)
+    problem = I.firmware_problem(fw)
+    if problem:
+        raise A.ArmError(f"{problem}; use --impedance off")
+    if fw != units.firmware:
+        raise A.ArmError(f"the arm reports firmware {fw}, but mit_units.json was measured on "
+                         f"{units.firmware}: run mit_units.py's stages again")
+    print(f"MIT mode: firmware {fw}, {units}", flush=True)
+    return units
 
 
 _wf1_connect = A.connect  # (cycle_test.py points A.connect at connect() below)

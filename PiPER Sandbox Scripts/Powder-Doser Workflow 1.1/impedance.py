@@ -36,8 +36,9 @@ WHAT IT MEASURES. Nothing here reads a force: the PiPER has no force or torque s
 
 THE SAFETY LAYER (workflow 1's speed percent, snag checks and fake_piper's guard were all built
 for MOVE J; MIT mode bypasses the firmware's speed cap):
-  - every number sent is clamped: kp <= KP_MAX, |kd| <= KD_MAX, |t_ref| <= T_MAX (and piper_sdk's
-    own 8-bit encoding of t_ref over +-8 N m);
+  - every number sent is clamped: kp <= KP_MAX (joint), and as sent |kd| <= KD_MAX and
+    |t_ref| <= T_MAX, inside piper_sdk's 8-bit encoding of t_ref over +-8, which doesn't clamp
+    (a number past it wraps round and changes sign);
   - the spring force is capped (the equilibrium point stops advancing at F_CAP) and the step
     stops past F_STOP, or if the gripper is DEFLECT_STOP_MM from where the spring wants it;
   - a feedback gap over FEEDBACK_STOP_S, an overrun of the 5 ms loop past LOOP_STOP_S, or an arm
@@ -46,10 +47,18 @@ for MOVE J; MIT mode bypasses the firmware's speed cap):
     gravity model misses, then softens; leaving ramps the springs back up and hands the pose to
     MOVE J (position mode) where the arm is;
   - it is only ever used for short, slow steps (<= 70 mm at <= 30 mm/s), in an attended run.
-NOT YET MEASURED ON THE ARM (README, "Before the first powered test"): kp/t_ref's real units at
-the joint, what the drivers do when MIT frames stop, and how a MOVE J <-> MOVE M switch behaves.
+UNITS. Everything here is in joint units (N m, N m/rad, N m s/rad); _send converts to what
+JointMitCtrl's numbers mean on this arm (Units). AgileX's own note (piper_sdk assets/Q&A.MD,
+section 3) says a torque sent in MIT mode is executed 4x, and that on firmware 1.8-2 and earlier
+J1-J3's effort reads 4x low; the lab's arm read S-V1.8-1 (PR #16). What kp and kd mean at the
+joint isn't documented anywhere: mit_units.py measures them on the arm, with what the drivers do
+when MIT frames stop and how a MOVE J <-> MOVE M switch behaves, and writes mit_units.json.
+Impedance refuses to run without it (README, "Before the first powered test").
 """
+import json
 import math
+import os
+import re
 import time
 
 import numpy as np
@@ -69,7 +78,8 @@ KP_MIN = [4.0, 4.0, 4.0, 1.0, 1.0, 0.5]            # never softer (the arm must 
 KP_FLOOR = [6.0, 6.0, 6.0, 1.5, 1.5, 1.0]          # "cartesian" mode's driver-side spring
 KP_ENTRY = [120.0, 120.0, 120.0, 30.0, 30.0, 20.0]  # entering/leaving: stiff, so nothing sags
 KD_MAX = 4.0                                       # |kd| below the SDK's 5
-T_MAX = [7.5, 7.5, 7.5, 4.0, 4.0, 3.0]             # |t_ref| (N m), inside the SDK's +-8
+T_MAX = [7.5, 7.5, 7.5, 4.0, 4.0, 3.0]             # |t_ref| as sent, inside the SDK's +-8
+                                                   # (x Units.t at the joint)
 # Rough joint-space inertia (kg m^2) for choosing damping: links plus reflected rotor. Guesses of
 # the right order (the digital twin's URDF inertias + its armature); only the damping uses them.
 INERTIA = [0.12, 0.12, 0.05, 0.006, 0.006, 0.003]
@@ -84,6 +94,90 @@ SOFTEN_S = 0.3             # then the springs soften to the step's stiffness ove
 EXIT_S = 0.15              # leaving: the springs stiffen over this long before MOVE J takes over
 HOOK_TIMEOUT_S = 4.0       # the gripper must finish within this while the spring holds
 DEG = math.pi / 180.0
+
+
+# ---------------------------------------------------------------- what the numbers mean at the joint
+UNITS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mit_units.json")
+FW_MIN = (1, 7, 3)        # before S-V1.7-3, J1, J2, J4 and J6 are reversed in MIT mode (piper_control)
+FW_V3 = (1, 8, 8)         # from S-V1.8-8, MOVE M is 0x06 and the MIT frame is new (piper_sdk 0.7's V3)
+FW_X4_UNTIL = (1, 8, 2)   # up to S-V1.8-2, J1-J3's effort reads 4x low (piper_sdk Q&A.MD 3.2)
+
+
+def parse_firmware(text):
+    """(1, 8, 1) from "S-V1.8-1", or None."""
+    m = re.match(r"S-V(\d+)\.(\d+)-(\d+)", str(text or ""))
+    return tuple(int(v) for v in m.groups()) if m else None
+
+
+def firmware_problem(text):
+    """Why 1.1's MIT commands mustn't go to an arm with this firmware, or None."""
+    v = parse_firmware(text)
+    if v is None:
+        return f"the arm's firmware version is unreadable ({text!r})"
+    if v < FW_MIN:
+        return f"firmware {text} reverses J1, J2, J4 and J6 in MIT mode (fixed in S-V1.7-3)"
+    if v >= FW_V3:
+        return (f"firmware {text} has the V3 MIT frame and MOVE M = 0x06; 1.1 sends piper_sdk "
+                "0.6.2's V2 frame and MOVE M = 0x04, which it would misread")
+    return None
+
+
+def read_firmware(piper, timeout_s=1.5):
+    """The arm's firmware string ("S-V1.8-1"), or None. Only sends the version query (0x4AF)."""
+    v = piper.GetPiperFirmwareVersion()
+    t0 = time.time()
+    while not isinstance(v, str) and time.time() - t0 < timeout_s:
+        piper.SearchPiperFirmwareVersion()
+        time.sleep(0.25)
+        v = piper.GetPiperFirmwareVersion()
+    return v if isinstance(v, str) else None
+
+
+class Units:
+    """What one unit of each number sent does at the joint, J1..J6, on this arm:
+      t       joint N m per unit of JointMitCtrl's t_ref
+      kp      joint N m/rad per unit of kp
+      kd      joint N m s/rad per unit of kd
+      effort  joint N m per unit of piper_sdk's effort (motor current x 1.18125 or 0.95844 N m/A),
+              which is what gravity.py's model and every logged current are in.
+    mit_units.py measures kp and checks t and effort on the arm, then writes mit_units.json."""
+
+    def __init__(self, t, kp, kd, effort, firmware=None, source=""):
+        self.t, self.kp, self.kd, self.effort = ([float(v) for v in x] for x in (t, kp, kd, effort))
+        self.firmware, self.source = firmware, source
+
+    @classmethod
+    def agilex(cls, firmware):
+        """AgileX's note: t and effort 4x on J1-J3 up to S-V1.8-2, 1x after. kp and kd aren't
+        documented; here they are guessed to be the same as t, which is what mit_units.py checks."""
+        v = parse_firmware(firmware)
+        s = [4.0] * 3 + [1.0] * 3 if v is not None and v <= FW_X4_UNTIL else [1.0] * 6
+        return cls(s, s, s, s, firmware, "AgileX's note (kp, kd guessed)")
+
+    @classmethod
+    def load(cls, path=UNITS_FILE, need=("firmware", "rest", "float")):
+        """mit_units.py's measured units, once the stages in need have passed (RuntimeError, saying
+        what to run, if not)."""
+        if not os.path.exists(path):
+            raise RuntimeError(f"no {os.path.basename(path)}: run mit_units.py's firmware, rest and "
+                               "float stages on the arm first (README, 'Before the first powered "
+                               "test'), or use --impedance off")
+        with open(path) as f:
+            d = json.load(f)
+        missing = [s for s in need if not d.get("stages", {}).get(s, {}).get("passed")]
+        if missing:
+            raise RuntimeError(f"mit_units.py's {', '.join(missing)} stage(s) haven't passed "
+                               f"({path}); use --impedance off until they do")
+        u = d["units"]
+        return cls(u["t"], u["kp"], u["kd"], u["effort"], d.get("firmware"), path)
+
+    def as_dict(self):
+        return {"t": self.t, "kp": self.kp, "kd": self.kd, "effort": self.effort}
+
+    def __repr__(self):
+        f = lambda xs: "/".join(f"{v:g}" for v in xs)  # noqa: E731
+        return (f"Units(t {f(self.t)}, kp {f(self.kp)}, kd {f(self.kd)}, effort {f(self.effort)}; "
+                f"{self.firmware}, {self.source})")
 
 
 class CartesianSpec:
@@ -174,7 +268,7 @@ def _nnls(A, b, iters=200):
     return x
 
 
-def joint_gains(J, spec, R_task, kp_min=KP_MIN, kp_max=KP_MAX):
+def joint_gains(J, spec, R_task, kp_min=KP_MIN, kp_max=KP_MAX, kd_max=None):
     """kp per joint (N m/rad) whose compliance at the TCP, J diag(1/kp) J^T, best matches the spec's
     (translation weighted over rotation), and kd for a damping ratio of ZETA. Returns (kp, kd)."""
     C = target_compliance(spec, R_task)
@@ -196,7 +290,8 @@ def joint_gains(J, spec, R_task, kp_min=KP_MIN, kp_max=KP_MAX):
     c = _nnls(A, b)
     kp = [float(min(max(1.0 / ci if ci > 1e-9 else kp_max[j], kp_min[j]), kp_max[j]))
           for j, ci in enumerate(c)]
-    kd = [min(KD_MAX, 2 * ZETA * math.sqrt(k * i)) for k, i in zip(kp, INERTIA)]
+    kd_max = kd_max or [KD_MAX] * 6
+    kd = [min(m, 2 * ZETA * math.sqrt(k * i)) for k, i, m in zip(kp, INERTIA, kd_max)]
     return kp, kd
 
 
@@ -252,9 +347,14 @@ class Impedance:
     N m), effort: the SDK's current -> N m coefficients; mode: "joint" or "cartesian"."""
 
     def __init__(self, piper, dh, tcp_mm, gravity, effort=(1.18125,) * 3 + (0.95844,) * 3,
-                 mode="joint", clock=time.monotonic, sleep=time.sleep):
+                 mode="joint", clock=time.monotonic, sleep=time.sleep, units=None):
         if mode not in ("joint", "cartesian"):
             raise ValueError("mode is 'joint' or 'cartesian'")
+        if units is None:
+            raise RuntimeError("Impedance needs the arm's measured MIT units (Units.load())")
+        self.units = units
+        self.t_max = [m * u for m, u in zip(T_MAX, units.t)]       # joint N m
+        self.kd_max = [KD_MAX * u for u in units.kd]               # joint N m s/rad
         self.piper, self.dh, self.tcp_mm = piper, dh, tcp_mm
         self.gravity, self.effort, self.mode = gravity, list(effort), mode
         self.clock, self.sleep = clock, sleep
@@ -293,14 +393,22 @@ class Impedance:
 
     # ------------------------------------------------------------ sending
     def _send(self, pos_rad, vel_rad_s, kp, kd, t_ref):
+        """kp, kd, t_ref in joint units; sent as this arm's drivers read them (self.units).
+        piper_sdk doesn't clamp: a number past its range wraps round (t_ref 9 becomes -7)."""
+        u = self.units
         self.piper.MotionCtrl_2(*MIT_MODE)
         for j in range(6):
             p = min(max(pos_rad[j], -POS_RANGE), POS_RANGE)
             v = min(max(vel_rad_s[j], -VEL_RANGE), VEL_RANGE)
-            k = min(max(kp[j], KP_RANGE[0]), min(KP_RANGE[1], KP_MAX[j] if self.active else 500.0))
-            d = min(max(kd[j], -KD_MAX), KD_MAX)
-            t = min(max(t_ref[j], -T_SDK), T_SDK)
-            self.piper.JointMitCtrl(j + 1, p, v, k, d, t)
+            k = min(max(kp[j], 0.0), KP_MAX[j] if self.active else 500.0) / u.kp[j]
+            k = min(max(k, KP_RANGE[0]), KP_RANGE[1])
+            d = min(max(kd[j] / u.kd[j], -KD_MAX), KD_MAX)
+            t = min(max(t_ref[j] / u.t[j], -T_MAX[j]), T_MAX[j])
+            self.piper.JointMitCtrl(j + 1, p, v, k, d, min(max(t, -T_SDK), T_SDK))
+
+    def _g(self, q_deg):
+        """Gravity at q, joint N m (gravity.py's model is in piper_sdk effort N m)."""
+        return [a * e for a, e in zip(self.gravity.torque(q_deg), self.units.effort)]
 
     def _hand_back(self, q_deg, speed_percent):
         """MOVE J (position mode), holding q_deg: the arm's own controller takes over."""
@@ -366,14 +474,15 @@ class Impedance:
 
         # ---- enter: stiff around where the arm is, measure the bias, then soften
         self.active = True
-        kp_entry, kd_entry = list(KP_ENTRY), [min(KD_MAX, 2 * ZETA * math.sqrt(k * i))
-                                              for k, i in zip(KP_ENTRY, INERTIA)]
-        g0 = self.gravity.torque(q0)
+        kp_entry, kd_entry = list(KP_ENTRY), [min(m, 2 * ZETA * math.sqrt(k * i))
+                                              for k, i, m in zip(KP_ENTRY, INERTIA, self.kd_max)]
+        g0 = self._g(q0)
         q_hold = [v * DEG for v in q0]
         t0 = self.clock()
         devs = []
         while self.clock() - t0 < ENTRY_S:
-            pos, tr = split_torque([g + b for g, b in zip(g0, self.bias)], kp_entry, q_hold)
+            pos, tr = split_torque([g + b for g, b in zip(g0, self.bias)], kp_entry, q_hold,
+                                   self.t_max)
             self._send(pos, [0.0] * 6, kp_entry, kd_entry, tr)
             self.sleep(dt)
             q, stamp = self._q()
@@ -391,10 +500,10 @@ class Impedance:
         sigma, t_start, last = 0.0, self.clock(), self.clock()
         capped_since, free_since, end_since = None, None, None
         before_done, after_since = before is None, None
-        kp, kd = joint_gains(J, spec, Rt)
+        kp, kd = joint_gains(J, spec, Rt, kd_max=self.kd_max)
         if self.mode == "cartesian":
-            kp_run, kd_run = list(KP_FLOOR), [min(KD_MAX, 2 * ZETA * math.sqrt(k * i))
-                                               for k, i in zip(KP_FLOOR, INERTIA)]
+            kp_run, kd_run = list(KP_FLOOR), [min(m, 2 * ZETA * math.sqrt(k * i))
+                                               for k, i, m in zip(KP_FLOOR, INERTIA, self.kd_max)]
         else:
             kp_run, kd_run = kp, kd
         Keff = effective_stiffness(J, kp)
@@ -424,8 +533,8 @@ class Impedance:
             k_now = [a + soften * (b - a) for a, b in zip(kp_entry, kp)]
             K_eff = effective_stiffness(J, k_now) if self.mode == "joint" else K_arm
             f_spring = K_eff @ e                            # N (on the world, by the gripper)
-            g = self.gravity.torque(q)
-            tau_meas = [a * c for a, c in zip(amps, self.effort)]
+            g = self._g(q)
+            tau_meas = [a * c * e for a, c, e in zip(amps, self.effort, self.units.effort)]
             tau_ext = np.array([m - gg - b for m, gg, b in zip(tau_meas, g, self.bias)])
             f_current = np.linalg.pinv(J[:3].T / 1000.0) @ tau_ext  # N on the world, rough
             along = float(f_spring @ direction)
@@ -517,7 +626,7 @@ class Impedance:
             else:
                 kp_send = k_now
                 kd_send = [a + soften * (b - a) for a, b in zip(kd_entry, kd_run)]
-            pos, tr = split_torque(tau, kp_send, q_ref_rad)
+            pos, tr = split_torque(tau, kp_send, q_ref_rad, self.t_max)
             self._send(pos, vel, kp_send, kd_send, tr)
             self.trace.append([label, round(t, 3), *[round(v, 3) for v in q],
                                *[round(v, 3) for v in q_ref], *[round(v, 1) for v in kp_send],
@@ -543,11 +652,13 @@ class Impedance:
         """Stiffen around where the arm is, then hand it to position mode there."""
         dt = 1.0 / RATE_HZ
         q_rad = [v * DEG for v in q]
-        kd_e = [min(KD_MAX, 2 * ZETA * math.sqrt(k * i)) for k, i in zip(KP_ENTRY, INERTIA)]
-        g = self.gravity.torque(q)
+        kd_e = [min(m, 2 * ZETA * math.sqrt(k * i)) for k, i, m in zip(KP_ENTRY, INERTIA,
+                                                                       self.kd_max)]
+        g = self._g(q)
         t0 = self.clock()
         while self.clock() - t0 < EXIT_S:
-            pos, tr = split_torque([a + b for a, b in zip(g, self.bias)], KP_ENTRY, q_rad)
+            pos, tr = split_torque([a + b for a, b in zip(g, self.bias)], KP_ENTRY, q_rad,
+                                   self.t_max)
             self._send(pos, [0.0] * 6, KP_ENTRY, kd_e, tr)
             self.sleep(dt)
         self.active = False
