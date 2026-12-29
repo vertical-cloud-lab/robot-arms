@@ -377,7 +377,7 @@ def inside_depth(part, Tp, mesh, Tm, n=2500) -> float:
     """How far (mm) points on `mesh` (at Tm) reach inside the watertight `part` (at Tp); 0 if none."""
     key = id(mesh)
     if key not in _SAMPLES:
-        _SAMPLES[key] = np.asarray(mesh.sample(n), float)
+        _SAMPLES[key] = np.asarray(mesh.sample(n, seed=1), float)  # seeded: same numbers every run
     pts = trimesh.transform_points(_SAMPLES[key], np.linalg.inv(Tp) @ Tm)
     lo, hi = part.bounds
     near = np.all((pts > lo - 1.0) & (pts < hi + 1.0), axis=1)
@@ -620,27 +620,46 @@ def _render(job):
 
 
 def card(lines, size, out, title=None):
+    """A card the size of a frame. A line starting with '!' is amber. Lines wrap to the card's width (a '- ' item
+    keeps a hanging indent), and the type shrinks until every line fits."""
     from PIL import Image, ImageDraw, ImageFont
     w, h = size
-    img = Image.new("RGB", (2 * w, h + 64), (18, 18, 20))
+    W, H = 2 * w, h + 64
+    img = Image.new("RGB", (W, H), (18, 18, 20))
     d = ImageDraw.Draw(img)
     y = 40
     if title:
         d.text((50, y), title, font=ImageFont.truetype(FONT_B, 30), fill=(255, 255, 255))
         y += 60
-    f = ImageFont.truetype(FONT, 19)
-    for ln in lines:
-        colour = (255, 255, 255)
-        if ln.startswith("!"):
-            ln, colour = ln[1:], (255, 175, 60)
-        d.text((50, y), ln, font=f, fill=colour)
-        y += 29
+    for pt in range(19, 10, -1):
+        f = ImageFont.truetype(FONT, pt)
+        step = round(1.5 * pt)
+        rows = []
+        for ln in lines:
+            colour = (255, 175, 60) if ln.startswith("!") else (255, 255, 255)
+            ln = ln[1:] if ln.startswith("!") else ln
+            rows += [(r, colour) for r in wrap_px(ln, f, W - 100)]
+        if y + step * len(rows) <= H - 16:
+            break
+    for r, colour in rows:
+        d.text((50, y), r, font=f, fill=colour)
+        y += step
     img.save(out, quality=92)
 
 
-def wrap(text, width=118):
-    import textwrap
-    return textwrap.wrap(text, width) or [""]
+def wrap_px(text, font, width):
+    """Greedy word wrap to `width` pixels; a '- ' item's later rows are indented to line up with its text."""
+    indent = "    " if text.startswith("- ") else ""
+    rows, row = [], ""
+    for word in text.split(" "):
+        trial = f"{row} {word}" if row else word
+        if row and font.getlength(trial) > width:
+            rows.append(row)
+            row = indent + word
+        else:
+            row = trial
+    rows.append(row)
+    return rows
 
 
 # ------------------------------------------------------------------------------ main
@@ -657,7 +676,10 @@ def main():
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--mount-side", choices=["a", "b"], default="a",
                     help="which side of the hand the camera mount is drawn on (not known; see README)")
-    ap.add_argument("--work", default=None)
+    ap.add_argument("--work", default=None, help="where frames and cards go (a new temporary folder if left out)")
+    ap.add_argument("--resume", action="store_true",
+                    help="with --work, keep frames already there and render only the missing ones (same trace, size, "
+                         "speed and drawing code; delete any frame that should change)")
     ap.add_argument("--reuse-checks", action="store_true",
                     help="reuse --report's checks if the trace and the code are unchanged (for stills)")
     args = ap.parse_args()
@@ -727,11 +749,13 @@ def cfg_render(args, S, tr, env, path, rep, per_time, turn):
         return
     times = np.arange(tr["t"][0], tr["t"][-1], args.speed / args.fps)
     jobs = [(i, float(tt), str(work / "frames" / f"f{i:05d}.jpg")) for i, tt in enumerate(times)]
+    todo = [j for j in jobs if not (args.resume and Path(j[2]).exists())]
+    print(f"{len(todo)} of {len(jobs)} frames to render", flush=True)
     t0 = time.time()
     with Pool(args.jobs, initializer=_init_worker, initargs=(cfg,)) as pool:
-        for k, _ in enumerate(pool.imap_unordered(_render, jobs, chunksize=8)):
+        for k, _ in enumerate(pool.imap_unordered(_render, todo, chunksize=8)):
             if k % 200 == 0:
-                print(f"{k}/{len(jobs)} frames, {time.time() - t0:.0f} s", flush=True)
+                print(f"{k}/{len(todo)} frames, {time.time() - t0:.0f} s", flush=True)
     # cards: what is real and approximate first, the problems found last
     intro = ["Issue 119's print removal: the planned joint path, replayed on the real arm's CAD.",
              f"Path: remove_parts.py --dry-run --no-gate at {PLANNER_COMMIT} (25 Hz joint trace). Simulation only: the real arm did not move.",
@@ -744,11 +768,9 @@ def cfg_render(args, S, tr, env, path, rep, per_time, turn):
              "!Not drawn: the AMS lite, its tubes, the cell's frame and its cameras."]
     card(intro, (w, h), work / "intro.jpg", title="What this shows")
     probs = rep["problems"] or ["None found."]
-    lines = []
-    for p in probs[:9]:
-        lines += wrap("- " + p)
-    lines += ["", f"All checks: {args.report} (arm, gripper, sleeves, mount and the carried housing against the printer,",
-              "plate, table and parts, every 0.2 s; the planner's keep-out boxes; joint limits; the grasp)."]
+    lines = ["- " + p for p in probs[:9]]
+    lines += ["", f"All checks: {Path(args.report).name} (arm, gripper, sleeves, mount and the carried housing against the "
+              "printer, plate, table and parts, every 0.2 s; the planner's keep-out boxes; joint limits; the grasp)."]
     card(lines, (w, h), work / "problems.jpg", title=f"Checked before rendering: {len(rep['problems'])} problems")
     lst = work / "list.txt"
     with open(lst, "w") as f:

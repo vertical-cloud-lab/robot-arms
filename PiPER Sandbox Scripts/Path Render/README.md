@@ -9,7 +9,7 @@ the recent clips that break that rule.
 | --- | --- |
 | `arm_scene.py` | The arm (`Arm`: AgileX's URDF chain and meshes), the hand (`Hand`: AgileX's gripper, the sleeves, the camera mount), and `Clearance`, exact mesh-to-mesh distances with python-fcl. Shared by every scene |
 | `print_removal_119.py` | A worked scene: issue 119's print removal, from the planner's own dry run. It runs the checks, writes them to a report, then renders the video |
-| `runs/print-removal-119/` | That run: the trace it used (`trace_6bfc58d.json.gz`), the checks (`checks.json`) and the per-frame flags that colour the video |
+| `runs/print-removal-119/` | That run: the trace it used (`trace_6bfc58d.json.gz`), the checks (`checks.json`), the flags every 0.2 s that colour the video (`checks.flags.json.gz`), and stills of the grip and the problems card |
 | `CLIP_AUDIT.md` | The recent PiPER clips, checked against the rule |
 
 ## What is real and what is approximate
@@ -54,13 +54,16 @@ git worktree add /tmp/prb 6bfc58d                       # the planner, as it was
 (cd "/tmp/prb/PiPER Sandbox Scripts/Print Removal" && python3 remove_parts.py --dry-run --no-gate --trace /tmp/trace.json)
 MUJOCO_GL=egl python3 print_removal_119.py --pr-dir "/tmp/prb/PiPER Sandbox Scripts/Print Removal" \
     --trace runs/print-removal-119/trace_6bfc58d.json.gz --report runs/print-removal-119/checks.json \
-    --out print_removal_119.mp4
+    --out print_removal_119.mp4 --work /tmp/r119
 # one frame, reusing the checks if neither the trace nor the code changed:
 MUJOCO_GL=egl python3 print_removal_119.py ... --still 141.5 --out grip.jpg --reuse-checks
+# an interrupted render: the same command with --resume renders only the frames missing from --work
 ```
 
-The checks take about 10 minutes and the video about 25 minutes, on a 4-core runner. CadQuery is needed only once,
-to tessellate the two STEP files into `~/.cache/arm-scene`.
+On a 4-core runner the checks take about 5 minutes for the side drawn and 2 more for the other mount side, and
+the 3,763 frames about 32 minutes (2 a second). The checks give the same numbers every run (the depth check's
+sample points are seeded). CadQuery is needed only once, to tessellate the two STEP files into
+`~/.cache/arm-scene`.
 
 ## A new scene
 
