@@ -46,6 +46,21 @@ Simulation post (tags Sterling; video, GIF, plan, correction limits, forces, cle
   change only the recovery paths), GIF `media/print_removal_sim.gif`. The render's front view
   lines up with the real camera still (`media/align_front.jpg`).
 
+## Leg 2 of 3 (2026-12-29, from 20:57 UTC): in progress
+
+[Run](https://github.com/vertical-cloud-lab/robot-arms/actions/runs/52576366031). Motion comment (the 👍/👎 one):
+[119#issuecomment-8200061867](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8200061867),
+posted 21:13:25 UTC. The 👍 window ends 23:13:25 UTC.
+
+- Checked 21:03–21:12 UTC: no other run on mpzy or eufi (issue 127's run renders only); mpzy relay off,
+  `can0` down, no arm lock, last powered on 12 Dec; both streams public and sending (front `xn5qd-0jQzI`,
+  back `AuSQYSf7otc`); printer over LAN `FINISH`/idle, bed 21.8 °C, no HMS; the parts' planned outlines
+  land on the real parts (nothing moved); nobody in view; mpzy's 9 files match the branch; `--plan` on
+  mpzy: no problems, all 24 shifted grasps pass (341 s); the 15 stop-signal tests pass on the runner.
+- If this leg dies mid-motion: the watcher dies with it, mpzy's heartbeat goes stale and the arm halts
+  and HOLDS, motors on, wherever it is. A person must come to it. Don't power it off from a later run
+  until it is parked (`arm_power.py check`).
+
 ## Sterling's rules from the thread (they hold for every later leg)
 
 - **17:49 UTC: simulate first.** Use the Pis only to measure the printer and bed, check the
