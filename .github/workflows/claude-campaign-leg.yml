@@ -10,15 +10,17 @@ on:
     inputs:
       leg: { type: number, required: true }
       legs: { type: number, required: true }
-      thread: { type: string, required: true }
-      goal: { type: string, required: true }
-      branch: { type: string, required: true }
       motion: { type: string, required: true }
       deadline: { type: string, required: true }
+      # The previous leg's branch, which this one builds on. Empty: main.
+      branch: { type: string, default: "" }
     outputs:
       next:
         description: '"continue" only if this leg asked for another one'
         value: ${{ jobs.leg.outputs.next }}
+      branch:
+        description: The branch the next leg builds on
+        value: ${{ jobs.leg.outputs.branch }}
 
 jobs:
   leg:
@@ -26,6 +28,7 @@ jobs:
     # Holds the Bambu login. No reviewer here, because GitHub asks again for every
     # job that uses a reviewed environment. The approval check below stands in.
     environment: lab-campaign
+    concurrency: lab-campaign-leg
     timeout-minutes: 360
     permissions:
       contents: read
@@ -35,6 +38,7 @@ jobs:
       actions: read
     outputs:
       next: ${{ steps.result.outputs.next }}
+      branch: ${{ steps.result.outputs.branch }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       EDISON_PLATFORM_API_KEY: ${{ secrets.EDISON_PLATFORM_API_KEY }}
@@ -75,7 +79,7 @@ jobs:
       # pick counts their use five times over. Change it with the CLAUDE_STANDARD_SEATS variable
       # ("none" if every seat is Premium) when a seat is upgraded or downgraded.
       CLAUDE_TOKEN_STANDARD: ${{ vars.CLAUDE_STANDARD_SEATS || 'BEAVER CHEETAH JAGUAR RAVEN WOMBAT' }}
-      THREAD: ${{ inputs.thread }}
+      THREAD: ${{ github.event.issue.number }}
       DEADLINE: ${{ inputs.deadline }}
 
     steps:
@@ -262,8 +266,6 @@ jobs:
           BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
           BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
           BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
-          CAMPAIGN_GOAL: ${{ inputs.goal }}
-          CAMPAIGN_BRANCH: ${{ inputs.branch }}
           CAMPAIGN_MOTION: ${{ inputs.motion }}
           CAMPAIGN_LEG: ${{ inputs.leg }}
           CAMPAIGN_LEGS: ${{ inputs.legs }}
@@ -271,17 +273,14 @@ jobs:
           claude_code_oauth_token: ${{ secrets[format('CLAUDE_TOKEN_{0}', steps.pick.outputs.seat)] || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           additional_permissions: |
             actions: read
-          prompt: |
-            You are one leg of an approved lab campaign. Read docs/lab-campaign.md on main first
-            (git show origin/main:docs/lab-campaign.md) and follow it. It sets what the approval covers.
-            The campaign's settings are in the environment: CAMPAIGN_GOAL, CAMPAIGN_BRANCH, CAMPAIGN_MOTION,
-            CAMPAIGN_LEG of CAMPAIGN_LEGS, THREAD (the issue or PR to report in) and DEADLINE (Unix time).
-            Pick up from campaign/STATE.md on CAMPAIGN_BRANCH if it exists. Finish within 5 hours 15 minutes.
-            Last of all, write one word to $RUNNER_TEMP/campaign-next: "continue" if the goal needs another
-            leg, or "stop" if it is met, blocked, or waiting on a person.
+          restrict_untrusted_prs: ${{ github.event.issue.user.login == 'claude[bot]' && 'false' || 'true' }}
+          # No `prompt` here: with one, the action drops the progress comment.
+          trigger_phrase: "@claude-campaign"
+          base_branch: ${{ inputs.branch }}
           claude_args: |
             --model opus --effort max
             --permission-mode bypassPermissions
+            --append-system-prompt "You are one leg of an approved lab campaign. The request that tagged you is the goal of the whole campaign. First read docs/lab-campaign.md on main (git show origin/main:docs/lab-campaign.md) and follow it: it sets what the approval covers. The settings are in the environment: CAMPAIGN_LEG of CAMPAIGN_LEGS, CAMPAIGN_MOTION, THREAD and DEADLINE (Unix time). If campaign/STATE.md is on your branch, pick up from it. Update your progress comment at every step and at least every 10 minutes. Finish within 5 hours 15 minutes. Last of all, write one word to the file campaign-next in the directory that the RUNNER_TEMP environment variable names: continue if the goal needs another leg, or stop if it is met, blocked, or waiting on a person."
 
       - name: Decide whether another leg runs
         id: result
@@ -289,7 +288,12 @@ jobs:
         env:
           OUTCOME: ${{ steps.claude.outcome }}
           LEG: ${{ inputs.leg }}
+          BRANCH: ${{ steps.claude.outputs.branch_name }}
+          PREVIOUS: ${{ inputs.branch }}
         run: |
+          # The action deletes a branch with no commits, so pass on only one that exists.
+          if [ -z "$BRANCH" ] || ! gh api "repos/$GITHUB_REPOSITORY/branches/${BRANCH//\//%2F}" --silent 2>/dev/null; then BRANCH=$PREVIOUS; fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
           next=stop
           if [ "$OUTCOME" = success ] && [ "$(tr -d '[:space:]' < "$RUNNER_TEMP/campaign-next" 2>/dev/null)" = continue ]; then next=continue; fi
           echo "next=$next" >> "$GITHUB_OUTPUT"

@@ -4,8 +4,9 @@
 most 6 hours. A person approves once, at the start. After each leg, Claude decides whether another is
 needed, up to the number of legs approved (28 is a week).
 
-**Start:** Actions → Lab campaign → Run workflow. Give the thread, the goal and when it's done, the
-branch, the number of legs, and whether the arm may move. Then an approver approves the run.
+**Start:** comment `@claude-campaign` in an issue or PR, as with `@claude-print`, and say what to achieve and
+when it's done. Optional: `legs=8` (1 to 28, default 4) and `motion=none`, `attended` (default) or
+`unattended`. Then an approver approves the run. Only one campaign can run or wait at a time.
 
 **Stop:** press the E-stop if anything is unsafe. Otherwise cancel the run or add the `campaign-stop`
 label to the thread.
@@ -34,12 +35,12 @@ the same step, or when a pose needs teaching.
 
 ## Each leg
 
-Within the first few minutes, post one progress comment in the thread (`gh`): the leg, a link to the run and a
-checklist. Edit that same comment at every step, and at least every 10 minutes, so people can follow along.
-Edits don't notify anyone, so post a new comment only when a person has to act and in step 5.
+Update your progress comment at every step, and at least every 10 minutes, so people can follow along. If the
+run didn't make one, post it yourself first. Edits don't notify anyone, so post a new comment only when a
+person has to act and in step 5.
 
-1. Read `campaign/STATE.md` on the campaign branch, then check the printer, the arm and the cameras. Don't
-   trust the last leg's word for the state of the hardware.
+1. Read `campaign/STATE.md` on your branch, which starts from the last leg's. Then check the printer, the arm
+   and the cameras. Don't trust the last leg's word for the state of the hardware.
 2. Work on the goal. Commit and push often, and re-mint the GitHub token hourly (CLAUDE.md).
 3. Leave the hardware safe: the arm parked and powered off. A print may keep running between legs.
 4. Update `campaign/STATE.md`: what was done, what the hardware is doing, what failed, what's next.
