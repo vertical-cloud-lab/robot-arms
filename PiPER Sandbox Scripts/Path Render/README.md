@@ -60,8 +60,8 @@ MUJOCO_GL=egl python3 print_removal_119.py ... --still 141.5 --out grip.jpg --re
 # an interrupted render: the same command with --resume renders only the frames missing from --work
 ```
 
-On a 4-core runner the checks take about 5 minutes for the side drawn and 2 more for the other mount side, and
-the 3,763 frames about 32 minutes (2 a second). The checks give the same numbers every run (the depth check's
+On a 4-core runner the checks take about 9 minutes (5 for the side drawn, the rest for the keep-out boxes and the
+other mount side), and the 3,763 frames about 31 minutes (2 a second). The checks give the same numbers every run (the depth check's
 sample points are seeded). CadQuery is needed only once, to tessellate the two STEP files into
 `~/.cache/arm-scene`.
 

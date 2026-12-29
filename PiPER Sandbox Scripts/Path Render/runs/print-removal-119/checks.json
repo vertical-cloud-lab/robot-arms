@@ -1,0 +1,679 @@
+{
+ "planner_commit": "6bfc58d",
+ "samples_every_s": 0.2,
+ "problems": [
+  "Sleeve tips: 152 mm from the flange in the CAD (PR #44's sleeves on AgileX's gripper STEP), 162 mm in the planner (estimated from a still, PR #83). The render shows the CAD.",
+  "Sleeve width: 48 mm in the CAD (the cradle along the tube), 28 mm in the planner (estimated). The planner's grasp and clearance checks use 28.",
+  "finger - and sleeve - is drawn up to 1.5 mm inside the housing from t = 139.3 to 253.5 s (grip housing to up from housing), at the planned gap: the real sleeve would stop on the part first",
+  "finger + and sleeve + is drawn up to 1.3 mm inside the housing from t = 140.5 to 251.3 s (grip housing to let go of housing), at the planned gap: the real sleeve would stop on the part first",
+  "COLLISION: finger + and sleeve + touches or enters housing, after letting go at t = 256.9 s (up from housing)",
+  "finger - and sleeve - comes 2.4 mm from housing, after letting go at t = 254.7 s (up from housing), inside the planner's 6 mm",
+  "finger + and sleeve + comes 5.6 mm from part clip1 at t = 125.5 s (along housing), inside the planner's 8 mm",
+  "Grip: closing, the CAD sleeves first touch the housing at a 32.0 mm gap (sleeve -, at plate X 64, Y 127, 59 mm up the 66 mm part), not on its wall at the planned 10.0 mm. The planner aims the 28 mm sleeves at the flat stretch between the bosses (Y 76-124); the CAD's are 48 mm wide. A parallel gripper stops when one sleeve meets the part."
+ ],
+ "notes": [
+  "J2 reads -1.9..117.5 on the rest, outside AgileX's URDF limits (0.0..179.9); the planner widens the firmware limit by up to 4 deg for the rest",
+  "J3 reads -106.0..2.1 on the rest, outside AgileX's URDF limits (-170.0..0.0); the planner widens the firmware limit by up to 4 deg for the rest",
+  "J6 reads -52.3..-48.0 at rest, just outside the lab's -52..38: the arm's resting reading, not a planned move",
+  "At the grip the CAD sleeves' lowest point is 17.4 mm above the plate (planned: 12 mm)"
+ ],
+ "urdf_vs_piper_sdk_fk_mm": 0.084,
+ "joint_limits": [
+  {
+   "joint": "J1",
+   "path_min": -40.58,
+   "path_max": -1.2,
+   "urdf": [
+    -150.0,
+    150.0
+   ],
+   "lab": [
+    -55.0,
+    70.0
+   ]
+  },
+  {
+   "joint": "J2",
+   "path_min": -1.9,
+   "path_max": 117.51,
+   "urdf": [
+    0.0,
+    179.9
+   ]
+  },
+  {
+   "joint": "J3",
+   "path_min": -105.98,
+   "path_max": 2.1,
+   "urdf": [
+    -170.0,
+    0.0
+   ]
+  },
+  {
+   "joint": "J4",
+   "path_min": 0.0,
+   "path_max": 1.0,
+   "urdf": [
+    -100.0,
+    100.0
+   ]
+  },
+  {
+   "joint": "J5",
+   "path_min": 4.8,
+   "path_max": 69.0,
+   "urdf": [
+    -69.9,
+    69.9
+   ],
+   "lab": [
+    -70.0,
+    69.0
+   ]
+  },
+  {
+   "joint": "J6",
+   "path_min": -52.3,
+   "path_max": -48.01,
+   "urdf": [
+    -120.0,
+    120.0
+   ],
+   "lab": [
+    -52.0,
+    38.0
+   ]
+  }
+ ],
+ "sleeves_cad_vs_planner": {
+  "tip_from_flange_mm": [
+   152.1,
+   162.0
+  ],
+  "width_mm": [
+   48.4,
+   28.0
+  ]
+ },
+ "clearances": [
+  {
+   "piece": "finger - and sleeve -",
+   "against": "housing (depth)",
+   "closest_mm": -1.5,
+   "at_s": 251.5,
+   "step": "let go of housing",
+   "object": "housing",
+   "limit_mm": -0.5
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "housing (depth)",
+   "closest_mm": -1.3,
+   "at_s": 251.3,
+   "step": "let go of housing",
+   "object": "housing",
+   "limit_mm": -0.5
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "housing",
+   "closest_mm": 0.0,
+   "at_s": 256.9,
+   "step": "up from housing",
+   "object": "housing, after letting go",
+   "limit_mm": 6.0
+  },
+  {
+   "piece": "gripper body",
+   "against": "arm",
+   "closest_mm": 1.0,
+   "at_s": 143.9,
+   "step": "rock housing",
+   "object": "link5",
+   "limit_mm": 0.5
+  },
+  {
+   "piece": "finger - and sleeve -",
+   "against": "housing",
+   "closest_mm": 2.4,
+   "at_s": 254.7,
+   "step": "up from housing",
+   "object": "housing, after letting go",
+   "limit_mm": 6.0
+  },
+  {
+   "piece": "carried housing",
+   "against": "table",
+   "closest_mm": 4.0,
+   "at_s": 250.9,
+   "step": "let go of housing",
+   "object": "table",
+   "limit_mm": 0.0
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "parts",
+   "closest_mm": 5.6,
+   "at_s": 125.5,
+   "step": "along housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "camera mount",
+   "against": "arm",
+   "closest_mm": 6.3,
+   "at_s": 142.5,
+   "step": "rock housing",
+   "object": "link5",
+   "limit_mm": 0.5
+  },
+  {
+   "piece": "carried housing",
+   "against": "plate",
+   "closest_mm": 10.7,
+   "at_s": 155.3,
+   "step": "out with housing",
+   "object": "build plate",
+   "limit_mm": 6.0
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "plate",
+   "closest_mm": 11.9,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "build plate",
+   "limit_mm": 1.5
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "table",
+   "closest_mm": 19.7,
+   "at_s": 252.5,
+   "step": "let go of housing",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "finger - and sleeve -",
+   "against": "plate",
+   "closest_mm": 23.9,
+   "at_s": 145.7,
+   "step": "rock housing",
+   "object": "build plate",
+   "limit_mm": 1.5
+  },
+  {
+   "piece": "finger - and sleeve -",
+   "against": "table",
+   "closest_mm": 28.1,
+   "at_s": 250.7,
+   "step": "set down housing",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "carried housing",
+   "against": "parts",
+   "closest_mm": 33.8,
+   "at_s": 165.1,
+   "step": "out with housing",
+   "object": "part clip2",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "carried housing",
+   "against": "printer",
+   "closest_mm": 37.0,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "A1 mini base (Y rail)",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "gripper body",
+   "against": "housing",
+   "closest_mm": 38.4,
+   "at_s": 118.5,
+   "step": "along housing",
+   "object": "housing, before the grip",
+   "limit_mm": 6.0
+  },
+  {
+   "piece": "gripper body",
+   "against": "printer",
+   "closest_mm": 45.5,
+   "at_s": 154.5,
+   "step": "lift housing",
+   "object": "A1 mini toolhead",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "camera mount",
+   "against": "housing",
+   "closest_mm": 46.3,
+   "at_s": 135.7,
+   "step": "along housing",
+   "object": "housing, before the grip",
+   "limit_mm": 6.0
+  },
+  {
+   "piece": "camera mount",
+   "against": "printer",
+   "closest_mm": 46.4,
+   "at_s": 145.7,
+   "step": "rock housing",
+   "object": "A1 mini toolhead",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "finger - and sleeve -",
+   "against": "parts",
+   "closest_mm": 47.5,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "part clip2",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "printer",
+   "closest_mm": 49.3,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "A1 mini base (Y rail)",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "finger - and sleeve -",
+   "against": "printer",
+   "closest_mm": 59.3,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "A1 mini toolhead",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "finger + and sleeve +",
+   "against": "arm",
+   "closest_mm": 67.0,
+   "at_s": 16.1,
+   "step": "rise to READY",
+   "object": "link5",
+   "limit_mm": 0.5
+  },
+  {
+   "piece": "finger - and sleeve -",
+   "against": "arm",
+   "closest_mm": 67.0,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "link5",
+   "limit_mm": 0.5
+  },
+  {
+   "piece": "gripper body",
+   "against": "table",
+   "closest_mm": 68.0,
+   "at_s": 14.5,
+   "step": "rest",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "camera mount",
+   "against": "table",
+   "closest_mm": 69.9,
+   "at_s": 311.5,
+   "step": "park",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "gripper body",
+   "against": "parts",
+   "closest_mm": 76.9,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "link5",
+   "against": "printer",
+   "closest_mm": 79.1,
+   "at_s": 136.3,
+   "step": "grip housing",
+   "object": "A1 mini toolhead",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "link2",
+   "against": "table",
+   "closest_mm": 81.7,
+   "at_s": 14.5,
+   "step": "rest",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "gripper body",
+   "against": "plate",
+   "closest_mm": 85.3,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "build plate",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link6",
+   "against": "printer",
+   "closest_mm": 89.5,
+   "at_s": 145.7,
+   "step": "rock housing",
+   "object": "A1 mini toolhead",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "link4",
+   "against": "printer",
+   "closest_mm": 99.9,
+   "at_s": 136.3,
+   "step": "grip housing",
+   "object": "A1 mini toolhead",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "camera mount",
+   "against": "parts",
+   "closest_mm": 101.2,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "part clip2",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "camera mount",
+   "against": "plate",
+   "closest_mm": 108.0,
+   "at_s": 145.7,
+   "step": "rock housing",
+   "object": "build plate",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link3",
+   "against": "table",
+   "closest_mm": 122.2,
+   "at_s": 14.5,
+   "step": "rest",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "link5",
+   "against": "table",
+   "closest_mm": 138.2,
+   "at_s": 14.5,
+   "step": "rest",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "link6",
+   "against": "table",
+   "closest_mm": 148.2,
+   "at_s": 14.5,
+   "step": "rest",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "link3",
+   "against": "printer",
+   "closest_mm": 151.8,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "A1 mini gantry",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "link5",
+   "against": "parts",
+   "closest_mm": 156.3,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "link6",
+   "against": "parts",
+   "closest_mm": 158.1,
+   "at_s": 145.7,
+   "step": "rock housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "link4",
+   "against": "table",
+   "closest_mm": 163.7,
+   "at_s": 311.5,
+   "step": "park",
+   "object": "table",
+   "limit_mm": 5.0
+  },
+  {
+   "piece": "link5",
+   "against": "plate",
+   "closest_mm": 166.3,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "build plate",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link6",
+   "against": "plate",
+   "closest_mm": 168.1,
+   "at_s": 144.3,
+   "step": "rock housing",
+   "object": "build plate",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link2",
+   "against": "printer",
+   "closest_mm": 218.7,
+   "at_s": 302.1,
+   "step": "park",
+   "object": "A1 mini column base",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "link4",
+   "against": "parts",
+   "closest_mm": 222.1,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "link1",
+   "against": "printer",
+   "closest_mm": 223.5,
+   "at_s": 14.5,
+   "step": "rest",
+   "object": "A1 mini column base",
+   "limit_mm": 25.0
+  },
+  {
+   "piece": "link3",
+   "against": "parts",
+   "closest_mm": 226.7,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  },
+  {
+   "piece": "link4",
+   "against": "plate",
+   "closest_mm": 231.5,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "build plate",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link3",
+   "against": "plate",
+   "closest_mm": 236.5,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "build plate",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link2",
+   "against": "plate",
+   "closest_mm": 265.1,
+   "at_s": 24.1,
+   "step": "rise to READY",
+   "object": "A1 mini heatbed",
+   "limit_mm": 15.0
+  },
+  {
+   "piece": "link2",
+   "against": "parts",
+   "closest_mm": 309.5,
+   "at_s": 136.1,
+   "step": "along housing",
+   "object": "part clip1",
+   "limit_mm": 8.0
+  }
+ ],
+ "grasp": {
+  "at_s": 141.73,
+  "planned_gap_mm": 10.02,
+  "first_contact_gap_mm": 32.0,
+  "first_contact_piece": "sleeve -",
+  "contact_plate_xyz": [
+   63.8,
+   126.8,
+   58.9
+  ],
+  "tip_above_plate_mm": 17.4,
+  "planned_tip_mm": 12.0
+ },
+ "check_seconds": 316.6,
+ "keepout_boxes": [
+  {
+   "box": "gantry",
+   "closest_mm": 27.7,
+   "at_s": 154.5,
+   "step": "lift housing",
+   "piece": "camera mount",
+   "planner_margin_mm": 20.0
+  },
+  {
+   "box": "base",
+   "closest_mm": 31.9,
+   "at_s": 136.0,
+   "step": "along housing",
+   "piece": "finger + and sleeve +",
+   "planner_margin_mm": 10.0
+  },
+  {
+   "box": "toolhead",
+   "closest_mm": 33.6,
+   "at_s": 144.5,
+   "step": "rock housing",
+   "piece": "gripper body",
+   "planner_margin_mm": 20.0
+  },
+  {
+   "box": "screen",
+   "closest_mm": 55.5,
+   "at_s": 200.5,
+   "step": "carry housing",
+   "piece": "finger + and sleeve +",
+   "planner_margin_mm": 25.0
+  },
+  {
+   "box": "PTFE tubes",
+   "closest_mm": 60.4,
+   "at_s": 154.5,
+   "step": "lift housing",
+   "piece": "camera mount",
+   "planner_margin_mm": 25.0
+  },
+  {
+   "box": "Z column",
+   "closest_mm": 97.3,
+   "at_s": 146.0,
+   "step": "rock housing",
+   "piece": "camera mount",
+   "planner_margin_mm": 25.0
+  },
+  {
+   "box": "AMS lite",
+   "closest_mm": 110.9,
+   "at_s": 136.5,
+   "step": "grip housing",
+   "piece": "link3",
+   "planner_margin_mm": 25.0
+  }
+ ],
+ "mount_other_side": {
+  "turn_deg": 295.7,
+  "problems": [],
+  "camera_mount_closest": [
+   {
+    "piece": "camera mount",
+    "against": "arm",
+    "closest_mm": 6.3,
+    "at_s": 293.5,
+    "step": "housing: back to READY",
+    "object": "link5",
+    "limit_mm": 0.5
+   },
+   {
+    "piece": "camera mount",
+    "against": "printer",
+    "closest_mm": 32.0,
+    "at_s": 146.0,
+    "step": "rock housing",
+    "object": "A1 mini toolhead",
+    "limit_mm": 25.0
+   },
+   {
+    "piece": "camera mount",
+    "against": "housing",
+    "closest_mm": 42.2,
+    "at_s": 135.5,
+    "step": "along housing",
+    "object": "housing, before the grip",
+    "limit_mm": 6.0
+   },
+   {
+    "piece": "camera mount",
+    "against": "table",
+    "closest_mm": 91.6,
+    "at_s": 14.5,
+    "step": "rest",
+    "object": "table",
+    "limit_mm": 5.0
+   }
+  ]
+ },
+ "gripper_turn_deg": 115.7,
+ "mount_side": "a",
+ "sleeve_gap_as_modelled_mm": 25.88,
+ "trace_sha256": "dc4408ee517c14c1670ae0d98d8befc31c46857a3a0da6eba9bc8c21d98b43c3",
+ "code_sha256": "685f925847366d59c17bbcfee1a10dabb613d48d62948927fbe7b4afba81aa62"
+}
