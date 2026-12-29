@@ -174,6 +174,7 @@ first with `$P mit_units.py --dry-run all`, which runs all three on the simulate
      `pos_ref` is in radians and not reversed.
    - **ratio**: J1, then J6, are pushed by `t_ref` steps against a fixed `kp`. How far they give
      per step gives `kp`'s unit relative to `t_ref`'s. Friction cancels because it uses slopes.
+     J6 only turns positive, away from its cable stop at -54.8 deg (it parks at -52).
    - **pull**: it asks for the radius, then for three scale readings in turn (about 1, 2 and 3 deg
      of J1 if the units are right). For each, pull **sideways, square to the arm, horizontally**,
      until the scale shows it, hold steady, press Enter, then type what the scale actually read.

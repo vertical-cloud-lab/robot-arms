@@ -24,7 +24,8 @@ Run each stage on mpzy through arm_power.py, with a person at the E-stop and the
       2 step     J1, then J6: the spring's target 2 deg along and back. The joint must follow it
                  the right way: pos_ref is in rad, not reversed.
       3 ratio    J1, then J6: t_ref steps against a fixed kp. How far the joint gives per unit of
-                 t_ref says kp's unit in t_ref's (friction drops out of the slope).
+                 t_ref says kp's unit in t_ref's (friction drops out of the slope). J6 only turns
+                 positive, away from its cable stop at -54.8 deg (it parks at -52).
       4 pull     J1: a luggage scale hooked on the wrist, pulled sideways to the three
                  readings it asks for (about 1, 2 and 3 deg if the units are right). Force x
                  radius / deflection = kp's unit in N m/rad, independently of AgileX's note.
@@ -370,8 +371,12 @@ def test_step(st, q0, j, out):
 
 def test_ratio(st, q0, j, out):
     """t_ref steps against kp: dq/dt_ref = c_t / (c_kp kp), so c_kp / c_t = 1 / (kp slope)."""
+    # J6 only turns positive: it parks at -52 deg, 3 deg from its cable stop (-54.8, where the
+    # roll jammed in #54). One direction is enough for the slope; J1 does both as a check.
+    signs = (1, -1) if j == 0 else (1,)
     say(f"3 ratio J{j + 1}: kp {KP_TEST[j]:g} (as sent); t_ref stepped "
-        + ", ".join(f"{v:g}" for v in T_RATIO[j]) + " each way")
+        + ", ".join(f"{v:g}" for v in T_RATIO[j])
+        + (" each way" if len(signs) == 2 else ", positive only (away from J6's cable stop)"))
     kp = list(KP_HOLD)
     kp[j] = KP_TEST[j]
     st.ramp(0.5, kp=kp)
@@ -379,7 +384,7 @@ def test_ratio(st, q0, j, out):
     t = [0.0] * 6
     rows = []
     ratios = []
-    for sign in (1, -1):
+    for sign in signs:
         xs, ys = [0.0], [0.0]
         base = st.mean_q(0.3)[j]
         for T in T_RATIO[j]:
@@ -403,7 +408,7 @@ def test_ratio(st, q0, j, out):
             m, _ = fit_slope([xs[i] for i in moved], [ys[i] for i in moved])
             if m * sign * sign > 0:
                 ratios.append(1.0 / (KP_TEST[j] * m))
-    ok = len(ratios) == 2 and min(ratios) > 0 and max(ratios) / min(ratios) < 1.5
+    ok = len(ratios) == len(signs) and min(ratios) > 0 and max(ratios) / min(ratios) < 1.5
     r = sum(ratios) / len(ratios) if ratios else None
     say(f"  kp's unit / t_ref's unit on J{j + 1}: "
         + (f"{r:.2f} (each way: " + ", ".join(f"{v:.2f}" for v in ratios) + ")" if r else "n/a")
