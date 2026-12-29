@@ -129,15 +129,15 @@ class _Read:
 
 
 def contact(arm, path, label, mm_s, which, auger_axis, until, before=None, after=None,
-            check=None, why=None, stop_kind="push"):
+            check=None, why=None, stop_kind=None):
     arm.gripper_finish()  # (a gripper move still going from the last move)
     result = arm.comply(path, label, mm_s, which, auger_axis, until=until, before=before,
                         after=after, before_check=check)
     if why:
         raise C.Stopped("grip", why[0])
     if result:
-        kind = arm.contact[-1]["kind"] if arm.contact else ""
-        raise C.Stopped(stop_kind if kind == "blocked" else result[0], result[1])
+        # (workflow 1's stop kinds: "fault" holds for a person, any other backs up and parks)
+        raise C.Stopped(stop_kind if stop_kind and result[0] != "fault" else result[0], result[1])
     return arm.contact[-1] if arm.contact else {}
 
 
@@ -216,7 +216,7 @@ def leg_in(arm, plan, first_path, leg):
     # workflow 1, its current check first, so a bad push backs up with the auger still held)
     res = contact(arm, plan.push_in, "push into the clips", S.PULL_MM_S, "push",
                   axis(plan.pick_yaw), until="end",
-                  after=opener(arm, C.OPEN_GRASP) if arm.imp else None)
+                  after=opener(arm, C.OPEN_GRASP) if arm.imp else None, stop_kind="push")
     leg["push_peak_n"] = res.get("peak_spring_n")
     leg["push_kind"] = res.get("kind")
     if arm.imp is None:
