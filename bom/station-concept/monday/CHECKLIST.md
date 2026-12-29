@@ -29,7 +29,12 @@ always does.
 - [ ] **mpzy's code:** `cd ~/robot-arms && git fetch origin && git checkout claude/doser-assembly-monday && git pull`.
   Then `cd "PiPER Sandbox Scripts/Doser Assembly"` and `P=~/piper-venv/bin/python; A=~/arm_power.py`, so that `$P`
   and `$A` below work. (PR #115's README checks out PR #114's branch here, which has no motor step: use this one.)
-- [ ] **J6 and the camera cable.** Motors off, turn J6 slowly by hand toward +60°. Does the cable pull?
+- [ ] **Teach at mpzy's own keyboard and screen, not over SSH,** until PR #115 fixes this: if the SSH connection
+  drops while teach mode waits for a key, it reads nothing, takes that as `]`, turns the fingers one step (up to 5°)
+  and exits, leaving the arm powered and holding ([found 28 Dec](https://github.com/vertical-cloud-lab/robot-arms/pull/95#issuecomment-8150244136)).
+  mpzy has no `tmux` to keep a session alive through a drop. It boots to a login screen, so bring its password.
+- [ ] **J6 and the camera cable.** Motors off, turn J6 slowly by hand toward +60°. Does the cable pull? Check
+  again after any change to the wrist Pi or its cables (it's off while its power is fixed; these steps don't need it).
 
 ## Try 1: the clip on PR #114's wall test print
 
