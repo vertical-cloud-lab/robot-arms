@@ -57,18 +57,24 @@ wall square.
 
 ## On the arm Pi (mpzy)
 
-The clone in `~/robot-arms` is on PR #83's branch. This folder is on `claude/clip-step-real-arm`,
-which is PR #83's branch plus this folder, so switching to it keeps everything PR #83 has:
+The clone in `~/robot-arms` is on PR #83's branch. Monday's code is on
+`claude/doser-assembly-monday` (PR #115): PR #83's branch plus PR #114's clip step plus the motor
+step, so switching to it keeps everything PR #83 has. (PR #114's `claude/clip-step-real-arm` has
+no motor step.)
 
 ```bash
-cd ~/robot-arms && git fetch origin && git checkout claude/clip-step-real-arm && git pull
+cd ~/robot-arms && git fetch origin && git checkout claude/doser-assembly-monday && git pull
 cd "PiPER Sandbox Scripts/Doser Assembly"
 A=~/arm_power.py; P=~/piper-venv/bin/python
 ```
 
 Nothing new needs installing. Anything that moves the arm runs through `arm_power.py run`, as
 PR #83's scripts do. The relay switches the arm off afterwards only if the script exits 0 with
-the arm parked. **Teach mode needs a real terminal**: sit at mpzy, or use `ssh -t`.
+the arm parked. **Teach mode needs a real terminal**: sit at mpzy, or use `ssh -t`. If that
+terminal closes while teaching (an SSH drop), nothing more moves: the script says so and exits 1,
+leaving the arm holding where it is, motors and relay on. Reconnect and run
+`$P $A run -- $P clip_step.py --recover` (or `motor_step.py --recover`; if the motor is in the
+fingers, hold it first, because the gripper opens first).
 
 ## First runs, in order
 
@@ -166,10 +172,16 @@ its cradle the way it will lie in the plate:
 
 - **Shaft and pinion toward the cradle's low stop**, as drawn on the deck's template. The cradle's
   stops hold it within 0.4 mm along its axis, and where it sits there is where it lands in the plate.
-- **Leads out of the side away from the arm**, laid straight out flat on the table. The leads leave
-  one side face near the back end, through a grommet 3 mm proud. The plate has room for it on that
-  side. With the leads down the motor sits on the grommet, and with them toward the arm they trail
-  under it ([PR #95's motor-lead check](https://github.com/vertical-cloud-lab/robot-arms/tree/claude/issue-94-20261201-2147/bom/station-concept/monday/iterations/motor-lead)).
+- **Leads out of the side away from the arm**, not up and not down: the template's "leads" arrow.
+  The leads leave one side face near the back end, through a grommet 3 mm proud. The plate has room
+  for it on that side. With the leads down the motor sits on the grommet, with them toward the arm
+  they trail under it ([PR #95's motor-lead check](https://github.com/vertical-cloud-lab/robot-arms/tree/claude/issue-94-20261201-2147/bom/station-concept/monday/iterations/motor-lead)),
+  and with them up, in MuJoCo, a stiff lead ends up under the clip.
+- **Lay the leads flat on the table, away from the arm, curving toward the template's top edge
+  past the auger holder's hatched box.** Laid straight out, they run into the auger holder. Keep
+  them off the nest and the plate, and leave them loose: taped down where they lie, they go taut on
+  the way to the plate and pull the motor off its seat. If they must be taped, leave at least
+  25 cm loose between the motor and the tape.
 
 **Teaching it** (after the read-only check `$P motor_step.py`):
 
@@ -179,16 +191,21 @@ $P $A run -- $P motor_step.py teach --go
 
 - `m`, then `cradle`: over the cradle's guessed spot, at the travel height. `:gripper 72` opens
   4 mm clear of the motor each side.
-- Go down to about 10 mm over it (`:down 42.5`) and look. Nudge until the sleeves are centred
-  either side of the motor (`w` `s` `a` `d`), then go down the rest (`:down 9.9`). The sleeves'
-  tips end about 5.6 mm over the motor's underside, level with the middle of its lower half.
+- `:down 27`: the sleeves' tips are now about 3 mm over the motor's top. Look, and nudge until
+  they straddle it evenly (`w` `s` `a` `d`). Then `:down 15.5`, to about 10 mm over the pick: look,
+  and nudge until the sleeves are centred either side of the motor (or up to 1 mm toward the
+  shaft, never toward the leads). Then go down the rest (`:down 9.9`). The sleeves' tips end
+  about 5.6 mm over the motor's underside, level with the middle of its lower half.
 - `g` to grip (the reading should be about 62.9 mm, 28.2 over shut), then `p` and `motor_pick`.
   Centred along the motor, the sleeves' back edges clear the leads' grommet by only 1.4 mm. Keep
   them centred, or up to 1 mm toward the shaft. A reading about 3 mm wider means a sleeve is on the
   grommet: teach mode says `CHECK: … grommet`, and a run refuses a pick taught that way.
-- `m` and `slot`: up, across, over the plate. **Stop about 5 mm over the let-go height**
-  (`:down 33.5`): the motor's underside is still clear of the rails' lips, so a miss can't snag.
-  Look from the side and from above, and nudge until the motor is square over its seat.
+- `m` and `slot`: up, across, over the plate. `:down 5`: the motor's underside is now about 2 mm
+  over the wall's top. Look from the side and from above, and nudge until the boss is over the
+  slot and the front face is just clear of the wall. Not one `:down 33.5`: that takes the motor
+  past the wall's top before anyone has looked.
+- `:down 28.5`: **about 5 mm over the let-go height**. The motor's underside is still clear of the
+  rails' lips, so a miss can't snag. Look, and nudge until the motor is square over its seat.
 - Go down to the let-go height (`:down 5`, then `1` and `f` for 0.1 mm presses). Its underside
   should be 0.3 mm over its seat (a sheet of paper is 0.1 mm). Its front face should be 0.5 mm
   back from the wall: touch the wall at 0.1 mm a press, then come back 5 presses. Then `p` and
@@ -229,7 +246,9 @@ After each nudge the script prints where the TCP is. Nudges add up exactly: each
 from the angles last sent, so ten 0.1 mm presses are 1.0 mm. The PiPER's rated repeatability
 is 0.1 mm, so single 0.1 mm presses may show unevenly. Watch the fingers, not the numbers.
 
-A held key can't queue up moves, because keys pressed while the arm moves are dropped.
+A held key can't queue up moves, because keys pressed while the arm moves are dropped. A closed
+terminal isn't a key: if the SSH connection drops, teach mode moves nothing more and exits 1,
+leaving the arm holding for `--recover` (`tests/test_teach_terminal.py`).
 
 ## What keeps it safe
 
@@ -417,4 +436,5 @@ physics. As on 17 Dec, the 0.000 mm landings only show that a run sends exactly 
 | `decks.py` | Monday's decks: what `DECK` in `clip_settings.py` sets |
 | `sim_motor.py` | the simulated motor cell for `--dry-run` and the tests (not physics) |
 | `tests/test_motor_step.py` | the decks, the motor step, the leads' grommet check and deck C's held press: `python tests/test_motor_step.py`, about 8 minutes |
+| `tests/test_teach_terminal.py` | teach mode's terminal closing mid-teach (an SSH drop), on both steps: `python tests/test_teach_terminal.py`, about a minute (Linux or macOS) |
 | `dry-run/motor-C/`, `motor-A/`, `motor-B/`, `clip-C/`, `clip-A/` | the 21 Dec dry runs above, and the two scripts that repeat them |
