@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Slice the #119 top-camera housing, one A1 mini plate in PETG, with the Bambu Studio CLI.
+"""Slice the #119 top-camera housing, one A1 mini plate, with the Bambu Studio CLI.
 
-    python slice_a1mini.py --bambu ~/bambu/squashfs-root      # -> top_camera_A1mini_PETG.3mf, report.json
+    python slice_a1mini.py --bambu ~/bambu/squashfs-root                   # -> top_camera_A1mini_PETG.3mf, report.json
+    python slice_a1mini.py --bambu ~/bambu/squashfs-root --material pla    # -> top_camera_A1mini_PLA.3mf, report_PLA.json
+
+PETG (white, AMS A4) was the first plate; PLA (black PLA Basic, AMS A3) is what was printed on
+2026-12-29, as asked for on #119.
 
 The plate: the body and two rail clips, from models/ (written by build.py), each in its print
 orientation: a profile standing on the bed, so nothing needs support.
@@ -46,6 +50,12 @@ PROCESS_SETTINGS = {"enable_circle_compensation": "1", "enable_support": "0"}
 HEAD_SETTINGS = {"wall_loops": "4", "sparse_infill_density": "40%"}  # PR #9's clamp settings, for the clips
 BODY_SETTINGS = {"brim_type": "outer_only", "brim_width": "5"}       # the body stands 66 mm tall on a thin profile
 FILAMENT_COLOUR = "#FFFFFF"   # the white PETG Basic in AMS slot A4 (read 2026-12-22)
+# --material: (filament preset, colour, output, report). The PLA preset has no "0.4 nozzle" suffix:
+# that is its name for the 0.4 mm nozzle in Bambu's A1M profiles.
+MATERIALS = {
+    "petg": ("Bambu PETG Basic @BBL A1M 0.4 nozzle", "#FFFFFF", "top_camera_A1mini_PETG.3mf", "report.json"),
+    "pla": ("Bambu PLA Basic @BBL A1M", "#000000", "top_camera_A1mini_PLA.3mf", "report_PLA.json"),  # black, AMS A3 (2026-12-29)
+}
 OSMESA = Path("/usr/lib/x86_64-linux-gnu/libOSMesa.so.8")
 
 SOURCES = {"body": "models/body.stl", "rail-clip": "models/rail-clip.stl"}   # written by build.py
@@ -272,9 +282,12 @@ def main() -> None:
     ap.add_argument("--build", type=Path, default=HERE / "build")
     ap.add_argument("--skip", nargs="*", default=[], choices=[name for name, *_ in LAYOUT],
                     help="objects to leave off the plate")
+    ap.add_argument("--material", choices=sorted(MATERIALS), default="petg")
     args = ap.parse_args()
+    global FILAMENT_COLOUR
+    PRESETS["filament"], FILAMENT_COLOUR, out_name, report_name = MATERIALS[args.material]
     suffix = "".join(f"_no-{name}" for name in args.skip)
-    out = OUT_3MF.with_name(f"{OUT_3MF.stem}{suffix}.3mf")
+    out = HERE / out_name.replace(".3mf", f"{suffix}.3mf")
     shutil.rmtree(args.build, ignore_errors=True)
     args.build.mkdir(parents=True)
     placed, warnings = layout(args.build, set(args.skip))
@@ -285,7 +298,7 @@ def main() -> None:
     shutil.copy(args.build / out.name, out)
     marked = mark_overrides(out, stock_process)
     rep = report(args.build, log, placed, warnings, marked, out)
-    (HERE / f"report{suffix}.json").write_text(json.dumps(rep, indent=2) + "\n")
+    (HERE / report_name.replace(".json", f"{suffix}.json")).write_text(json.dumps(rep, indent=2) + "\n")
     print(json.dumps(rep, indent=2))
 
 
