@@ -227,6 +227,49 @@ after below). The log is `~/print_removal/jog_run_20261230c.log` on mpzy.
   crossed over clip 2 with 0.7 mm to spare by the model. Nothing moved, but stop a batch at the
   first refusal.
 
+## The clips, second try by eye: still on the plate (2026-12-30, 06:59–07:44 UTC)
+
+jss265 asked for one more try (issue 119, 06:42 UTC). The rules were: by eye, no simulation,
+the closed fingers as upright as they go, and one clip at a time toward the front edge, using PR
+77's pushes (+X or −Y only, the lowest corner 1.5–2 mm over the plate). `jog.py` now takes
+`target both`, so either clip may be touched, and allows pushes of up to 10 mm. `pr_arm.py`
+gives J2 0.7 A over a median of 10 samples, and a push stops only after two samples over that.
+The 👎 stop halted a simulated arm 1.1 s after the reaction was posted. The real arm ran 206
+commands. The log is `~/print_removal/jog_run_20261230d.log` on mpzy. The time-lapse is
+[`campaign/clips2/clips2_timelapse.gif`](../../campaign/clips2/clips2_timelapse.gif), and where the
+sleeves swept is [`sweeps_plate_top_view.png`](../../campaign/clips2/sweeps_plate_top_view.png).
+
+**What happened.**
+- **J6 at −50 (07:00–07:17).** The front camera put the real sleeves about 16 mm toward plate
+  −X of the model ([zoom](../../campaign/clips2/0724Z_front_model_sleeves_green_vs_real.jpg)), the
+  same miss as at 04:47, so `moved clip1 16 0` and `moved clip2 16 0` set the clips where the arm
+  finds them. Three +X pushes moved nothing.
+- **J6 at −20, the lowest corner leading +X (07:20–07:40).** Three sweeps ran at 2–5 mm by the
+  model: one through clip 2's whole outline to model X 155, and one 6 mm into clip 1's. Neither clip
+  moved, and no joint drew more current. With the arm lifted, the printer camera showed both clips
+  exactly where they were printed ([before and after](../../campaign/clips2/0724Z_printer_camera_clips_before_vs_after_sweep.jpg)).
+- **J6 at −42, PR 77's closing line of 150° (07:43).** The flat back of the +X sleeve leads. The
+  first 10 mm push drew a little more on J2 (2.51 A) and J6 (0.15 A), which might have been the
+  first contact.
+- **07:43:58: the watcher's fail-safe stopped the arm.** GitHub took 6.9 s to answer one
+  reactions read, against a 5 s limit. Nobody reacted 👎. The arm held with the motors on, sleeves
+  2.5 mm over the plate by the model, waiting for a reply in the thread as the stop rules require.
+
+**What we learned.**
+- **A 16 mm miss in X doesn't explain the sweeps.** With that offset, the low corner crossed
+  clip 2's outline by 20–40 mm. So near the clips the real sleeves are also off in Y, or 7 mm or
+  more higher than the model, and neither camera shows which. Next time, measure that first. Find
+  where the sleeves really are with a gentle contact at a known edge, a low side camera, or a
+  light-coloured tip.
+- **The printer camera sees the clips only with the sleeves 25–30 mm up.** Any lower, the Pi and
+  heat sink on the arm's wrist fill its view. The front camera sees black sleeves and black clips
+  on a black plate.
+- **The sleeves are bigger than the clips:** 48 × 46 mm closed, against 26 × 47 mm, and the
+  tool's lean (J5 at its 69° cap) leaves only one corner low. The −X and +Y sides ride 10–15 mm
+  higher, as the first try found.
+- **A blind stop holds the arm until a person replies, even when the cause is GitHub's latency.**
+  That's by design.
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off
