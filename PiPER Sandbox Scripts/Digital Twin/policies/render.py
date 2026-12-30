@@ -1,6 +1,7 @@
 """GIF of one push_env episode for a policy, from mpzy-like front camera and from above.
 
   MUJOCO_GL=egl python render.py planner_wide 0 docs/planner_wide_ep0.gif [hard]
+  (PUSH_MAX_STEPS=150 for hard starts, as in the table)
 """
 import os
 import sys
@@ -53,12 +54,15 @@ def main():
         info = B.run_planner(env, rng=np.random.default_rng(i))
     elif name == "planner_wide":
         info = B.run_planner(env, n_cand=24, rng=np.random.default_rng(i), wide=True)
+    elif name == "planner_close":
+        info = B.run_planner(env, n_cand=32, max_pushes=10, rng=np.random.default_rng(i), with_close=True)
     elif name == "bc":
         import torch
         from bc_train import Net
         net = Net()
         net.load_state_dict(torch.load(os.path.join(HERE, "docs", "bc_policy.pt")))
         info = B.run_bc(env, net)
+    frames = frames[::2] if len(frames) > 60 else frames
     imgs = [f.convert("P", palette=Image.ADAPTIVE, colors=96) for f in frames]
     imgs += [imgs[-1]] * 6
     imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=250, loop=0, optimize=True)

@@ -125,7 +125,7 @@ def evaluate(n, hard):
     with ProcessPoolExecutor(4) as ex:
         res = list(ex.map(eval_one, list(enumerate(starts))))
     rate = float(np.mean([r["success"] for r in res]))
-    out = {"policy": "distilled planner", "n": n, "success_rate": rate,
+    out = {"policy": "distilled planner", "n": n, "max_steps": E.MAX_STEPS, "success_rate": rate,
            "off_elsewhere": int(sum(r["off_elsewhere"] for r in res)),
            "median_wall_s": float(np.median([r["wall_s"] for r in res])),
            "median_s_per_decision": float(np.median([r["wall_s"] / max(r["decisions"], 1) for r in res])), "runs": res}

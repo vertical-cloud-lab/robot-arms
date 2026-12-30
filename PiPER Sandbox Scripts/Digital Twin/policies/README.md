@@ -5,7 +5,8 @@ simulation only: nothing here connects to a Pi, the arm or the printer.
 
 ```shell
 pip install mujoco numpy trimesh shapely scipy networkx pillow torch   # torch: bc, distilled
-python baselines.py scripted 40 ; python baselines.py scripted 20 hard  # and planner, planner_wide, random
+python baselines.py scripted 40 ; PUSH_MAX_STEPS=150 python baselines.py scripted 20 hard
+#   and planner, planner_wide, planner_close, random (hard runs: PUSH_MAX_STEPS=150 for every method)
 python bc_train.py && python baselines.py bc 40                          # DAgger imitation of the sweep
 python distill_planner.py collect 200 && python distill_planner.py train && python distill_planner.py eval 40
 # SmolVLA, in its own venv: pip install "lerobot[smolvla]==0.7.1" mujoco shapely trimesh networkx pyopengl
@@ -32,12 +33,14 @@ MUJOCO_GL=egl python render.py planner_wide 0 docs/planner_wide_ep0.gif
   - **main:** 40 starts, clip centre X 50–165, Y 25–75, any yaw;
   - **hard:** 20 starts, Y 75–125.
 - **Success:** the clip goes off the front edge (Y < 0) and lands on the table. Going off any
-  other edge, or 60 steps passing, is a failure.
+  other edge, or running out of steps, is a failure. The budget is 60 steps on the main set and
+  150 on the hard set, the same for every method.
 
 ## Results
 
 | Method | Needs | Time per decision | Main (Y 25–75) | Hard (Y 75–125) |
 |---|---|---|---|---|
+| **Planner choosing the closing line** (60–160°), 32 simulated pushes per decision, any direction | the twin and the clip's pose | 40 s per push (including a trip to the ready pose to turn) | 28/40 (70%) | **4/20 (20%)** |
 | **Wide planner**: sampling MPC in the twin, 24 simulated pushes per decision, from any side | the twin and the clip's pose | 19 s per push (plan and execute, 1 core) | **29/40 (72%)**, 95% CI 57–84 | 0/20 |
 | Planner: the same, 16 pushes from behind only | the twin and the clip's pose | 13 s per push | 25/40 (62%) | 0/20 |
 | Scripted sweep (what took clip 1 off on issue 119) | the clip's pose | < 1 ms | 23/40 (57%), 42–71 | 0/20 |
@@ -67,9 +70,17 @@ MUJOCO_GL=egl python render.py planner_wide 0 docs/planner_wide_ep0.gif
   - So it isn't following the instruction: 3/40 is barely above the random floor (0/40). It
     was trained on SO-100 arms with other cameras; there is no
     right way to map that to the PiPER, and `smolvla_run.py` documents the plain one used here.
-- **The hard set defeats everything.** A clip whose back edge is past Y ≈ 95 has to be walked
-  forward from the side first (as `clip_sim` found for clip 2) and then swept. The planners
-  score one push at a time and never find that two-step plan.
+- **The hard set needs a different closing line.** With the closing line at 90°, the sleeves'
+  back can't get behind a clip whose back edge is past Y ≈ 100, and pushing from the side
+  doesn't help: a two-push lookahead with the closing line still at 90° (`planner_two`) cleared
+  0 of 20 too.
+- **Letting the planner choose the closing line** (`planner_close`, 60–160°, the sleeves'
+  footprint turned with it) **walks those clips forward** at an angle, as `clip_sim` found for
+  clip 2, and then sweeps them. It cleared 4 of 20 hard starts. 4 more went off a side edge, 5 never
+  moved (the planner found no legal push and stopped), and most of the rest slid toward +X
+  without getting nearer the front. On the main set it matches the wide planner
+  (70% vs 72%, 2 wins and 3 losses on the same starts). Every other method, given the same 150
+  steps, still clears 0 of 20.
 
 **The best method's GIF** (wide planner, start 0):
 
@@ -80,13 +91,18 @@ and wrist cameras:
 
 ![SmolVLA, start 0](docs/smolvla_episode0.gif)
 
+The closing-line planner walking a hard-set clip (start 11, from Y 92) and then sweeping it:
+
+![planner choosing the closing line, hard start 11](docs/planner_close_hard11.gif)
+
 A wide-planner failure is in `docs/planner_wide_ep2_fail.gif`: the clip is turned and shuffled
 toward the front, but runs out of steps at Y ≈ 21.
 
 ## Files
 
 - `push_env.py`: the task.
-- `baselines.py`: the scripted, planner, wide planner, random and bc runners.
+- `baselines.py`: the scripted, planner, wide planner, closing-line planner, two-push planner,
+  random and bc runners.
 - `bc_train.py`, `distill_planner.py`: the learned policies.
 - `smolvla_run.py`: SmolVLA, closed loop.
 - `summary.py`: the table.

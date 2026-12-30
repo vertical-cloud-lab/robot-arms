@@ -7,6 +7,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, "docs")
 ROWS = [
+    ("planner_close", "Planner choosing the closing line too (60-160 deg), 32 simulated pushes per decision", "the twin and the clip's pose"),
     ("planner_wide", "Wide planner: sampling MPC in the twin, 24 simulated pushes per decision from any side", "the twin (mesh, IK, keep-outs) and the clip's pose"),
     ("planner", "Planner: the same, 16 pushes from behind only", "the twin and the clip's pose"),
     ("scripted", "Scripted sweep (what took clip 1 off)", "the clip's pose"),
@@ -31,6 +32,7 @@ def main():
     out = []
     for key, what, needs in ROWS:
         row = {"key": key, "method": what, "needs": needs}
+        # main set: 60 steps; hard set: 150 steps for every method
         for tag, suf in (("main", ""), ("hard", "_hard")):
             p = os.path.join(D, f"policy_{key}{suf}.json")
             if not os.path.exists(p):

@@ -40,7 +40,7 @@ PUSH_LOW_MM = 2.5            # lowest sleeve corner above the (real) plate while
 TRAVEL_MM = 30.0
 CLOSE_DEG = 90.0
 SPEED_MM_S = 10.0
-MAX_STEPS = 60
+MAX_STEPS = int(os.environ.get("PUSH_MAX_STEPS", "60"))   # 150 for the hard set (see README)
 READY = (120.0, 60.0)
 LAND_N = 2.0                 # a descent stops when the sleeves press the clip harder than this        # where an episode starts: tips over the plate's front, up
 
@@ -74,6 +74,7 @@ class PushEnv:
         self.renderer = mujoco.Renderer(self.model, size, size) if render else None
         self.tips = np.array([READY[0], READY[1]])
         self.up = True
+        self.close = CLOSE_DEG
         self.q = None
         self.steps = 0
         self.refused = 0
@@ -82,14 +83,15 @@ class PushEnv:
         self._place(self.tips, self.up, settle=True)
 
     # -- the arm
-    def _pose(self, xy, up):
-        """IK and checks for the tips at plate xy, at push or travel height. Returns (q, pos_m,
-        quat) or None if refused."""
+    def _pose(self, xy, up, close=None):
+        """IK and checks for the tips at plate xy, at push or travel height, closing line `close`
+        (default: the current one). Returns (q, pos_m, quat) or None if refused."""
+        close = self.close if close is None else close
         try:
-            q, pos, quat, R, _ = H.tool_pose_real(xy[0], xy[1], 10.0, CLOSE_DEG, seed=self.q)
+            q, pos, quat, R, _ = H.tool_pose_real(xy[0], xy[1], 10.0, close, seed=self.q)
             lows = [10.0 + (R @ np.array([a * C.SLEEVE_T, b * C.SLEEVE_W / 2, 0]))[2] for a in (-1, 1) for b in (-1, 1)]
             z = 10.0 + (TRAVEL_MM if up else PUSH_LOW_MM) - min(lows)
-            q, pos, quat, R, _ = H.tool_pose_real(xy[0], xy[1], z, CLOSE_DEG, seed=q)
+            q, pos, quat, R, _ = H.tool_pose_real(xy[0], xy[1], z, close, seed=q)
         except K.IKError:
             return None
         if H.arm_problems(q, R, pos / MM, None, None):
@@ -130,18 +132,25 @@ class PushEnv:
         return out
 
     # -- step
-    def step(self, dx, dy, up):
+    def step(self, dx, dy, up, close=None):
         """Move the tips by (dx, dy) mm (clipped) at push (up = False) or travel height. Changing
-        height happens first, in place."""
+        height happens first, in place. close: a new closing line (deg), turned to in place at
+        travel height before anything else (planner_close only; the rest keep 90)."""
         self.steps += 1
         dx, dy = float(np.clip(dx, -STEP_MM, STEP_MM)), float(np.clip(dy, -STEP_MM, STEP_MM))
         legs = []
-        if bool(up) != self.up:
-            legs.append((self.tips.copy(), bool(up)))
+        new_close = self.close
+        if close is not None and abs(close - self.close) > 0.5:
+            new_close = float(close)
+            legs.append((self.tips.copy(), True, new_close))
+            if not up:
+                legs.append((self.tips.copy(), False, new_close))
+        elif bool(up) != self.up:
+            legs.append((self.tips.copy(), bool(up), new_close))
         target = self.tips + np.array([dx, dy])
-        legs.append((target, bool(up)))
-        for xy, u in legs:
-            p = self._pose(xy, u)
+        legs.append((target, bool(up), new_close))
+        for xy, u, cl in legs:
+            p = self._pose(xy, u, cl)
             if p is None:
                 self.refused += 1
                 break
@@ -171,7 +180,7 @@ class PushEnv:
                     self.data.mocap_pos[0] = back * (1 - (i + 1) / 200) + a * (i + 1) / 200
                     mujoco.mj_step(self.model, self.data)
                 break
-            self.q, self.tips, self.up = q, np.array(xy, float), u
+            self.q, self.tips, self.up, self.close = q, np.array(xy, float), u, cl
         cp, _ = self.clip_state()
         self.trace.append([round(float(self.tips[0]), 1), round(float(self.tips[1]), 1), int(self.up),
                            round(float(cp[0]), 1), round(float(cp[1]), 1), round(float(cp[2]), 1)])

@@ -1,5 +1,27 @@
 [
  {
+  "key": "planner_close",
+  "method": "Planner choosing the closing line too (60-160 deg), 32 simulated pushes per decision",
+  "needs": "the twin and the clip's pose",
+  "main": {
+   "n": 40,
+   "success": 28,
+   "off_other_edge": 2,
+   "never_moved_mm<5": 2,
+   "median_refused": 0.0,
+   "landed_on_clip": 2
+  },
+  "s_per_decision": "40.5 s per push (planning + executing, 1 core)",
+  "hard": {
+   "n": 20,
+   "success": 4,
+   "off_other_edge": 4,
+   "never_moved_mm<5": 3,
+   "median_refused": 6.0,
+   "landed_on_clip": 0
+  }
+ },
+ {
   "key": "planner_wide",
   "method": "Wide planner: sampling MPC in the twin, 24 simulated pushes per decision from any side",
   "needs": "the twin (mesh, IK, keep-outs) and the clip's pose",
@@ -83,7 +105,7 @@
    "success": 0,
    "off_other_edge": 0,
    "never_moved_mm<5": 19,
-   "median_refused": 55.5,
+   "median_refused": 145.5,
    "landed_on_clip": 0
   }
  },
@@ -105,7 +127,7 @@
    "success": 0,
    "off_other_edge": 0,
    "never_moved_mm<5": 15,
-   "median_refused": 1.0,
+   "median_refused": 2.0,
    "landed_on_clip": 1
   }
  },
@@ -123,12 +145,12 @@
   },
   "s_per_decision": "2.0 s per 50-action chunk on 4 CPU threads (re-planned every 10 steps)",
   "hard": {
-   "n": 20,
+   "n": 2,
    "success": 0,
    "off_other_edge": 0,
-   "never_moved_mm<5": 18,
-   "median_refused": 25.0,
-   "landed_on_clip": 7
+   "never_moved_mm<5": 2,
+   "median_refused": 36.5,
+   "landed_on_clip": 2
   }
  },
  {
@@ -148,9 +170,9 @@
    "n": 20,
    "success": 0,
    "off_other_edge": 0,
-   "never_moved_mm<5": 19,
-   "median_refused": 15.0,
-   "landed_on_clip": 8
+   "never_moved_mm<5": 16,
+   "median_refused": 28.0,
+   "landed_on_clip": 9
   }
  }
 ]

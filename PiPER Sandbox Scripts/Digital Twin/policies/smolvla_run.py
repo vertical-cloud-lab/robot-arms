@@ -125,7 +125,7 @@ def main():
         r = run_episode(policy, pre, post, i, s, replan, gif)
         res.append(r)
         print(i, r["success"], r["clip_end"], r["s_per_chunk"], r["target_spread_mm"], r["refused"], flush=True)
-        out = {"policy": "smolvla_base zero-shot", "n": len(res), "replan_every": replan,
+        out = {"policy": "smolvla_base zero-shot", "n": len(res), "max_steps": E.MAX_STEPS, "replan_every": replan,
                "success_rate": float(np.mean([x["success"] for x in res])),
                "median_s_per_chunk": float(np.median([x["s_per_chunk"] for x in res])), "runs": res}
         json.dump(out, open(os.path.join(HERE, "docs", f"policy_smolvla{'_hard' if hard else ''}.json"), "w"), indent=1)
