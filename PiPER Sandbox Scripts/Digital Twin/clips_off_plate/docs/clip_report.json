@@ -1,0 +1,864 @@
+{
+ "note": "plate frame, mm; see README.md",
+ "recommended": {
+  "0 kPa": {
+   "clip1 push +X": {
+    "direction": "+X",
+    "close_deg": 100.0,
+    "tips_start_mm": [
+     78.5,
+     60.0,
+     6.3
+    ],
+    "tips_end_mm": [
+     111.5,
+     60.0,
+     5.3
+    ],
+    "lean_deg": [
+     7.92,
+     6.09
+    ],
+    "j6_deg": [
+     13.9,
+     11.05
+    ],
+    "peak_push_N": 0.03,
+    "peak_tilt_deg": 0.1,
+    "stick_broke_N": null,
+    "clip_end_mm": [
+     147.9,
+     56.7,
+     5.0
+    ],
+    "clip_yaw_deg": -9.6,
+    "tilt_deg": 0.0
+   },
+   "clip1 grip": {
+    "close_deg": 100.0,
+    "open_mm": 56.0,
+    "tips_mm": [
+     147.9,
+     56.7,
+     6.2
+    ],
+    "lean_deg": 4.4,
+    "gap_on_clip_mm": 25.5,
+    "lifted_mm": 18.6,
+    "tilt_in_grip_deg": 7.7,
+    "held": true,
+    "on_table_at_mm": [
+     172.5,
+     58.7,
+     5.0
+    ]
+   },
+   "clip2 walk": [
+    {
+     "direction": "+X",
+     "close_deg": 150.0,
+     "tips_start_mm": [
+      57.7,
+      117.1,
+      7.5
+     ],
+     "tips_end_mm": [
+      100.7,
+      117.1,
+      6.6
+     ],
+     "lean_deg": [
+      12.43,
+      9.84
+     ],
+     "j6_deg": [
+      -39.15,
+      -42.94
+     ],
+     "peak_push_N": 1.25,
+     "peak_tilt_deg": 0.1,
+     "stick_broke_N": null,
+     "clip_end_mm": [
+      135.4,
+      93.8,
+      5.0
+     ],
+     "clip_yaw_deg": -5.8,
+     "tilt_deg": 0.0
+    },
+    {
+     "direction": "+X",
+     "close_deg": 150.0,
+     "tips_start_mm": [
+      88.5,
+      97.8,
+      6.2
+     ],
+     "tips_end_mm": [
+      131.5,
+      97.8,
+      5.4
+     ],
+     "lean_deg": [
+      9.3,
+      7.02
+     ],
+     "j6_deg": [
+      -40.24,
+      -44.39
+     ],
+     "peak_push_N": 0.02,
+     "peak_tilt_deg": 0.1,
+     "stick_broke_N": null,
+     "clip_end_mm": [
+      160.1,
+      78.0,
+      5.0
+     ],
+     "clip_yaw_deg": -42.6,
+     "tilt_deg": 0.0
+    }
+   ],
+   "clip2 push -Y off the front edge": {
+    "direction": "-Y",
+    "close_deg": 90.0,
+    "tips_start_mm": [
+     154.1,
+     126.0,
+     6.1
+    ],
+    "tips_end_mm": [
+     154.1,
+     10.0,
+     3.3
+    ],
+    "lean_deg": [
+     7.65,
+     1.9
+    ],
+    "j6_deg": [
+     10.28,
+     22.23
+    ],
+    "peak_push_N": 0.11,
+    "peak_tilt_deg": 180.0,
+    "stick_broke_N": null,
+    "clip_end_mm": [
+     158.4,
+     -13.0,
+     -83.4
+    ],
+    "clip_yaw_deg": 79.2,
+    "tilt_deg": 180.0
+   },
+   "clip2 result": {
+    "off_plate": true,
+    "final_mm": [
+     158.4,
+     -13.0,
+     -83.4
+    ]
+   },
+   "arm checks": {
+    "closest_mm": {
+     "toolhead": [
+      25.9,
+      "gripper"
+     ],
+     "gantry": [
+      11.9,
+      "gripper"
+     ],
+     "screen": [
+      1.3,
+      "sleeve"
+     ],
+     "base": [
+      21.1,
+      "sleeve tip"
+     ],
+     "PTFE tubes": [
+      28.8,
+      "forearm"
+     ]
+    },
+    "warnings": [
+     "the sleeve tip would come within 25 mm of the screen (23 mm) at (229, -251, 120)",
+     "the sleeve would come within 25 mm of the screen (25 mm) at (232, -271, 119)",
+     "the gripper would come within 20 mm of the gantry (20 mm) at (306, -352, 275)",
+     "the wrist would come within 20 mm of the gantry (20 mm) at (233, -313, 289)"
+    ]
+   }
+  },
+  "5 kPa": {
+   "error": "IK: can't reach r = 701 mm, z = 98 mm"
+  },
+  "10 kPa": {
+   "clip1 push +X": {
+    "direction": "+X",
+    "close_deg": 100.0,
+    "tips_start_mm": [
+     78.5,
+     60.0,
+     6.3
+    ],
+    "tips_end_mm": [
+     111.5,
+     60.0,
+     5.3
+    ],
+    "lean_deg": [
+     7.92,
+     6.09
+    ],
+    "j6_deg": [
+     13.9,
+     11.05
+    ],
+    "peak_push_N": 1.86,
+    "peak_tilt_deg": 0.2,
+    "stick_broke_N": 2.56,
+    "clip_end_mm": [
+     147.9,
+     56.6,
+     5.0
+    ],
+    "clip_yaw_deg": -9.4,
+    "tilt_deg": 0.0
+   },
+   "clip1 grip": {
+    "close_deg": 100.0,
+    "open_mm": 56.0,
+    "tips_mm": [
+     147.9,
+     56.6,
+     6.2
+    ],
+    "lean_deg": 4.4,
+    "gap_on_clip_mm": 25.5,
+    "lifted_mm": 18.3,
+    "tilt_in_grip_deg": 7.6,
+    "held": true,
+    "on_table_at_mm": [
+     163.8,
+     48.9,
+     5.0
+    ]
+   },
+   "clip2 walk": [
+    {
+     "direction": "+X",
+     "close_deg": 150.0,
+     "tips_start_mm": [
+      57.5,
+      117.0,
+      7.5
+     ],
+     "tips_end_mm": [
+      100.5,
+      117.0,
+      6.6
+     ],
+     "lean_deg": [
+      12.44,
+      9.84
+     ],
+     "j6_deg": [
+      -39.13,
+      -42.92
+     ],
+     "peak_push_N": 1.34,
+     "peak_tilt_deg": 0.1,
+     "stick_broke_N": 3.69,
+     "clip_end_mm": [
+      134.8,
+      92.8,
+      5.0
+     ],
+     "clip_yaw_deg": -5.5,
+     "tilt_deg": 0.0
+    },
+    {
+     "direction": "+X",
+     "close_deg": 150.0,
+     "tips_start_mm": [
+      87.9,
+      96.8,
+      6.2
+     ],
+     "tips_end_mm": [
+      130.9,
+      96.8,
+      5.4
+     ],
+     "lean_deg": [
+      9.28,
+      7.0
+     ],
+     "j6_deg": [
+      -40.09,
+      -44.24
+     ],
+     "peak_push_N": 0.02,
+     "peak_tilt_deg": 0.1,
+     "stick_broke_N": 3.69,
+     "clip_end_mm": [
+      159.6,
+      74.6,
+      5.0
+     ],
+     "clip_yaw_deg": -34.8,
+     "tilt_deg": 0.0
+    }
+   ],
+   "clip2 push -Y off the front edge": {
+    "direction": "-Y",
+    "close_deg": 90.0,
+    "tips_start_mm": [
+     153.6,
+     123.8,
+     6.1
+    ],
+    "tips_end_mm": [
+     153.6,
+     10.0,
+     3.3
+    ],
+    "lean_deg": [
+     7.54,
+     1.91
+    ],
+    "j6_deg": [
+     10.51,
+     22.27
+    ],
+    "peak_push_N": 0.09,
+    "peak_tilt_deg": 155.8,
+    "stick_broke_N": 3.69,
+    "clip_end_mm": [
+     190.6,
+     -47.7,
+     -83.4
+    ],
+    "clip_yaw_deg": -30.6,
+    "tilt_deg": 0.0
+   },
+   "clip2 result": {
+    "off_plate": true,
+    "final_mm": [
+     190.6,
+     -47.7,
+     -83.4
+    ]
+   },
+   "arm checks": {
+    "closest_mm": {
+     "toolhead": [
+      25.9,
+      "gripper"
+     ],
+     "gantry": [
+      13.7,
+      "gripper"
+     ],
+     "screen": [
+      1.7,
+      "sleeve"
+     ],
+     "base": [
+      21.1,
+      "sleeve tip"
+     ],
+     "PTFE tubes": [
+      30.5,
+      "forearm"
+     ]
+    },
+    "warnings": [
+     "the sleeve tip would come within 25 mm of the screen (23 mm) at (229, -251, 120)",
+     "the sleeve would come within 25 mm of the screen (25 mm) at (232, -271, 119)",
+     "the gripper would come within 20 mm of the gantry (20 mm) at (306, -352, 275)",
+     "the wrist would come within 20 mm of the gantry (20 mm) at (235, -313, 284)"
+    ]
+   }
+  }
+ },
+ "front_edge": {
+  "clip1 0 kPa": {
+   "direction": "-Y",
+   "close_deg": 90.0,
+   "tips_start_mm": [
+    122.9,
+    110.6,
+    6.5
+   ],
+   "tips_end_mm": [
+    122.9,
+    10.0,
+    4.0
+   ],
+   "lean_deg": [
+    8.24,
+    3.29
+   ],
+   "j6_deg": [
+    14.83,
+    25.54
+   ],
+   "peak_push_N": 0.03,
+   "peak_tilt_deg": 180.0,
+   "stick_broke_N": null,
+   "clip_end_mm": [
+    117.1,
+    -41.4,
+    -83.4
+   ],
+   "clip_yaw_deg": 109.2,
+   "tilt_deg": 180.0,
+   "on_table": true,
+   "landed_mm": [
+    117.1,
+    -41.4,
+    -83.4
+   ]
+  },
+  "clip1 10 kPa": {
+   "direction": "-Y",
+   "close_deg": 90.0,
+   "tips_start_mm": [
+    122.9,
+    110.6,
+    6.5
+   ],
+   "tips_end_mm": [
+    122.9,
+    10.0,
+    4.0
+   ],
+   "lean_deg": [
+    8.24,
+    3.29
+   ],
+   "j6_deg": [
+    14.83,
+    25.54
+   ],
+   "peak_push_N": 2.88,
+   "peak_tilt_deg": 180.0,
+   "stick_broke_N": 3.83,
+   "clip_end_mm": [
+    94.7,
+    -42.7,
+    -83.4
+   ],
+   "clip_yaw_deg": 80.7,
+   "tilt_deg": 180.0,
+   "on_table": true,
+   "landed_mm": [
+    94.7,
+    -42.7,
+    -83.4
+   ]
+  },
+  "clip2 0 kPa": {
+   "direction": "-Y",
+   "close_deg": 90.0,
+   "tips_start_mm": [
+    122.9,
+    166.6,
+    8.4
+   ],
+   "tips_end_mm": [
+    122.9,
+    10.0,
+    4.0
+   ],
+   "lean_deg": [
+    12.01,
+    3.29
+   ],
+   "j6_deg": [
+    10.06,
+    25.54
+   ],
+   "peak_push_N": 1.74,
+   "peak_tilt_deg": 180.0,
+   "stick_broke_N": null,
+   "clip_end_mm": [
+    110.7,
+    -43.8,
+    -83.4
+   ],
+   "clip_yaw_deg": -13.5,
+   "tilt_deg": 180.0,
+   "on_table": true,
+   "landed_mm": [
+    110.7,
+    -43.8,
+    -83.4
+   ]
+  },
+  "clip2 10 kPa": {
+   "direction": "-Y",
+   "close_deg": 90.0,
+   "tips_start_mm": [
+    122.9,
+    166.6,
+    8.4
+   ],
+   "tips_end_mm": [
+    122.9,
+    10.0,
+    4.0
+   ],
+   "lean_deg": [
+    12.01,
+    3.29
+   ],
+   "j6_deg": [
+    10.06,
+    25.54
+   ],
+   "peak_push_N": 2.93,
+   "peak_tilt_deg": 180.0,
+   "stick_broke_N": 3.81,
+   "clip_end_mm": [
+    109.9,
+    -41.4,
+    -83.4
+   ],
+   "clip_yaw_deg": -13.7,
+   "tilt_deg": 180.0,
+   "on_table": true,
+   "landed_mm": [
+    109.9,
+    -41.4,
+    -83.4
+   ]
+  }
+ },
+ "grips": {
+  "clip1 moved (+0, +0) mm, closing 100, open 54": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 6.1,
+   "tips_z_mm": 7.19,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 54.0,
+   "gap_closed_mm": 45.75,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": -0.62,
+   "of_mm": 20.0,
+   "clip_turned_deg": -38.2,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.62,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    119.9,
+    51.2,
+    5.6
+   ]
+  },
+  "clip1 moved (+0, +0) mm, closing 150, open 50": {
+   "close_deg_plate": 150.0,
+   "lean_deg": 6.1,
+   "tips_z_mm": 6.93,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 50.0,
+   "gap_closed_mm": 25.29,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": 24.92,
+   "clip_lifted_mm": 18.62,
+   "of_mm": 20.0,
+   "clip_turned_deg": -0.1,
+   "clip_tilt_after_deg": 9.1,
+   "slid_in_grip_mm": 1.38,
+   "stick_broke": true,
+   "held": true,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    119.7,
+    49.8,
+    6.6
+   ]
+  },
+  "clip1 moved (+30, +0) mm, closing 100, open 56": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 4.8,
+   "tips_z_mm": 6.11,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.77,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": -0.12,
+   "of_mm": 20.0,
+   "clip_turned_deg": -79.3,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.12,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    149.6,
+    53.1,
+    5.1
+   ]
+  },
+  "clip1 moved (+30, +0) mm, closing 105, open 56": {
+   "close_deg_plate": 105.0,
+   "lean_deg": 4.8,
+   "tips_z_mm": 6.14,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.34,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": 45.35,
+   "clip_lifted_mm": 17.03,
+   "of_mm": 20.0,
+   "clip_turned_deg": -1.9,
+   "clip_tilt_after_deg": 16.9,
+   "slid_in_grip_mm": 2.97,
+   "stick_broke": true,
+   "held": true,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    152.7,
+    52.5,
+    6.0
+   ]
+  },
+  "clip1 moved (+0, -35) mm, closing 90, open 56": {
+   "close_deg_plate": 90.0,
+   "lean_deg": 4.6,
+   "tips_z_mm": 5.61,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.89,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": 45.89,
+   "clip_lifted_mm": 18.91,
+   "of_mm": 20.0,
+   "clip_turned_deg": 0.3,
+   "clip_tilt_after_deg": 6.1,
+   "slid_in_grip_mm": 1.09,
+   "stick_broke": true,
+   "held": true,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    119.6,
+    16.8,
+    5.7
+   ]
+  },
+  "clip1 moved (+0, -45) mm, closing 90, open 56, tips 3 mm up": {
+   "close_deg_plate": 90.0,
+   "lean_deg": 4.3,
+   "tips_z_mm": 3.0,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.89,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": 45.89,
+   "clip_lifted_mm": 16.99,
+   "of_mm": 20.0,
+   "clip_turned_deg": 0.3,
+   "clip_tilt_after_deg": 5.3,
+   "slid_in_grip_mm": 3.01,
+   "stick_broke": true,
+   "held": true,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    119.3,
+    7.2,
+    5.1
+   ]
+  },
+  "clip1 moved (+0, -45) mm, closing 90, open 56, tips 4.5 mm up": {
+   "close_deg_plate": 90.0,
+   "lean_deg": 4.3,
+   "tips_z_mm": 4.5,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.89,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": 45.89,
+   "clip_lifted_mm": 18.43,
+   "of_mm": 20.0,
+   "clip_turned_deg": 0.3,
+   "clip_tilt_after_deg": 5.6,
+   "slid_in_grip_mm": 1.57,
+   "stick_broke": true,
+   "held": true,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    119.5,
+    7.2,
+    5.2
+   ]
+  },
+  "clip1 moved (+0, -45) mm, closing 100, open 56, tips 4.5 mm up": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 4.3,
+   "tips_z_mm": 4.5,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.83,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": 45.84,
+   "clip_lifted_mm": 17.99,
+   "of_mm": 20.0,
+   "clip_turned_deg": 0.1,
+   "clip_tilt_after_deg": 6.6,
+   "slid_in_grip_mm": 2.01,
+   "stick_broke": true,
+   "held": true,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    120.5,
+    7.4,
+    5.4
+   ]
+  },
+  "clip2 moved (+0, +0) mm, closing 90, open 54": {
+   "close_deg_plate": 90.0,
+   "lean_deg": 8.9,
+   "tips_z_mm": 9.7,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 54.0,
+   "gap_closed_mm": 5.99,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": -0.92,
+   "of_mm": 20.0,
+   "clip_turned_deg": -19.9,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.92,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    120.5,
+    131.9,
+    5.9
+   ]
+  },
+  "clip2 moved (+0, +0) mm, closing 150, open 50": {
+   "close_deg_plate": 150.0,
+   "lean_deg": 8.9,
+   "tips_z_mm": 9.59,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 50.0,
+   "gap_closed_mm": 3.12,
+   "squeeze_N": 7.62,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": -0.2,
+   "of_mm": 20.0,
+   "clip_turned_deg": 33.8,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.2,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    108.6,
+    125.1,
+    5.2
+   ]
+  },
+  "clip2 moved (+35, +0) mm, closing 100, open 56": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 7.3,
+   "tips_z_mm": 8.58,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 18.0,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": 0.0,
+   "of_mm": 20.0,
+   "clip_turned_deg": -93.0,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.0,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    154.3,
+    122.0,
+    5.0
+   ]
+  },
+  "clip2 moved (+48, +0) mm, closing 100, open 56": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 6.8,
+   "tips_z_mm": 8.08,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 16.15,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": 0.04,
+   "of_mm": 20.0,
+   "clip_turned_deg": -83.3,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 19.96,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    165.6,
+    130.0,
+    5.0
+   ]
+  },
+  "clip2 moved (+0, -50) mm, closing 100, open 56": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 6.3,
+   "tips_z_mm": 7.54,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.43,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": -0.37,
+   "of_mm": 20.0,
+   "clip_turned_deg": -89.7,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.37,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    123.1,
+    62.7,
+    5.4
+   ]
+  },
+  "clip2 moved (+30, -50) mm, closing 100, open 56": {
+   "close_deg_plate": 100.0,
+   "lean_deg": 5.0,
+   "tips_z_mm": 6.36,
+   "lowest_corner_mm": 1.5,
+   "open_mm": 56.0,
+   "gap_closed_mm": 45.76,
+   "squeeze_N": 12.0,
+   "gap_after_lift_mm": -0.1,
+   "clip_lifted_mm": -0.26,
+   "of_mm": 20.0,
+   "clip_turned_deg": -79.5,
+   "clip_tilt_after_deg": 0.0,
+   "slid_in_grip_mm": 20.26,
+   "stick_broke": true,
+   "held": false,
+   "sleeve_on_plate_N": 0.0,
+   "clip_start_mm": [
+    149.6,
+    59.0,
+    5.3
+   ]
+  }
+ }
+}

@@ -1,0 +1,7360 @@
+{
+ "note": "plate mm; Z above the REAL plate (8.2 mm below the model); see README",
+ "bounds": {
+  "theta": [
+   -5,
+   40
+  ],
+  "close": [
+   65,
+   158
+  ],
+  "x0": [
+   130,
+   200
+  ],
+  "y0": [
+   130,
+   195
+  ],
+  "low": [
+   0.5,
+   9.5
+  ],
+  "a1": [
+   180,
+   300
+  ],
+  "d1": [
+   20,
+   90
+  ],
+  "a2": [
+   180,
+   300
+  ],
+  "d2": [
+   0,
+   110
+  ]
+ },
+ "housing_cem": {
+  "history": [
+   {
+    "iter": 0,
+    "feasible": 24,
+    "tried": 927,
+    "best_score": -0.004,
+    "mean_elite": -0.029,
+    "best": {
+     "theta": -5.0,
+     "close": 134.0,
+     "x0": 191.0,
+     "y0": 160.9,
+     "low": 6.0,
+     "a1": 251.9,
+     "d1": 45.9,
+     "a2": 180.0,
+     "d2": 0.0,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 1,
+    "feasible": 24,
+    "tried": 437,
+    "best_score": 0.341,
+    "mean_elite": 0.075,
+    "best": {
+     "theta": -3.0,
+     "close": 130.1,
+     "x0": 178.6,
+     "y0": 155.6,
+     "low": 3.9,
+     "a1": 234.2,
+     "d1": 74.5,
+     "a2": 212.5,
+     "d2": 8.2,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 2,
+    "feasible": 24,
+    "tried": 163,
+    "best_score": 0.288,
+    "mean_elite": 0.141,
+    "best": {
+     "theta": 3.3,
+     "close": 118.3,
+     "x0": 184.3,
+     "y0": 149.3,
+     "low": 2.7,
+     "a1": 228.7,
+     "d1": 67.0,
+     "a2": 229.2,
+     "d2": 42.9,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 3,
+    "feasible": 24,
+    "tried": 124,
+    "best_score": 0.722,
+    "mean_elite": 0.406,
+    "best": {
+     "theta": 6.6,
+     "close": 124.1,
+     "x0": 176.6,
+     "y0": 152.6,
+     "low": 4.0,
+     "a1": 258.7,
+     "d1": 83.5,
+     "a2": 198.9,
+     "d2": 52.8,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 4,
+    "feasible": 24,
+    "tried": 128,
+    "best_score": 0.905,
+    "mean_elite": 0.663,
+    "best": {
+     "theta": 0.7,
+     "close": 136.0,
+     "x0": 164.5,
+     "y0": 158.9,
+     "low": 4.2,
+     "a1": 253.8,
+     "d1": 67.5,
+     "a2": 222.3,
+     "d2": 87.9,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 5,
+    "feasible": 24,
+    "tried": 132,
+    "best_score": 0.902,
+    "mean_elite": 0.825,
+    "best": {
+     "theta": 8.2,
+     "close": 134.8,
+     "x0": 172.2,
+     "y0": 156.1,
+     "low": 4.1,
+     "a1": 250.8,
+     "d1": 70.1,
+     "a2": 222.7,
+     "d2": 55.5,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 6,
+    "feasible": 24,
+    "tried": 117,
+    "best_score": 0.903,
+    "mean_elite": 0.798,
+    "best": {
+     "theta": 6.6,
+     "close": 130.6,
+     "x0": 170.2,
+     "y0": 157.2,
+     "low": 3.5,
+     "a1": 247.8,
+     "d1": 80.0,
+     "a2": 213.8,
+     "d2": 46.8,
+     "lead": -1,
+     "grip": "end30"
+    }
+   },
+   {
+    "iter": 7,
+    "feasible": 24,
+    "tried": 124,
+    "best_score": 0.903,
+    "mean_elite": 0.898,
+    "best": {
+     "theta": 6.2,
+     "close": 129.1,
+     "x0": 170.4,
+     "y0": 157.4,
+     "low": 3.8,
+     "a1": 259.4,
+     "d1": 72.1,
+     "a2": 217.8,
+     "d2": 51.8,
+     "lead": -1,
+     "grip": "end30"
+    }
+   }
+  ],
+  "candidates_checked": 477
+ },
+ "housing_best": [
+  {
+   "plan": {
+    "theta": 1.76,
+    "close": 130.16,
+    "x0": 177.51,
+    "y0": 152.14,
+    "low": 2.61,
+    "a1": 245.45,
+    "d1": 80.77,
+    "a2": 226.55,
+    "d2": 67.6,
+    "lead": -1,
+    "grip": "end30",
+    "closest": {
+     "toolhead": 70.8,
+     "gantry": 38.2,
+     "Z column": 58.7,
+     "screen": 46.7
+    },
+    "grip_tilt": -1.14
+   },
+   "success_rate": 0.65,
+   "n": 40,
+   "train_score": 0.877,
+   "closest_mm": {
+    "toolhead": [
+     70.8,
+     "gripper"
+    ],
+    "gantry": [
+     38.2,
+     "gripper"
+    ],
+    "Z column": [
+     58.7,
+     "part"
+    ],
+    "screen": [
+     46.7,
+     "sleeve"
+    ]
+   },
+   "outcomes": {
+    "in_open": 30,
+    "off_front": 0,
+    "off_left": 0,
+    "on_table_elsewhere": 0,
+    "wedged_over_edge": 10,
+    "touched_foot": 5
+   },
+   "median_turn_in_grip_deg": 16.6,
+   "median_peak_push_N": 3.12,
+   "runs": [
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      192.8,
+      157.8,
+      1.2
+     ],
+     "clip_tilt_deg": 15.3,
+     "clip_max_xy_mm": [
+      212.2,
+      173.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.18,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      92.9,
+      26.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      120.5,
+      40.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 10.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.45,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      89.0,
+      26.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      117.3,
+      43.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.93,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      196.7,
+      155.0,
+      2.3
+     ],
+     "clip_tilt_deg": 9.5,
+     "clip_max_xy_mm": [
+      216.6,
+      171.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.19,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      87.1,
+      30.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      115.3,
+      46.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.92,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      106.1,
+      44.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      117.9,
+      63.6
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 22.3,
+     "peaks_N": {
+      "housing_on_foot_N": 4.28,
+      "housing_on_plate_N": 1.23,
+      "push_on_clip_N": 3.88,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      91.7,
+      30.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      118.9,
+      42.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 21.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.96,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      176.3,
+      140.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.9,
+      156.0
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 9.4,
+     "peaks_N": {
+      "housing_on_foot_N": 1.38,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      88.9,
+      27.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      116.6,
+      47.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 23.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.9,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      90.3,
+      31.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      117.9,
+      44.5
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 14.9,
+     "peaks_N": {
+      "housing_on_foot_N": 2.88,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.25,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      92.3,
+      33.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      117.5,
+      45.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.13,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      189.6,
+      150.5,
+      4.3
+     ],
+     "clip_tilt_deg": 4.3,
+     "clip_max_xy_mm": [
+      209.8,
+      167.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 11.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.31,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      92.5,
+      20.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      116.8,
+      44.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.91,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      103.1,
+      35.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      125.4,
+      49.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.43,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      116.5,
+      52.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      138.3,
+      66.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.41,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      114.2,
+      47.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      136.0,
+      62.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 10.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.11,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      190.1,
+      156.1,
+      0.4
+     ],
+     "clip_tilt_deg": 20.4,
+     "clip_max_xy_mm": [
+      208.8,
+      169.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.33,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      96.7,
+      29.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      121.4,
+      41.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.56,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      90.6,
+      31.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      115.7,
+      43.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.67,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      89.1,
+      25.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      116.9,
+      45.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.37,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      94.6,
+      31.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      119.2,
+      43.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.05,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      88.1,
+      35.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      114.7,
+      45.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.56,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      93.8,
+      33.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      119.3,
+      44.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 5.69,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      190.7,
+      157.0,
+      0.8
+     ],
+     "clip_tilt_deg": 16.8,
+     "clip_max_xy_mm": [
+      209.6,
+      169.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.95,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      95.0,
+      27.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      121.6,
+      38.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 20.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.49,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      192.2,
+      159.0,
+      1.6
+     ],
+     "clip_tilt_deg": 20.0,
+     "clip_max_xy_mm": [
+      210.9,
+      181.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 11.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.31,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      90.8,
+      28.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      119.2,
+      44.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.47,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      88.7,
+      25.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      115.0,
+      47.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.82,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      95.7,
+      31.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      120.3,
+      43.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 21.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.32,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.81,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      91.2,
+      24.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      119.6,
+      41.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.8,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      88.6,
+      24.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      116.8,
+      43.4
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 24.7,
+     "peaks_N": {
+      "housing_on_foot_N": 15.87,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 13.11,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      87.7,
+      23.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      115.9,
+      41.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.52,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.1,
+      154.6,
+      -0.1
+     ],
+     "clip_tilt_deg": 20.5,
+     "clip_max_xy_mm": [
+      209.7,
+      167.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.68,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      89.3,
+      21.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      115.7,
+      43.7
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 19.1,
+     "peaks_N": {
+      "housing_on_foot_N": 9.14,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 9.17,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      187.5,
+      155.9,
+      3.7
+     ],
+     "clip_tilt_deg": 5.2,
+     "clip_max_xy_mm": [
+      206.2,
+      170.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.26,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      117.4,
+      47.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      138.8,
+      62.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.16,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.6,
+      160.2,
+      4.0
+     ],
+     "clip_tilt_deg": 4.2,
+     "clip_max_xy_mm": [
+      211.4,
+      174.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 12.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.84,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      117.0,
+      61.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      139.7,
+      75.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 20.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.49,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      89.2,
+      23.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      116.6,
+      44.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.37,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      99.8,
+      42.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      123.0,
+      56.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.72,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "plan": {
+    "theta": 0.72,
+    "close": 135.95,
+    "x0": 164.48,
+    "y0": 158.91,
+    "low": 4.21,
+    "a1": 253.83,
+    "d1": 67.47,
+    "a2": 222.26,
+    "d2": 87.87,
+    "lead": -1,
+    "grip": "end30",
+    "closest": {
+     "toolhead": 69.1,
+     "gantry": 39.4,
+     "Z column": 58.6,
+     "screen": 50.1
+    },
+    "grip_tilt": -0.83
+   },
+   "success_rate": 0.6,
+   "n": 40,
+   "train_score": 0.905,
+   "closest_mm": {
+    "toolhead": [
+     69.1,
+     "gripper"
+    ],
+    "gantry": [
+     39.4,
+     "gripper"
+    ],
+    "Z column": [
+     58.6,
+     "part"
+    ],
+    "screen": [
+     50.1,
+     "sleeve"
+    ]
+   },
+   "outcomes": {
+    "in_open": 25,
+    "off_front": 0,
+    "off_left": 0,
+    "on_table_elsewhere": 0,
+    "wedged_over_edge": 12,
+    "touched_foot": 3
+   },
+   "median_turn_in_grip_deg": 17.75,
+   "median_peak_push_N": 2.66,
+   "runs": [
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      94.3,
+      47.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      117.5,
+      61.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.08,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      77.7,
+      22.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      104.1,
+      44.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 11.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.15,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.9,
+      136.6,
+      4.3
+     ],
+     "clip_tilt_deg": 19.1,
+     "clip_max_xy_mm": [
+      197.4,
+      155.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.07,
+      "push_on_clip_N": 1.52,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.1,
+      152.8,
+      2.9
+     ],
+     "clip_tilt_deg": 12.6,
+     "clip_max_xy_mm": [
+      210.5,
+      174.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 25.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.51,
+      "push_on_clip_N": 0.04,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      71.4,
+      28.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      98.4,
+      50.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.09,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      142.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      192.2,
+      162.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 26.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.29,
+      "push_on_clip_N": 0.01,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      74.8,
+      26.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      101.9,
+      47.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.66,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      168.6,
+      123.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      180.3,
+      143.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 23.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.6,
+      "push_on_clip_N": 0.02,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      88.5,
+      24.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      106.4,
+      50.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 20.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.81,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      148.6,
+      83.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      159.7,
+      103.2
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 25.9,
+     "peaks_N": {
+      "housing_on_foot_N": 2.49,
+      "housing_on_plate_N": 2.08,
+      "push_on_clip_N": 3.27,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      73.3,
+      29.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      99.9,
+      51.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 20.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.34,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      193.3,
+      147.5,
+      4.2
+     ],
+     "clip_tilt_deg": 3.7,
+     "clip_max_xy_mm": [
+      212.7,
+      170.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.51,
+      "push_on_clip_N": 0.03,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      193.6,
+      152.4,
+      -0.2
+     ],
+     "clip_tilt_deg": 17.8,
+     "clip_max_xy_mm": [
+      212.2,
+      165.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 22.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.81,
+      "push_on_clip_N": 0.04,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      76.3,
+      24.1,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      103.4,
+      45.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.25,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      98.8,
+      53.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      121.7,
+      66.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.46,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      76.1,
+      25.1,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      103.1,
+      46.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 11.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.07,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      97.1,
+      16.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      115.2,
+      42.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.63,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      79.2,
+      33.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      105.6,
+      43.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 12.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.53,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      71.6,
+      26.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      98.2,
+      49.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.93,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      73.9,
+      27.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      99.5,
+      50.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.37,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      73.7,
+      32.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      101.6,
+      46.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 11.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.07,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      70.2,
+      30.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      96.7,
+      52.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.23,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      74.9,
+      28.1,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      101.8,
+      49.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.79,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      159.5,
+      79.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      177.1,
+      106.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.78,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      76.8,
+      28.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      105.1,
+      44.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.2,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      190.1,
+      163.4,
+      1.1
+     ],
+     "clip_tilt_deg": 17.3,
+     "clip_max_xy_mm": [
+      209.2,
+      177.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 12.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.66,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      76.1,
+      26.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      102.1,
+      49.0
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 16.8,
+     "peaks_N": {
+      "housing_on_foot_N": 3.55,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.32,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      72.5,
+      28.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      97.6,
+      52.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 21.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.42,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      74.1,
+      26.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      102.2,
+      45.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.03,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      112.0,
+      40.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      124.2,
+      59.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 5.34,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.9,
+      132.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.7,
+      152.0
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 22.2,
+     "peaks_N": {
+      "housing_on_foot_N": 10.81,
+      "housing_on_plate_N": 1.11,
+      "push_on_clip_N": 5.34,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      190.4,
+      136.5,
+      4.0
+     ],
+     "clip_tilt_deg": 6.1,
+     "clip_max_xy_mm": [
+      210.2,
+      157.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.13,
+      "push_on_clip_N": 0.02,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.5,
+      146.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.8,
+      159.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.6,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      126.2,
+      24.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      139.9,
+      42.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 23.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.84,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      77.6,
+      23.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      105.1,
+      43.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.6,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      94.4,
+      46.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      116.5,
+      60.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.06,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.1,
+      160.2,
+      4.0
+     ],
+     "clip_tilt_deg": 4.2,
+     "clip_max_xy_mm": [
+      210.5,
+      172.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.11,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      94.5,
+      57.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      118.5,
+      70.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.01,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      187.0,
+      132.2,
+      3.6
+     ],
+     "clip_tilt_deg": 9.4,
+     "clip_max_xy_mm": [
+      206.9,
+      151.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.48,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      193.1,
+      153.3,
+      1.5
+     ],
+     "clip_tilt_deg": 14.0,
+     "clip_max_xy_mm": [
+      212.2,
+      166.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.35,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "plan": {
+    "theta": 6.18,
+    "close": 129.12,
+    "x0": 170.38,
+    "y0": 157.42,
+    "low": 3.77,
+    "a1": 259.37,
+    "d1": 72.14,
+    "a2": 217.75,
+    "d2": 51.8,
+    "lead": -1,
+    "grip": "end30",
+    "closest": {
+     "toolhead": 63.8,
+     "gantry": 32.2,
+     "Z column": 56.0,
+     "screen": 45.1
+    },
+    "grip_tilt": -5.3
+   },
+   "success_rate": 0.575,
+   "n": 40,
+   "train_score": 0.903,
+   "closest_mm": {
+    "toolhead": [
+     63.8,
+     "gripper"
+    ],
+    "gantry": [
+     32.2,
+     "gripper"
+    ],
+    "Z column": [
+     56.0,
+     "part"
+    ],
+    "screen": [
+     45.1,
+     "part"
+    ]
+   },
+   "outcomes": {
+    "in_open": 31,
+    "off_front": 0,
+    "off_left": 0,
+    "on_table_elsewhere": 0,
+    "wedged_over_edge": 8,
+    "touched_foot": 9
+   },
+   "median_turn_in_grip_deg": 18.15,
+   "median_peak_push_N": 3.08,
+   "runs": [
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      122.9,
+      37.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      140.0,
+      65.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.24,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      118.6,
+      60.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      143.4,
+      72.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.12,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      131.0,
+      53.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      147.6,
+      70.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.17,
+      "push_on_clip_N": 3.21,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      197.9,
+      150.2,
+      2.3
+     ],
+     "clip_tilt_deg": 9.5,
+     "clip_max_xy_mm": [
+      217.7,
+      170.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 26.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.86,
+      "push_on_clip_N": 0.03,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      105.7,
+      56.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      133.9,
+      71.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.69,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      151.6,
+      71.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      164.5,
+      90.0
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 27.7,
+     "peaks_N": {
+      "housing_on_foot_N": 3.48,
+      "housing_on_plate_N": 2.4,
+      "push_on_clip_N": 7.89,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      111.2,
+      57.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      137.5,
+      68.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.27,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      119.9,
+      67.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      131.5,
+      87.7
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 24.5,
+     "peaks_N": {
+      "housing_on_foot_N": 15.09,
+      "housing_on_plate_N": 3.99,
+      "push_on_clip_N": 2.16,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      109.2,
+      64.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      135.0,
+      75.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 21.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.62,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      132.4,
+      54.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      147.3,
+      72.3
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 26.7,
+     "peaks_N": {
+      "housing_on_foot_N": 17.31,
+      "housing_on_plate_N": 6.14,
+      "push_on_clip_N": 11.71,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      111.3,
+      62.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      137.3,
+      73.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 21.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 7.26,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      195.0,
+      150.2,
+      4.1
+     ],
+     "clip_tilt_deg": 3.5,
+     "clip_max_xy_mm": [
+      215.1,
+      169.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 12.3,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.41,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      198.5,
+      151.3,
+      -0.3
+     ],
+     "clip_tilt_deg": 16.9,
+     "clip_max_xy_mm": [
+      217.3,
+      164.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 22.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 2.19,
+      "push_on_clip_N": 0.03,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      110.8,
+      45.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      138.7,
+      65.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.79,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      120.3,
+      64.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      145.6,
+      76.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.37,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      114.7,
+      58.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      139.9,
+      70.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 12.7,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.93,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      108.5,
+      50.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      136.5,
+      69.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.4,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.18,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      118.1,
+      60.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      143.7,
+      71.4
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 13.4,
+     "peaks_N": {
+      "housing_on_foot_N": 6.44,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 7.23,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      118.0,
+      42.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      134.3,
+      70.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.5,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      109.9,
+      61.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      135.7,
+      72.9
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 14.3,
+     "peaks_N": {
+      "housing_on_foot_N": 10.08,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 11.19,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      115.2,
+      61.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      140.7,
+      73.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.9,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      104.1,
+      56.1,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      132.4,
+      73.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 14.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.96,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      115.7,
+      64.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      141.6,
+      75.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.12,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      118.1,
+      40.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      131.2,
+      68.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.9,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.1,
+      98.3,
+      2.1
+     ],
+     "clip_tilt_deg": 20.1,
+     "clip_max_xy_mm": [
+      203.7,
+      116.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.97,
+      "push_on_clip_N": 18.02,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.0,
+      161.1,
+      1.0
+     ],
+     "clip_tilt_deg": 16.3,
+     "clip_max_xy_mm": [
+      210.0,
+      173.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.1,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.03,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      114.8,
+      15.1,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      130.2,
+      43.4
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 18.9,
+     "peaks_N": {
+      "housing_on_foot_N": 5.82,
+      "housing_on_plate_N": 3.5,
+      "push_on_clip_N": 3.14,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      106.2,
+      58.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      134.1,
+      73.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 22.2,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.95,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      113.3,
+      58.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      139.0,
+      70.1
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 20.1,
+     "peaks_N": {
+      "housing_on_foot_N": 3.47,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 5.05,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      139.0,
+      50.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      152.0,
+      69.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 15.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 1.68,
+      "push_on_clip_N": 5.84,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      109.4,
+      60.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      135.7,
+      70.6
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 23.8,
+     "peaks_N": {
+      "housing_on_foot_N": 22.24,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 16.24,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.1,
+      136.4,
+      4.0
+     ],
+     "clip_tilt_deg": 6.1,
+     "clip_max_xy_mm": [
+      210.8,
+      158.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 12.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.88,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      116.9,
+      39.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      132.3,
+      66.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 16.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1.83,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      118.8,
+      43.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      135.5,
+      71.3
+     ],
+     "touched_foot": true,
+     "housing_turned_in_grip_deg": 18.3,
+     "peaks_N": {
+      "housing_on_foot_N": 6.48,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 9.54,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      121.5,
+      36.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      135.5,
+      64.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 19.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.81,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      121.4,
+      60.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      146.6,
+      72.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 4.26,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      193.4,
+      160.6,
+      4.0
+     ],
+     "clip_tilt_deg": 4.2,
+     "clip_max_xy_mm": [
+      212.9,
+      172.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 13.8,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2.24,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      109.1,
+      63.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      135.3,
+      73.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.6,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 11.9,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": true,
+     "in_open": true,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      117.5,
+      42.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      132.5,
+      70.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 17.5,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.13,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      197.9,
+      145.8,
+      1.3
+     ],
+     "clip_tilt_deg": 12.8,
+     "clip_max_xy_mm": [
+      217.6,
+      164.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 18.9,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.16,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    }
+   ]
+  }
+ ],
+ "bare_cem": {
+  "history": [
+   {
+    "iter": 0,
+    "feasible": 24,
+    "tried": 828,
+    "best_score": 0.006,
+    "mean_elite": 0.004,
+    "best": {
+     "theta": 0.0,
+     "close": 142.1,
+     "x0": 159.9,
+     "y0": 105.9,
+     "low": 3.7,
+     "a1": 186.9,
+     "d1": 63.4,
+     "a2": 241.3,
+     "d2": 106.2,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 1,
+    "feasible": 24,
+    "tried": 256,
+    "best_score": 0.013,
+    "mean_elite": 0.006,
+    "best": {
+     "theta": 0.0,
+     "close": 131.6,
+     "x0": 171.9,
+     "y0": 104.0,
+     "low": 2.2,
+     "a1": 214.6,
+     "d1": 80.5,
+     "a2": 206.5,
+     "d2": 0.0,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 2,
+    "feasible": 24,
+    "tried": 193,
+    "best_score": 0.01,
+    "mean_elite": 0.005,
+    "best": {
+     "theta": 0.0,
+     "close": 131.0,
+     "x0": 151.8,
+     "y0": 100.0,
+     "low": 3.0,
+     "a1": 199.7,
+     "d1": 67.0,
+     "a2": 269.1,
+     "d2": 52.2,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 3,
+    "feasible": 24,
+    "tried": 96,
+    "best_score": 0.016,
+    "mean_elite": 0.007,
+    "best": {
+     "theta": 0.0,
+     "close": 124.3,
+     "x0": 151.1,
+     "y0": 103.7,
+     "low": 4.1,
+     "a1": 191.2,
+     "d1": 74.0,
+     "a2": 199.9,
+     "d2": 66.8,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 4,
+    "feasible": 24,
+    "tried": 96,
+    "best_score": 0.01,
+    "mean_elite": 0.005,
+    "best": {
+     "theta": 0.0,
+     "close": 126.4,
+     "x0": 149.1,
+     "y0": 101.6,
+     "low": 3.2,
+     "a1": 198.6,
+     "d1": 47.1,
+     "a2": 159.7,
+     "d2": 75.9,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 5,
+    "feasible": 24,
+    "tried": 96,
+    "best_score": 0.027,
+    "mean_elite": 0.011,
+    "best": {
+     "theta": 0.0,
+     "close": 120.5,
+     "x0": 141.9,
+     "y0": 106.9,
+     "low": 1.8,
+     "a1": 203.0,
+     "d1": 56.5,
+     "a2": 227.4,
+     "d2": 46.8,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 6,
+    "feasible": 24,
+    "tried": 96,
+    "best_score": 0.018,
+    "mean_elite": 0.008,
+    "best": {
+     "theta": 0.0,
+     "close": 111.2,
+     "x0": 150.8,
+     "y0": 104.0,
+     "low": 3.8,
+     "a1": 205.3,
+     "d1": 65.7,
+     "a2": 216.4,
+     "d2": 1.6,
+     "lead": 0,
+     "grip": "none"
+    }
+   },
+   {
+    "iter": 7,
+    "feasible": 24,
+    "tried": 96,
+    "best_score": 0.027,
+    "mean_elite": 0.01,
+    "best": {
+     "theta": 0.0,
+     "close": 111.5,
+     "x0": 141.6,
+     "y0": 102.4,
+     "low": 1.7,
+     "a1": 204.0,
+     "d1": 53.8,
+     "a2": 245.4,
+     "d2": 57.9,
+     "lead": 0,
+     "grip": "none"
+    }
+   }
+  ],
+  "candidates_checked": 528
+ },
+ "bare_best": [
+  {
+   "plan": {
+    "theta": 0.0,
+    "close": 120.46,
+    "x0": 141.87,
+    "y0": 106.91,
+    "low": 1.78,
+    "a1": 202.96,
+    "d1": 56.51,
+    "a2": 227.37,
+    "d2": 46.77,
+    "lead": 0,
+    "grip": "none",
+    "closest": {
+     "toolhead": 59.0,
+     "gantry": 22.0,
+     "Z column": 32.8,
+     "screen": 49.5
+    }
+   },
+   "success_rate": 0.0,
+   "n": 40,
+   "train_score": 0.027,
+   "closest_mm": {
+    "toolhead": [
+     59.0,
+     "gripper"
+    ],
+    "gantry": [
+     22.0,
+     "gripper"
+    ],
+    "Z column": [
+     32.8,
+     "gripper"
+    ],
+    "screen": [
+     49.5,
+     "sleeve"
+    ]
+   },
+   "outcomes": {
+    "in_open": 0,
+    "off_front": 0,
+    "off_left": 0,
+    "on_table_elsewhere": 0,
+    "wedged_over_edge": 40,
+    "touched_foot": 0
+   },
+   "median_turn_in_grip_deg": 0.0,
+   "median_peak_push_N": 0.0,
+   "runs": [
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.6,
+      157.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.2,
+      172.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.8,
+      143.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.0,
+      162.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.1,
+      148.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.0,
+      164.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.6,
+      155.2,
+      3.7
+     ],
+     "clip_tilt_deg": 16.0,
+     "clip_max_xy_mm": [
+      204.3,
+      173.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.3,
+      156.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.5,
+      170.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      201.2,
+      128.8,
+      4.8
+     ],
+     "clip_tilt_deg": 90.0,
+     "clip_max_xy_mm": [
+      220.8,
+      132.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 39.85,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.1,
+      149.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      198.4,
+      165.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      183.9,
+      136.0,
+      10.2
+     ],
+     "clip_tilt_deg": 90.0,
+     "clip_max_xy_mm": [
+      207.9,
+      142.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 924.04,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.2,
+      147.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.4,
+      165.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      241.1,
+      129.5,
+      0.2
+     ],
+     "clip_tilt_deg": 180.0,
+     "clip_max_xy_mm": [
+      256.5,
+      147.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1962.45,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.0,
+      152.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.2,
+      169.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.3,
+      150.7,
+      4.6
+     ],
+     "clip_tilt_deg": 5.4,
+     "clip_max_xy_mm": [
+      204.2,
+      171.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      186.4,
+      153.3,
+      3.3
+     ],
+     "clip_tilt_deg": 32.2,
+     "clip_max_xy_mm": [
+      202.1,
+      168.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.1,
+      150.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.6,
+      162.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.0,
+      151.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.8,
+      166.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.8,
+      146.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.9,
+      163.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      154.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.4,
+      169.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      176.8,
+      144.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.9,
+      160.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 42.83,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      177.8,
+      153.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.4,
+      168.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.1,
+      150.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.2,
+      164.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      148.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      198.7,
+      163.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      177.2,
+      154.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.9,
+      169.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.7,
+      155.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.5,
+      169.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      155.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.3,
+      169.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.2,
+      144.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      198.6,
+      160.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.3,
+      157.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      174.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.3,
+      148.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.1,
+      163.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      172.5,
+      156.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      191.9,
+      169.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.9,
+      144.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      156.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.9,
+      142.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.7,
+      157.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      233.2,
+      120.3,
+      -4.7
+     ],
+     "clip_tilt_deg": 180.0,
+     "clip_max_xy_mm": [
+      252.0,
+      148.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 425.43,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.9,
+      140.8,
+      4.4
+     ],
+     "clip_tilt_deg": 7.7,
+     "clip_max_xy_mm": [
+      203.0,
+      158.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.9,
+      154.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.3,
+      166.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      176.8,
+      144.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.2,
+      156.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.2,
+      153.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.2,
+      169.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.8,
+      144.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.6,
+      159.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.0,
+      159.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      172.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.9,
+      146.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.6,
+      159.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.5,
+      143.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      201.8,
+      156.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.1,
+      149.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      201.2,
+      165.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "plan": {
+    "theta": 0.0,
+    "close": 109.61,
+    "x0": 145.66,
+    "y0": 103.73,
+    "low": 3.78,
+    "a1": 197.03,
+    "d1": 67.08,
+    "a2": 189.31,
+    "d2": 53.0,
+    "lead": 0,
+    "grip": "none",
+    "closest": {
+     "toolhead": 46.1,
+     "gantry": 25.1,
+     "Z column": 44.9,
+     "screen": 43.7
+    }
+   },
+   "success_rate": 0.0,
+   "n": 40,
+   "train_score": 0.023,
+   "closest_mm": {
+    "toolhead": [
+     46.1,
+     "gripper"
+    ],
+    "gantry": [
+     25.1,
+     "gripper"
+    ],
+    "Z column": [
+     44.9,
+     "gripper"
+    ],
+    "screen": [
+     43.7,
+     "sleeve"
+    ]
+   },
+   "outcomes": {
+    "in_open": 0,
+    "off_front": 0,
+    "off_left": 0,
+    "on_table_elsewhere": 2,
+    "wedged_over_edge": 38,
+    "touched_foot": 0
+   },
+   "median_turn_in_grip_deg": 0.0,
+   "median_peak_push_N": 0.0,
+   "runs": [
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.6,
+      157.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.2,
+      172.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.8,
+      143.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.0,
+      162.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.1,
+      148.1,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.0,
+      164.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.01,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.6,
+      155.2,
+      3.7
+     ],
+     "clip_tilt_deg": 16.0,
+     "clip_max_xy_mm": [
+      204.3,
+      173.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.3,
+      156.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.5,
+      170.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": true,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      143.8,
+      211.2,
+      -75.2
+     ],
+     "clip_tilt_deg": 180.0,
+     "clip_max_xy_mm": [
+      162.5,
+      227.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 591.36,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.1,
+      149.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      198.4,
+      165.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": true,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      377.1,
+      133.8,
+      -75.2
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      404.7,
+      146.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1965.84,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.2,
+      147.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.4,
+      165.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      235.4,
+      69.9,
+      0.2
+     ],
+     "clip_tilt_deg": 180.0,
+     "clip_max_xy_mm": [
+      246.6,
+      95.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2325.36,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.0,
+      152.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.2,
+      169.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.3,
+      150.7,
+      4.6
+     ],
+     "clip_tilt_deg": 5.4,
+     "clip_max_xy_mm": [
+      204.2,
+      171.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      186.4,
+      153.3,
+      3.3
+     ],
+     "clip_tilt_deg": 32.2,
+     "clip_max_xy_mm": [
+      202.1,
+      168.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.1,
+      150.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.6,
+      162.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.0,
+      151.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.8,
+      166.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.8,
+      146.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.9,
+      163.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      154.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.4,
+      169.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.7,
+      143.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.8,
+      159.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.87,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      177.8,
+      153.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.4,
+      168.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.1,
+      150.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.2,
+      164.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      148.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      198.7,
+      163.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      177.2,
+      154.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.9,
+      169.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.7,
+      155.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.5,
+      169.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      155.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.3,
+      169.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      194.2,
+      139.7,
+      2.8
+     ],
+     "clip_tilt_deg": 11.3,
+     "clip_max_xy_mm": [
+      221.4,
+      159.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 265.5,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.3,
+      157.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      174.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      189.3,
+      136.1,
+      1.9
+     ],
+     "clip_tilt_deg": 20.4,
+     "clip_max_xy_mm": [
+      207.5,
+      160.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 66.32,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      172.5,
+      156.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      191.9,
+      169.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.9,
+      144.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      156.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      204.2,
+      124.7,
+      2.9
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      218.8,
+      152.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 88.86,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      176.8,
+      140.0,
+      5.0
+     ],
+     "clip_tilt_deg": 180.0,
+     "clip_max_xy_mm": [
+      196.0,
+      155.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 753.71,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.9,
+      140.8,
+      4.4
+     ],
+     "clip_tilt_deg": 7.7,
+     "clip_max_xy_mm": [
+      203.0,
+      158.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.9,
+      154.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.3,
+      166.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      176.8,
+      144.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.2,
+      156.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.2,
+      153.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.2,
+      169.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      199.8,
+      118.8,
+      2.6
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      214.9,
+      146.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 198.02,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.0,
+      159.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      172.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.9,
+      146.4,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.6,
+      159.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.4,
+      143.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      201.8,
+      156.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3.27,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.1,
+      149.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      201.2,
+      165.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "plan": {
+    "theta": 0.0,
+    "close": 111.17,
+    "x0": 150.83,
+    "y0": 104.02,
+    "low": 3.81,
+    "a1": 205.31,
+    "d1": 65.73,
+    "a2": 216.38,
+    "d2": 1.56,
+    "lead": 0,
+    "grip": "none",
+    "closest": {
+     "toolhead": 62.1,
+     "gantry": 24.3,
+     "Z column": 43.0,
+     "screen": 41.2
+    }
+   },
+   "success_rate": 0.0,
+   "n": 40,
+   "train_score": 0.018,
+   "closest_mm": {
+    "toolhead": [
+     62.1,
+     "gripper"
+    ],
+    "gantry": [
+     24.3,
+     "gripper"
+    ],
+    "Z column": [
+     43.0,
+     "gripper"
+    ],
+    "screen": [
+     41.2,
+     "sleeve"
+    ]
+   },
+   "outcomes": {
+    "in_open": 0,
+    "off_front": 0,
+    "off_left": 0,
+    "on_table_elsewhere": 1,
+    "wedged_over_edge": 39,
+    "touched_foot": 0
+   },
+   "median_turn_in_grip_deg": 0.0,
+   "median_peak_push_N": 0.0,
+   "runs": [
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.6,
+      157.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.2,
+      172.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.7,
+      143.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.9,
+      163.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 32.79,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      216.9,
+      101.1,
+      7.6
+     ],
+     "clip_tilt_deg": 90.0,
+     "clip_max_xy_mm": [
+      228.7,
+      126.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 218.35,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.6,
+      155.2,
+      3.7
+     ],
+     "clip_tilt_deg": 16.0,
+     "clip_max_xy_mm": [
+      204.3,
+      173.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.3,
+      156.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      194.5,
+      170.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      225.3,
+      146.7,
+      -1.5
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      244.7,
+      159.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1236.65,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      187.3,
+      138.7,
+      2.7
+     ],
+     "clip_tilt_deg": 150.9,
+     "clip_max_xy_mm": [
+      202.7,
+      154.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 156.64,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": true,
+     "wedged_over_edge": false,
+     "clip_end_mm": [
+      325.7,
+      109.8,
+      -75.2
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      341.2,
+      128.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 2367.89,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.2,
+      147.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.4,
+      165.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      197.8,
+      128.4,
+      2.5
+     ],
+     "clip_tilt_deg": 6.7,
+     "clip_max_xy_mm": [
+      215.4,
+      144.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 3135.26,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.0,
+      152.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.2,
+      169.4
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.3,
+      150.7,
+      4.6
+     ],
+     "clip_tilt_deg": 5.4,
+     "clip_max_xy_mm": [
+      204.2,
+      171.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      186.4,
+      153.3,
+      3.3
+     ],
+     "clip_tilt_deg": 32.2,
+     "clip_max_xy_mm": [
+      202.1,
+      168.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.1,
+      150.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.6,
+      162.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.0,
+      151.3,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.8,
+      166.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      175.8,
+      146.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.9,
+      163.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      154.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.4,
+      169.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.4,
+      147.7,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.4,
+      162.9
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 105.58,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      177.8,
+      153.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.4,
+      168.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.1,
+      150.2,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      197.2,
+      164.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      192.8,
+      134.7,
+      1.2
+     ],
+     "clip_tilt_deg": 157.3,
+     "clip_max_xy_mm": [
+      204.4,
+      159.1
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 150.16,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      177.2,
+      154.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      195.9,
+      169.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      173.7,
+      155.0,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      193.5,
+      169.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.4,
+      155.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.3,
+      169.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      211.8,
+      118.5,
+      -2.2
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      226.9,
+      136.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 1264.51,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      179.3,
+      157.5,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      174.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      208.4,
+      136.5,
+      -4.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      224.0,
+      163.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 317.32,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      172.5,
+      156.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      191.9,
+      169.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      185.5,
+      141.5,
+      3.6
+     ],
+     "clip_tilt_deg": 16.3,
+     "clip_max_xy_mm": [
+      205.2,
+      160.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 80.01,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      228.3,
+      132.5,
+      2.9
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      253.6,
+      155.7
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 723.66,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      191.4,
+      134.1,
+      1.0
+     ],
+     "clip_tilt_deg": 152.6,
+     "clip_max_xy_mm": [
+      204.3,
+      156.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 892.2,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      182.9,
+      140.8,
+      4.4
+     ],
+     "clip_tilt_deg": 7.7,
+     "clip_max_xy_mm": [
+      203.0,
+      158.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.9,
+      154.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      200.3,
+      166.6
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      185.0,
+      137.8,
+      7.2
+     ],
+     "clip_tilt_deg": 21.1,
+     "clip_max_xy_mm": [
+      203.0,
+      162.2
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 106.54,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      178.2,
+      153.6,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      196.2,
+      169.5
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      220.5,
+      147.2,
+      7.4
+     ],
+     "clip_tilt_deg": 157.6,
+     "clip_max_xy_mm": [
+      246.7,
+      162.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 872.59,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      180.0,
+      159.8,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      199.4,
+      172.3
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      184.2,
+      143.0,
+      3.4
+     ],
+     "clip_tilt_deg": 21.1,
+     "clip_max_xy_mm": [
+      202.5,
+      166.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 94.29,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      209.4,
+      117.3,
+      0.8
+     ],
+     "clip_tilt_deg": 180.0,
+     "clip_max_xy_mm": [
+      222.0,
+      144.8
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 348.55,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    },
+    {
+     "ok": false,
+     "in_open": false,
+     "off_front": false,
+     "off_left": false,
+     "on_table_elsewhere": false,
+     "wedged_over_edge": true,
+     "clip_end_mm": [
+      181.1,
+      149.9,
+      5.0
+     ],
+     "clip_tilt_deg": 0.0,
+     "clip_max_xy_mm": [
+      201.2,
+      165.0
+     ],
+     "touched_foot": false,
+     "housing_turned_in_grip_deg": 0.0,
+     "peaks_N": {
+      "housing_on_foot_N": 0.0,
+      "housing_on_plate_N": 0.0,
+      "push_on_clip_N": 0.0,
+      "sleeves_on_plate_N": 0.0,
+      "sleeves_on_foot_N": 0.0
+     }
+    }
+   ]
+  }
+ ],
+ "housing_best_in_plus_x_scene": [
+  {
+   "plan": {
+    "theta": 1.76,
+    "close": 130.16,
+    "x0": 177.51,
+    "y0": 152.14,
+    "low": 2.61,
+    "a1": 245.45,
+    "d1": 80.77,
+    "a2": 226.55,
+    "d2": 67.6,
+    "lead": -1,
+    "grip": "end30",
+    "closest": {
+     "toolhead": 70.8,
+     "gantry": 38.2,
+     "Z column": 58.7,
+     "screen": 46.7
+    },
+    "grip_tilt": -1.14
+   },
+   "success_rate": 0.675,
+   "outcomes": {
+    "in_open": 27,
+    "wedged_over_edge": 10,
+    "touched_foot": 0
+   }
+  },
+  {
+   "plan": {
+    "theta": 0.72,
+    "close": 135.95,
+    "x0": 164.48,
+    "y0": 158.91,
+    "low": 4.21,
+    "a1": 253.83,
+    "d1": 67.47,
+    "a2": 222.26,
+    "d2": 87.87,
+    "lead": -1,
+    "grip": "end30",
+    "closest": {
+     "toolhead": 69.1,
+     "gantry": 39.4,
+     "Z column": 58.6,
+     "screen": 50.1
+    },
+    "grip_tilt": -0.83
+   },
+   "success_rate": 0.075,
+   "outcomes": {
+    "in_open": 3,
+    "wedged_over_edge": 36,
+    "touched_foot": 0
+   }
+  },
+  {
+   "plan": {
+    "theta": 6.18,
+    "close": 129.12,
+    "x0": 170.38,
+    "y0": 157.42,
+    "low": 3.77,
+    "a1": 259.37,
+    "d1": 72.14,
+    "a2": 217.75,
+    "d2": 51.8,
+    "lead": -1,
+    "grip": "end30",
+    "closest": {
+     "toolhead": 63.8,
+     "gantry": 32.2,
+     "Z column": 56.0,
+     "screen": 45.1
+    },
+    "grip_tilt": -5.3
+   },
+   "success_rate": 0.35,
+   "outcomes": {
+    "in_open": 14,
+    "wedged_over_edge": 25,
+    "touched_foot": 0
+   }
+  }
+ ],
+ "housing_best_at_fitted_pose": {
+  "note": "clip 2 at the SAM 2.1 + silhouette fit of the 1816Z frame: (182.0, 143.1), yaw 46.9 deg from as printed; +-3 mm, +-8 deg; other randomisation as the eval seeds",
+  "plans": [
+   {
+    "plan": {
+     "theta": 1.76,
+     "close": 130.16,
+     "x0": 177.51,
+     "y0": 152.14,
+     "low": 2.61,
+     "a1": 245.45,
+     "d1": 80.77,
+     "a2": 226.55,
+     "d2": 67.6,
+     "lead": -1,
+     "grip": "end30",
+     "closest": {
+      "toolhead": 70.8,
+      "gantry": 38.2,
+      "Z column": 58.7,
+      "screen": 46.7
+     },
+     "grip_tilt": -1.14
+    },
+    "success_rate": 0.65,
+    "n": 20,
+    "outcomes": {
+     "in_open": 13,
+     "wedged_over_edge": 6,
+     "touched_foot": 0
+    }
+   },
+   {
+    "plan": {
+     "theta": 0.72,
+     "close": 135.95,
+     "x0": 164.48,
+     "y0": 158.91,
+     "low": 4.21,
+     "a1": 253.83,
+     "d1": 67.47,
+     "a2": 222.26,
+     "d2": 87.87,
+     "lead": -1,
+     "grip": "end30",
+     "closest": {
+      "toolhead": 69.1,
+      "gantry": 39.4,
+      "Z column": 58.6,
+      "screen": 50.1
+     },
+     "grip_tilt": -0.83
+    },
+    "success_rate": 0.05,
+    "n": 20,
+    "outcomes": {
+     "in_open": 1,
+     "wedged_over_edge": 19,
+     "touched_foot": 0
+    }
+   },
+   {
+    "plan": {
+     "theta": 6.18,
+     "close": 129.12,
+     "x0": 170.38,
+     "y0": 157.42,
+     "low": 3.77,
+     "a1": 259.37,
+     "d1": 72.14,
+     "a2": 217.75,
+     "d2": 51.8,
+     "lead": -1,
+     "grip": "end30",
+     "closest": {
+      "toolhead": 63.8,
+      "gantry": 32.2,
+      "Z column": 56.0,
+      "screen": 45.1
+     },
+     "grip_tilt": -5.3
+    },
+    "success_rate": 0.25,
+    "n": 20,
+    "outcomes": {
+     "in_open": 5,
+     "wedged_over_edge": 15,
+     "touched_foot": 0
+    }
+   }
+  ]
+ }
+}

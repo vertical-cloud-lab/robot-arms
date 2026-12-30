@@ -1,0 +1,50 @@
+{
+ "rounds": [
+  {
+   "round": 0,
+   "teacher_share": 1.0,
+   "episodes": 60,
+   "samples": 2471,
+   "rollout_success": 0.55,
+   "loss": 0.019,
+   "t_s": 27
+  },
+  {
+   "round": 1,
+   "teacher_share": 0.5,
+   "episodes": 40,
+   "samples": 4115,
+   "rollout_success": 0.475,
+   "loss": 0.0004,
+   "t_s": 41
+  },
+  {
+   "round": 2,
+   "teacher_share": 0.25,
+   "episodes": 40,
+   "samples": 5763,
+   "rollout_success": 0.425,
+   "loss": 0.0009,
+   "t_s": 55
+  },
+  {
+   "round": 3,
+   "teacher_share": 0.0,
+   "episodes": 40,
+   "samples": 7377,
+   "rollout_success": 0.425,
+   "loss": 0.0006,
+   "t_s": 69
+  },
+  {
+   "round": 4,
+   "teacher_share": 0.0,
+   "episodes": 40,
+   "samples": 9017,
+   "rollout_success": 0.425,
+   "loss": 0.0001,
+   "t_s": 84
+  }
+ ],
+ "params": 4931
+}

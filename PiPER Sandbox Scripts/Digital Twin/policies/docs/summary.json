@@ -1,0 +1,178 @@
+[
+ {
+  "key": "planner_close",
+  "method": "Planner choosing the closing line too (60-160 deg), 32 simulated pushes per decision",
+  "needs": "the twin and the clip's pose",
+  "main": {
+   "n": 40,
+   "success": 28,
+   "off_other_edge": 2,
+   "never_moved_mm<5": 2,
+   "median_refused": 0.0,
+   "landed_on_clip": 2
+  },
+  "s_per_decision": "40.5 s per push (planning + executing, 1 core)",
+  "hard": {
+   "n": 20,
+   "success": 4,
+   "off_other_edge": 4,
+   "never_moved_mm<5": 3,
+   "median_refused": 6.0,
+   "landed_on_clip": 0
+  }
+ },
+ {
+  "key": "planner_wide",
+  "method": "Wide planner: sampling MPC in the twin, 24 simulated pushes per decision from any side",
+  "needs": "the twin (mesh, IK, keep-outs) and the clip's pose",
+  "main": {
+   "n": 40,
+   "success": 29,
+   "off_other_edge": 4,
+   "never_moved_mm<5": 0,
+   "median_refused": 0.0,
+   "landed_on_clip": 0
+  },
+  "s_per_decision": "19.2 s per push (planning + executing, 1 core)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 1,
+   "never_moved_mm<5": 8,
+   "median_refused": 0.0,
+   "landed_on_clip": 0
+  }
+ },
+ {
+  "key": "planner",
+  "method": "Planner: the same, 16 pushes from behind only",
+  "needs": "the twin and the clip's pose",
+  "main": {
+   "n": 40,
+   "success": 25,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 11,
+   "median_refused": 0.0,
+   "landed_on_clip": 1
+  },
+  "s_per_decision": "12.8 s per push (planning + executing, 1 core)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 20,
+   "median_refused": 0.0,
+   "landed_on_clip": 0
+  }
+ },
+ {
+  "key": "scripted",
+  "method": "Scripted sweep (what took clip 1 off)",
+  "needs": "the clip's pose",
+  "main": {
+   "n": 40,
+   "success": 23,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 14,
+   "median_refused": 0.0,
+   "landed_on_clip": 0
+  },
+  "s_per_decision": "< 1 ms per step (the step itself, simulated, ~50 ms)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 20,
+   "median_refused": 5.0,
+   "landed_on_clip": 0
+  }
+ },
+ {
+  "key": "bc",
+  "method": "DAgger imitation of the sweep (2x64 MLP)",
+  "needs": "the clip's pose; 220 sim episodes to train (90 s)",
+  "main": {
+   "n": 40,
+   "success": 23,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 14,
+   "median_refused": 0.0,
+   "landed_on_clip": 0
+  },
+  "s_per_decision": "< 1 ms per step (the step itself, simulated, ~50 ms)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 19,
+   "median_refused": 145.5,
+   "landed_on_clip": 0
+  }
+ },
+ {
+  "key": "distilled",
+  "method": "Distilled planner (2x64 MLP imitating the wide planner)",
+  "needs": "the clip's pose; 200 planner episodes to train",
+  "main": {
+   "n": 40,
+   "success": 20,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 15,
+   "median_refused": 1.0,
+   "landed_on_clip": 3
+  },
+  "s_per_decision": "< 1 ms per step (the step itself, simulated, ~50 ms)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 15,
+   "median_refused": 2.0,
+   "landed_on_clip": 1
+  }
+ },
+ {
+  "key": "smolvla",
+  "method": "SmolVLA base (450M), zero-shot",
+  "needs": "front + wrist images, joint state; nothing else",
+  "main": {
+   "n": 40,
+   "success": 3,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 30,
+   "median_refused": 39.5,
+   "landed_on_clip": 34
+  },
+  "s_per_decision": "2.0 s per 50-action chunk on 4 CPU threads (re-planned every 10 steps)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 20,
+   "median_refused": 66.0,
+   "landed_on_clip": 8
+  }
+ },
+ {
+  "key": "random",
+  "method": "Random steps (the floor)",
+  "needs": "nothing",
+  "main": {
+   "n": 40,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 33,
+   "median_refused": 39.0,
+   "landed_on_clip": 32
+  },
+  "s_per_decision": "< 1 ms per step (the step itself, simulated, ~50 ms)",
+  "hard": {
+   "n": 20,
+   "success": 0,
+   "off_other_edge": 0,
+   "never_moved_mm<5": 16,
+   "median_refused": 28.0,
+   "landed_on_clip": 9
+  }
+ }
+]
