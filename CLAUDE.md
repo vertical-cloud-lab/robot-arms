@@ -121,7 +121,9 @@ YuNet on every frame. Each view also has one `STRICT_RECTS` box around the A1 mi
 feeders, which both detectors take for a face; **redo it if that camera or the AMS lite
 moves**. The stream holds each Pi's camera. **For a still, never stop it**: copy
 `/tmp/picam-stream-latest.jpg`, the last frame sent (faces already pixelated), which is refreshed
-every 30 s. **For work that needs the camera itself, borrow it** (since 2026-11-20, mpzy only so
+every 30 s. **If `picam-camera.service` runs, the camera is
+shared: read its frames** (`livestream/README.md`, "Sharing the camera"; not on any Pi as of
+2026-12-29). **Otherwise, for work that needs the camera itself, borrow it** (since 2026-11-20, mpzy only so
 far): write the PID of the process that will use it to `/tmp/picam-pause-<camera index>` and wait
 for the stream's `rpicam-vid` on that camera to exit. The stream sends a "camera in use" card
 meanwhile and takes the camera back 5 s after that process exits, on the same broadcast.

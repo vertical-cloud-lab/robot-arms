@@ -265,6 +265,55 @@ to it except the example, and installs both units.
 `picam-stream@<name>.service`) after an edit. That goes back to the same broadcast unless the edit
 changed `WORKFLOW_NAME` or `PRIVACY_STATUS`.
 
+## Sharing the camera
+
+With `SHARED_FEED` set in the settings, the stream and any program on the Pi use the camera at the
+same time, with no "camera in use" card. **Written 2026-12-29 and tested only with a simulated
+camera; not on any Pi yet.** Without `SHARED_FEED`, nothing changes.
+
+[`camera.py`](camera.py), in its own service, runs the camera once and shares two feeds through
+memory ([`frameshare.py`](frameshare.py), from digital-alloy-lab's camhub):
+
+| Feed | Size on a Camera Module 3 | Who reads it |
+|---|---|---|
+| `front` | 4608×2592, at most 14 fps | stills: `vision.capture()` |
+| `front-video` | 1920×1080, the same frames | the stream; `cycle_test.py --video`, through [`feed_video.py`](feed_video.py) |
+
+```python
+from frameshare import Reader            # in ~/picam-stream; needs numpy (OpenCV makes it faster)
+frame = Reader("front").read()           # B, G, R; its exposure began after this call
+```
+
+- Shared frames have no face blurring, so treat them like any still from the camera. Only
+  `device.py` sends anything out, and it still blurs every frame.
+- The focus is fixed at `SHARED_LENS_POSITION`. The powder doser workflow reads the shared frames
+  only if the size and focus match its calibration, and otherwise borrows the camera.
+- Programs that borrow the camera (next section) still can, so `teleop.py` and scripts on other
+  branches work as before, card included.
+
+**To turn it on** (on mpzy, with no arm run going on), from an updated copy of this directory:
+
+```bash
+./install.sh
+# in ~/picam-stream/my_secrets.py:  SHARED_FEED = "front"  and  SHARED_LENS_POSITION = 1.2
+sudo systemctl enable --now picam-camera.service && sudo systemctl restart picam-stream.service
+```
+
+The stream is off for a few seconds and goes back to the same broadcast. Then check, before the
+arm relies on it:
+
+1. A shared still and an `rpicam-still` one, with nothing moved: the tags' corners should agree to
+   well under a pixel. If not, the calibration doesn't carry over.
+2. Load, temperature and `vcgencmd get_throttled` with the stream and a recording both running.
+   Until now a recording paused the stream's face detection, which uses up to 2 cores, so this is
+   more work than the Pi has done during an arm run.
+
+**To undo it:** `sudo systemctl disable --now picam-camera.service`, set `SHARED_FEED = None`, and
+restart `picam-stream.service`.
+
+`python3 livestream/test_sharing.py` runs all of it together on any Linux machine, with a
+simulated camera (about 35 s).
+
 ## Lending the camera
 
 libcamera gives a camera to one process at a time. Since 2026-11-20 a stream lends its camera to

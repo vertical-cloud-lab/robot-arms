@@ -372,8 +372,9 @@ cd "PiPER Sandbox Scripts/Powder-Doser Workflow 1"
 `calibration.json` is committed, so a pull brings it.
 
 - **The camera.** mpzy's camera is the Camera Module 3 Wide (`imx708_wide`, 4608 × 2592), and
-  its livestream holds it. Each still borrows it the way PR #81's `livestream/README.md`
-  describes: write our PID to `/tmp/picam-pause-0`, wait for the stream to let go, then run
+  its livestream uses it too. If the Pi shares the camera (`livestream/README.md`, "Sharing the
+  camera"), stills and `--video` read the shared frames and the stream carries on. If not, each
+  still borrows the camera: write our PID to `/tmp/picam-pause-0`, wait for the stream to let go, then run
   `rpicam-still`. The stream shows "camera in use" for a few seconds and then takes the camera
   back. The focus is fixed (`CAMERA_LENS_POSITION`), because autofocus would change the
   calibration.
