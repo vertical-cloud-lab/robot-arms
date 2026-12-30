@@ -184,6 +184,49 @@ over the printer's base and within 25 mm of the screen.
 first move was refused. `pr_kin.problems` now allows 0.05° at the J1 and J6 ranges, and
 `jog.py` doesn't check the pose the arm is already in.
 
+## The clips, by eye: not off yet (2026-12-30, 04:22–04:52 UTC)
+
+`jog.py` now lets the sleeves touch one named clip (`target clip1|clip2`) while the other keeps
+its 8 mm. It has a gentle `push dX dY` (at most 5 mm at 2 mm/s; it stops if a joint draws 0.5 A
+over its draw at rest) and `moved`/`gone` for clips that have shifted or left the plate. The
+housing on the table is a keep-out box, and lowering a sleeve tip onto the target clip is refused.
+`jogcmd.py` sends one command and prints the result. The 👎 stop through mpzy halted a simulated
+arm 1.4 s after GitHub took the reaction. The real arm ran 236 commands in 30 minutes, and
+nothing tripped. Both clips are still on the plate; clip 2 moved a few mm and turned slightly
+([front](../../campaign/clips/0448Z_clip2_moved_front.jpg),
+[printer camera](../../campaign/clips/0448Z_clip2_moved_printer_camera.jpg), before above,
+after below). The log is `~/print_removal/jog_run_20261230c.log` on mpzy.
+
+**What we learned.**
+- **The low edge faces the arm.** Over the clips J5 sits at or near 69, so the tool leans 9–17°.
+  The closed sleeves cover about 48 × 47 mm, so their far edge rides 10–13 mm above their lowest
+  corner, and the lowest corner is always the inner one, toward the arm (plate +X/−Y). A push only
+  bites if its leading point is that corner. With J6 at 20 (closing along plate Y), pushing
+  toward −X put the high edge first, and it passed over clip 2. With J6 at −52, pushing toward
+  +X led with the high end of the face. With J6 about −20 (−20 to +10 by the model), the lowest
+  corner leads a push toward +X.
+- **The arm lands 20 mm or more short in plate X over the clips.** With the model putting the
+  leading corner 20 mm inside clip 2's outline, the front camera still showed the sleeves on the
+  camera side of the clip ([zoom](../../campaign/clips/0447Z_sleeves_short_of_clip2.jpg)). The
+  housing's 19.6 mm correction (`ARM_CORRECTION_PLATE_MM`) doesn't hold here, so the model's 8 mm
+  for the other clip isn't reliable either. That's why I stopped.
+- **Nobody sees the contact.** The gripper hides the clip from the printer's camera and the back
+  camera, and from the front camera the sleeves and the clips are black on black. Before trying
+  again: switch on 76zj or add a low side camera, or measure the real offset over the clips
+  first, by eye at a safe height.
+- **The gantry keep-out blocks lifting** at plate Y above about 110 with the tool steep. Move
+  toward −Y (above the clips' height) or tilt the tool less steep (`pitch 4`), then lift.
+- **J2's 0.5 A push allowance trips on noise.** J2 draws 1.8–2.5 A holding the arm out, and three
+  pushes stopped at their start. Retrying worked. A median baseline, or 0.7 A for J2, would stop
+  that.
+- **A push lowers the tips about 0.5–1 mm per 5 mm** toward the arm, as the reach shortens, so
+  raise them 1 mm between pushes.
+- **Closing on air reads as a squeeze**: the sleeves meet at a reading of 37.9, so `grip 35`
+  counts as holding. To close without holding, use `open 38.5`.
+- **One command at a time near the parts.** A batch kept going after two lifts were refused and
+  crossed over clip 2 with 0.7 mm to spare by the model. Nothing moved, but stop a batch at the
+  first refusal.
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off

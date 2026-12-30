@@ -261,6 +261,12 @@ the arm from there twice: `jog_run_20261230.log` (stopped at the first move, J6 
 `~/print_removal/`, and `~/arm_power_runs/20261230-031530.141Z.log` and `20261230-031725.217Z.log`.
 The copies of `jog.py` and `pr_kin.py` it ran carry the J6 tolerance fix (commit 47750e8).
 Its files in `/dev/shm` were removed afterwards.
+The clips session the same night (issue 119, 04:11–04:53 UTC) copied a new `jog.py` (target clip,
+`push`, the housing on the table as a keep-out), `jogcmd.py` and `pr_arm.py` there; the copies
+they replaced are `jog.py.bak-20261230-housing` and `pr_arm.py.bak-20261230-housing`. Its run is
+`jog_run_20261230c.log` and `trace_jog_20261230c.json` in `~/print_removal/`, and
+`~/arm_power_runs/20261230-042227.335Z.log`. Its `/tmp` and `/dev/shm` files were removed, apart from the
+heartbeat file `/dev/shm/print_removal_heartbeat.json`.
 
 ## Secret inventory
 
