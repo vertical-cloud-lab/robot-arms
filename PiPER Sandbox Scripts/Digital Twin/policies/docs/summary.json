@@ -145,12 +145,12 @@
   },
   "s_per_decision": "2.0 s per 50-action chunk on 4 CPU threads (re-planned every 10 steps)",
   "hard": {
-   "n": 2,
+   "n": 20,
    "success": 0,
    "off_other_edge": 0,
-   "never_moved_mm<5": 2,
-   "median_refused": 36.5,
-   "landed_on_clip": 2
+   "never_moved_mm<5": 20,
+   "median_refused": 66.0,
+   "landed_on_clip": 8
   }
  },
  {
