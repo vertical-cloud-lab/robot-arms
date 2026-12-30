@@ -326,11 +326,13 @@ def clearances(q, gap_mm, carried=None, on_plate=()):
     return out
 
 
-def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=False):
+def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=False, tip_floor=None):
     """What is wrong with pose q (empty = fine). grasping: the sleeves' tips may go down to
     FINGER_PLATE_CLEARANCE_MM above the plate (else everything stays PLATE_CLEARANCE_MM up).
     on_plate: (name, box) of the other parts still on the plate, which everything (the
-    carried part too) stays PART_CLEARANCE_MM from."""
+    carried part too) stays PART_CLEARANCE_MM from. tip_floor (mm above the modelled plate, may
+    be negative): while grasping, the sleeves may go down to this instead of
+    FINGER_PLATE_CLEARANCE_MM (jog.py's touch, and sweeps once the plate has been found by touch)."""
     out = []
     for i, (v, (lo, hi)) in enumerate(zip(q, LIMITS)):
         if not lo - 1e-6 <= v <= hi + 1e-6:
@@ -368,7 +370,7 @@ def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=Fals
             if name == "carried part":   # gripped on the plate: it starts on it
                 floor = -0.5 if grasping else S.PLATE_CLEARANCE_MM
             elif name in ("sleeve tip", "sleeve") and grasping:
-                floor = S.FINGER_PLATE_CLEARANCE_MM
+                floor = S.FINGER_PLATE_CLEARANCE_MM if tip_floor is None else tip_floor
             else:
                 floor = S.PLATE_CLEARANCE_MM
             if p[2] - rad < z1 + floor - 1e-6:
