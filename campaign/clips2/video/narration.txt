@@ -1,0 +1,9 @@
+A|Over two days, a PiPER robot arm tried to clear the print plate of a small Bambu Lab printer.
+B|On the twenty-ninth, the printer made a camera housing and two small clips.
+C|A digital twin planned every move. The arm, the printer and the parts became simple shapes, and each path was checked against keep-out zones before it ran. A thumbs-down on GitHub stops the real arm in about a second.
+D|On the real arm, the first planned run stopped itself at a checkpoint: the fingers landed sixteen millimetres from where the twin expected. The corrected run reached the housing, but the grip slipped, and the housing turned.
+E|So the arm switched to moving by eye. One small, checked step at a time, with fresh camera frames before every move. That lifted the housing off the plate and onto the table.
+F|The clips are harder. They are low, black on a black plate, and hidden by the gripper. A physics simulation suggested pushing them only toward the arm, or toward the front edge.
+G|This morning, the arm tried the clips again, by eye. It pushed with the lowest corner of its closed fingers, two to five millimetres above the plate, toward the arm and across both clips. Neither clip moved, and no joint drew extra current.
+G2|By the arm's model, the fingers swept right through both clips. So the real fingers were most likely a little higher, or further off, than the model says.
+H|Then the safety watcher lost contact with GitHub for a few seconds, and stopped the arm, as designed. It is holding still until a person replies. Next time, the first step is to measure where the fingers really are, at the clips.
