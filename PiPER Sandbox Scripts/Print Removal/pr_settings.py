@@ -71,13 +71,28 @@ PLATE_TOP_Z = PLATE_POSE[2]
 
 # ---------------------------------------------------------------- the gripper
 # The lab's printed finger sleeves (piper-cell.yaml; PR #83 settings.py).
+# WRONG, found 2026-12-30 (issue 119, campaign leg 2): the sleeves on the arm are the auger-swap
+# attachments (PR 44's alt_b_sleeves.step; the printed shell is
+# print-jobs/issue-55-a1mini/print-20261103-main-shell/stl/sleeve_main_shell_x2.stl). They are
+# 48.4 mm wide (not 28), 22.1 mm deep face to back at the lip and 33.5 with the finger and fixing
+# shell (not 8), and their faces are a 25.2 mm bore with only two 2 mm flat strips that can hold
+# a flat wall: 1.0-3.05 mm and 31.15-33.15 mm above the tip (the lower one in two 19.2 mm pads
+# either side of a 10 mm notch). The CAD also puts the tips 152.1 mm from the J6 face, not 162.
+# Every clearance and grip width the plan works out with the numbers below is off until they're
+# replaced (see the README's "What leg 2 learned"), so --go refuses to run until then.
+SLEEVE_MODEL_CHECKED = False     # set True only once the planner and render_sim use the real shape
 FINGERTIP_MM = 162.0             # flange to the sleeves' tips
 SLEEVE_THICKNESS_MM = 8.0        # one sleeve, inner face to outer face
 SLEEVE_WIDTH_MM = 28.0           # across the closing direction (estimated)
 SLEEVE_FLAT_MM = 20.0            # how far up from the tips their inner faces are flat (the
                                  # recess for the doser's tube is 22 mm up)
-GRIPPER_CLOSED_READING_MM = 45.6 # reading with the sleeves touching; gap = reading - this
-GRIPPER_MAX_READING_MM = 108.0
+# Reading with the sleeves touching (gap = reading - this): 34.7-36.2 shut on nothing under
+# power (Dec 4-10: the doser README, the #94 runbook). The 45.6 used before came from teleop on
+# 2026-11-12 with the gripper moved by hand, so try 1's "6.7 mm" grip was really about 17.6 mm and
+# its open sleeves 64.8 mm apart, not 53.9. Confirm it with a close on nothing at the removal's
+# effort before relying on it.
+GRIPPER_CLOSED_READING_MM = 35.0
+GRIPPER_MAX_READING_MM = 99.5    # the most it opened to on 2026-12-29 (asked for 103.6)
 GRIPPER_MM_S = 10.0              # how fast the gripper's target moves (PR #83: 40)
 # The gripper above the sleeves, kept clear of everything, from MuJoCo Menagerie's PiPER
 # meshes (link6 and the fingers, as PR #77's twin uses them), sliced by height below the
@@ -175,11 +190,20 @@ KEEPOUT_MARGINS = {"base": 10.0, "gantry": 20.0, "toolhead": 20.0}
 #     the part over the empty plate, then along the wall with the sleeves open either side of
 #     it, grip, rock, lift a little, and back out the same way, which keeps the gripper's wide
 #     body well below the gantry beam.
+#     Grip, from the first real grip (issue 119, campaign leg 2, 2026-12-29 23:43 UTC): aimed
+#     4 mm past the 10.7 mm where 28 mm sleeves 16 deg off square should meet the wall, the
+#     sleeves closed to that target (a 6.7 mm gap) and stopped there without touching it (the
+#     gripper read -0.05 N m of effort, and the housing didn't move). So the sleeves meet the
+#     wall squarer than modelled, or are narrower than 28 mm, and contact is somewhere between
+#     3 and 6.7 mm. The grip now closes toward a 0.5 mm gap and lets the effort limit stop the
+#     sleeves on the wall. Stopping within 1 mm of that target, or under grip_min_gap_mm,
+#     means nothing was between them: a miss. (The wall's vent slots, Y 77-122 at Z 15-51.5,
+#     5 mm wide with 5 mm ribs between, are in the mesh; below Z 15 it's solid.)
 PARTS = [
     {"name": "housing", "grasp": (62.28, 100.0), "j6_deg": -50.0, "width_mm": 3.0,
      "open_mm": 58.0, "tip_z": 12.0, "effort_nm": 1.5, "height_mm": 66.0, "hover_mm": 40.0,
      "rock_deg": 2.0, "lift_mm": 12.0, "slide_from_y": 4.0, "table": (170.0, -55.0),
-     "mesh": "body"},
+     "close_gap_mm": 0.5, "grip_min_gap_mm": 2.0, "mesh": "body"},
     {"name": "clip 1", "grasp": (122.0, 62.0), "close_deg": 77.0, "width_mm": 46.9,
      "open_mm": 62.0, "tip_z": 3.0, "effort_nm": 1.0, "height_mm": 10.0, "hover_mm": 20.0,
      "rock_deg": 0.0, "lift_mm": 25.0, "table": (225.0, -70.0), "mesh": "clip1",
@@ -222,6 +246,13 @@ LIFT_EXTRA_A = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0)  # while gripping (rock, lift, car
                                  # (holding the arm out this far already takes ~3 A on J2, so a
                                  # fixed ceiling like PR #83's 3 A would mean nothing here)
 GRIP_TOLERANCE_MM = 6.0          # the closed gripper must read within this of the part's width
+GRIP_SQUEEZE_FRACTION = 0.4      # a grip counts only if the gripper's own effort reading is at
+                                 # least this share of the effort it was given (it read -0.05 N m
+                                 # of 1.5 on 2026-12-29, when nothing was between the sleeves)
 TRY_LIMIT = 2                    # at most two tries per part
+REGRIP_LIMIT = 3                 # after a missed grip, in a gated run: open where it is and grip
+                                 # again (shifted at that gate if need be), up to this many times,
+                                 # as the same try (Sterling, issue 119, 2026-12-29 23:55 UTC);
+                                 # after that a miss backs out and counts a try
 STEP_GATE = "/dev/shm/print_removal_go"      # the run waits here between steps (see README)
 HEARTBEAT = "/dev/shm/print_removal_heartbeat.json"

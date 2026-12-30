@@ -118,6 +118,10 @@ class Arm:
     def gripper_mm(self):
         return self.piper.GetArmGripperMsgs().gripper_state.grippers_angle / 1000
 
+    def gripper_effort(self):
+        """The gripper's own effort reading, N m: about 0 with nothing between the sleeves."""
+        return self.piper.GetArmGripperMsgs().gripper_state.grippers_effort / 1000
+
     def amps(self):
         return UD.currents_a(self.piper)
 

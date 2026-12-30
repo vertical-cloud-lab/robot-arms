@@ -31,6 +31,26 @@ from stop_guard import Guard, GuardedPiper, Halt  # noqa: E402
 RESULTS = []  # (case, numbers) for the summary at the end
 
 
+def wait_until(cond, timeout, step=0.05):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        if cond():
+            return True
+        time.sleep(step)
+    return False
+
+
+def read_log(path):
+    out = []
+    with open(path) as f:
+        for line in f:
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass
+    return out
+
+
 class Rig:
     """Mock GitHub + watcher + receiver + guarded simulated arm moving slowly."""
 
@@ -201,22 +221,85 @@ class StopSignalTests(unittest.TestCase):
         t = rig.srv.add_label("campaign-stop")
         self.assert_held(rig, t, "campaign-stop label", limit_s=15.0 + 0.5 + 0.5)
 
-    def test_new_comment(self):
+    def test_stop_words(self):
+        """Which comments ask to stop or wait (the matching alone, no arm)."""
+        from campaign_watch import asks_to_stop
+        stops = ["please stop", "WAIT", "hold on a sec", "🛑", "✋", "Stopped?", "it's stopping",
+                 "hit the e-stop", "estop", "don't move", "don’t move", "do not move",
+                 "hands off", "halt", "pause", "abort", "freeze", "cancel that", "Hang on",
+                 "not yet", ":stop_sign:", ":raised_hand:"]
+        goes = ["looks good, carry on", "nice", "go on", "ok, go on", "great, keep going",
+                "the grip looks centred 👍", "a second shift is fine"]
+        for text in stops:
+            with self.subTest(text=text):
+                self.assertIsNotNone(asks_to_stop(text), f"{text!r} doesn't count as a stop")
+        for text in goes:
+            with self.subTest(text=text):
+                self.assertIsNone(asks_to_stop(text), f"{text!r} counts as a stop")
+        RESULTS.append(("comment wording", {"stop": len(stops), "not a stop": len(goes)}))
+
+    def test_stop_comment(self):
         rig = self.rig = Rig(self.tmpd.name, slow_poll_s=15.0)
         self.assertTrue(rig.wait_ok())
         rig.start_move(to_deg=80.0)
         time.sleep(0.5)
-        _, t = rig.srv.add_comment("a-person", "looks good so far")
-        self.assert_held(rig, t, "new comment in the thread", limit_s=15.0 + 0.5 + 0.5)
+        _, t = rig.srv.add_comment("a-person", "please stop")
+        self.assert_held(rig, t, "comment asking to stop", limit_s=15.0 + 0.5 + 0.5)
+        self.assertIn("asks to stop or wait", rig.guard.tripped["reason"])
+
+    def test_ordinary_comment(self):
+        """A comment that doesn't ask to stop is only logged and the arm keeps moving; edited
+        to ask, it stops the arm."""
+        rig = self.rig = Rig(self.tmpd.name, slow_poll_s=2.0)
+        self.assertTrue(rig.wait_ok())
+        rig.start_move(to_deg=80.0)
+        time.sleep(0.5)
+        cid, _ = rig.srv.add_comment("a-person", "looks good, carry on")
+        time.sleep(5)  # at least two reads of the comments
+        self.assertIsNone(rig.guard.tripped, "an ordinary comment stopped the arm")
+        self.assertTrue(rig.guard.status()[0], "an ordinary comment stopped the watcher")
+        logged = [r for r in read_log(rig.log) if r["event"] == "new_comment"]
+        self.assertEqual([(r["id"], r["asks_to_stop"]) for r in logged], [(cid, False)])
+        self.assertIn("carry on", logged[0]["text"])
+        self.assertEqual([c["id"] for c in json.load(open(rig.status))["comments"]], [cid])
+        RESULTS.append(("ordinary comment", {"stopped": False, "logged": True}))
+        t = rig.srv.edit_comment(cid, "looks good. Wait, the clip moved")
+        self.assert_held(rig, t, "ordinary comment edited to ask to wait",
+                         limit_s=2.0 + 0.5 + 1.0)
+        self.assertIn("asks to stop or wait", rig.guard.tripped["reason"])
+
+    def test_comments_that_stop(self):
+        """Each way of asking stops it on its own; sgbaird's reply releases each one."""
+        rig = self.rig = Rig(self.tmpd.name, slow_poll_s=1.0)
+        self.assertTrue(rig.wait_ok())
+        delays = {}
+        for i, text in enumerate(["please stop", "WAIT", "hold on a sec", "🛑"]):
+            _, t = rig.srv.add_comment(f"person-{i}", text)
+            self.assertTrue(wait_until(lambda: not rig.guard.status()[0], 6),
+                            f"{text!r} didn't stop it")
+            delays[text] = round(time.time() - t, 2)
+            self.assertIn(f"comment from person-{i} asks to stop or wait",
+                          rig.guard.status()[1])
+            rid, _ = rig.srv.add_comment("sgbaird", "ok, go on")
+            time.sleep(1.5)  # the watcher reads the reply before the release, as it should
+            with open(rig.control, "a") as f:
+                f.write(f"release {rid}\n")
+            self.assertTrue(rig.wait_ok(timeout=6), f"sgbaird's reply didn't release {text!r}")
+        RESULTS.append(("comments asking to stop or wait", {"comment_to_stop_s": delays}))
 
     def test_bot_comment_ignored(self):
-        rig = self.rig = Rig(self.tmpd.name, slow_poll_s=3.0)
-        self.assertTrue(rig.wait_ok())
-        rig.srv.add_comment("claude[bot]", "progress update")
+        """The bot's own comments, and comments from before the watcher started, never stop
+        it, even when they say stop."""
+        rig = self.rig = Rig(self.tmpd.name, slow_poll_s=3.0, start_watcher=False)
+        rig.srv.add_comment("a-person", "stop", age_s=120)
+        rig.start_watcher()
+        self.assertTrue(rig.wait_ok(), "a comment from before the start stopped it")
+        rig.srv.add_comment("claude[bot]", "progress update: waiting at the gate. "
+                                           "To stop the arm, react 👎 to the motion comment")
         time.sleep(8)
         ok, reason, _ = rig.guard.status()
         self.assertTrue(ok, f"a bot comment stopped it: {reason}")
-        RESULTS.append(("bot's own comment", {"stopped": False}))
+        RESULTS.append(("bot's own comment, and one from before the start", {"stopped": False}))
 
     # --------------------------------------------------------- the watcher or its link failing
     def test_watcher_killed(self):
@@ -307,24 +390,20 @@ class StopSignalTests(unittest.TestCase):
         self.assertTrue(rig.wait_ok())
         rig.start_move(to_deg=80.0)
         time.sleep(0.5)
-        cid, t = rig.srv.add_comment("a-person", "nice")
+        rig.srv.add_comment("a-person", "nice")
+        time.sleep(3)
+        self.assertIsNone(rig.guard.tripped, "an ordinary comment stopped it")
+        cid2, _ = rig.srv.add_comment("a-person", "please stop")
         rig.mover.join(timeout=10)
         self.assertIsNotNone(rig.guard.tripped)
         self.assertFalse(rig.guard.release("try to release while the watcher still says stop"))
-        # ack the benign comment: the watcher goes back to ok, then the guard can release
-        with open(rig.control, "a") as f:
-            f.write(f"ack {cid}\n")
-        self.assertTrue(rig.wait_ok(timeout=6), "watcher didn't clear after the ack")
-        self.assertTrue(rig.guard.release("comment read, benign"))
-        # a comment asking to stop can't be acked, only released by sgbaird's reply
-        cid2, _ = rig.srv.add_comment("a-person", "please stop")
-        time.sleep(3)
-        ok, _, _ = rig.guard.status()
-        self.assertFalse(ok)
+        # a comment asking to stop can't be acked away, only released by sgbaird's reply
         with open(rig.control, "a") as f:
             f.write(f"ack {cid2}\n")
         time.sleep(3)
         self.assertFalse(rig.guard.status()[0], "a stop request was acked away")
+        self.assertTrue(any(r["event"] == "ack_refused" and r["id"] == cid2
+                            for r in read_log(rig.log)))
         cid3, _ = rig.srv.add_comment("not-sterling", "go on")
         with open(rig.control, "a") as f:
             f.write(f"release {cid3}\n")
@@ -334,7 +413,9 @@ class StopSignalTests(unittest.TestCase):
         with open(rig.control, "a") as f:
             f.write(f"release {cid4}\n")
         self.assertTrue(rig.wait_ok(timeout=6), "sgbaird's reply didn't release it")
-        RESULTS.append(("latch and release", {"benign comment acked": True,
+        self.assertTrue(rig.guard.release("Sterling replied"))
+        RESULTS.append(("latch and release", {"ordinary comment stopped it": False,
+                                              "stop request acked away": False,
                                               "stop request needs sgbaird": True}))
 
     def test_check_rate(self):

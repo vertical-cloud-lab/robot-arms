@@ -46,20 +46,34 @@ Simulation post (tags Sterling; video, GIF, plan, correction limits, forces, cle
   change only the recovery paths), GIF `media/print_removal_sim.gif`. The render's front view
   lines up with the real camera still (`media/align_front.jpg`).
 
-## Leg 2 of 3 (2026-12-29, from 20:57 UTC): in progress
+## Leg 2 of 3 (2026-12-29 20:57 UTC to 2026-12-30 ~00:40 UTC): two tries, the housing still on the plate
 
-[Run](https://github.com/vertical-cloud-lab/robot-arms/actions/runs/52576366031). Motion comment (the 👍/👎 one):
-[119#issuecomment-8200061867](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8200061867),
-posted 21:13:25 UTC. The 👍 window ends 23:13:25 UTC.
+[Run](https://github.com/vertical-cloud-lab/robot-arms/actions/runs/52576366031). Motion comments:
+[8200061867](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8200061867) (try 1, Sterling's 👍 21:37:34) and
+[8202969286](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8202969286) (try 2, corrected plan, 👍 23:26:46). The
+"Print removal" README's "What leg 2 learned" has the details. Frames and measurements are in
+`campaign/leg2/`.
 
-- Checked 21:03–21:12 UTC: no other run on mpzy or eufi (issue 127's run renders only); mpzy relay off,
-  `can0` down, no arm lock, last powered on 12 Dec; both streams public and sending (front `xn5qd-0jQzI`,
-  back `AuSQYSf7otc`); printer over LAN `FINISH`/idle, bed 21.8 °C, no HMS; the parts' planned outlines
-  land on the real parts (nothing moved); nobody in view; mpzy's 9 files match the branch; `--plan` on
-  mpzy: no problems, all 24 shifted grasps pass (341 s); the 15 stop-signal tests pass on the runner.
-- If this leg dies mid-motion: the watcher dies with it, mpzy's heartbeat goes stale and the arm halts
-  and HOLDS, motors on, wherever it is. A person must come to it. Don't power it off from a later run
-  until it is parked (`arm_power.py check`).
+- **Try 1** (run `20261229T213919Z`): gates 1–2 fine, then held at gate 3 (the hover) while I
+  measured, and a comment in the thread (jss265, 21:48:58, about the purge line) latched the stop.
+  It held with the motors on until Sterling's "keep going" (22:06), then parked (22:15–22:16).
+  Relay off 22:16:47. **The gripper had reached the hover 15.6 ± 2 mm toward plate −X of plan**:
+  the arm's own error ([measurement](https://github.com/vertical-cloud-lab/robot-arms/blob/e1c325f/campaign/leg2/20261229T2235Z_gate3_alignment.md)).
+- **Corrected plan**: `ARM_CORRECTION_PLATE_MM = (19.6, 0)` (commit 341d0ae), new simulation
+  ([YouTube](https://www.youtube.com/watch?v=IKjciK-L9cs)), new 👍.
+- **Try 2** (run `20261229T232842Z`, 23:28–23:52): the hover measured 6.5 mm toward +X, a −2.5 mm
+  shift at the gate, down in front, 96 mm along the wall without touching it, then the grip at
+  23:43. The sleeves closed to their target, a reading of 52.3, with no squeeze (−0.05 N m of 1.5).
+  I parked by hand at 23:49 (the sleeves opened first, then it backed out the way it came). Motors
+  off 23:51:46, **relay off 23:52:17**, `can0` down.
+- **The housing turned about 9–10° during that close and is loose now** (Sterling saw it on the
+  stream; [stills with the arm parked](https://github.com/vertical-cloud-lab/robot-arms/blob/e533253/campaign/leg2/frames/0001Z_housing_turned_front_still.jpg)).
+  I said it hadn't moved; that was wrong. Why it happened: the planner's sleeves and closed reading
+  are wrong (below), so the real 48.4 mm sleeves' corners reached the wall about where the target
+  stopped them, and pushed the loose housing round.
+- **No second try this leg.** Sterling asked for one (23:55, 23:57) with changes that need a new plan
+  for the turned housing and the real sleeve shape. That's about three hours with its checks,
+  simulation, 👍 and run; the leg had under two left ([reply](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8204330418)).
 
 ## Sterling's rules from the thread (they hold for every later leg)
 
@@ -77,6 +91,31 @@ posted 21:13:25 UTC. The 👍 window ends 23:13:25 UTC.
   comment; then use what it taught (offsets, grip, force) for the other clip and the housing, each
   with its own simulation and 👍. **Not possible:** neither clip has a safe grasp. So the housing
   goes first, in leg 2, with its own motion comment and 👍; leg 1 didn't move the arm.
+
+- **22:06 UTC: keep going after a stop** once he's replied ("if you are [watching] then keep going").
+- **23:55 and 23:57 UTC, for the second try** ([1](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8203987502),
+  [2](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8204019825)):
+  measure where the housing is and treat it as loose; use the attachments' real shape in the plan
+  and the simulation (they stay on); close until the gripper reads a real squeeze, within the same
+  force limit; **don't reset after a near miss**: open, re-measure, correct within 10 mm / 5°, grip
+  again, as the same try, and back out and park only for a stop, a snag, or something that can't be
+  corrected that way (say so in the motion comment so the 👍 covers it); be quicker between steps (a
+  GIF is enough, no YouTube render; short notes); write down what was learned in the README; check
+  the closed reading; ordinary comments no longer stop the arm (done: only stop or wait requests do).
+  It still needs its own simulation and a 👍 on a new motion comment.
+
+## Hardware as left at the end of leg 2 (checked 00:12 UTC on 2026-12-30)
+
+- The arm: parked on its rest, all motors disabled, **relay off** (23:52:17 UTC), `can0` down, no
+  arm process running.
+- The A1 mini: `FINISH`/idle, bed 21.6 °C (target 0), nozzle 21.8 °C. On the plate: the housing,
+  **loose and turned about 9–10°**, and both clips (unmoved), plus the purge line.
+- Cameras: both streams up. 76zj off.
+- **Changed on mpzy in leg 2:** `~/print_removal/Print Removal/pr_settings.py` (the 19.6 mm
+  correction, 22:40; the leg-1 copy is `pr_settings.py.bak-leg2-first-try`), then the post-leg-2
+  scripts with the `--go` guard (see CLAUDE.md). New logs: `~/print_removal/run_20261229T213919Z.log`,
+  `run_20261229T232842Z.log`, their `trace_*.json`, and `~/arm_power_runs/20261229-213926.170Z.log`
+  and `20261229-232850.553Z.log`. Temporary files in `/tmp` and `/dev/shm` were removed.
 
 ## Hardware as left at the end of leg 1
 
@@ -111,30 +150,40 @@ posted 21:13:25 UTC. The 👍 window ends 23:13:25 UTC.
 - The shift was capped per axis (±10 mm, so up to 14 mm on a diagonal). It's now 10 mm in total,
   measured from the planned grasp, as Sterling's rule says.
 
-## Next: leg 2 (slow, careful motion; the housing only)
+## What went wrong in leg 2
 
-1. Re-mint the token. Check that no other run is using mpzy or eufi. Re-check the hardware
-   yourself: relay off, `can0` down, both streams up.
-2. Read the A1 mini's state over LAN from mpzy: bed under 30 °C, idle, nothing queued, the plate
-   seated. Get fresh frames from both cameras straight from the Pis: nobody in view, and the parts
-   where they were (compare with the 18:08 still; if the housing has moved, re-measure).
-3. Copy `PiPER Sandbox Scripts/Print Removal/` and the two `Arm Control` files to `~/print_removal/`
-   on mpzy, then check `sha256sum` against the branch. Run `python3 remove_parts.py --plan` there:
-   no problems.
-4. Post ONE motion comment: the simulation video and GIF from leg 1's post, both live-stream links
-   (at 20:17 UTC: front https://www.youtube.com/watch?v=xn5qd-0jQzI, back
-   https://www.youtube.com/watch?v=AuSQYSf7otc; check `video_id` in `~/picam-stream/broadcast.json`
-   again, reading only that field), the plan in a few lines, and "thumbs-up = I have seen the
-   simulation and am watching, go; thumbs-down = stop everything". Tag sgbaird.
-   Start `campaign_watch.py` on that comment (README).
-5. Wait up to 2 h for Sterling's 👍 on it. No 👍 means stop the leg without powering the arm. If the
-   script, poses or speeds change, re-simulate, re-post and wait for a new 👍. (The shift of up
-   to 10 mm in total at the gate is part of the posted plan; anything bigger is not.)
-6. Run it through `arm_power.py run -- … remove_parts.py --go` (README) and step through the gates.
-   At each one, look at fresh frames from both cameras, update the motion comment, then write
-   `go N`. Halt for a person or anything unexpected in view, a camera dropping, the plate or printer
-   shifting, or a current jump.
-7. Park, power off, `bash trials_db/refresh.sh`, update this file.
+- A comment that didn't ask to stop latched the stop (try 1). The watcher now stops only for a stop
+  or wait request.
+- The planner's sleeves are wrong: 28 × 8 mm blocks, flat at the bottom, where the real ones are
+  48.4 mm wide and 22–33.5 mm deep, with a 25.2 mm bore and only two 2 mm strips that can hold a flat
+  wall. The closed reading was 45.6 where it's about 35. So every clearance and grip width it worked
+  out was off. `--go` now refuses to run until the model is replaced (`SLEEVE_MODEL_CHECKED`).
+- The grip check only caught a close past the part, so a close to the target with no squeeze passed
+  as a grip. It now needs a squeeze (the gripper's effort at least 40 % of what it was given).
+- I said the housing hadn't moved after the grip from a still in which a sleeve hid it. Compare a
+  still with the arm parked against the empty scene before saying so.
+- A shift at the gate that fails the J5 limit ended the program with a traceback (found by the
+  test, not on the arm). It's refused now.
+- `remove_parts.py` has no parser in the trials database, so tonight's two sessions
+  (`s-20261229T213926Z`, `s-20261229T232850Z`) are there as task "other" with no attempts. Give it
+  a parser in `trials_db/sources/arm_power.py`, or log through `trials_db.log.Session`.
+- The first watcher was killed by the harness's 30-minute default for background commands (no
+  effect: the arm was already halted). Give it the 2 h limit.
 
-**Leg 3 won't print.** It needs every part off and an empty plate on a fresh frame, and the clips stay
-on. So check the plate after leg 2 and stop without printing unless the plate is empty.
+## Next: a new approval for the housing's second try
+
+Leg 3 doesn't run: the plate isn't empty, and in this campaign leg 3 only prints. The second try
+needs a new campaign or a run Sterling watches, with:
+1. The real sleeves in `pr_kin.py`, `pr_settings.py` and `render_sim.py` (the README has the
+   shape), `FINGERTIP_MM` settled (CAD 152.1 mm vs 162), then `SLEEVE_MODEL_CHECKED = True`.
+2. A close on nothing at READY with the removal's effort, to confirm the closed reading (~35) and
+   what a squeeze reads.
+3. The housing's pose measured again (loose, turned 9–10°; ±1 mm across the wall, ±10 mm along
+   it from `campaign/tools/fit_moved.py`), and a plan for it: slide and grasp along the turned
+   wall, the set-down spot moved if the carry fails J5, the sleeves' corners off the bosses.
+4. Sterling's "don't reset": the regrip gate is in the script (after a miss the sleeves open where
+   they are, and the grip gate takes `go N`, `go N shift dx dy` or `park`; the same try, up to 3
+   times), tested on the simulated arm only. A turn of up to 5° isn't in it yet (J6 is 2° from its
+   stop, so only one way).
+5. The plan checks and a GIF, ONE motion comment saying all that and how comments work now, the 👍,
+   then the run as in leg 2.

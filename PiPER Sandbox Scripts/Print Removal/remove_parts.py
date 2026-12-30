@@ -204,7 +204,7 @@ class Plan:
             segs.append(seg(f"down to {name}", K.line(hover_q, hover, tcp, 2.0, None, J6),
                             f"down to {name}: the lower sleeve's tip to {part['tip_z']:g} mm above the plate",
                             mm_s=S.APPROACH_MM_S, gap=gap_open, grasping=True, allow_shift=True))
-        segs.append(seg(f"grip {name}", None, f"grip {name}: close to {width:.1f} mm",
+        segs.append(seg(f"grip {name}", None, f"grip {name}: close until it stops the sleeves (planned contact {width:.1f} mm)",
                         action=("grip", width, part["effort_nm"])))
         if part["rock_deg"]:
             lo, hi = S.J6_RANGE_DEG
@@ -388,7 +388,25 @@ class SimPiper:
             def __init__(self):
                 super().__init__()
                 self.grip = self.grip_cmd = 60.0
+                self.grip_effort_cmd = 0.0
                 self.object_width = None
+
+            def GripperCtrl(self, gripper_angle=0, gripper_effort=0, gripper_code=0, set_zero=0):
+                FakePiper.GripperCtrl(self, gripper_angle, gripper_effort, gripper_code, set_zero)
+                with self.lock:
+                    self.grip_effort_cmd = gripper_effort / 1000
+
+            def GetArmGripperMsgs(self):
+                # its effort reads the limit while a part holds the sleeves apart against a close,
+                # and 0 otherwise
+                from types import SimpleNamespace as NS
+                with self.lock:
+                    lo = S.GRIPPER_CLOSED_READING_MM + (self.object_width or 0.0)
+                    held = (self.object_width is not None and self.grip_cmd < lo - 0.2
+                            and self.grip <= lo + 0.2)
+                    return NS(gripper_state=NS(grippers_angle=round(self.grip * 1000),
+                                               grippers_effort=round(self.grip_effort_cmd * 1000) if held else 0),
+                              time_stamp=time.time(), Hz=200.0)
 
             def _currents(self):
                 # FakePiper puts J5 on its rest whenever J5 passes 23.3 deg; here it rests only
@@ -593,27 +611,40 @@ def run(args):
             tries = 0
             segs = p["segments"]
             i = 0
-            st.update(p=p, segs=segs, i=0, released=False)
+            st.update(p=p, segs=segs, i=0, released=False, grip_gap=None)
+            regrips, regrip = 0, False  # a regrip: after a miss, the grip gate again, shifts allowed
             while i < len(segs):
                 sg = segs[i]
                 st.update(p=p, segs=segs, i=i)
                 if sg["gate"]:
-                    g = gate.wait(sg["gate"], allow_shift=sg["allow_shift"])
+                    again = regrip and sg["action"] and sg["action"][0] == "grip"
+                    label = (f"grip {name} again, after a miss (regrip {regrips} of {S.REGRIP_LIMIT}): "
+                             "the sleeves are open where they were; 'go N' grips here, 'go N shift dx dy' "
+                             "moves the grasp first") if again else sg["gate"]
+                    g = gate.wait(label, allow_shift=sg["allow_shift"] or again)
                     if g == "park":
                         raise A.ArmError("parked at the gate")
-                    if isinstance(g, tuple):  # the hover check's shift: re-plan this part
+                    if isinstance(g, tuple):  # a shift (at the hover check, or at the grip after a
+                        # miss, where the step before ends at the grasp): re-plan this part
                         # (the parts sit fixed to each other, so the ones left move with it)
                         shifts = {o["name"]: (g[1], g[2]) for o in S.PARTS}
-                        newplan = Plan(parts_mesh, shifts, only=name, ready=arm.ready)
-                        newp = newplan.parts[0]
-                        hover_new = newp["segments"][i - 1]["path"][-1]
-                        over_path = K.joint_line(arm.joints(), hover_new, 10)
-                        # check the move over and every move after it, with the parts where they are
-                        newp["segments"][i - 1] = dict(newp["segments"][i - 1], path=over_path)
-                        later = {id(s2) for s2 in newp["segments"][i - 1:]}
-                        bad, _ = newplan.check(lambda s2: id(s2) in later)
+                        # a shift that can't be planned or fails a check is refused, and the same
+                        # step waits again (under the next number); the arm hasn't moved
+                        try:
+                            newplan = Plan(parts_mesh, shifts, only=name, ready=arm.ready)
+                            newp = newplan.parts[0]
+                            hover_new = newp["segments"][i - 1]["path"][-1]
+                            over_path = K.joint_line(arm.joints(), hover_new, 10)
+                            # check the move over and every move after it, with the parts where they are
+                            newp["segments"][i - 1] = dict(newp["segments"][i - 1], path=over_path)
+                            later = {id(s2) for s2 in newp["segments"][i - 1:]}
+                            bad, _ = newplan.check(lambda s2: id(s2) in later)
+                        except Exception as e:  # e.g. pr_kin.IKError: J5 would have to pass its limit
+                            bad = [f"{type(e).__name__}: {e}"]
                         if bad:
-                            stuck_wait(f"{name} shifted ({g[1]:+g}, {g[2]:+g}) mm fails a check: {bad[0]}")
+                            print(f"{name} shifted ({g[1]:+g}, {g[2]:+g}) mm: refused, it fails a check: "
+                                  f"{bad[0]}. Not moved; the same step waits again", flush=True)
+                            continue
                         # then the way the arm has really come, for backing out from here on
                         newp["segments"][i - 1] = dict(newp["segments"][i - 1],
                                                        path=segs[i - 1]["path"] + over_path[1:])
@@ -634,13 +665,34 @@ def run(args):
                     if args.dry_run:
                         raw.object_width = width
                     arm.label = sg["label"]
-                    reading = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + width - 4.0, effort)
+                    # aim past where the part should stop the sleeves, so that the effort limit
+                    # ends the close, not the target (see the housing's note in pr_settings)
+                    close_gap = p["part"].get("close_gap_mm", width - 4.0)
+                    min_gap = p["part"].get("grip_min_gap_mm", width - S.GRIP_TOLERANCE_MM)
+                    reading = arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + close_gap, effort)
                     gap = reading - S.GRIPPER_CLOSED_READING_MM
+                    squeeze = abs(arm.gripper_effort())
                     print(f"{sg['label']}: stopped at {reading:.1f} mm, a {gap:.1f} mm gap (the part: "
-                          f"{width:.1f})", flush=True)
-                    if gap < width - S.GRIP_TOLERANCE_MM:
+                          f"{width:.1f}; aimed for {close_gap:.1f}); the gripper reads {squeeze:.2f} N m "
+                          f"of the {effort:g} it was given", flush=True)
+                    # a grip is a real squeeze on the part: without one, the sleeves stopped at their
+                    # target (or pushed the part aside), and under the least gap the part allows
+                    # they closed past it
+                    if squeeze < S.GRIP_SQUEEZE_FRACTION * effort or gap < min_gap:
+                        why = (f"no squeeze, {squeeze:.2f} N m" if squeeze < S.GRIP_SQUEEZE_FRACTION * effort
+                               else f"closed to {gap:.1f} mm, under the {min_gap:g} the part allows")
+                        if args.gate and regrips < S.REGRIP_LIMIT:
+                            # don't reset: open where it is, and the grip gate waits again, so the
+                            # grasp can be re-measured and shifted (re-planned and re-checked) or
+                            # gripped again; still the same try
+                            regrips += 1
+                            regrip = True
+                            print(f"{name}: missed ({why}); opening where it is (regrip {regrips} of "
+                                  f"{S.REGRIP_LIMIT}, the same try)", flush=True)
+                            arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + p["gap_open"], 1.0)
+                            continue
                         tries += 1
-                        print(f"{name}: missed (closed past it), try {tries} of {S.TRY_LIMIT}", flush=True)
+                        print(f"{name}: missed ({why}), try {tries} of {S.TRY_LIMIT}", flush=True)
                         arm.gripper_to(S.GRIPPER_CLOSED_READING_MM + p["gap_open"], 1.0)
                         back = [s2 for s2 in segs[:i] if s2["path"] and s2["grasping"]]
                         for s2 in reversed(back):
@@ -653,6 +705,8 @@ def run(args):
                         continue
                     if gap > width + S.GRIP_TOLERANCE_MM:
                         stuck_wait(f"{sg['label']}: stopped {gap:.1f} mm apart, wider than the part")
+                    st["grip_gap"] = gap
+                    regrip = False
                     note(f"gripped {name}")
                 elif kind == "release":
                     arm.label = sg["label"]
@@ -664,9 +718,12 @@ def run(args):
                 else:
                     move(sg)
                     if sg["label"].startswith("lift"):
+                        # the sleeves are still closing on it: if it slipped out, they closed further
                         gap = arm.gripper_mm() - S.GRIPPER_CLOSED_READING_MM
-                        if gap < p["width"] - S.GRIP_TOLERANCE_MM:
-                            stuck_wait(f"{sg['label']}: the gripper reads a {gap:.1f} mm gap: dropped?")
+                        held = st["grip_gap"] if st.get("grip_gap") is not None else p["width"]
+                        if gap < held - 1.5:
+                            stuck_wait(f"{sg['label']}: the gripper reads a {gap:.1f} mm gap, "
+                                       f"{held - gap:.1f} mm closer than when it gripped: dropped?")
                 i += 1
         gate.wait("park: back onto the rest, motors off")
         arm.park()
@@ -751,6 +808,9 @@ def main():
         return 0 if not probs and not sh else 1
     if args.go == args.dry_run:
         sys.exit("say --dry-run (simulated arm) or --go (the real arm), or --plan")
+    if args.go and not S.SLEEVE_MODEL_CHECKED:
+        sys.exit("not on the real arm: the planner's sleeves aren't the ones on it (see "
+                 "SLEEVE_MODEL_CHECKED in pr_settings.py), so its clearances can't be trusted")
     if args.gate is None:
         args.gate = bool(args.go)
     return run(args)

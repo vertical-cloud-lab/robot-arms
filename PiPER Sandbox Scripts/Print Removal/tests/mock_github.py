@@ -4,7 +4,8 @@ the stop signal can be tested without touching the real thread.
     srv = MockGitHub(repo="o/r", thread=119, comment=1000); srv.start()
     srv.add_reaction("someone")          # a thumbs-down on the motion comment
     srv.add_label("campaign-stop")
-    srv.add_comment("someone", "hello")
+    srv.add_comment("someone", "hello")  # -> (id, time); age_s=60 back-dates it
+    srv.edit_comment(cid, "new text")
     srv.fail = 500                       # every request fails with this status until reset
     srv.hang_s = 10                      # every request hangs this long (a dead network)
 """
@@ -75,12 +76,12 @@ class MockGitHub:
             if p == f"{base}/issues/{self.thread}/labels":
                 return 200, [{"name": n} for n in self.labels]
             if p == f"{base}/issues/{self.thread}/comments":
-                return 200, list(self.comments)
+                return 200, [dict(c) for c in self.comments]
             m = re.fullmatch(f"{base}/issues/comments/(\\d+)", p)
             if m:
                 for c in self.comments:
                     if c["id"] == int(m.group(1)):
-                        return 200, c
+                        return 200, dict(c)
                 return 404, {"message": "Not Found"}
             m = re.fullmatch(f"{base}/collaborators/(.+)/permission", p)
             if m:
@@ -98,11 +99,20 @@ class MockGitHub:
             self.labels.append(name)
         return time.time()
 
-    def add_comment(self, user, body):
+    def add_comment(self, user, body, age_s=0.0):
         with self.lock:
             self.next_id += 1
+            created = gh_time(time.time() - age_s)
             c = {"id": self.next_id, "user": {"login": user}, "body": body,
-                 "created_at": gh_time(time.time()),
+                 "created_at": created, "updated_at": created,
                  "issue_url": f"https://api.github.com/repos/{self.repo}/issues/{self.thread}"}
             self.comments.append(c)
         return c["id"], time.time()
+
+    def edit_comment(self, cid, body):
+        with self.lock:
+            for c in self.comments:
+                if c["id"] == cid:
+                    c["body"] = body
+                    c["updated_at"] = gh_time(time.time())
+        return time.time()

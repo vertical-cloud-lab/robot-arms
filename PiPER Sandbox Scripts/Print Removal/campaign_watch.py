@@ -21,8 +21,13 @@ A stop is:
   a bot (which GitHub reports as having no access) can test the real path. The log says
   whether the person has write access;
 - the campaign-stop label on the thread;
-- any new comment in the thread from anyone but the bots in --ignore-authors (read it, then
-  release, see below);
+- a new comment in the thread that asks to stop or wait: posted after this started, by anyone
+  but the bots in --ignore-authors, with one of STOP_PHRASES or STOP_SYMBOLS (below) in it, in
+  any case, as whole words with their endings ("stop", "Stopped", "WAIT", "hold on", "don't
+  move", "hands off", "🛑", "✋"...). The list is deliberately broad, because a false stop is
+  safe and a missed one isn't, so a few ordinary comments ("no problems so far") stop it too.
+  An edited comment is checked again. Any other comment stops nothing and needs nothing done:
+  it is only logged (the log, stdout, and the last 10 in the status file's "comments");
 - GitHub not answering the reactions read for --blind-s (5 s): it can't see a stop, so it stops.
 
 Releasing (never automatic). Write a line to --control:
@@ -30,9 +35,10 @@ Releasing (never automatic). Write a line to --control:
                            --release-by (sgbaird) and was posted after the stop. A thumbs-down
                            still on the motion comment trips it again at once: post a new
                            motion comment and restart this with it instead.
-    ack <comment id>       clears a stop caused only by comments, once every one of them has
-                           been acked (the agent has read them and none asks to stop or wait).
-                           A comment with a stop word in it can't be acked, only released.
+Sterling's reply is read like any other comment, so write the release line only once the log
+shows it (new_comment); otherwise a stop word in it ("no problem, go on") stops it again. There
+is no "ack" any more (2026-12-30): a comment that doesn't ask to stop never stops anything, and
+one that does needs a release. An "ack" line is refused and logged.
 The motion program on the Pi keeps its own latch and needs its own release too.
 
     python3 campaign_watch.py --thread 119 --comment 123456 \\
@@ -58,8 +64,31 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-STOP_WORDS = re.compile(r"\b(stop|halt|wait|pause|abort|cancel|hold|no|don'?t|dont|e-?stop|"
-                        r"kill|freeze|danger|careful|unsafe)\b|🛑|👎|✋|⛔", re.I)
+# What makes a comment ask to stop or wait. Phrases match in any case, as whole words; a
+# trailing \w* takes in the word's endings (stops, stopped, stopping). "stop\w*" also covers
+# "e-stop", "e stop" and GitHub's :stop_sign: shortcode. Deliberately broad: a false stop costs a
+# release, a missed one could cost the arm.
+STOP_PHRASES = [
+    r"stop\w*", r"estop\w*", r"halt\w*", r"wait\w*", r"paus\w*", r"hold\w*", r"abort\w*",
+    r"cancel\w*", r"freez\w*", r"froze\w*", r"kill\w*", r"ceas\w*",
+    r"no", r"nope", r"don['’]?t", r"do\s+not", r"not\s+yet", r"hands?\s+off", r"hang\s+on",
+    r"stand\s*-?\s*by", r"whoa", r"woah",
+    r"(?:a|one)\s+(?:sec|moment|min|minute)", r"(?:just\s+a|one)\s+second",
+    r"emergency", r"danger\w*", r"careful\w*", r"unsafe",
+]
+STOP_SYMBOLS = ["🛑", "✋", "🤚", "🖐", "⛔", "🚫", "👎", "⚠", "🚨",
+                ":octagonal_sign:", ":hand:", ":raised_hand:", ":raised_back_of_hand:",
+                ":raised_hand_with_fingers_splayed:", ":hand_with_fingers_splayed:",
+                ":no_entry:", ":no_entry_sign:", ":-1:", ":thumbsdown:", ":warning:",
+                ":rotating_light:"]
+STOP_WORDS = re.compile(r"\b(?:" + "|".join(STOP_PHRASES) + r")\b|"
+                        + "|".join(re.escape(s) for s in STOP_SYMBOLS), re.I)
+
+
+def asks_to_stop(text):
+    """The word or symbol that makes a comment ask to stop or wait, or None if it doesn't."""
+    m = STOP_WORDS.search(text or "")
+    return m.group(0) if m else None
 
 
 def utc(t=None):
@@ -255,7 +284,8 @@ def main():
         with lock:
             logf.write(json.dumps(rec) + "\n")
             logf.flush()
-        if event in ("start", "stop", "release", "ack", "transport_dead", "blind", "exit"):
+        if event in ("start", "stop", "release", "transport_dead", "blind", "exit",
+                     "new_comment", "comment_edited", "ack_refused"):
             print(f"{rec['utc']} {event}: " + json.dumps(kw), flush=True)
 
     gh = GitHub(args.api, args.repo, Tokens())
@@ -265,7 +295,7 @@ def main():
     log("start", thread=args.thread, comment=args.comment, poll_s=args.poll_s,
         slow_poll_s=args.slow_poll_s, since=since_iso)
 
-    state = {"latched": None, "comment_stops": {}, "acked": set(), "seq": 0,
+    state = {"latched": None, "comments": {}, "recent_comments": [], "seq": 0,
              "last_fast_ok": None, "last_slow_ok": None, "fast_polls": 0, "slow_polls": 0,
              "detect": None, "last_send": 0.0, "control_pos": 0, "last_error": None,
              "perm": {}}
@@ -331,16 +361,21 @@ def main():
         for c in comments or []:
             who = (c.get("user") or {}).get("login", "?")
             created = parse_gh_time(c["created_at"])
-            if who in ignore or created < t_start - 1 or c["id"] in state["comment_stops"]:
+            if who in ignore or created < t_start - 1:
                 continue
             text = (c.get("body") or "").strip().replace("\n", " ")
-            stopword = bool(STOP_WORDS.search(text))
-            state["comment_stops"][c["id"]] = {"user": who, "stopword": stopword,
-                                               "created": c["created_at"]}
-            log("new_comment", id=c["id"], user=who, stopword=stopword, text=text[:200])
-            if not state["latched"]:
-                latch(f"new comment from {who}: {text[:80]!r}", "comment", comment_id=c["id"],
-                      stopword=stopword)
+            seen = state["comments"].get(c["id"])
+            if seen is not None and seen == text:
+                continue        # read before and not edited since
+            state["comments"][c["id"]] = text
+            word = asks_to_stop(text)
+            info = {"id": c["id"], "user": who, "created": c["created_at"],
+                    "asks_to_stop": word is not None, "word": word, "text": text[:200]}
+            log("comment_edited" if seen is not None else "new_comment", **info)
+            state["recent_comments"] = (state["recent_comments"] + [info])[-10:]
+            if word is not None and not state["latched"]:
+                latch(f"comment from {who} asks to stop or wait ({word!r}): {text[:80]!r}",
+                      "comment", comment_id=c["id"], word=word)
 
     def read_control():
         try:
@@ -356,20 +391,8 @@ def main():
                 continue
             cmd, cid = parts[0], int(parts[1])
             if cmd == "ack":
-                info = state["comment_stops"].get(cid)
-                if not info:
-                    log("ack_refused", id=cid, why="not a comment that stopped this")
-                elif info["stopword"]:
-                    log("ack_refused", id=cid, why="it has a stop word: needs a release")
-                else:
-                    state["acked"].add(cid)
-                    log("ack", id=cid)
-                L = state["latched"]
-                if L and L["kind"] == "comment" and \
-                        all(k in state["acked"] for k in state["comment_stops"]):
-                    log("release", how="all stopping comments acked",
-                        ids=sorted(state["comment_stops"]))
-                    state["latched"] = None
+                log("ack_refused", id=cid, why="no acks any more: a comment that doesn't ask to "
+                    "stop or wait stops nothing, and one that does needs a release")
             else:
                 L = state["latched"]
                 try:
@@ -383,7 +406,6 @@ def main():
                 if who == args.release_by and in_thread and after:
                     log("release", how=f"comment {cid} by {who}", was=L)
                     state["latched"] = None
-                    state["acked"].update(state["comment_stops"])
                 else:
                     log("release_refused", id=cid, user=who, in_thread=in_thread, after=after)
 
@@ -401,7 +423,8 @@ def main():
               "transport_alive": transport.alive(), "transport_restarts": transport.restarts,
               "rtt_ms_median": round(sorted(transport.rtts)[len(transport.rtts) // 2] * 1000, 1)
               if transport.rtts else None,
-              "seq": state["seq"], "last_error": state["last_error"]}
+              "seq": state["seq"], "last_error": state["last_error"],
+              "comments_read": len(state["comments"]), "comments": state["recent_comments"]}
         tmp = args.status + ".tmp"
         with open(tmp, "w") as f:
             json.dump(st, f, indent=1)
