@@ -253,13 +253,22 @@ class Arm:
         ceiling = None
         if extra_a is not None:
             gripping = True
+        over_n = [0] * 6
+        need_n = 1
         if gripping:  # what each joint draws holding still here, plus the allowance
             samples = []
-            for _ in range(5):
-                samples.append([abs(x) for x in UD.currents_a(self.piper)])
-                time.sleep(PERIOD_S)
-            allow = S.LIFT_EXTRA_A if extra_a is None else [extra_a] * 6
-            ceiling = [statistics.mean(c) + extra for c, extra in zip(zip(*samples), allow)]
+            if extra_a is None:
+                for _ in range(5):
+                    samples.append([abs(x) for x in UD.currents_a(self.piper)])
+                    time.sleep(PERIOD_S)
+                ceiling = [statistics.mean(c) + extra for c, extra in zip(zip(*samples), S.LIFT_EXTRA_A)]
+            else:  # a push (jog.py): the median of 10 samples, and 2 samples over in a row
+                for _ in range(10):
+                    samples.append([abs(x) for x in UD.currents_a(self.piper)])
+                    time.sleep(PERIOD_S)
+                allow = list(extra_a) if isinstance(extra_a, (list, tuple)) else [extra_a] * 6
+                ceiling = [statistics.median(c) + extra for c, extra in zip(zip(*samples), allow)]
+                need_n = 2
             print("  current ceiling (A) " + slashed(ceiling), flush=True)
         t0 = time.time()
         try:
@@ -281,7 +290,8 @@ class Arm:
                 jump = [max(a, b) for a, b in zip(jump, now)]
                 why = None
                 if gripping:
-                    over = [j for j in range(6) if abs(amps[j]) > ceiling[j]]
+                    over_n = [n + 1 if abs(amps[j]) > ceiling[j] else 0 for j, n in enumerate(over_n)]
+                    over = [j for j in range(6) if over_n[j] >= need_n]
                     if over:
                         why = "; ".join(f"peak: J{j + 1} drew {amps[j]:+.1f} A (ceiling "
                                         f"{ceiling[j]:.1f} A)" for j in over)

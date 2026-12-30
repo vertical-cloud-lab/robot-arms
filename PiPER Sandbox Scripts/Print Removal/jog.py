@@ -23,10 +23,12 @@ by the agent on the runner after it has looked at fresh frames:
 
 For the clips (2026-12-30, second by-eye session; Sterling: let jog.py touch a clip on purpose):
 
-    <n> target clip1|clip2|none   the clip being worked on: it leaves the clearance checks, so
-                            the sleeves may touch it. The other clip keeps its 8 mm. A move
-                            that lowers a sleeve tip over the target's footprint (3 mm around
-                            it) to under its top + 3 mm is refused: never press down on it
+    <n> target clip1|clip2|both|none   the clip being worked on: it leaves the clearance
+                            checks, so the sleeves may touch it. The other clip keeps its 8 mm,
+                            except with "both" (jss265, issue 119, 2026-12-30 06:42 UTC: "Don't
+                            worry if you accidentally hit the other clip"). A move that lowers a
+                            sleeve tip over a target's footprint (3 mm around it) to under its
+                            top + 3 mm is refused: never press down on it
     <n> push dX dY          a horizontal straight line in plate axes, at most PUSH_STEP_MM, at
                             PUSH_MM_S, with a target set. Instead of the spike check, each
                             joint may draw at most PUSH_EXTRA_A more than it did just before
@@ -86,9 +88,13 @@ FAR_STEP_MM, FAR_STEP_DEG = 350.0, 90.0   # free space: READY to over the plate 
 MAX_EFFORT_NM = 1.5
 OPEN_EFFORT_NM = 1.0
 IDLE_POLL_S = 0.05
-PUSH_STEP_MM = 5.0               # one push at most this far
+PUSH_STEP_MM = 10.0              # one push at most this far (5 until 2026-12-30 06:42 UTC; the
+                                 # near-plate limit is 10 mm a step)
 PUSH_MM_S = 2.0                  # pushing a clip
-PUSH_EXTRA_A = 0.5               # a joint drawing this much more than at rest stops a push
+# A joint drawing this much more than at rest (the median of 10 samples) for 2 samples in a row
+# stops a push. 0.5 A on a 5-sample mean stopped three pushes at their start on J2's noise
+# (2026-12-30 04:37-04:42 UTC: J2 draws 1.8-2.5 A holding the arm out).
+PUSH_EXTRA_A = (0.7, 0.8, 0.7, 0.7, 0.7, 0.7)
 TARGET_TOP_MARGIN_MM = 3.0       # around and above the target clip: no sleeve tip lowered into it
 # The housing standing on the table since 2026-12-30 03:42 UTC: about arm (242, -20), its
 # 120 mm length along the arm's y, 18 mm across, 66 mm tall. The box is generous (the spot is a
@@ -135,26 +141,31 @@ class Jog:
         self.last = {"result": "started"}
 
     @property
+    def targets(self):
+        if self.target is None:
+            return []
+        return [k for k in (CLIPS if self.target == "both" else [self.target]) if k not in self.gone]
+
+    @property
     def on_plate(self):
         """The obstacles every move keeps PART_CLEARANCE_MM from: the clips still on the plate
-        except the target, and the housing on the table."""
+        except the target(s), and the housing on the table."""
         out = [(CLIPS[k], clip_box(self.mesh, k, self.offsets[k]))
-               for k in CLIPS if k not in self.gone and k != self.target]
+               for k in CLIPS if k not in self.gone and k not in self.targets]
         return out + [("the housing on the table", HOUSING_ON_TABLE_BOX)]
 
     def presses_target(self, q, gap):
-        """A sleeve tip over the target clip's footprint, under its top + margin."""
-        if self.target is None or self.target in self.gone:
-            return None
-        x0, y0, z0, x1, y1, z1 = clip_box(self.mesh, self.target, self.offsets[self.target])
+        """A sleeve tip over a target clip's footprint, under its top + margin."""
         m = TARGET_TOP_MARGIN_MM
-        for n, p, rad in K.body_points(q, gap):
-            if n != "sleeve tip":
-                continue
-            if x0 - m - rad <= p[0] <= x1 + m + rad and y0 - m - rad <= p[1] <= y1 + m + rad \
-                    and p[2] - rad < z1 + m:
-                return (f"a sleeve tip would be {p[2] - rad - z1:.1f} mm above the top of "
-                        f"{CLIPS[self.target]} (the target), over it: don't press down on it")
+        for k in self.targets:
+            x0, y0, z0, x1, y1, z1 = clip_box(self.mesh, k, self.offsets[k])
+            for n, p, rad in K.body_points(q, gap):
+                if n != "sleeve tip":
+                    continue
+                if x0 - m - rad <= p[0] <= x1 + m + rad and y0 - m - rad <= p[1] <= y1 + m + rad \
+                        and p[2] - rad < z1 + m:
+                    return (f"a sleeve tip would be {p[2] - rad - z1:.1f} mm above the top of "
+                            f"{CLIPS[k]} (a target), over it: don't press down on it")
         return None
 
     # ------------------------------------------------------------ reading
@@ -252,12 +263,12 @@ class Jog:
             if k == "none":
                 self.target = None
                 return "target: none (both clips checked)", None
-            if k not in CLIPS:
-                return f"refused: no clip {k!r} (clip1, clip2 or none)", None
+            if k not in CLIPS and k != "both":
+                return f"refused: no clip {k!r} (clip1, clip2, both or none)", None
             if self.held_local is not None:
                 return "refused: let go first", None
             self.target = k
-            return f"target: {CLIPS[k]} (may be touched); checked: {[n for n, _ in self.on_plate]}", None
+            return f"target: {k} (may be touched); checked: {[n for n, _ in self.on_plate]}", None
         if verb in ("moved", "gone"):
             k = words[1].lower()
             if k not in CLIPS:
@@ -340,7 +351,7 @@ class Jog:
             if squeezed:
                 R, p = K.tool(self.arm.joints())
                 pts = (clip_points(self.mesh, self.target, self.offsets[self.target])
-                       if self.target else [])  # (no target: holding, but nothing carried in the checks)
+                       if self.target in CLIPS else [])  # (none or both: holding, nothing carried in the checks)
                 self.held_local = [mat_t_vec(R, [a - b for a, b in zip(v, p)]) for v in pts]
             return (f"gripper at {got:.2f} (gap {got - S.GRIPPER_CLOSED_READING_MM:.1f} mm), effort "
                     f"{eff:+.3f} of {effort:g}: {'SQUEEZING (holding)' if squeezed else 'no squeeze'}"), None
