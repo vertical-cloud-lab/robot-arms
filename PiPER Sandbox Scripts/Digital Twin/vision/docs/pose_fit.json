@@ -1,0 +1,71 @@
+{
+ "clip2_1816": {
+  "frame": "1816Z_front_before.jpg",
+  "prompt_box": [
+   711.7,
+   593.0,
+   758.3,
+   613.0
+  ],
+  "sam_s": 4.0,
+  "mask_px": 662,
+  "mask_centroid_on_plate_z5": [
+   178.3,
+   145.5
+  ],
+  "fit_xy_mm": [
+   182.0,
+   143.1
+  ],
+  "fit_yaw_deg": 46.9,
+  "silhouette_iou": 0.647,
+  "fit_s": 104.8,
+  "note": "clip centroid in plate mm (fitted camera plate pose); yaw relative to the clip as printed"
+ },
+ "clip2_0413": {
+  "frame": "0413Z_front_before.jpg",
+  "prompt_box": [
+   465.7,
+   425.3,
+   493.3,
+   442.5
+  ],
+  "sam_s": 5.3,
+  "mask_px": 305,
+  "mask_centroid_on_plate_z5": [
+   123.6,
+   125.9
+  ],
+  "fit_xy_mm": [
+   124.2,
+   116.8
+  ],
+  "fit_yaw_deg": 355.8,
+  "silhouette_iou": 0.684,
+  "fit_s": 103.7,
+  "note": "clip centroid in plate mm (fitted camera plate pose); yaw relative to the clip as printed"
+ },
+ "clip1_0413": {
+  "frame": "0413Z_front_before.jpg",
+  "prompt_box": [
+   481.4,
+   435.4,
+   510.3,
+   453.7
+  ],
+  "sam_s": 2.8,
+  "mask_px": 407,
+  "mask_centroid_on_plate_z5": [
+   122.5,
+   61.4
+  ],
+  "fit_xy_mm": [
+   122.8,
+   56.9
+  ],
+  "fit_yaw_deg": 354.9,
+  "silhouette_iou": 0.718,
+  "fit_s": 100.1,
+  "note": "clip centroid in plate mm (fitted camera plate pose); yaw relative to the clip as printed"
+ }
+}
