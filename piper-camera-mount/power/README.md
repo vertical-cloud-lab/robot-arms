@@ -10,6 +10,115 @@ A lab Pi 5 has already lost its USB-C socket to a yanked cable
 ([#234](https://github.com/vertical-cloud-lab/byu-vcl/pull/234#issuecomment-5841723129), the CubXL
 Pi). So besides getting power up the arm, the socket must never be what takes the pull.
 
+## Cutting the Pi's draw for J6's XT30 port, and the full-load test (30 December 2026)
+
+jss265 proposed on [#41](https://github.com/vertical-cloud-lab/robot-arms/pull/41) powering the
+wrist Pi from the free XT30 port on J6 through the borrowed D24V22F5, instead of running a lead up
+the arm. AgileX rates that port at 24 V, 2 A
+([`hat.md` §3](https://github.com/vertical-cloud-lab/robot-arms/blob/4383d65/piper-camera-mount/power/hat.md#3-where-the-24-v-comes-from)).
+sgbaird agreed, as long as the port isn't overdrawn. He asked about three ways to cut the Pi's draw:
+a lower frame rate and resolution, sending the streams to another Pi for the face blur and upload,
+or anything else.
+
+**Where the power goes.** These readings are read-only, from eufi and mpzy, which run one
+face-blurred stream each
+([`measured_2026-12-30_stream_load.json`](measured_2026-12-30_stream_load.json)):
+
+| Process | eufi | mpzy |
+| --- | --- | --- |
+| `device.py`: both face detectors on every frame, pixelation, timestamp | 1.84 cores | 1.89 cores |
+| `ffmpeg`: libx264 encode of 1280×720 at 5 fps, and RTMP | 0.13 | 0.11 |
+| Capture (`rpicam-vid`, or mpzy's camera-sharing `camera.py`) | 0.02 | 0.09 |
+
+So the face blur is about 92 % of a stream's CPU, and the video itself under 10 %. Both Pis ran at
+2.4 GHz throughout. On 76zj, the two gripper streams fill all four cores. It draws 6.5 W on average
+and 8.8 W at most (issue 61), against 2.1 W idle.
+
+**What each option leaves the Pi drawing from the port.** The figures are PMIC rail power through a
+90 %-efficient regulator at 24 V, as in `hat.md`. Rows marked ~ are estimates from the readings
+above. None was tried on 76zj, which is off.
+
+| Option | Pi at 24 V, mean / max | Frames a second, HQ / wide | Cost |
+| --- | --- | --- | --- |
+| Now: both streams, all 4 cores | 0.30 / 0.41 A | 2.3 / 3.0–3.4 | |
+| Lower the stream's resolution | the same, within 0.01 A | the same | The encoder takes only 0.13 core a stream |
+| `FRAME_RATE = 1` | ~0.18 A / about as now | 1 / 1 | Choppy. Peaks stay, since each frame's detection still runs flat out on 2 cores |
+| Face blur and upload on another Pi | ~0.13 / ~0.16 A | could rise | A spare Pi 5, a tailnet grant, and unblurred video leaving the arm |
+| One gripper stream instead of two | ~0.24 / ~0.30 A | – / ~4.5 | One public view fewer. Estimated from eufi and mpzy, which run one stream each |
+| Both streams pinned to 2 cores | ~0.24 / ~0.30 A | ~1.2 / ~1.6 | About half the frames |
+| Clock capped at 1.5 GHz | ~0.21 / ~0.30 A | ~1.4 / ~2.0 | Everything on the Pi slows. The least certain estimate here |
+
+**What it means.**
+
+- **The cuts only matter in a narrow band.** With the Pi at 0.41 A at worst, the port has 1.59 A left
+  for the gripper. AgileX's own figures put the gripper at 1.25 A averaged and 2.08 A at most. The
+  cuts move the Pi's share by 0.1 to 0.25 A, so they only help if the gripper turns out to need
+  between about 1.6 and 1.85 A. Below that nothing needs cutting, and above it even moving the face
+  blur off doesn't fit.
+- **The load is the face blur, not the picture's size.** Every cut made on the wrist Pi itself costs
+  frames, unless the detection moves off it.
+- **If it's tight, stream one gripper camera, or pin both streams to two cores.** For the pin, put
+  `CPUAffinity=2 3` in a drop-in for `picam-stream@.service`; `rpicam-vid` and `ffmpeg` inherit it.
+  Either is one change that reverts cleanly, and either caps the peaks as well as the average.
+- **Moving the face blur to another Pi saves the most, and costs the most.**
+  - Raw video doesn't fit through the Wi-Fi: 1280×720 I420 at 5 fps is 55 Mb/s a camera. So the
+    wrist Pi still encodes, at about 0.15 core a stream.
+  - The other Pi needs about four free cores. eufi and mpzy each give two to their own stream and
+    keep two for the arm, and mpzy is 311 MB into swap, so it means a new Pi 5 on wall power.
+  - The Pis can't reach each other on the tailnet, so it also needs a tailscale-policy PR for one
+    port.
+  - Faces would be blurred after the video leaves the arm (over WireGuard, never public) instead of
+    on the camera's own Pi. Blurring on the camera's own Pi was the condition for going public.
+- **Not these:**
+  - **Dropping a detector or shrinking its input.** Each detector catches faces the other misses.
+    In the known-face test, at about 15 px YuNet boxed 29 and CenterFace 21; at about 8 px
+    CenterFace boxed 14 and YuNet none.
+  - **Switching off the desktop or Bluetooth**, which saves tenths of a watt at most.
+  - **An AI accelerator on the wrist**, which is more hardware, and the face blur would need
+    checking again.
+- **Possible later:** detect on every other frame but pixelate every frame, holding the output back
+  a frame so the boxes cover both. That halves the detector load at today's frame rate. It needs
+  code and the known-face test again, and a fast-moving face could slip its box for a frame.
+
+### The full-load test
+
+The port feeds only the gripper and the Pi; the joints draw from the arm's bus. So the test has two
+parts.
+
+1. **The gripper's current, first.** It needs no new wiring, and it decides the question.
+   - **Procedure:** follow `hat.md` §3's "Measuring the gripper's current": a meter on the arm's
+     main 24 V lead, the joints disabled, and the gripper enabled alone with `GripperCtrl`. A
+     multimeter's 10 A range is fine here.
+   - **Two changes:** grip something rigid (a wood or PLA block, not foam) at maximum effort for
+     30 s, since a stalled motor draws its most. And note the peak and the steady current
+     separately.
+   - **Then:** add the gripper's current, less the baseline, to 0.41 A for the Pi, and compare the
+     sum with 2 A.
+2. **The whole system, with the Pi on the port.** The Pi streams both cameras as now, its worst
+   case. The gripper holds the block at maximum effort while every joint swings through most of its
+   range at full speed for 5 minutes, in the clear part of the cell. Log:
+   - the Pi's lead, on an inline DC meter with peak hold between the J6 plug and the regulator
+     (RC-hobby "watt meters" with XT30 leads do this);
+   - the regulator's input, on a multimeter's MIN/MAX. The D24V22F5 takes 5.3 to 36 V, so this
+     catches a sag, or a spike when the joints brake;
+   - each driver's bus voltage and current from CAN (`GetArmLowSpdInfoMsgs()`, `vol` and
+     `bus_current`), and the gripper's effort;
+   - the Pi, with issue 61's
+     [`pi_supply_monitor.py`](https://github.com/vertical-cloud-lab/robot-arms/blob/18be045/pi_power/pi_supply_monitor.py)
+     over SSH, and `vcgencmd get_throttled` at the end.
+
+   Keep a multimeter's 10 A range out of the main lead for this part: with every joint moving, the
+   arm can draw more than that.
+
+**It passes if:**
+
+- the gripper plus the Pi stays under 2 A steady;
+- the regulator's input stays between about 20 and 30 V;
+- the Pi stays up, its 5 V stays at 4.75 V or more, and `get_throttled` reads `0x0`.
+
+AgileX doesn't say what enforces the 2 A: a fuse, a PTC, or only the wiring. So record how high and
+how long any peak goes.
+
 ## Wiring it now with borrowed parts: the doser's brick and D24V22F5, no soldering (29 December 2026)
 
 Under the 27 W supply and the AINOPE extension, the wrist Pi still drops to low voltage within a few

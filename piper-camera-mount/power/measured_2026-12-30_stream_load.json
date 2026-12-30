@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-30",
+ "what": "Read-only readings over Tailscale SSH from the two Pis that were up, each running one face-blurred livestream (livestream/device.py: rpicam-vid raw 1280x720 at 5 fps, CenterFace on 640x360 and YuNet on 960x540 on every frame, then ffmpeg libx264 ultrafast at 1.5 Mb/s to RTMP). Nothing was started, stopped or changed. 76zj, the wrist Pi with the two gripper streams, was off, as asked on #41 on 2026-12-29.",
+ "how": {
+  "cpu": "top in batch mode, the second of two snapshots 20 s apart, so each figure is the 20 s average. 100 % is one core of four.",
+  "power": "vcgencmd pmic_read_adc, six samples 2 s apart; the sum of current x voltage over the PMIC's rails (EXT5V excluded). This leaves out the PMIC's own losses and the 5 V loads (fan, USB), the same convention as issue 61's pi_power/ readings.",
+  "clock": "cpufreq governor and scaling_cur_freq, vcgencmd measure_clock arm and measure_volts core."
+ },
+ "rpi-5-eufi (arm Pi, back cam, 1 GB)": {
+  "window_utc": "2026-12-30 18:12:40 to 18:13:00",
+  "cpu_percent_of_one_core": {"device.py (face detection, pixelation, timestamp)": 184.2, "ffmpeg (libx264 encode + RTMP)": 13.1, "rpicam-vid (capture)": 2.1},
+  "unit": {"picam-stream.service": {"CPUQuota": "200%", "Nice": 10}},
+  "governor": "ondemand, 1.5 to 2.4 GHz",
+  "arm_clock_MHz": [2400, 2400, 2400, 2400, 2400, 2400],
+  "core_V": 0.8764,
+  "pmic_rails_W": [4.82, 5.69, 5.21, 4.67, 5.41, 4.36],
+  "pmic_rails_W_mean": 5.03,
+  "EXT5V_V": [5.115, 5.162, 5.139, 5.147, 5.187, 5.162],
+  "temp_C": 58.7,
+  "throttled": "0x0",
+  "mem_available_MB": 400
+ },
+ "rpi-5-mpzy (camera Pi 2, front cam, 1 GB)": {
+  "window_utc": "2026-12-30 18:13:01 to 18:13:21",
+  "cpu_percent_of_one_core": {"device.py (face detection, pixelation, timestamp)": 188.8, "ffmpeg (libx264 encode + RTMP)": 11.0, "camera.py (picam-camera.service, which holds the camera and shares it)": 9.3},
+  "unit": {"picam-stream.service": {"CPUQuota": "200%", "Nice": 10}},
+  "governor": "ondemand, 1.5 to 2.4 GHz",
+  "arm_clock_MHz": [2400, 2400, 2400, 2400, 2400, 2400],
+  "core_V": 0.8429,
+  "pmic_rails_W": [6.25, 5.95, 6.29, 5.67, 5.66, 5.55],
+  "pmic_rails_W_mean": 5.89,
+  "EXT5V_V": [5.131, 5.119, 5.104, 5.136, 5.134, 5.124],
+  "temp_C": 59.8,
+  "throttled": "0x0",
+  "mem_available_MB": 231,
+  "swap_used_MB": 311
+ },
+ "earlier readings used with these": {
+  "idle, pmic_rails_W (2026-10-24, measured_2026-10-24.json)": {"eufi": 2.27, "mpzy": 2.06, "76zj, cameras attached": 2.1},
+  "streaming, pmic_rails_W mean / max over 10 min at 10 Hz (2026-12-23, issue 61, pi_power/runs/2026-12-23/summary.json)": {"eufi, one stream": [5.1, 6.3], "mpzy, one stream": [5.0, 6.3], "76zj, two streams": [6.5, 8.8]},
+  "76zj frames a second, of 5 asked (livestream/README.md, 2026-12-23)": {"HQ": 2.3, "wide": "3.0 to 3.4"}
+ }
+}
