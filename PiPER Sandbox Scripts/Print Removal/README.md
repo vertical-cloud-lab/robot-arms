@@ -353,6 +353,94 @@ The printer camera after each sweep, with the arm lifted 25–30 mm, is in
 - **The far corner near the Z column is out of reach** under the present keep-outs. Parts left
   there need a person, a smaller tool, or a deliberate review of the gantry margin.
 
+## Clip 2 off, pushed with the housing as a tool (2026-12-30, 20:38–21:18 UTC)
+
+Clip 2 sat in the corner that the sleeves can't reach without breaking the gantry keep-out (see
+above). Sterling asked (issue 119, 18:13 UTC) for a printed part to be used as a tool, so that the
+gripper could stay outside the keep-out, and later (19:39 UTC) for plan 1 from
+[PR 77](https://github.com/vertical-cloud-lab/robot-arms/pull/77#issuecomment-8230961772):
+- grip the housing across its 17.8 mm end block at the 30 mm end, so about 96 mm sticks out;
+- lower the far end into the clip's open ring;
+- draw it toward the front and middle;
+- finish with −Y sweeps off the front edge.
+
+The work was by eye, with no new simulation and no video. The limits stayed as they were: 10 %
+speed, a 1.5 N m squeeze, and the same joint limits and keep-outs.
+
+**What changed in `jog.py`.** It can now pick a part up off the table and carry it:
+- **On the table, the housing is a keep-out.** Its mesh is placed where the front camera sees its
+  bottom edge (`HOUSING_TABLE_LINE`, moved −12 mm in x, the arm's landing error), and
+  everything stays 10 mm clear of it.
+- **`target housing`** lets the sleeves touch it.
+- **`grip`** with that target carries the housing's mesh in every check from where it was gripped:
+  keep-outs with their margins, the table, the clips, and the plate. Only the target clip and
+  the plate found by touch may touch it.
+- **While it's held,** `touch`, `sweep` and `push` go by the lowest point of either the sleeves or
+  the held part. `open` drops its mesh back onto the table as the new keep-out.
+- **Tests** are in [`tests/test_housing_tool.py`](tests/test_housing_tool.py). On mpzy, a 👎
+  halted the simulated arm about 1 s after it was posted. A killed watcher halted it in 0.1 s,
+  and it resumed by itself when the watcher came back
+  ([record](tests/mpzy_stop_test_2026-12-30_clips4.json)).
+
+**The run** (logs on mpzy: `~/print_removal/jog_run_20261230j.log`,
+`trace_jog_20261230j.json`, `~/arm_power_runs/20261230-203845.889Z.log`):
+
+1. **20:40–20:43, pickup.** The arm went down beside the end block with the sleeves 61 mm apart,
+   then closed in stages to a squeeze at a 23.8 mm gap (1.57 N m) and lifted. The housing came
+   up level, and the grip read 1.55–1.57 N m for the rest of the run.
+2. **20:44–20:46, the carry.** It carried the housing up and over the front of the plate, then went
+   toward the back corner in 10 mm steps. The long joint move was held halfway by the gripping
+   current ceiling: J2 drew 1.5 A against a 1.3 A ceiling, from the arm's own weight reaching
+   out. The same `pto` sent again from where it stopped finished the move.
+3. **20:47–20:57, touches at the corner.** With 0.5 mm steps, `touch` read contact at 6–7 mm over
+   the model. The currents didn't change, so it was the J2 stick-slip seen in the third try. With
+   1 mm steps it went to −9.75 mm with no contact. `gone clip2` took the clip's slicer box out of
+   the checks so the end could go into its ring, and `plateat -10` let it work at that height.
+4. **Each stroke** went `rel 0 0 -10` two or three times, `touch 10 1.0` (no contact; the floor or
+   the printer-base keep-out stopped it at −6.9 to −9.8 mm), `rel 0 0 2`, `sweep`, then lifted
+   30 mm to look on the printer and front cameras. J2 peaked at 1.9–2.2 A, and nothing tripped.
+
+   | About (UTC) | Sweep (plate dX, dY) | What the clip did |
+   | --- | --- | --- |
+   | 20:56 | −8.5, −18.1 (20 mm along 245°) | out of the corner, about 15–20 mm toward −X |
+   | 20:59 | −12.7, −27.2 | followed the end |
+   | 21:02 | −13.1, −28.1 | now on the open plate, in the printer camera's view |
+   | 21:04 | −46.4, −49.7 (68 mm along 227°) | came along under the end, about 60 mm from the front edge |
+   | 21:08 | 0, −40 | about 25 mm from the front edge |
+   | 21:10 | 0, −35 | at the front edge |
+   | 21:12 | back 12 mm in +Y in the air, then 0, −40 | **off the front edge**, onto the table |
+
+5. **21:14–21:17, set-down and park.** The housing went back to where it was picked up. `to` picks
+   the steepest pitch J5 allows (−90°), so `pitch 3.9` restored the pickup's −86° before
+   lowering. The table check stops a held part 3.5 mm over the table, so it was let go from
+   about 4 mm. After `open`, the housing is a keep-out right under the open sleeves, so
+   `target housing` was needed before they could lift. The arm parked at 21:17:57 (J1–J6 −3.81,
+   −2.05, 2.14, −0.49, 23.69, −52.41). The relay is off (GPIO17 low) and `can0` is down.
+
+![plate before and after](../../campaign/clips4/2117Z_plate_before_after.jpg)
+![corner before and after](../../campaign/clips4/2117Z_corner_before_after.jpg)
+![printer camera, before to after](../../campaign/clips4/2113Z_printer_camera_sequence.jpg)
+
+**After the run.** Both clips and the housing are on the table. The plate is clear apart from a
+thin dark sliver, about 20 mm long, lying near its front edge. It wasn't there before the run.
+It could be a strand off one of the parts, but the cameras can't tell what it is, so it needs a
+look by a person.
+
+**What we learned.**
+- **A held part extends the reach.** The housing's end got about 96 mm past the sleeves into the
+  corner. In the model, at the start of the draw, the wrist was 38 mm from the gantry and 57 mm
+  from the Z column. The model
+  carries the part's mesh, so the same keep-outs protect the printer from it.
+- **Hooking the ring and drawing beats pushing.** Once the end was down inside the open ring,
+  the clip followed it on every stroke, even on the diagonal ones.
+- **An end-block grip across 17.8 mm at 1.5 N m held through every stroke.** The effort stayed
+  at 1.56 N m and there was no slip.
+- **Long joint moves while holding** can trip the +1 A gripping ceiling on J2 as the arm reaches
+  out. Send the move again from where it held.
+- **Use 1 mm touch steps** near J2 ≈ 102–105°. With 0.5 mm steps, stick-slip reads as contact.
+- **To set a part down, match the pickup's pitch,** and `target` the part before lifting the open
+  sleeves away from it.
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off

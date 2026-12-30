@@ -17,7 +17,7 @@ CMD_FILE = "/dev/shm/print_removal_jog"
 STATUS_FILE = "/dev/shm/print_removal_jog_status.json"
 KEYS = ("n", "t", "result", "tips_centre", "low_tip_over_plate_mm", "pitch_deg",
         "finger_yaw_plate_deg", "joints", "gripper_reading_mm", "gap_mm", "gripper_effort_nm",
-        "peak_a", "jump_a", "target", "halted")
+        "peak_a", "jump_a", "target", "halted", "tcp", "low_sleeve_over_plate_mm", "held")
 
 
 def read():

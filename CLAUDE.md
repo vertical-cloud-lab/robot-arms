@@ -285,6 +285,15 @@ Its runs are `jog_run_20261230e.log` to `jog_run_20261230i.log` (`f` is a start 
 `trace_jog_20261230{e,g,h,i}.json` in `~/print_removal/`, and `~/arm_power_runs/20261230-163506.899Z.log`,
 `…164612.475Z`, `…165646.448Z`, `…170252.349Z` and `…171048.444Z`. It parked at 17:40:54 UTC with the relay off
 and `can0` down, then removed its `/tmp` and `/dev/shm` files apart from the heartbeat file.
+The fourth clips session (issue 119, sgbaird, 18:14–21:19 UTC on 2026-12-30) copied a new `jog.py` (the housing as a
+carried tool, `target housing`, `housing x y yaw`), `pr_kin.py` (`carried_table_floor`) and `jogcmd.py` there. The
+copies they replaced are `jog.py.bak-20261230-clips4` and `pr_kin.py.bak-20261230-clips4`; the old `jogcmd.py` was the
+repo's copy at commit 052b901. The copies on mpzy match the branch's (`jog.py` sha256 `017d0b289145…`). Its stop test ran a
+simulated arm from there (`/tmp/jog_stoptest.log`, since removed). It read the A1 mini's camera and status through an
+SSH `-L` tunnel via mpzy, which installed nothing. Its run is `jog_run_20261230j.log` and `trace_jog_20261230j.json` in
+`~/print_removal/`, and `~/arm_power_runs/20261230-203845.889Z.log`. It parked at 21:17:57 UTC with the relay off and
+`can0` down. It removed its `/tmp` stills and its `/dev/shm` command and status files, apart from the heartbeat file.
+As Sterling asked, it touched `/tmp/picam-hold-broadcast` on mpzy and eufi.
 
 ## Secret inventory
 
