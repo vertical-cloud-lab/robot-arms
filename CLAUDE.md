@@ -252,6 +252,10 @@ plus `~/arm_power_runs/20261229-213926.170Z.log` and `20261229-232850.553Z.log`.
 the regrip gate), whose `--go` refuses to run until the planner's sleeve model is replaced
 (`SLEEVE_MODEL_CHECKED` in `pr_settings.py`). Its temporary files in `/tmp` and `/dev/shm`, and a stale `/tmp/picam-pause-0`
 from its camera stills, were removed. Nothing else on mpzy changed.
+On 2026-12-30 the by-eye session (issue 119) copied `jog.py` and the new `pr_kin.py` and
+`pr_settings.py` (the real sleeves as boxes, `SLEEVE_MODEL_CHECKED` set) into
+`~/print_removal/Print Removal/`. The copies they replaced are `pr_kin.py.bak-20261230` and
+`pr_settings.py.bak-20261230`. Its stop test left `/tmp/jog_sim_test.log`.
 
 ## Secret inventory
 

@@ -9,6 +9,8 @@ by the agent on the runner after it has looked at fresh frames:
     <n> rel dx dy dz        a straight line of the TCP, arm frame mm; J6 and the tool's pitch held
     <n> prel dX dY dZ       the same in plate axes (X along the bed's width, Y front to back)
     <n> joint J d           turn one joint (1, 2, 3, 5 or 6) by d deg
+    <n> pitch d             tilt the tool by d deg about the TCP (negative: steeper, toward
+                            straight down), J6 held
     <n> to x y z [j6]       the TCP to (x, y, z), arm frame, pointing down as far as J5 allows,
                             J6 held (or j6); joint-interpolated; not near the plate
     <n> pto X Y Z [j6]      the same, with the TCP given in plate mm (Z above the plate's top)
@@ -206,6 +208,16 @@ class Jog:
                 return f"refused: {e}", None
             path[0] = q0
             near, bad = self.limit_ok(q0, path[-1], gap, mm=math.dist(start, end))
+        elif verb == "pitch":
+            dd = float(words[1])
+            try:
+                q1 = K.ik(K.tcp(q0), None, q0, q0[5], pitch=K.reach_and_pitch(q0)[2] + dd)
+            except K.IKError as e:
+                return f"refused: {e}", None
+            steps = max(2, math.ceil(max(abs(a - b) for a, b in zip(q0, q1)) / 0.5))
+            path = K.joint_line(q0, q1, steps)
+            drift = max(math.dist(K.tcp(q), K.tcp(q0)) for q in path)
+            near, bad = self.limit_ok(q0, q1, gap, mm=drift, deg=abs(dd))
         elif verb == "joint":
             j, dd = int(words[1]), float(words[2])
             if j not in (1, 2, 3, 5, 6):

@@ -99,6 +99,43 @@ The steps:
    lift and 0.3° from the carry on.
 7. Back to READY and park on the rest, motors off.
 
+## By eye, one move at a time: `jog.py` (2026-12-30)
+
+After leg 2, Sterling asked for the housing to be taken off by eye instead: look, move a little,
+look again, with no plan or simulation up front. `jog.py` does that. It rises to READY, then
+holds the arm and runs one command at a time from `/dev/shm/print_removal_jog`, each line
+numbered one more than the last. After each one it writes the arm's state to
+`/dev/shm/print_removal_jog_status.json`: joints, TCP, the sleeves' lowest tip over the plate,
+the gripper's reading, gap and effort, and the move's peak currents.
+
+| Command | What it does |
+| --- | --- |
+| `N rel dx dy dz` / `N prel dX dY dZ` | A straight line of the TCP, arm frame / plate axes, mm; J6 and the tool's pitch held |
+| `N pitch d` | Tilts the tool d° about the TCP (negative is steeper) |
+| `N joint J d` | One joint (1, 2, 3, 5 or 6) by d° |
+| `N to x y z [j6]` / `N pto X Y Z [j6]` | Joint-interpolated to a TCP point, arm / plate frame; not near the plate |
+| `N ready`, `N park` | Back to READY; from READY, onto the rest with the motors off (then it exits) |
+| `N grip READING EFFORT`, `N open READING` | The gripper, at most 1.5 N m. A grip that reads at least 40 % of its effort counts as holding. From then on, moves use the current ceiling instead of the spike check, and the part's mesh moves with the tool in the checks |
+| `N status`, `N release` | Read only; clear the guard's latch after a stop, once the heartbeat is ok again |
+
+Every move is checked pose by pose before it's sent: the joint limits (J6 −52..38), the keep-out
+boxes, the table, the clips and the plate. The housing itself isn't in the checks, because it
+has moved; the cameras watch it. Near the plate (the sleeves' lowest tip under 60 mm over it) a
+move is at most 10 mm and 5°. The stop signal is the same as `remove_parts.py`'s.
+
+```bash
+# runner: the watcher, detached so no session time limit can kill it (it uses the job's token)
+setsid nohup python3 -u campaign_watch.py --thread 119 --comment <motion comment> --transport "<ssh … hb_receiver.py>" … &
+# mpzy
+cd ~/print_removal/"Print Removal"
+setsid nohup ~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python jog.py --go > /tmp/jog_run.log 2>&1 &
+echo "1 status" > /dev/shm/print_removal_jog
+```
+
+`python3 jog.py --dry-run` runs it on the simulated arm (`grip` takes a third number there, the
+width of a simulated part). The real 👎 path through mpzy halted a simulated arm under `jog.py`
+0.8–1.3 s after the reaction was added (2026-12-30 00:46 UTC).
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off
