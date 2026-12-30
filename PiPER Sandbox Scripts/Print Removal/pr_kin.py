@@ -261,7 +261,7 @@ def _continuous(path, max_jump_deg=6.0):
 # ---------------------------------------------------------------- the arm's outline
 def body_points(q, gap_mm):
     """(name, point, radius) along the arm, the gripper housing and the two sleeves, for the
-    clearance checks. gap_mm: the gap between the sleeves (gripper reading - 45.6)."""
+    clearance checks. gap_mm: the gap between the sleeves (gripper reading - 35)."""
     f = frames(q)
     R, flange = UD.fk(q)
     along, across, down = finger_axes(q)
@@ -284,15 +284,17 @@ def body_points(q, gap_mm):
     f_across, f_along, f_from = S.FINGER_BASE_MM
     for side in (-1, 1):
         box(side * (gap_mm / 2 + f_along / 2), f_along / 2, f_across / 2, f_from, S.HOUSING_DOWN_MM)
-    # the sleeves: from the housing down to their tips, each 28 mm wide and 8 thick
+    # the sleeves (PR 44's auger-swap attachments) as boxes, SLEEVE_WIDTH_MM across the closing
+    # line and SLEEVE_THICKNESS_MM along it, from the fingers' bases down to their tips; points
+    # on a grid about 12 mm apart, each carrying 6 mm (the tips' own points 0.5)
     tip_c = add(flange, down, S.FINGERTIP_MM)
     for side in (-1, 1):
-        off = side * (gap_mm / 2 + S.SLEEVE_THICKNESS_MM / 2)
-        for up in (0.0, 15.0, 35.0, S.FINGERTIP_MM - S.HOUSING_DOWN_MM):
-            for j in (-1, 0, 1):
-                p = add(add(add(tip_c, along, off), across, j * S.SLEEVE_WIDTH_MM / 2), down, -up)
-                # (the tip points lie on the tips' faces; the rest carry the sleeve's half thickness)
-                pts.append(("sleeve tip", p, 0.5) if up == 0.0 else ("sleeve", p, S.SLEEVE_THICKNESS_MM / 2))
+        for k in (0.0, 0.5, 1.0):
+            off = side * (gap_mm / 2 + k * S.SLEEVE_THICKNESS_MM)
+            for up in (0.0, 12.0, 24.0, 36.0, 48.0, S.FINGERTIP_MM - S.HOUSING_DOWN_MM):
+                for j in (-1, -0.5, 0, 0.5, 1):
+                    p = add(add(add(tip_c, along, off), across, j * S.SLEEVE_WIDTH_MM / 2), down, -up)
+                    pts.append(("sleeve tip", p, 0.5) if up == 0.0 else ("sleeve", p, 6.0))
     return pts
 
 

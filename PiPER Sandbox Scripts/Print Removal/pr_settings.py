@@ -80,10 +80,14 @@ PLATE_TOP_Z = PLATE_POSE[2]
 # either side of a 10 mm notch). The CAD also puts the tips 152.1 mm from the J6 face, not 162.
 # Every clearance and grip width the plan works out with the numbers below is off until they're
 # replaced (see the README's "What leg 2 learned"), so --go refuses to run until then.
-SLEEVE_MODEL_CHECKED = False     # set True only once the planner and render_sim use the real shape
-FINGERTIP_MM = 162.0             # flange to the sleeves' tips
-SLEEVE_THICKNESS_MM = 8.0        # one sleeve, inner face to outer face
-SLEEVE_WIDTH_MM = 28.0           # across the closing direction (estimated)
+# 2026-12-30 (issue 119, Sterling: "a simple box is enough"): each sleeve is now a box
+# SLEEVE_WIDTH_MM across the closing line and SLEEVE_THICKNESS_MM along it, from the fingers'
+# bases down to tips FINGERTIP_MM from the flange (the CAD's 152.1). The bore and the two
+# contact strips aren't modelled; the grip is judged by eye and by the gripper's effort reading.
+SLEEVE_MODEL_CHECKED = True
+FINGERTIP_MM = 152.1             # flange to the sleeves' tips (CAD; gate 5's still agrees)
+SLEEVE_THICKNESS_MM = 22.0       # one sleeve, inner face to outer face (CAD, 22.1 at the lip)
+SLEEVE_WIDTH_MM = 48.4           # across the closing direction (CAD)
 SLEEVE_FLAT_MM = 20.0            # how far up from the tips their inner faces are flat (the
                                  # recess for the doser's tube is 22 mm up)
 # Reading with the sleeves touching (gap = reading - this): 34.7-36.2 shut on nothing under
