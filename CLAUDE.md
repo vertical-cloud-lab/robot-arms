@@ -267,6 +267,13 @@ they replaced are `jog.py.bak-20261230-housing` and `pr_arm.py.bak-20261230-hous
 `jog_run_20261230c.log` and `trace_jog_20261230c.json` in `~/print_removal/`, and
 `~/arm_power_runs/20261230-042227.335Z.log`. Its `/tmp` and `/dev/shm` files were removed, apart from the
 heartbeat file `/dev/shm/print_removal_heartbeat.json`.
+The second clips session (issue 119, jss265, from 06:42 UTC on 2026-12-30) copied a new `jog.py`
+(`target both`, 10 mm pushes, 0.7 A allowance) and `pr_arm.py` (a median baseline for pushes)
+there; the copies they replaced are `jog.py.bak-20261230-clips2` and `pr_arm.py.bak-20261230-clips2`
+(and `jogcmd.py.bak-20261230-clips2`, identical to the repo's). It added `/tmp/mpzy_still.py` (saves one
+frameshare still) and `/tmp/capture.py` (a front-camera time-lapse, 1280×720 every 2 s, into
+`~/print_removal/capture_20261230/`, about 150 MB; stop it with `touch /dev/shm/capture_stop`). Its run
+is `jog_run_20261230d.log` in `~/print_removal/`, and `~/arm_power_runs/20261230-065919.713Z.log`.
 
 ## Secret inventory
 
