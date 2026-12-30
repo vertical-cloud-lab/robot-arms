@@ -42,7 +42,7 @@ def main():
             n += 1
             due = max(due + 1 / a.fps, time.monotonic() - 1 / a.fps)
             time.sleep(max(0.0, due - time.monotonic() - 0.5 / a.fps))
-            frame = cam.read_i420(timeout=10)
+            frame = cam.read_i420(timeout=10, fresh="next")
     except TimeoutError as e:
         print(f"recording stopped: {e}", flush=True)
         code = 1

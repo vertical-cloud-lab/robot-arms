@@ -154,7 +154,8 @@ def main():
 
         # A recording, as cycle_test.py makes one.
         ts = os.path.join(TMP, "rec.ts")
-        rec = subprocess.Popen([sys.executable, os.path.join(HERE, "feed_video.py"), "front-video", ts, "--fps", "15"])
+        rec = subprocess.Popen([sys.executable, os.path.join(HERE, "feed_video.py"), "front-video", ts, "--fps", "15"],
+                               stdout=subprocess.PIPE, text=True)  # fmt: skip
 
         # Stills: full size, exposed after they were asked for, and quick.
         waits = []
@@ -173,11 +174,16 @@ def main():
         gaps = np.diff(t)
         new = np.diff([b for _, b in blur.seen])
         rate = 1000 * (len(t) - 1) / (t[-1] - t[0])
-        print(f"stream: {rate:.1f} fps, longest gap {gaps.max():.0f} ms, no card")
+        print(f"stream: {rate:.1f} fps, no card, longest gaps "
+              f"{[(round(gaps[i]), round(t[i] - t[0])) for i in np.argsort(gaps)[-4:]]} (ms, when)")
         assert 4.5 < rate < 5.6 and gaps.max() < 1000 and (new > 0).all()
 
         rec.send_signal(signal.SIGINT)
-        assert rec.wait(20) == 0
+        said = rec.communicate(timeout=20)[0]
+        assert rec.returncode == 0
+        read, seconds = int(said.split()[0]), float(said.split()[3])
+        print(f"recording: {read / seconds:.1f} new frames per second")
+        assert read / seconds > 11, "the recording repeats frames"
         cap, n = cv2.VideoCapture(ts), 0
         ok, last = cap.read()
         while ok:
