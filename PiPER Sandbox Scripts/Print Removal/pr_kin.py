@@ -326,13 +326,16 @@ def clearances(q, gap_mm, carried=None, on_plate=()):
     return out
 
 
-def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=False, tip_floor=None):
+def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=False, tip_floor=None,
+             carried_table_floor=None):
     """What is wrong with pose q (empty = fine). grasping: the sleeves' tips may go down to
     FINGER_PLATE_CLEARANCE_MM above the plate (else everything stays PLATE_CLEARANCE_MM up).
     on_plate: (name, box) of the other parts still on the plate, which everything (the
     carried part too) stays PART_CLEARANCE_MM from. tip_floor (mm above the modelled plate, may
     be negative): while grasping, the sleeves may go down to this instead of
-    FINGER_PLATE_CLEARANCE_MM (jog.py's touch, and sweeps once the plate has been found by touch)."""
+    FINGER_PLATE_CLEARANCE_MM (jog.py's touch, and sweeps once the plate has been found by touch).
+    A carried part also may go down to tip_floor over the plate. carried_table_floor: a carried
+    part may be this low over the table (jog.py: a part picked up off the table starts on it)."""
     out = []
     for i, (v, (lo, hi)) in enumerate(zip(q, LIMITS)):
         if not lo - 1e-6 <= v <= hi + 1e-6:
@@ -348,6 +351,8 @@ def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=Fals
     for name, p, rad in pts:
         # (setting a part down, it goes to SET_DOWN_GAP_MM above the table before it's let go)
         floor = S.SET_DOWN_GAP_MM - 0.5 if (set_down and name == "carried part") else S.TABLE_CLEARANCE_MM
+        if name == "carried part" and carried_table_floor is not None:  # (picked up off the table)
+            floor = min(floor, carried_table_floor)
         if p[2] - rad < floor:
             out.append(f"the {name} would be {p[2] - rad:.1f} mm above the table (needs {floor:g})")
             break
@@ -368,7 +373,10 @@ def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=Fals
     for name, p, rad in pts:
         if x0 - rad <= p[0] <= x1 + rad and y0 - rad <= p[1] <= y1 + rad:
             if name == "carried part":   # gripped on the plate: it starts on it
-                floor = -0.5 if grasping else S.PLATE_CLEARANCE_MM
+                # (a held tool, the housing pushing clip 2, may touch the plate found by touch
+                # lightly: Sterling, issue 119, 2026-12-30 18:13 UTC)
+                floor = (-0.5 if tip_floor is None else min(-0.5, tip_floor)) if grasping \
+                    else S.PLATE_CLEARANCE_MM
             elif name in ("sleeve tip", "sleeve") and grasping:
                 floor = S.FINGER_PLATE_CLEARANCE_MM if tip_floor is None else tip_floor
             else:

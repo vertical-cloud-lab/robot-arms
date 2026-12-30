@@ -62,8 +62,28 @@ further off sideways, than the model says):
                             J5 at its cap). Stopped by the push's current allowance
 
 The housing, set down on the table on 2026-12-30 at about arm (242, -20), is a keep-out box
-(HOUSING_ON_TABLE_BOX) that everything stays PART_CLEARANCE_MM from. While a clip is held, its
-mesh (where "moved" last put it) is carried in the checks instead of the housing's.
+(its mesh where the front camera sees it, HOUSING_TABLE_LINE, plus HOUSING_BOX_MARGIN_MM) that
+everything stays PART_CLEARANCE_MM from. While a clip is held, its mesh (where "moved" last put
+it) is carried in the checks instead of the housing's.
+
+The housing as a tool (Sterling, issue 119, 2026-12-30 18:13 UTC: pick it up and use it to push
+clip 2, which the sleeves alone can't reach past the gantry's keep-out):
+
+    <n> target housing      the housing on the table leaves the checks, so the sleeves may touch
+                            it (clip 1 lies beside it, off the plate, and isn't checked)
+    <n> housing x y yaw     where the housing stands on the table (model arm frame): the middle
+                            of its flat face's bottom edge, and the direction from its shelf end
+                            to its barrel end. Its mesh is placed there, for the grip and the box
+    <n> grip ...            with target housing: once it squeezes, the housing's mesh, from where
+                            it stood, moves with the tool in every check (keep-outs with their
+                            margins, the table, the other parts, the plate). The target can then
+                            change (target clip2) while it's held. touch, sweep and push work
+                            with it held: they go by the lowest point of the sleeves' tips and
+                            the held part, and the held part may go down to the plate found by
+                            touch (plateat), like the tips. A held part never presses down on a
+                            target clip
+    <n> open ...            lets go: the housing's mesh, where it was let go (dropped onto the
+                            table), becomes its new keep-out
 
 n must be one more than the last command's; anything else is ignored. After each command the
 status (joints, TCP, the sleeves' lowest tip over the plate as modelled, gripper reading, gap
@@ -155,10 +175,16 @@ AUTO_REASONS = ("[auto]", "heartbeat ", "no heartbeat file", "heartbeat file unr
                 "heartbeat has no receive time", "heartbeat connection closed",
                 "heartbeat receiver got signal", "unreadable heartbeat line")
 TARGET_TOP_MARGIN_MM = 3.0       # around and above the target clip: no sleeve tip lowered into it
-# The housing standing on the table since 2026-12-30 03:42 UTC: about arm (242, -20), its
-# 120 mm length along the arm's y, 18 mm across, 66 mm tall. The box is generous (the spot is a
-# camera estimate); everything stays PART_CLEARANCE_MM (8 mm) from it.
-HOUSING_ON_TABLE_BOX = (207.0, -100.0, 0.0, 277.0, 60.0, 80.0)
+# The housing standing on the table since 2026-12-30 03:42 UTC (set down at about arm (242, -20)).
+# Front camera, full-resolution still at 18:16 UTC, projected onto the table (z = 0): the bottom
+# edge of its flat face runs from its barrel end at (285.3, -68.3) to its shelf end at
+# (230.4, 40.2), 121.6 mm (the mesh: 120.4). The barrel, the pads and the camera shelf stand off
+# the far side, away from the camera. The arm lands about 12 mm further out along its x than it
+# aims here (it was set down aimed at x 242), so the model puts it 12 mm nearer the base.
+HOUSING_TABLE_LINE = ((285.3, -68.3), (230.4, 40.2))
+HOUSING_TABLE_ERR_MM = (-12.0, 0.0)
+HOUSING_BOX_MARGIN_MM = 10.0     # the camera's estimate: the box is the mesh's, this much bigger
+HOUSING_FACE_X, HOUSING_MID_Y = 60.8, 90.0   # the mesh's flat face, and the middle of its length
 CLIPS = {"clip1": "clip 1", "clip2": "clip 2"}
 
 
@@ -172,6 +198,33 @@ def clip_box(mesh, key, offset=(0.0, 0.0)):
     dX, dY = offset
     return S._plate_box(min(p[0] for p in v) + dX, min(p[1] for p in v) + dY, 0.0,
                         max(p[0] for p in v) + dX, max(p[1] for p in v) + dY, max(p[2] for p in v))
+
+
+def housing_pose_from_camera():
+    (ax, ay), (bx, by) = HOUSING_TABLE_LINE
+    ex, ey = HOUSING_TABLE_ERR_MM
+    return ((ax + bx) / 2 + ex, (ay + by) / 2 + ey, math.degrees(math.atan2(ay - by, ax - bx)))
+
+
+def housing_points(mesh, pose, step=3):
+    """The housing's mesh standing on the table, arm frame: pose = (x, y, yaw), the middle of its
+    flat face's bottom edge and the direction from its shelf end (mesh Y 29.8) to its barrel end
+    (mesh Y 150.2). Mesh +X (off the flat face, toward the pads) is that direction turned -90."""
+    x, y, yaw = pose
+    u = (math.cos(math.radians(yaw)), math.sin(math.radians(yaw)))
+    w = (u[1], -u[0])
+    out = []
+    for p in mesh["body"]["v"][::step]:
+        X, Y = p[0] - HOUSING_FACE_X, p[1] - HOUSING_MID_Y
+        out.append([x + X * w[0] + Y * u[0], y + X * w[1] + Y * u[1], p[2]])
+    return out
+
+
+def points_box(pts, margin=0.0, floor=None):
+    return (min(p[0] for p in pts) - margin, min(p[1] for p in pts) - margin,
+            (min(p[2] for p in pts) if floor is None else floor),
+            max(p[0] for p in pts) + margin, max(p[1] for p in pts) + margin,
+            max(p[2] for p in pts) + margin)
 
 
 def clip_points(mesh, key, offset=(0.0, 0.0), step=2):
@@ -209,6 +262,9 @@ class Jog:
         self.gone = set()
         self.target = None
         self.held_local = None      # the held part's points in the tool frame
+        self.held_what = None       # "housing", a clip key, or None
+        self.housing_pose = housing_pose_from_camera()
+        self.housing_pts = housing_points(mesh, self.housing_pose)   # on the table (None: held)
         self.halted = None
         self.halted_t = None        # monotonic time of the stop
         self.ok_since = None        # monotonic time the heartbeat turned ok again after it
@@ -220,7 +276,15 @@ class Jog:
     def targets(self):
         if self.target is None:
             return []
+        if self.target == "housing":
+            return []
         return [k for k in (CLIPS if self.target == "both" else [self.target]) if k not in self.gone]
+
+    @property
+    def housing_box(self):
+        if self.housing_pts is None:
+            return None
+        return points_box(self.housing_pts, HOUSING_BOX_MARGIN_MM, floor=0.0)
 
     @property
     def on_plate(self):
@@ -228,19 +292,22 @@ class Jog:
         except the target(s), and the housing on the table."""
         out = [(CLIPS[k], clip_box(self.mesh, k, self.offsets[k]))
                for k in CLIPS if k not in self.gone and k not in self.targets]
-        return out + [("the housing on the table", HOUSING_ON_TABLE_BOX)]
+        if self.housing_pts is not None and self.target != "housing":
+            out.append(("the housing on the table", self.housing_box))
+        return out
 
     def presses_target(self, q, gap):
         """A sleeve tip over a target clip's footprint, under its top + margin."""
         m = TARGET_TOP_MARGIN_MM
+        held = [("held part", p, 0.0) for p in (self.carried(q) or [])]
         for k in self.targets:
             x0, y0, z0, x1, y1, z1 = clip_box(self.mesh, k, self.offsets[k])
-            for n, p, rad in K.body_points(q, gap):
-                if n != "sleeve tip":
+            for n, p, rad in K.body_points(q, gap) + held:
+                if n not in ("sleeve tip", "held part"):
                     continue
                 if x0 - m - rad <= p[0] <= x1 + m + rad and y0 - m - rad <= p[1] <= y1 + m + rad \
                         and p[2] - rad < z1 + m:
-                    return (f"a sleeve tip would be {p[2] - rad - z1:.1f} mm above the top of "
+                    return (f"a {n} point would be {p[2] - rad - z1:.1f} mm above the top of "
                             f"{CLIPS[k]} (a target), over it: don't press down on it")
         return None
 
@@ -249,12 +316,22 @@ class Jog:
         return max(self.arm.gripper_mm() - S.GRIPPER_CLOSED_READING_MM, 0.0)
 
     def low_tip(self, q, gap):
+        """The lowest point of the sleeves' tips and of a held part, mm over the modelled plate."""
+        low = min(p[2] for n, p, _ in K.body_points(q, gap) if n == "sleeve tip")
+        held = self.carried(q)
+        if held:
+            low = min(low, min(p[2] for p in held))
+        return low - S.PLATE_TOP_Z
+
+    def low_sleeve(self, q, gap):
         return min(p[2] for n, p, _ in K.body_points(q, gap) if n == "sleeve tip") - S.PLATE_TOP_Z
 
     def over_bed(self, q):
-        c = K.tips_centre(q)
         x0, y0, _, x1, y1, _ = S.BED_BOX
-        return x0 - 40 <= c[0] <= x1 + 40 and y0 - 40 <= c[1] <= y1 + 40
+        for c in [K.tips_centre(q)] + (self.carried(q) or [])[::10]:
+            if x0 - 40 <= c[0] <= x1 + 40 and y0 - 40 <= c[1] <= y1 + 40:
+                return True
+        return False
 
     def near(self, q, gap):
         return self.over_bed(q) and self.low_tip(q, gap) < NEAR_Z_MM
@@ -272,6 +349,9 @@ class Jog:
                "joints": [round(v, 2) for v in q], "tcp": [round(v, 1) for v in K.tcp(q)],
                "tips_centre": [round(v, 1) for v in K.tips_centre(q)],
                "low_tip_over_plate_mm": round(self.low_tip(q, gap), 1),
+               "low_sleeve_over_plate_mm": round(self.low_sleeve(q, gap), 1),
+               "held": self.held_what, "housing_pose": [round(v, 1) for v in self.housing_pose],
+               "housing_on_table": self.housing_pts is not None,
                "near": self.near(q, gap),
                "pitch_deg": round(K.reach_and_pitch(q)[2], 1),
                "finger_yaw_plate_deg": round(K.wrap90(K.finger_yaw(q) - S.PLATE_POSE[3]), 1),
@@ -304,9 +384,13 @@ class Jog:
     def check(self, path, gap, tip_floor="default"):
         if tip_floor == "default":
             tip_floor = self.tip_floor
+        held_now = self.carried(path[0])
+        # a part picked up off the table starts on it: it may stay as low as it is now, never lower
+        table_floor = (max(-0.5, min(p[2] for p in held_now) - 0.5) if held_now else None)
         for q in (path[1:] if len(path) > 1 else path)[::2] + [path[-1]]:  # not where it is now
             bad = K.problems(q, gap, grasping=True, carried=self.carried(q),
-                             on_plate=self.on_plate, set_down=True, tip_floor=tip_floor)
+                             on_plate=self.on_plate, set_down=True, tip_floor=tip_floor,
+                             carried_table_floor=table_floor)
             if bad:
                 return f"{bad[0]} (at {UD.fmt(q)})"
         return None
@@ -345,8 +429,6 @@ class Jog:
             return f"refused: a touch step is more than 0 and at most {TOUCH_STEP_MAX_MM:g} mm", None
         if not 0 < down <= TOUCH_DOWN_MAX_MM:
             return f"refused: a touch goes down more than 0 and at most {TOUCH_DOWN_MAX_MM:g} mm", None
-        if self.held_local is not None:
-            return "refused: let go first", None
         q0 = self.arm.joints()
         gap = self.gap()
         if not self.over_bed(q0):
@@ -382,7 +464,7 @@ class Jog:
                 why = f"refused at step {k}: {bad}"
                 break
             res = self.arm.follow(path, "touch", mm_s=TOUCH_MM_S, deg_s=S.JOINT_DEG_S,
-                                  extra_a=TOUCH_EXTRA_A)
+                                  extra_a=TOUCH_EXTRA_A)  # (extra_a: the same ceiling, held or not)
             q_cmd = path[-1]
             qm, a = self.settled()
             lag = self.low_tip(qm, gap) - self.low_tip(q_cmd, gap) - lag0
@@ -448,8 +530,6 @@ class Jog:
         L = math.hypot(dX, dY)
         if not 0 < L <= SWEEP_MAX_MM + 1e-6:
             return f"refused: a sweep is more than 0 and at most {SWEEP_MAX_MM:g} mm", None
-        if self.held_local is not None:
-            return "refused: let go first", None
         q0 = self.arm.joints()
         gap = self.gap()
         c, s_ = math.cos(math.radians(S.PLATE_POSE[3])), math.sin(math.radians(S.PLATE_POSE[3]))
@@ -514,10 +594,12 @@ class Jog:
             if k == "none":
                 self.target = None
                 return "target: none (both clips checked)", None
-            if k not in CLIPS and k != "both":
-                return f"refused: no clip {k!r} (clip1, clip2, both or none)", None
-            if self.held_local is not None:
+            if k not in CLIPS and k not in ("both", "housing"):
+                return f"refused: no clip {k!r} (clip1, clip2, both, housing or none)", None
+            if self.held_local is not None and self.held_what != "housing":
                 return "refused: let go first", None
+            if k == "housing" and self.housing_pts is None:
+                return "refused: the housing isn't on the table (it's held)", None
             self.target = k
             return f"target: {k} (may be touched); checked: {[n for n, _ in self.on_plate]}", None
         if verb in ("moved", "gone"):
@@ -530,6 +612,15 @@ class Jog:
             self.offsets[k] = (float(words[2]), float(words[3]))
             bad = K.problems(q0, gap, grasping=True, carried=self.carried(q0), on_plate=self.on_plate)
             return (f"{CLIPS[k]} now at slicer + {self.offsets[k]} plate mm"
+                    + (f"; NOTE where the arm is now: {bad[0]}" if bad else "")), None
+        if verb == "housing":
+            if self.held_what == "housing":
+                return "refused: the housing is held", None
+            self.housing_pose = (float(words[1]), float(words[2]), float(words[3]))
+            self.housing_pts = housing_points(self.mesh, self.housing_pose)
+            bad = K.problems(q0, gap, grasping=True, carried=self.carried(q0), on_plate=self.on_plate)
+            return (f"housing on the table at {self.housing_pose}, box "
+                    f"{[round(v) for v in self.housing_box]}"
                     + (f"; NOTE where the arm is now: {bad[0]}" if bad else "")), None
         if verb == "touch":
             down = float(words[1])
@@ -615,10 +706,15 @@ class Jog:
             got = self.arm.gripper_to(reading, effort)
             eff = self.arm.gripper_effort()
             squeezed = abs(eff) >= S.GRIP_SQUEEZE_FRACTION * effort
-            if squeezed:
+            if squeezed and self.held_local is None:
                 R, p = K.tool(self.arm.joints())
-                pts = (clip_points(self.mesh, self.target, self.offsets[self.target])
-                       if self.target in CLIPS else [])  # (none or both: holding, nothing carried in the checks)
+                if self.target == "housing":
+                    pts, self.held_what = self.housing_pts, "housing"
+                    self.housing_pts = None
+                else:
+                    pts = (clip_points(self.mesh, self.target, self.offsets[self.target])
+                           if self.target in CLIPS else [])  # (none or both: holding, nothing carried in the checks)
+                    self.held_what = self.target
                 self.held_local = [mat_t_vec(R, [a - b for a, b in zip(v, p)]) for v in pts]
             return (f"gripper at {got:.2f} (gap {got - S.GRIPPER_CLOSED_READING_MM:.1f} mm), effort "
                     f"{eff:+.3f} of {effort:g}: {'SQUEEZING (holding)' if squeezed else 'no squeeze'}"), None
@@ -627,7 +723,14 @@ class Jog:
             got = self.arm.gripper_to(reading, OPEN_EFFORT_NM)
             if self.dry_run and self.raw is not None:
                 self.raw.object_width = None
+            if self.held_what == "housing":  # where it was let go, dropped onto the table
+                pts = self.carried(self.arm.joints())
+                zmin = min(p[2] for p in pts)
+                self.housing_pts = [[p[0], p[1], p[2] - zmin] for p in pts]
+                if self.target == "housing":
+                    self.target = None
             self.held_local = None
+            self.held_what = None
             return f"gripper at {got:.2f} (gap {got - S.GRIPPER_CLOSED_READING_MM:.1f} mm)", None
         elif verb == "status":
             return "status", None
