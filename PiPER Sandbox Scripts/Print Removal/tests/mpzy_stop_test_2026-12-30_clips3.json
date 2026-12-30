@@ -1,0 +1,13 @@
+{
+ "test_comment": 8227009919,
+ "thumbs_down": {
+  "start_to_halt_s": 1.41,
+  "posted_to_halt_s": 0.95,
+  "reason": "stop signal: thumbs-down from claude[bot] on the motion comment"
+ },
+ "after_thumbs_down_status": "{\"n\": 3, \"t\": \"16:16:01Z\", \"result\": \"refused: halted (stop signal: thumbs-down from claude[bot] on the motion comment); needs 'release' with a fresh heartbeat\", \"tips_centre\": [238.7, -5.0, 299.6], \"low_tip_over_plate_mm\": 171.4, \"pitch_deg\": -0.0, \"finger_yaw_plate_deg\": 88.3, \"joints\": [-1.2, 20.",
+ "connection_drop": {
+  "resumed_line": "[16:16:20Z] #5 resumed by itself after 4.5 s (the stop was: stop signal: heartbeat connection closed (stdin ended)); holding, waiting for the next command | q [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -41.89] | tips over plate 171.4 mm | grip 60.0 (gap 25.0, effort 0.0)",
+  "kill_to_seen_s": 4.9
+ }
+}
