@@ -227,14 +227,14 @@ after below). The log is `~/print_removal/jog_run_20261230c.log` on mpzy.
   crossed over clip 2 with 0.7 mm to spare by the model. Nothing moved, but stop a batch at the
   first refusal.
 
-## The clips, second try by eye: still on the plate (2026-12-30, 06:59–07:44 UTC)
+## The clips, second try by eye: still on the plate (2026-12-30, 06:59–10:43 UTC)
 
 jss265 asked for one more try (issue 119, 06:42 UTC). The rules were: by eye, no simulation,
 the closed fingers as upright as they go, and one clip at a time toward the front edge, using PR
 77's pushes (+X or −Y only, the lowest corner 1.5–2 mm over the plate). `jog.py` now takes
 `target both`, so either clip may be touched, and allows pushes of up to 10 mm. `pr_arm.py`
 gives J2 0.7 A over a median of 10 samples, and a push stops only after two samples over that.
-The 👎 stop halted a simulated arm 1.1 s after the reaction was posted. The real arm ran 206
+The 👎 stop halted a simulated arm 1.1 s after the reaction was posted. The real arm ran 228
 commands. The log is `~/print_removal/jog_run_20261230d.log` on mpzy. The time-lapse is
 [`campaign/clips2/clips2_timelapse.gif`](../../campaign/clips2/clips2_timelapse.gif), and where the
 sleeves swept is [`sweeps_plate_top_view.png`](../../campaign/clips2/sweeps_plate_top_view.png).
@@ -254,6 +254,12 @@ sleeves swept is [`sweeps_plate_top_view.png`](../../campaign/clips2/sweeps_plat
 - **07:43:58: the watcher's fail-safe stopped the arm.** GitHub took 6.9 s to answer one
   reactions read, against a 5 s limit. Nobody reacted 👎. The arm held with the motors on, sleeves
   2.5 mm over the plate by the model, waiting for a reply in the thread as the stop rules require.
+- **10:39: jss265 replied `park it`.** The stop was released on both ends: `release <comment id>`
+  to the watcher, then `release` to `jog.py`. The arm lifted toward the front, because the gantry
+  keep-out blocks lifting above plate Y 105 with the tool this steep. It then went to READY and
+  parked at 10:42:42 UTC: J1–J6 −3.55, −2.04, 2.15, −0.49, 23.43, −52.48, all inside
+  `arm_home.json`'s ranges. The relay went off at 10:42:51 and `can0` came down. The session is
+  `s-20261230T065919Z` in the trials database.
 
 **What we learned.**
 - **A 16 mm miss in X doesn't explain the sweeps.** With that offset, the low corner crossed
@@ -268,7 +274,7 @@ sleeves swept is [`sweeps_plate_top_view.png`](../../campaign/clips2/sweeps_plat
   tool's lean (J5 at its 69° cap) leaves only one corner low. The −X and +Y sides ride 10–15 mm
   higher, as the first try found.
 - **A blind stop holds the arm until a person replies, even when the cause is GitHub's latency.**
-  That's by design.
+  That's by design. This one held it for 2 h 56 min, overnight in Utah.
 
 ## What leg 2 learned (2026-12-29 and 30)
 

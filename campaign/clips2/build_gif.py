@@ -8,6 +8,7 @@ import annot
 ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("--every", type=int, default=8)
 ap.add_argument("--skip", nargs="*", default=[]); ap.add_argument("--end", default="999999")
 ap.add_argument("--scale", type=float, default=0.8); ap.add_argument("--fps", type=int, default=12)
+ap.add_argument("--final", default=None); ap.add_argument("--final-label", default="")
 ap.add_argument("--notes", nargs="*", default=[], help="HHMMSS-HHMMSS=text shown on frames in that window")
 a = ap.parse_args()
 CROP = (120, 40, 760, 520)
@@ -41,7 +42,8 @@ d.text((fe[0] - 60, fe[1] + 16), "front edge", font=f, fill=(255, 60, 60), strok
 d.text((c1[0] + 30, c1[1] - 4), "clip 1", font=f, fill=(255, 90, 255), stroke_width=3, stroke_fill=(0, 0, 0))
 d.text((c2[0] - 40, c2[1] - 52), "clip 2", font=f, fill=(255, 230, 0), stroke_width=3, stroke_fill=(0, 0, 0))
 intro = first.crop(CROP).resize((W, H), Image.LANCZOS)
-label(intro, f"Before: 30 Dec 2026, {hms(frames[0])[:2]}:{hms(frames[0])[2:4]} UTC. Goal: both clips off the front edge", sz=13)
+label(intro, f"Before: 30 Dec 2026, {hms(frames[0])[:2]}:{hms(frames[0])[2:4]} UTC", sz=13)
+label(intro, "Goal: push both clips off the front edge", xy=(8, H - 26), sz=13)
 for _ in range(int(a.fps * 3.5)): save(intro)
 # time-lapse
 sel = [f for f in frames if hms(f) <= a.end and not any(lo <= hms(f) <= hi for lo, hi in skips)][::a.every]
@@ -54,10 +56,15 @@ for fn in sel:
         if lo <= t <= hi: label(im, txt, xy=(8, H - 26), sz=13)
     save(im)
 last = im.copy()
-for _ in range(int(a.fps * 2)): save(last)
+for _ in range(int(a.fps * 1)): save(last)
+if a.final:
+    fv = Image.open(a.final).convert("RGB")  # a 1920x1080 front-video still
+    fin = fv.crop((240 + CROP[0], 150 + CROP[1], 240 + CROP[2], 150 + CROP[3])).resize((W, H), Image.LANCZOS)
+    label(fin, a.final_label, sz=13); label(fin, "parked: relay off, can0 down", xy=(8, H - 26), sz=13)
+    for _ in range(int(a.fps * 3)): save(fin)
 pal = "/tmp/gif/pal.png"
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(a.fps), "-i", f"{tmp}/%05d.png",
-                "-vf", "palettegen=max_colors=160:stats_mode=diff", pal], check=True)
+                "-vf", "palettegen=max_colors=128:stats_mode=diff", pal], check=True)
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(a.fps), "-i", f"{tmp}/%05d.png", "-i", pal,
                 "-lavfi", "paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle", "-loop", "0", a.out], check=True)
 print(a.out, k, "frames", round(os.path.getsize(a.out) / 1e6, 2), "MB", "speed x", speed)

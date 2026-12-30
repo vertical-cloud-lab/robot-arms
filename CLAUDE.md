@@ -271,9 +271,11 @@ The second clips session (issue 119, jss265, from 06:42 UTC on 2026-12-30) copie
 (`target both`, 10 mm pushes, 0.7 A allowance) and `pr_arm.py` (a median baseline for pushes)
 there; the copies they replaced are `jog.py.bak-20261230-clips2` and `pr_arm.py.bak-20261230-clips2`
 (and `jogcmd.py.bak-20261230-clips2`, identical to the repo's). It added `/tmp/mpzy_still.py` (saves one
-frameshare still) and `/tmp/capture.py` (a front-camera time-lapse, 1280×720 every 2 s, into
-`~/print_removal/capture_20261230/`, about 150 MB; stop it with `touch /dev/shm/capture_stop`). Its run
-is `jog_run_20261230d.log` in `~/print_removal/`, and `~/arm_power_runs/20261230-065919.713Z.log`.
+frameshare still) and `/tmp/capture.py`, a front-camera time-lapse (1280×720 every 2 s, 06:58–09:28 UTC).
+The time-lapse is still in `~/print_removal/capture_20261230/` (4,500 frames, 462 MB). Delete it to undo.
+Its run is `jog_run_20261230d.log` in `~/print_removal/`, and `~/arm_power_runs/20261230-065919.713Z.log`
+(no trace file). After the park at 10:42 UTC it removed its `/tmp` and `/dev/shm` files, apart from the
+heartbeat file. `/tmp/still_pr.jpg`, from 2026-12-29 18:08 UTC, isn't its file and was left alone.
 
 ## Secret inventory
 
