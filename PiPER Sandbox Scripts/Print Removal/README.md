@@ -276,6 +276,83 @@ sleeves swept is [`sweeps_plate_top_view.png`](../../campaign/clips2/sweeps_plat
 - **A blind stop holds the arm until a person replies, even when the cause is GitHub's latency.**
   That's by design. This one held it for 2 h 56 min, overnight in Utah.
 
+## The clips, third try: plate found by touch, clip 1 off (2026-12-30, 16:35–17:41 UTC)
+
+Sterling asked for another try (issue 119, 15:51 UTC): first find the plate by touch, like homing,
+then sweep across at that height. The work was by eye, with no new simulation and no video.
+`jog.py` gained three commands, each tested on a simulated arm with a simulated plate
+([`tests/test_touch_sweep.py`](tests/test_touch_sweep.py)):
+
+- **`touch DOWN [STEP]`** goes down in steps of at most 1 mm (0.5 mm by default) at 0.5 mm/s. It
+  may go under the 1.5 mm floor, down to 15 mm below the model. It stops at the first sign of
+  contact and backs off 2 mm.
+- **`plateat H`** tells the checks where the plate really is. The sleeves may then go down to
+  H + 0.5 mm.
+- **`sweep dX dY`** makes a stroke of up to 80 mm at 2 mm/s along the plate. It holds the lowest
+  tip's height by re-solving the pose along the way, under the push current limit.
+
+The watcher (`campaign_watch.py`) and `jog.py` now carry on by themselves after a stop caused
+only by GitHub not answering, if GitHub answers again within 2 minutes with no 👎, label or stop
+comment. A stop from a person still waits for a person. On mpzy, a 👎 halted the simulated arm
+0.95 s after GitHub took it, and a dropped connection halted it, after which it resumed by itself
+4.5 s later ([record](tests/mpzy_stop_test_2026-12-30_clips3.json)). The real arm's logs are
+`~/print_removal/jog_run_20261230e.log` to `…i.log` on mpzy.
+
+**Measured plate height: about 8.2 mm below the model.**
+
+| Spot (model plate mm) | J6 | Contact at (lowest tip, over the modelled plate) |
+| --- | --- | --- |
+| (65, 60) | −20 | 7.2 and 7.4 mm: not the plate. It was J2 friction at J2 ≈ 105.35°, since spot 2 went straight past it |
+| (65, 110) | −20 | commanded about −8.0 mm, twice (J2 and J3 currents falling together) |
+| (65, 85) | −20 | J2 current falling from −8.0 to −9.0 mm. The printer-base keep-out stopped it at −9.0 |
+| (101, 111) | +10 | measured −7.9 mm, commanded −8.3 mm (J3 settled current −0.46 A) |
+
+So the sleeves were about 8 mm higher than the model thought on every earlier try. That explains
+why the second try's sweeps passed over both clips. The sweeps here ran with `plateat -8.2`,
+with the lowest corner 1.1–1.9 mm over the measured plate.
+
+**The sweeps.**
+1. **17:23, +X along model Y 115, 80 mm.** Clip 2 was pushed toward the arm-side (+X) edge, and
+   clip 1 turned slightly. The peak was J2 2.39 A, and nothing tripped.
+2. **17:26, the same lane again.** It missed, because clip 2 was already further than the lane
+   reached.
+3. **17:34, −Y along model X ~101, 80 mm, J6 +10.** This came after a fresh touch at that J6.
+   Clip 1 was pushed to the front edge, where it hung half over.
+4. **17:37, −Y again from model X ~112, 75 mm, past the edge.** **Clip 1 fell off the front
+   edge** onto the table.
+
+**Clip 2 stays on.** It sits on the far corner on the arm side, half over the edge, against the
+foot of the printer's Z column. It is at about (175–195, 145–170) in the camera's plate frame.
+Every pose that reaches that corner either brings the forearm within 20 mm of the gantry, the
+gantry keep-out, or needs J1 past −55°. Those limits stayed unchanged, so the arm stopped there.
+It parked at 17:40:54 UTC (J1–J6 −3.87, −2.05, 2.19, −0.43, 23.59, −52.46). The relay went off at
+17:41:01, and `can0` came down.
+
+![front camera before and after](../../campaign/clips3/front_camera_before_vs_after.jpg)
+![printer camera before and after](../../campaign/clips3/printer_camera_before_vs_after.jpg)
+
+The printer camera after each sweep, with the arm lifted 25–30 mm, is in
+[`campaign/clips3/`](../../campaign/clips3/).
+
+**What we learned.**
+- **Touch works, but trust the currents, not the encoders.** Against the plate the gears wind up
+  and the encoders keep turning, so "the tip lags its command" is weak evidence. The honest sign
+  is J2 and J3 (and J5) settled currents falling together, step after step.
+- **Free air is noisy too:**
+  - The joints move in stick-slip jumps of about 0.5 mm.
+  - The first step after moving up goes into backlash, so the baseline is taken after it.
+  - J2's settled current wanders ±0.4 A.
+  - J2 friction at about 105° looks like contact. If you get contact well above where you
+    expect, touch again somewhere else.
+- **The sleeves' lowest corner leads the TCP by about 25–30 mm** in −Y with J6 at +10 and the
+  tool at its usual lean. Plan the start of a −Y stroke from the corner, not the TCP. `moved`
+  has to say where the clip really is, or the checks refuse to lower the sleeves behind it.
+- **The front camera locates the clips well enough to aim strokes.** Project the clicked pixel
+  onto the camera's fitted plate (`PLATE_POSE_FITTED`), then subtract the 19.6 mm arm
+  correction to get model coordinates.
+- **The far corner near the Z column is out of reach** under the present keep-outs. Parts left
+  there need a person, a smaller tool, or a deliberate review of the gantry margin.
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off

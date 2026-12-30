@@ -127,9 +127,17 @@ TOUCH_DOWN_MAX_MM = 10.0
 TOUCH_MM_S = 0.5
 TOUCH_SETTLE_S = 0.4
 TOUCH_SAMPLES = 10               # median of this many readings (joints and currents), 20 ms apart
-TOUCH_LAG_MM = 0.35              # the measured lowest tip this much higher than commanded,
-                                 # beyond what it was before the first step: contact
-TOUCH_SETTLED_A = (0.3, 0.3, 0.3, 0.3, 0.3, 0.3)   # a settled current this far from before: contact
+# The baseline is taken after the first step, not before it: the joints' backlash swallows the
+# first 0.5 mm after a move up (2026-12-30 16:40 UTC: 0.5 mm steps after the 2 mm back-off read
+# +0.46 to +1.38 mm of "lag" in free air), and J2's settled current wanders by up to 0.43 A.
+# The joints also move in stick-slip jumps of about 0.5 mm (16:58 and 17:05 UTC: free-air lag
+# -0.14 to +0.76 mm), but in free air the measured tip always dropped at least 0.5 mm over any
+# two 0.5 mm steps. On the plate it stops. So contact is the measured tip dropping less than
+# TOUCH_STALL_MM over the last two steps, or the lag over TOUCH_LAG_HARD_MM.
+TOUCH_STALL_MM = 0.25
+TOUCH_LAG_HARD_MM = 1.2          # the measured lowest tip this much higher than commanded,
+                                 # beyond what it was after the first step
+TOUCH_SETTLED_A = (0.4, 0.8, 0.4, 0.4, 0.4, 0.4)   # a settled current this far from then: contact
 TOUCH_EXTRA_A = (0.5, 0.6, 0.5, 0.5, 0.5, 0.5)     # during a step: stop at once (2 samples)
 TOUCH_BACKOFF_MM = 2.0
 TOUCH_MAX_BELOW_MODEL_MM = 15.0  # the lowest tip never below this under the modelled plate
@@ -348,6 +356,7 @@ class Jog:
         cmd = self.commanded(qm)
         lag0 = self.low_tip(qm, gap) - self.low_tip(cmd, gap)
         start_tcp = K.tcp(cmd)
+        first_cmd = cmd
         steps, q_cmd, contact, why = [], cmd, None, None
         n = math.ceil(down / step - 1e-9)
         for k in range(1, n + 1):
@@ -381,21 +390,34 @@ class Jog:
             rec = {"k": k, "cmd_low_tip": round(low, 2), "meas_low_tip": round(self.low_tip(qm, gap), 2),
                    "lag_mm": round(lag, 2), "d_amps": [round(v, 2) for v in da]}
             steps.append(rec)
+            if k == 1 and n > 1 and not res:  # the first step takes up the backlash: baseline here
+                lag0 = self.low_tip(qm, gap) - self.low_tip(q_cmd, gap)
+                a0 = a
+                rec["baseline"] = True
+                print(f"  touch 1: lowest tip commanded {low:.2f} mm, measured {rec['meas_low_tip']:.2f}"
+                      " (baseline taken here)", flush=True)
+                continue
             print(f"  touch {k}: lowest tip commanded {low:.2f} mm, measured "
                   f"{rec['meas_low_tip']:.2f}, lag {lag:+.2f} mm, d_amps {A_slashed(da, '{:+.2f}')}",
                   flush=True)
             signs = []
             if res:
                 signs.append(f"during the step: {res[1]}")
-            if lag > TOUCH_LAG_MM:
+            if lag > TOUCH_LAG_HARD_MM:
                 signs.append(f"the tip is {lag:.2f} mm above where it was sent")
+            if len(steps) >= 3:  # (steps[0], the baseline, counts as the reference)
+                ref = steps[-3]
+                dropped = ref["meas_low_tip"] - rec["meas_low_tip"]
+                sent = ref["cmd_low_tip"] - rec["cmd_low_tip"]
+                if sent >= 0.9 and dropped < TOUCH_STALL_MM:
+                    signs.append(f"the tip went down only {dropped:.2f} mm while sent {sent:.2f} mm down")
             over = [j for j in range(6) if abs(da[j]) > TOUCH_SETTLED_A[j]]
             if over:
                 signs.append("settled current changed: " + ", ".join(f"J{j + 1} {da[j]:+.2f} A" for j in over))
             if signs:
                 contact = {"step": k, "cmd_low_tip": round(low, 2), "meas_low_tip": rec["meas_low_tip"],
                            "prev_cmd_low_tip": steps[-2]["cmd_low_tip"] if len(steps) > 1
-                           else round(self.low_tip(cmd, gap), 2), "signs": signs}
+                           else round(self.low_tip(first_cmd, gap), 2), "signs": signs}
                 break
         extra = {"touch_steps": steps, "touch_contact": contact, "touch_lag0_mm": round(lag0, 2),
                  "touch_amps0": [round(v, 2) for v in a0]}

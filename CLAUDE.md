@@ -276,6 +276,15 @@ The time-lapse is still in `~/print_removal/capture_20261230/` (4,500 frames, 46
 Its run is `jog_run_20261230d.log` in `~/print_removal/`, and `~/arm_power_runs/20261230-065919.713Z.log`
 (no trace file). After the park at 10:42 UTC it removed its `/tmp` and `/dev/shm` files, apart from the
 heartbeat file. `/tmp/still_pr.jpg`, from 2026-12-29 18:08 UTC, isn't its file and was left alone.
+The third clips session (issue 119, sgbaird, 16:35–17:41 UTC on 2026-12-30) copied a new `jog.py`
+(`touch`, `plateat`, `sweep`, resuming by itself after a short GitHub outage) and `pr_kin.py` (`tip_floor`)
+there. The copies they replaced are `jog.py.bak-20261230-clips3` and `pr_kin.py.bak-20261230-clips3`. `jog.py` was
+re-copied three times that session as the contact rule was tuned; the last copy matches the branch's
+(sha256 `20b098b46568…`). Its stop test ran a simulated arm from there (`/tmp/jog_sim_c3.log`, since removed).
+Its runs are `jog_run_20261230e.log` to `jog_run_20261230i.log` (`f` is a start that was refused) and
+`trace_jog_20261230{e,g,h,i}.json` in `~/print_removal/`, and `~/arm_power_runs/20261230-163506.899Z.log`,
+`…164612.475Z`, `…165646.448Z`, `…170252.349Z` and `…171048.444Z`. It parked at 17:40:54 UTC with the relay off
+and `can0` down, then removed its `/tmp` and `/dev/shm` files apart from the heartbeat file.
 
 ## Secret inventory
 

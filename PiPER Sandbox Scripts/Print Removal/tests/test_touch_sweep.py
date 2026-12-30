@@ -119,16 +119,16 @@ class TouchSweep(unittest.TestCase):
         # touch: 10 mm at most, 0.5 mm steps; the plate is at -6
         st = c("touch 10 0.5")
         self.assertTrue(st["result"].startswith("CONTACT"), st["result"])
-        contact = st["touch_contact"]["cmd_low_tip"]
-        self.assertGreaterEqual(contact, SIM_PLATE_MM - 1.0)
-        self.assertLessEqual(contact, SIM_PLATE_MM + 0.01)
-        self.assertGreater(self.raw.deepest_cmd, SIM_PLATE_MM - 1.01)
-        self.assertGreater(st["low_tip_over_plate_mm"], contact + 1.0, "didn't back off")
+        contact = st["touch_contact"]["meas_low_tip"]   # where the tip stopped: the plate
+        self.assertAlmostEqual(contact, SIM_PLATE_MM, delta=0.3)
+        self.assertGreaterEqual(st["touch_contact"]["cmd_low_tip"], SIM_PLATE_MM - 1.6)
+        self.assertGreater(self.raw.deepest_cmd, SIM_PLATE_MM - 1.6)
+        self.assertGreater(st["low_tip_over_plate_mm"], contact + 0.9, "didn't back off")
         TouchSweep.contact = contact
         # repeat from just above: the same height
         st = c("touch 4 0.25")
         self.assertTrue(st["result"].startswith("CONTACT"), st["result"])
-        self.assertAlmostEqual(st["touch_contact"]["cmd_low_tip"], contact, delta=0.6)
+        self.assertAlmostEqual(st["touch_contact"]["meas_low_tip"], contact, delta=0.3)
         # a touch can't go below TOUCH_MAX_BELOW_MODEL_MM, nor more than 10 mm, nor 1+ mm steps
         self.assertTrue(c("touch 11 0.5")["result"].startswith("refused"))
         self.assertTrue(c("touch 5 1.5")["result"].startswith("refused"))
