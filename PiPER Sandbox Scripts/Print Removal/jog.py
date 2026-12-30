@@ -264,7 +264,8 @@ class Jog:
         self.held_local = None      # the held part's points in the tool frame
         self.held_what = None       # "housing", a clip key, or None
         self.housing_pose = housing_pose_from_camera()
-        self.housing_pts = housing_points(mesh, self.housing_pose)   # on the table (None: held)
+        # on the table (None: held, or no mesh given, as in the stop-signal tests)
+        self.housing_pts = housing_points(mesh, self.housing_pose) if "body" in mesh else None
         self.halted = None
         self.halted_t = None        # monotonic time of the stop
         self.ok_since = None        # monotonic time the heartbeat turned ok again after it
