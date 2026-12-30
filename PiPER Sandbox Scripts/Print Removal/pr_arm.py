@@ -224,12 +224,14 @@ class Arm:
     def go(self, goal, label):
         return self.follow([self.joints(), list(goal)], label)
 
-    def follow(self, path, label, mm_s=S.MOVE_MM_S, gripping=False, deg_s=S.JOINT_DEG_S):
+    def follow(self, path, label, mm_s=S.MOVE_MM_S, gripping=False, deg_s=S.JOINT_DEG_S,
+               extra_a=None):
         """Stream the arm along path (joint angles a few mm apart). Duration from the TCP's
         path at mm_s and the joints' travel at deg_s, whichever is slower. gripping: the
         fingers hold a part that may still be stuck to the plate: each joint's current is
         held under what it drew just before the move plus LIFT_EXTRA_A, instead of the
-        spike check. Returns None once there, else
+        spike check. extra_a (one number, A): the same ceiling with this allowance instead of
+        LIFT_EXTRA_A, for pushing a part on purpose (jog.py's "push"). Returns None once there, else
         ("stuck", why) or ("fault", why); after a snag the arm holds where it is. A stop from
         the guard raises stop_guard.Halt (the guard has already halted and is holding)."""
         self.label = label
@@ -249,12 +251,15 @@ class Arm:
         peak, jump = [0.0] * 6, [0.0] * 6
         recent = deque(maxlen=round(S.SPIKE_WINDOW_S / PERIOD_S) + S.SPIKE_SAMPLES)
         ceiling = None
+        if extra_a is not None:
+            gripping = True
         if gripping:  # what each joint draws holding still here, plus the allowance
             samples = []
             for _ in range(5):
                 samples.append([abs(x) for x in UD.currents_a(self.piper)])
                 time.sleep(PERIOD_S)
-            ceiling = [statistics.mean(c) + extra for c, extra in zip(zip(*samples), S.LIFT_EXTRA_A)]
+            allow = S.LIFT_EXTRA_A if extra_a is None else [extra_a] * 6
+            ceiling = [statistics.mean(c) + extra for c, extra in zip(zip(*samples), allow)]
             print("  current ceiling (A) " + slashed(ceiling), flush=True)
         t0 = time.time()
         try:
