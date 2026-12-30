@@ -29,6 +29,14 @@ A stop is:
   An edited comment is checked again. Any other comment stops nothing and needs nothing done:
   it is only logged (the log, stdout, and the last 10 in the status file's "comments");
 - GitHub not answering the reactions read for --blind-s (5 s): it can't see a stop, so it stops.
+  This one (kind "blind", its reason starting "[auto]") clears by itself (Sterling, issue 119,
+  2026-12-30 15:51 UTC, after a 6.9 s answer held the arm for three hours): if, within
+  --auto-resume-s (120 s) of the stop, a reactions read and a labels-and-comments read both
+  succeed again and find no thumbs-down, label or stop comment, it goes back to "ok" and logs
+  "auto_resume". If it can't within that time, it stays stopped and logs "needs_person"; the
+  status file's latched.needs_person says so, and a person has to release it as below. A
+  thumbs-down, label or stop comment found while it is blind-stopped replaces the blind stop,
+  and never clears by itself.
 
 Releasing (never automatic). Write a line to --control:
     release <comment id>   clears any stop, if that comment is in the thread, is by
@@ -270,6 +278,8 @@ def main():
     ap.add_argument("--log", default="/tmp/campaign_watch.jsonl")
     ap.add_argument("--echo", action="store_true", help="ask the receiver to echo (latency)")
     ap.add_argument("--max-hours", type=float, default=6.0, help="exit after this long")
+    ap.add_argument("--auto-resume-s", type=float, default=120.0,
+                    help="a blind stop clears by itself if GitHub answers again within this long")
     args = ap.parse_args()
     if not args.repo:
         sys.exit("--repo or $GITHUB_REPOSITORY is needed")
@@ -284,7 +294,8 @@ def main():
         with lock:
             logf.write(json.dumps(rec) + "\n")
             logf.flush()
-        if event in ("start", "stop", "release", "transport_dead", "blind", "exit",
+        if event in ("start", "stop", "release", "transport_dead", "blind", "exit", "auto_resume",
+                     "needs_person", "stop_replaces_blind",
                      "new_comment", "comment_edited", "ack_refused"):
             print(f"{rec['utc']} {event}: " + json.dumps(kw), flush=True)
 
@@ -308,8 +319,13 @@ def main():
     signal.signal(signal.SIGINT, on_signal)
 
     def latch(reason, kind, **kw):
-        if state["latched"]:
+        L = state["latched"]
+        if L and not (L["kind"] == "blind" and kind != "blind"):
             return
+        if L:  # a person's stop found while blind-stopped: it replaces the blind one
+            log("stop_replaces_blind", was=L)
+        if kind == "blind":
+            reason = "[auto] " + reason
         state["latched"] = {"reason": reason, "kind": kind, "t": time.time(), **kw}
         state["detect"] = time.time()
         log("stop", reason=reason, kind=kind, **kw)
@@ -343,7 +359,7 @@ def main():
         state["fast_polls"] += 1
         status, body = gh.get(f"/issues/comments/{args.comment}/reactions?content=-1&per_page=100")
         downs = [r for r in (body or []) if r.get("content") == "-1"]
-        if downs and not state["latched"]:
+        if downs and (not state["latched"] or state["latched"]["kind"] == "blind"):
             r = downs[0]
             who = (r.get("user") or {}).get("login", "?")
             latch(f"thumbs-down from {who} on the motion comment", "thumbs-down",
@@ -373,7 +389,7 @@ def main():
                     "asks_to_stop": word is not None, "word": word, "text": text[:200]}
             log("comment_edited" if seen is not None else "new_comment", **info)
             state["recent_comments"] = (state["recent_comments"] + [info])[-10:]
-            if word is not None and not state["latched"]:
+            if word is not None and (not state["latched"] or state["latched"]["kind"] == "blind"):
                 latch(f"comment from {who} asks to stop or wait ({word!r}): {text[:80]!r}",
                       "comment", comment_id=c["id"], word=word)
 
@@ -458,8 +474,21 @@ def main():
                     state["last_error"] = f"reactions poll: {exc}"
                     log("poll_error", which="reactions", error=str(exc)[:200])
                     status = None
-                if state["latched"]:
-                    send("stop", state["latched"]["reason"])
+                L = state["latched"]
+                if L and L["kind"] == "blind" and status is not None:
+                    slow_since = state["last_slow_ok"] is not None and state["last_slow_ok"] > L["t"]
+                    if not slow_since:
+                        next_slow = time.time()       # read labels and comments now
+                    elif time.time() - L["t"] <= args.auto_resume_s:
+                        log("auto_resume", was=L, after_s=round(time.time() - L["t"], 2))
+                        state["latched"] = None
+                        send("ok")
+                        L = None
+                    elif not L.get("needs_person"):
+                        L["needs_person"] = True
+                        log("needs_person", was=L)
+                if L:
+                    send("stop", L["reason"])
                 elif status is not None:
                     blind_slow = state["last_slow_ok"] is None or \
                         time.time() - state["last_slow_ok"] > args.slow_blind_s

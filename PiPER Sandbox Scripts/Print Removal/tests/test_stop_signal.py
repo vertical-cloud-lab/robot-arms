@@ -427,6 +427,104 @@ class StopSignalTests(unittest.TestCase):
         self.assertGreaterEqual(hz, 50, f"checks only {hz:.0f} times a second")
         RESULTS.append(("check rate while moving", {"checks_per_s": round(hz)}))
 
+    # --------------------------------------------------------- auto-resume (2026-12-30 15:51 UTC)
+    def jog_on(self, rig, auto_resume_s=None):
+        """jog.py's halt handling on this rig's guard (no arm moves through it here)."""
+        import jog as J
+        j = J.Jog(None, rig.guard, {})
+        j.statuses = []
+        j.status = lambda n, result, extra=None: j.statuses.append(result)
+        if auto_resume_s is not None:
+            self._old_auto = J.AUTO_RESUME_S
+            J.AUTO_RESUME_S = auto_resume_s
+            self.addCleanup(setattr, J, "AUTO_RESUME_S", self._old_auto)
+        return j
+
+    def run_jog(self, j, seconds):
+        t0 = time.time()
+        while time.time() - t0 < seconds and j.halted:
+            j.maybe_resume()
+            time.sleep(0.05)
+        return not j.halted
+
+    def test_auto_resume_after_blind(self):
+        """GitHub fails for ~8 s, then answers with no stop: the arm halts, then resumes by
+        itself (the watcher goes back to ok, jog.py's latch clears)."""
+        rig = self.rig = Rig(self.tmpd.name)
+        self.assertTrue(rig.wait_ok())
+        rig.start_move(to_deg=80.0)
+        time.sleep(1.0)
+        t = time.time()
+        rig.srv.fail = 500
+        self.assert_held(rig, t, "GitHub down 8 s, then back: the halt", limit_s=5.0 + 2.5)
+        j = self.jog_on(rig)
+        j.set_halted(Halt(rig.guard.tripped["reason"]))
+        time.sleep(max(0.0, t + 8.0 - time.time()))
+        rig.srv.fail = None
+        t_back = time.time()
+        self.assertTrue(self.run_jog(j, 60), "jog.py didn't resume by itself: " + repr(j.statuses))
+        resumed = time.time() - t_back
+        self.assertIsNone(rig.guard.tripped)
+        ev = [e["event"] for e in read_log(rig.log)]
+        self.assertIn("auto_resume", ev)
+        RESULTS.append(("GitHub down 8 s, then back: resumed by itself",
+                        {"github_back_to_resumed_s": round(resumed, 2), "jog": j.statuses[-1][:80]}))
+
+    def test_blind_too_long_needs_person(self):
+        """GitHub fails for longer than --auto-resume-s: it stays stopped and asks for a person."""
+        rig = self.rig = Rig(self.tmpd.name, start_watcher=False)
+        rig.start_watcher(extra=("--auto-resume-s", "8"))
+        self.assertTrue(rig.wait_ok())
+        rig.srv.fail = 500
+        self.assertTrue(wait_until(lambda: not rig.guard.status()[0], 10))
+        rig.guard.trip(rig.guard.status()[1])
+        j = self.jog_on(rig, auto_resume_s=10.0)
+        j.set_halted(Halt(rig.guard.tripped["reason"]))
+        time.sleep(12)
+        rig.srv.fail = None
+        self.assertFalse(self.run_jog(j, 15), "resumed after the auto-resume window")
+        ev = [e["event"] for e in read_log(rig.log)]
+        self.assertIn("needs_person", ev)
+        self.assertNotIn("auto_resume", ev)
+        self.assertFalse(rig.guard.status()[0])
+        self.assertTrue(any("needs a person" in r for r in j.statuses), repr(j.statuses))
+        RESULTS.append(("GitHub down longer than the window", {"stays_stopped": True,
+                                                               "watcher": "needs_person"}))
+
+    def test_thumbs_down_during_blind(self):
+        """A thumbs-down that turns up while GitHub was unreadable replaces the blind stop and
+        never clears by itself."""
+        rig = self.rig = Rig(self.tmpd.name)
+        self.assertTrue(rig.wait_ok())
+        rig.srv.fail = 500
+        self.assertTrue(wait_until(lambda: not rig.guard.status()[0], 10))
+        rig.guard.trip(rig.guard.status()[1])
+        j = self.jog_on(rig)
+        j.set_halted(Halt(rig.guard.tripped["reason"]))
+        rig.srv.add_reaction("sgbaird", "-1")
+        time.sleep(3)
+        rig.srv.fail = None
+        self.assertFalse(self.run_jog(j, 15), "resumed despite a thumbs-down")
+        ok, reason, _ = rig.guard.status()
+        self.assertFalse(ok)
+        self.assertIn("thumbs-down", reason)
+        ev = [e["event"] for e in read_log(rig.log)]
+        self.assertIn("stop_replaces_blind", ev)
+        self.assertNotIn("auto_resume", ev)
+        RESULTS.append(("thumbs-down during a GitHub outage", {"stays_stopped": True}))
+
+    def test_person_stop_never_auto(self):
+        import jog as J
+        for r in ("stop signal: thumbs-down from x on the motion comment",
+                  "stop signal: the campaign-stop label is on the thread",
+                  "stop signal: comment from x asks to stop or wait ('stop'): 'stop'",
+                  "stop signal: watcher reached --max-hours", "not starting: heartbeat 3 s old"):
+            self.assertFalse(J.auto_resumable(r), r)
+        for r in ("stop signal: [auto] GitHub hasn't answered the reactions read for 5.2 s",
+                  "heartbeat 5.1 s old (limit 5 s)",
+                  "stop signal: heartbeat connection closed (stdin ended)"):
+            self.assertTrue(J.auto_resumable(r), r)
+
 
 def tearDownModule():
     out = os.environ.get("STOP_TEST_RESULTS")

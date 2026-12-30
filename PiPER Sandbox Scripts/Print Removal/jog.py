@@ -37,6 +37,30 @@ For the clips (2026-12-30, second by-eye session; Sterling: let jog.py touch a c
                             slicer put it (plate mm, replaces the last one), for its checks
     <n> gone clip1|clip2    the clip is off the plate: no longer checked there
 
+Finding the plate by touch, then sweeping at that height (Sterling, issue 119, 2026-12-30
+15:51 UTC: the sweeps through the clips moved nothing, so the sleeves were probably higher, or
+further off sideways, than the model says):
+
+    <n> touch DOWN [STEP]   straight down (pitch and J6 held) in steps of STEP mm (at most
+                            TOUCH_STEP_MAX_MM, default 0.5) at TOUCH_MM_S, at most DOWN mm in all
+                            (at most TOUCH_DOWN_MAX_MM), and stops at the first sign of contact.
+                            After each step the arm settles and jog.py compares, with what it
+                            measured just before the first step: how far the measured lowest tip
+                            is above the commanded one (TOUCH_LAG_MM), and each joint's settled
+                            current (TOUCH_SETTLED_A). During each step, a joint over its
+                            current just before the step by TOUCH_EXTRA_A stops it at once. On
+                            contact it backs up TOUCH_BACKOFF_MM. The lowest tip may go down to
+                            TOUCH_MAX_BELOW_MODEL_MM below the modelled plate, never further, and
+                            never over a target clip's footprint
+    <n> plateat H           the plate, as found by touch, is H mm above the modelled plate
+                            (negative: below). From then on the sleeves may go down to
+                            H + SWEEP_ABOVE_PLATE_MIN_MM (they otherwise stay 1.5 mm over the
+                            model), for sweeps. "plateat none" forgets it
+    <n> sweep dX dY         a long horizontal stroke in plate axes, at most SWEEP_MAX_MM, at
+                            SWEEP_MM_S, with a target set, holding the lowest tip's height along
+                            the whole stroke (rel and push let it sink 0.5-1 mm per 5 mm with
+                            J5 at its cap). Stopped by the push's current allowance
+
 The housing, set down on the table on 2026-12-30 at about arm (242, -20), is a keep-out box
 (HOUSING_ON_TABLE_BOX) that everything stays PART_CLEARANCE_MM from. While a clip is held, its
 mesh (where "moved" last put it) is carried in the checks instead of the housing's.
@@ -68,6 +92,7 @@ import argparse
 import json
 import math
 import os
+import statistics
 import sys
 import time
 import traceback
@@ -95,6 +120,32 @@ PUSH_MM_S = 2.0                  # pushing a clip
 # stops a push. 0.5 A on a 5-sample mean stopped three pushes at their start on J2's noise
 # (2026-12-30 04:37-04:42 UTC: J2 draws 1.8-2.5 A holding the arm out).
 PUSH_EXTRA_A = (0.7, 0.8, 0.7, 0.7, 0.7, 0.7)
+# Touch (2026-12-30 15:51 UTC). The contact limits are deliberately small: a 0.5 mm step into
+# the plate is the most it can press before the next check.
+TOUCH_STEP_MAX_MM = 1.0
+TOUCH_DOWN_MAX_MM = 10.0
+TOUCH_MM_S = 0.5
+TOUCH_SETTLE_S = 0.4
+TOUCH_SAMPLES = 10               # median of this many readings (joints and currents), 20 ms apart
+TOUCH_LAG_MM = 0.35              # the measured lowest tip this much higher than commanded,
+                                 # beyond what it was before the first step: contact
+TOUCH_SETTLED_A = (0.3, 0.3, 0.3, 0.3, 0.3, 0.3)   # a settled current this far from before: contact
+TOUCH_EXTRA_A = (0.5, 0.6, 0.5, 0.5, 0.5, 0.5)     # during a step: stop at once (2 samples)
+TOUCH_BACKOFF_MM = 2.0
+TOUCH_MAX_BELOW_MODEL_MM = 15.0  # the lowest tip never below this under the modelled plate
+SWEEP_MAX_MM = 80.0
+SWEEP_MM_S = 2.0
+SWEEP_ABOVE_PLATE_MIN_MM = 0.5   # after plateat: the lowest tip at least this over the found plate
+# Auto-resume after a stop that no person asked for (2026-12-30 15:51 UTC): a GitHub read that
+# timed out, a heartbeat over 5 s old, a dropped connection. If the watcher says "ok" again
+# (it does only when GitHub answered, with no thumbs-down, label or stop comment) steadily for
+# AUTO_RESUME_STABLE_S, within AUTO_RESUME_S of the stop, the latch clears by itself. A stop a
+# person asked for never clears by itself.
+AUTO_RESUME_S = 150.0
+AUTO_RESUME_STABLE_S = 4.0
+AUTO_REASONS = ("[auto]", "heartbeat ", "no heartbeat file", "heartbeat file unreadable",
+                "heartbeat has no receive time", "heartbeat connection closed",
+                "heartbeat receiver got signal", "unreadable heartbeat line")
 TARGET_TOP_MARGIN_MM = 3.0       # around and above the target clip: no sleeve tip lowered into it
 # The housing standing on the table since 2026-12-30 03:42 UTC: about arm (242, -20), its
 # 120 mm length along the arm's y, 18 mm across, 66 mm tall. The box is generous (the spot is a
@@ -120,6 +171,20 @@ def clip_points(mesh, key, offset=(0.0, 0.0), step=2):
     return [list(S.plate_to_arm(p[0] + offset[0], p[1] + offset[1], p[2])) for p in mesh[key]["v"][::step]]
 
 
+def A_slashed(values, fmt="{:.1f}"):
+    return "/".join(fmt.format(v) for v in values)
+
+
+def auto_resumable(reason):
+    """True if a stop's reason is one no person asked for (see AUTO_REASONS)."""
+    r = (reason or "").strip()
+    if r.startswith("stop signal: "):
+        r = r[len("stop signal: "):]
+    if r.startswith("not starting"):
+        return False
+    return r.startswith(AUTO_REASONS)
+
+
 def mat_t_vec(R, v):
     return [sum(R[k][i] * v[k] for k in range(3)) for i in range(3)]
 
@@ -137,6 +202,9 @@ class Jog:
         self.target = None
         self.held_local = None      # the held part's points in the tool frame
         self.halted = None
+        self.halted_t = None        # monotonic time of the stop
+        self.ok_since = None        # monotonic time the heartbeat turned ok again after it
+        self.plate_at = None        # the plate found by touch, mm above the modelled plate
         self.last_n = 0
         self.last = {"result": "started"}
 
@@ -203,7 +271,7 @@ class Jog:
                "gripper_effort_nm": round(self.arm.gripper_effort(), 3),
                "amps": [round(a, 2) for a in self.arm.amps()],
                "holding": self.held_local is not None, "halted": self.halted,
-               "target": self.target, "offsets": self.offsets, "gone": sorted(self.gone),
+               "target": self.target, "plate_at": self.plate_at, "offsets": self.offsets, "gone": sorted(self.gone),
                "guard": self.guard.status() if self.guard else None}
         if extra:
             rec.update(extra)
@@ -217,10 +285,20 @@ class Jog:
               f"(gap {rec['gap_mm']}, effort {rec['gripper_effort_nm']})", flush=True)
 
     # ------------------------------------------------------------ checks
-    def check(self, path, gap):
+    @property
+    def tip_floor(self):
+        """How low (mm over the modelled plate) the sleeves may go: 1.5 by default, or just over
+        the plate found by touch."""
+        if self.plate_at is None:
+            return None
+        return max(self.plate_at + SWEEP_ABOVE_PLATE_MIN_MM, -TOUCH_MAX_BELOW_MODEL_MM)
+
+    def check(self, path, gap, tip_floor="default"):
+        if tip_floor == "default":
+            tip_floor = self.tip_floor
         for q in (path[1:] if len(path) > 1 else path)[::2] + [path[-1]]:  # not where it is now
             bad = K.problems(q, gap, grasping=True, carried=self.carried(q),
-                             on_plate=self.on_plate, set_down=True)
+                             on_plate=self.on_plate, set_down=True, tip_floor=tip_floor)
             if bad:
                 return f"{bad[0]} (at {UD.fmt(q)})"
         return None
@@ -236,6 +314,157 @@ class Jog:
             return near, (f"too big: {mm:.1f} mm / {deg:.1f} deg, the limit "
                           f"{'near the plate' if near else 'here'} is {lim_mm:g} mm / {lim_deg:g} deg")
         return near, None
+
+    # ------------------------------------------------------------ touch and sweep
+    def settled(self):
+        """Joints and |currents|, each the median of TOUCH_SAMPLES readings after settling."""
+        time.sleep(TOUCH_SETTLE_S)
+        qs, amps = [], []
+        for _ in range(TOUCH_SAMPLES):
+            qs.append(self.arm.joints())
+            amps.append([abs(a) for a in self.arm.amps()])
+            time.sleep(0.02)
+        return ([statistics.median(c) for c in zip(*qs)], [statistics.median(c) for c in zip(*amps)])
+
+    def commanded(self, fallback):
+        last = getattr(UD, "last_target", None)
+        q = last[0] if last and last[0] is not None else None
+        return list(q) if q is not None and max(abs(a - b) for a, b in zip(q, fallback)) < 2.0 \
+            else list(fallback)
+
+    def touch(self, down, step):
+        if not 0 < step <= TOUCH_STEP_MAX_MM:
+            return f"refused: a touch step is more than 0 and at most {TOUCH_STEP_MAX_MM:g} mm", None
+        if not 0 < down <= TOUCH_DOWN_MAX_MM:
+            return f"refused: a touch goes down more than 0 and at most {TOUCH_DOWN_MAX_MM:g} mm", None
+        if self.held_local is not None:
+            return "refused: let go first", None
+        q0 = self.arm.joints()
+        gap = self.gap()
+        if not self.over_bed(q0):
+            return "refused: touch only over the bed", None
+        pitch = K.reach_and_pitch(q0)[2]
+        qm, a0 = self.settled()
+        cmd = self.commanded(qm)
+        lag0 = self.low_tip(qm, gap) - self.low_tip(cmd, gap)
+        start_tcp = K.tcp(cmd)
+        steps, q_cmd, contact, why = [], cmd, None, None
+        n = math.ceil(down / step - 1e-9)
+        for k in range(1, n + 1):
+            dz = min(k * step, down)
+            end = [start_tcp[0], start_tcp[1], start_tcp[2] - dz]
+            try:
+                path = K.line(q_cmd, K.tcp(q_cmd), end, 0.25, None, q0[5], pitch)
+            except K.IKError as e:
+                why = f"refused at step {k}: {e}"
+                break
+            low = self.low_tip(path[-1], gap)
+            if low < -TOUCH_MAX_BELOW_MODEL_MM - 1e-6:
+                why = (f"stopped before step {k}: the lowest tip would be {low:.1f} mm, under the "
+                       f"limit of {-TOUCH_MAX_BELOW_MODEL_MM:g} mm below the modelled plate")
+                break
+            bad = self.presses_target(path[-1], gap)
+            if bad:
+                why = f"refused at step {k}: {bad}"
+                break
+            path[0] = self.arm.joints()
+            bad = self.check(path, gap, tip_floor=-TOUCH_MAX_BELOW_MODEL_MM)
+            if bad:
+                why = f"refused at step {k}: {bad}"
+                break
+            res = self.arm.follow(path, "touch", mm_s=TOUCH_MM_S, deg_s=S.JOINT_DEG_S,
+                                  extra_a=TOUCH_EXTRA_A)
+            q_cmd = path[-1]
+            qm, a = self.settled()
+            lag = self.low_tip(qm, gap) - self.low_tip(q_cmd, gap) - lag0
+            da = [x - y for x, y in zip(a, a0)]
+            rec = {"k": k, "cmd_low_tip": round(low, 2), "meas_low_tip": round(self.low_tip(qm, gap), 2),
+                   "lag_mm": round(lag, 2), "d_amps": [round(v, 2) for v in da]}
+            steps.append(rec)
+            print(f"  touch {k}: lowest tip commanded {low:.2f} mm, measured "
+                  f"{rec['meas_low_tip']:.2f}, lag {lag:+.2f} mm, d_amps {A_slashed(da, '{:+.2f}')}",
+                  flush=True)
+            signs = []
+            if res:
+                signs.append(f"during the step: {res[1]}")
+            if lag > TOUCH_LAG_MM:
+                signs.append(f"the tip is {lag:.2f} mm above where it was sent")
+            over = [j for j in range(6) if abs(da[j]) > TOUCH_SETTLED_A[j]]
+            if over:
+                signs.append("settled current changed: " + ", ".join(f"J{j + 1} {da[j]:+.2f} A" for j in over))
+            if signs:
+                contact = {"step": k, "cmd_low_tip": round(low, 2), "meas_low_tip": rec["meas_low_tip"],
+                           "prev_cmd_low_tip": steps[-2]["cmd_low_tip"] if len(steps) > 1
+                           else round(self.low_tip(cmd, gap), 2), "signs": signs}
+                break
+        extra = {"touch_steps": steps, "touch_contact": contact, "touch_lag0_mm": round(lag0, 2),
+                 "touch_amps0": [round(v, 2) for v in a0]}
+        backed = ""
+        if contact or steps:
+            if contact:  # back off up, straight, at the touch speed
+                here = self.arm.joints()
+                up_end = K.tcp(q_cmd)
+                up_end = [up_end[0], up_end[1], up_end[2] + TOUCH_BACKOFF_MM]
+                try:
+                    path = K.line(q_cmd, K.tcp(q_cmd), up_end, 0.25, None, q0[5], pitch)
+                    path[0] = here
+                    r = self.arm.follow(path, "touch: back off", mm_s=1.0, deg_s=S.JOINT_DEG_S)
+                    backed = f"; backed off {TOUCH_BACKOFF_MM:g} mm" + (f" (HELD: {r[1]})" if r else "")
+                except K.IKError as e:
+                    backed = f"; couldn't plan the back-off ({e}): holding"
+        if contact:
+            return (f"CONTACT at step {contact['step']}: lowest tip measured {contact['meas_low_tip']} mm, "
+                    f"commanded {contact['cmd_low_tip']} mm over the modelled plate (the step before: "
+                    f"{contact['prev_cmd_low_tip']}); "
+                    + "; ".join(contact["signs"]) + backed), extra
+        return (f"no contact{(': ' + why) if why else ''}; lowest tip commanded "
+                f"{steps[-1]['cmd_low_tip'] if steps else round(self.low_tip(cmd, gap), 2)} mm"), extra
+
+    def sweep(self, dX, dY):
+        if self.target is None:
+            return "refused: sweep needs a target (target clip1, clip2 or both)", None
+        L = math.hypot(dX, dY)
+        if not 0 < L <= SWEEP_MAX_MM + 1e-6:
+            return f"refused: a sweep is more than 0 and at most {SWEEP_MAX_MM:g} mm", None
+        if self.held_local is not None:
+            return "refused: let go first", None
+        q0 = self.arm.joints()
+        gap = self.gap()
+        c, s_ = math.cos(math.radians(S.PLATE_POSE[3])), math.sin(math.radians(S.PLATE_POSE[3]))
+        d = [c * dX - s_ * dY, s_ * dX + c * dY]
+        pitch = K.reach_and_pitch(q0)[2]
+        z_low0 = self.low_tip(q0, gap)
+        start = K.tcp(q0)
+        n = max(2, math.ceil(L / 1.0))
+        path, q, worst = [q0], q0, 0.0
+        try:
+            for k in range(1, n + 1):
+                p = [start[0] + d[0] * k / n, start[1] + d[1] * k / n, start[2]]
+                for _ in range(5):  # hold the lowest tip's height, not the TCP's
+                    qk = K.ik(p, None, q, q0[5], pitch)
+                    err = self.low_tip(qk, gap) - z_low0
+                    if abs(err) < 0.05:
+                        break
+                    p[2] -= err
+                worst = max(worst, abs(err))
+                path.append(qk)
+                q = qk
+        except K.IKError as e:
+            return f"refused: {e}", None
+        if worst > 0.3:
+            return f"refused: couldn't hold the lowest tip's height (off by {worst:.2f} mm)", None
+        bad = self.check(path, gap)
+        if bad:
+            return f"refused: {bad}", None
+        why = self.arm.follow(path, "sweep", mm_s=SWEEP_MM_S, gripping=False, deg_s=S.JOINT_DEG_S,
+                              extra_a=PUSH_EXTRA_A)
+        mv = self.arm.moves[-1] if self.arm.moves else {}
+        extra = {"peak_a": [round(a, 2) for a in mv.get("peak", [])],
+                 "jump_a": [round(a, 2) for a in mv.get("jump", [])], "mm_s": SWEEP_MM_S,
+                 "sweep_low_tip_mm": round(z_low0, 2)}
+        if why:
+            return f"HELD: {why[1]}", extra
+        return "done", extra
 
     # ------------------------------------------------------------ moving
     def move(self, path, gap, near, cartesian=True, push=False):
@@ -280,6 +509,22 @@ class Jog:
             bad = K.problems(q0, gap, grasping=True, carried=self.carried(q0), on_plate=self.on_plate)
             return (f"{CLIPS[k]} now at slicer + {self.offsets[k]} plate mm"
                     + (f"; NOTE where the arm is now: {bad[0]}" if bad else "")), None
+        if verb == "touch":
+            down = float(words[1])
+            step = float(words[2]) if len(words) > 2 else 0.5
+            return self.touch(down, step)
+        if verb == "plateat":
+            if words[1].lower() == "none":
+                self.plate_at = None
+                return "plateat: none (the sleeves stay 1.5 mm over the modelled plate)", None
+            h = float(words[1])
+            if not -TOUCH_MAX_BELOW_MODEL_MM <= h <= 20.0:
+                return f"refused: plateat between {-TOUCH_MAX_BELOW_MODEL_MM:g} and 20 mm", None
+            self.plate_at = h
+            return (f"plateat {h:+.2f} mm: the sleeves may go down to {self.tip_floor:+.2f} mm over "
+                    f"the modelled plate"), None
+        if verb == "sweep":
+            return self.sweep(float(words[1]), float(words[2]))
         if push:
             if self.target is None:
                 return "refused: push needs a target (target clip1 or clip2)", None
@@ -378,6 +623,39 @@ class Jog:
             return f"refused: {problem}", None
         return self.move(path, gap, near, push=push)
 
+    def set_halted(self, e):
+        if not self.halted:
+            self.halted_t = time.monotonic()
+            self.ok_since = None
+            self.resume_given_up = False
+        self.halted = str(e)
+
+    def maybe_resume(self):
+        """After a stop no person asked for: clear it once the heartbeat has been ok again for
+        AUTO_RESUME_STABLE_S, if that happens within AUTO_RESUME_S of the stop."""
+        if not self.guard or self.halted_t is None:
+            return
+        reason = (self.guard.tripped or {}).get("reason") or self.halted
+        if not auto_resumable(reason):
+            return
+        now = time.monotonic()
+        if now - self.halted_t > AUTO_RESUME_S:
+            if not getattr(self, "resume_given_up", False):
+                self.resume_given_up = True
+                self.status(self.last_n, f"HALTED and not resuming by itself: {AUTO_RESUME_S:g} s "
+                            f"passed without a steady ok ({reason}); needs a person")
+            return
+        ok, _, _ = self.guard.status()
+        if not ok:
+            self.ok_since = None
+            return
+        self.ok_since = self.ok_since or now
+        if now - self.ok_since >= AUTO_RESUME_STABLE_S and self.guard.release(f"auto: {reason}"):
+            held = now - self.halted_t
+            self.halted = self.halted_t = self.ok_since = None
+            self.status(self.last_n, f"resumed by itself after {held:.1f} s (the stop was: {reason}); "
+                        "holding, waiting for the next command")
+
     def loop(self):
         self.status(0, "ready for commands")
         while True:
@@ -389,8 +667,10 @@ class Jog:
                 try:
                     self.guard.check("idle")
                 except stop_guard.Halt as e:
-                    self.halted = str(e)
+                    self.set_halted(e)
                     self.status(self.last_n, f"HALTED (holding, motors on): {e}")
+            if self.halted:
+                self.maybe_resume()
             if len(words) < 2 or not words[0].isdigit() or int(words[0]) != self.last_n + 1:
                 time.sleep(IDLE_POLL_S)
                 continue
@@ -398,7 +678,7 @@ class Jog:
             self.last_n = n
             if self.halted:
                 if cmd[0] == "release" and self.guard.release(f"jog command {n}"):
-                    self.halted = None
+                    self.halted = self.halted_t = self.ok_since = None
                     self.status(n, "released")
                 else:
                     self.status(n, f"refused: halted ({self.halted}); needs 'release' with a fresh heartbeat")
@@ -406,7 +686,7 @@ class Jog:
             try:
                 result, extra = self.do(n, cmd)
             except stop_guard.Halt as e:
-                self.halted = str(e)
+                self.set_halted(e)
                 result, extra = f"HALTED (holding, motors on): {e}", None
             except (ValueError, IndexError) as e:
                 result, extra = f"refused: couldn't read {' '.join(cmd)!r} ({e})", None
@@ -466,7 +746,7 @@ def main():
         rc = jog.loop()
     except stop_guard.Halt as e:
         print(f"HALTED while rising: {e}. Holding; waiting for 'release' then commands.", flush=True)
-        jog.halted = str(e)
+        jog.set_halted(e)
         rc = jog.loop()
     except A.ArmError as e:
         print(f"STOPPED: {e}", flush=True)
