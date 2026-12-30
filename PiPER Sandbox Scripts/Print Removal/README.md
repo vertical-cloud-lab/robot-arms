@@ -136,6 +136,54 @@ echo "1 status" > /dev/shm/print_removal_jog
 width of a simulated part). The real 👎 path through mpzy halted a simulated arm under `jog.py`
 0.8–1.3 s after the reaction was added (2026-12-30 00:46 UTC).
 
+## The housing came off by eye (2026-12-30, 03:17–03:44 UTC)
+
+`jog.py` took the housing off the plate and stood it upright on the table. It took 72 commands
+in 27 minutes with the arm on, with Sterling watching the streams and nobody at the E-stop. The
+clips stayed on the plate. Before each move: a fresh frame from the front and back cameras, and
+the printer's own camera, which shows the plate best from close up. Every move went through
+`jog.py`'s checks; the 9 commands they refused never moved the arm. Across 57 moves the peak
+current was 2.4 A and the biggest jump 0.46 A. While carrying the housing the grip read
+0.74–0.77 N m the whole time. The log is `~/print_removal/jog_run_20261230b.log` on mpzy, and
+the thread (one line per step) is issue 119.
+
+**What worked, in order.**
+1. **Line up in front of the housing's end, wide open.** Sleeves fully open (reading 97.9, a
+   63 mm gap), J6 at −51.8 so they close across the wall, and the tool as steep as J5 allows
+   (−80° low down). Then 10 mm steps down, to the lowest tip about 13 mm over the plate. With
+   the 19.6 mm correction the cameras still put the arm about 5 mm off along plate X, so one
+   `prel -5 0 0` lined the sleeves up on either side of the wall.
+2. **Slide along the wall with a sleeve on each side.** `prel 1.55 9.87 0` is a 10 mm step along
+   the wall's turned direction (0.156, 0.988). `prel 1.56 9.88 0` is 10.002 mm, which the
+   10 mm limit refuses. 96 mm of this got the tips to mid-wall without touching it. The +X sleeve
+   came within the checks' 8 mm of clip 1, so the tips went up 6 mm, then 3 more (17–19 mm over
+   the plate).
+3. **Close in stages.** In the air, close to a reading of 80 (45 mm gap), then 60 (25 mm). Then
+   down to grip height (lowest tip 10.6 mm over the plate), close to 47 (12 mm), then to 35 at
+   1.5 N m. It stopped at a reading of 37.2 (2.2 mm gap on the 3 mm wall) with 0.77 N m on it,
+   which counts as holding.
+4. **Lift, then back out the way it came in.** 3, 5 and 7 mm up, checking on the printer's
+   camera that the housing came up with the sleeves. Then about 80 mm back along the wall at
+   25 mm over the plate, and up until the tips were 60 mm over it (no longer "near").
+5. **Carry high, and set down level.** `rel` keeps the tool's pitch only while J5 has room. Rising
+   with J5 at its 69° stop let the tilt flatten by about 1.3° per 10 mm. A `to` that starts at
+   J5 = 69.0 is refused (J5 = 69.0 "is over 69"), so `joint 5 -1` first. Then `to 280 -20 150`
+   and `pitch` back to the grip's −75.8° so the housing hangs as it stood. Down in steps of
+   49, 40, 20 and 10 mm. Then 40 mm toward the arm, because the front camera showed the
+   housing's edge over a cardboard ArUco card. Then 5 and 3 mm down. At the grip's pitch the
+   housing's bottom is 20.7 mm below the tips' centre, so tips at z 25 leave it about 4 mm over
+   the table. `open 60`, up 40 mm (the sleeves still reach 9 mm down around the 66 mm wall, so
+   don't swing away yet), up 85 more, `ready`, `park`.
+
+**Where it ended up.** Upright on the table at arm (242, −20), in front of the printer and
+behind the cardboard ArUco card. The campaign's table spot, plate (170, −55), doesn't fit the
+housing as it was held. Its 120 mm length lies along plate Y, so at that spot the checks put it
+over the printer's base and within 25 mm of the screen.
+
+**Fixed on the way.** The arm reads back J6 −52.01 at READY, 0.01° past the cable limit, so the
+first move was refused. `pr_kin.problems` now allows 0.05° at the J1 and J6 ranges, and
+`jog.py` doesn't check the pose the arm is already in.
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off

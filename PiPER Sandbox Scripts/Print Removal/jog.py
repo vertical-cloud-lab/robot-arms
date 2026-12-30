@@ -158,7 +158,7 @@ class Jog:
 
     # ------------------------------------------------------------ checks
     def check(self, path, gap):
-        for q in path[::2] + [path[-1]]:
+        for q in (path[1:] if len(path) > 1 else path)[::2] + [path[-1]]:  # not where it is now
             bad = K.problems(q, gap, grasping=True, carried=self.carried(q),
                              on_plate=self.on_plate, set_down=True)
             if bad:

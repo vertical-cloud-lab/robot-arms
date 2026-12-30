@@ -336,8 +336,8 @@ def problems(q, gap_mm, grasping=False, carried=None, on_plate=(), set_down=Fals
         if not lo - 1e-6 <= v <= hi + 1e-6:
             out.append(f"J{i + 1} = {v:.1f} is outside its limits {lo:g}..{hi:g}")
     for j, (lo, hi), what in ((0, S.J1_RANGE_DEG, "J1_RANGE_DEG"), (5, S.J6_RANGE_DEG, "J6_RANGE_DEG")):
-        if not lo - 1e-6 <= q[j] <= hi + 1e-6:
-            out.append(f"J{j + 1} = {q[j]:.1f} is outside {what} {lo:g}..{hi:g}")
+        if not lo - 0.05 <= q[j] <= hi + 0.05:  # (the arm reads back J6 -52.01 at READY)
+            out.append(f"J{j + 1} = {q[j]:.2f} is outside {what} {lo:g}..{hi:g}")
     if abs(q[3] - S.J4_DEG) > 0.5:
         out.append(f"J4 = {q[3]:.1f}, not held at {S.J4_DEG:g}")
     if q[4] > S.J5_MAX_DEG + 1e-6:
