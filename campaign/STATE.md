@@ -175,7 +175,8 @@ Simulation post (tags Sterling; video, GIF, plan, correction limits, forces, cle
 Leg 3 doesn't run: the plate isn't empty, and in this campaign leg 3 only prints. The second try
 needs a new campaign or a run Sterling watches, with:
 1. The real sleeves in `pr_kin.py`, `pr_settings.py` and `render_sim.py` (the README has the
-   shape), `FINGERTIP_MM` settled (CAD 152.1 mm vs 162), then `SLEEVE_MODEL_CHECKED = True`.
+   shape), `FINGERTIP_MM` settled (CAD 152.1 mm vs 162; gate 5's still fits 152.1 better), then
+   `SLEEVE_MODEL_CHECKED = True`.
 2. A close on nothing at READY with the removal's effort, to confirm the closed reading (~35) and
    what a squeeze reads.
 3. The housing's pose measured again (loose, turned 9–10°; ±1 mm across the wall, ±10 mm along

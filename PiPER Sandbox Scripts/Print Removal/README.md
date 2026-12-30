@@ -183,7 +183,12 @@ part.
 
 **Before the next try** (Sterling, issue 119, 23:55 and 23:57 UTC on 2026-12-29):
 1. Put the real sleeves in `pr_kin.py` (the backs, and the contact strips in `grasp_on_part`),
-   `pr_settings.py` and `render_sim.py`. Settle `FINGERTIP_MM`.
+   `pr_settings.py` and `render_sim.py`. Settle `FINGERTIP_MM`. Gate 5's front still fits the
+   CAD's 152.1 better than 162: both sleeves' bottoms sit at or above the outline drawn for 152.1,
+   well above the one for 162 (`campaign/leg2/frames/2335Z_fingertip_162_vs_152.jpg`; one view,
+   and the arm's own error may have a vertical part). Drawn with the real 48.4 mm sleeves, the
+   lowest tip corner comes out 6.1 mm above the plate with 162 and 15.8 mm with 152.1, where the
+   plan aimed for 12.
 2. At READY, close the gripper on nothing with the removal's effort. That confirms the closed
    reading and shows what the effort reads in a squeeze.
 3. Plan for where the housing is now. It's loose and turned about 9–10°; the fit is within
