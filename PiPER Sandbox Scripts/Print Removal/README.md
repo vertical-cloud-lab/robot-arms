@@ -191,8 +191,8 @@ its 8 mm. It has a gentle `push dX dY` (at most 5 mm at 2 mm/s; it stops if a jo
 over its draw at rest) and `moved`/`gone` for clips that have shifted or left the plate. The
 housing on the table is a keep-out box, and lowering a sleeve tip onto the target clip is refused.
 `jogcmd.py` sends one command and prints the result. The 👎 stop through mpzy halted a simulated
-arm 1.4 s after GitHub took the reaction. The real arm ran 236 commands in 30 minutes, and
-nothing tripped. Both clips are still on the plate; clip 2 moved a few mm and turned slightly
+arm 1.4 s after GitHub took the reaction. The real arm ran 236 commands in 30 minutes. No stop or
+current spike tripped; three pushes stopped at their start on J2 noise (below). Both clips are still on the plate; clip 2 moved a few mm and turned slightly
 ([front](../../campaign/clips/0448Z_clip2_moved_front.jpg),
 [printer camera](../../campaign/clips/0448Z_clip2_moved_printer_camera.jpg), before above,
 after below). The log is `~/print_removal/jog_run_20261230c.log` on mpzy.
