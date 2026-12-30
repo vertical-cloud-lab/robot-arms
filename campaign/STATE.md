@@ -46,7 +46,7 @@ Simulation post (tags Sterling; video, GIF, plan, correction limits, forces, cle
   change only the recovery paths), GIF `media/print_removal_sim.gif`. The render's front view
   lines up with the real camera still (`media/align_front.jpg`).
 
-## Leg 2 of 3 (2026-12-29 20:57 UTC to 2026-12-30 ~00:40 UTC): two tries, the housing still on the plate
+## Leg 2 of 3 (2026-12-29 20:57 UTC to 2026-12-30 00:32 UTC): two tries, the housing still on the plate
 
 [Run](https://github.com/vertical-cloud-lab/robot-arms/actions/runs/52576366031). Motion comments:
 [8200061867](https://github.com/vertical-cloud-lab/robot-arms/issues/119#issuecomment-8200061867) (try 1, Sterling's 👍 21:37:34) and
@@ -170,10 +170,35 @@ Simulation post (tags Sterling; video, GIF, plan, correction limits, forces, cle
 - The first watcher was killed by the harness's 30-minute default for background commands (no
   effect: the arm was already halted). Give it the 2 h limit.
 
-## Next: a new approval for the housing's second try
+## From the sleeve simulation on PR 77 (cancelled before it could confirm them)
 
-Leg 3 doesn't run: the plate isn't empty, and in this campaign leg 3 only prints. The second try
-needs a new campaign or a run Sterling watches, with:
+[PR 77, comment 8204036715](https://github.com/vertical-cloud-lab/robot-arms/pull/77#issuecomment-8204036715),
+as Sterling passed them on (00:13 UTC):
+- By the CAD, each sleeve is **48.4 mm wide and 22 mm thick**; `pr_settings.py` has 28 and 8, so
+  the clearances worked out so far are wrong too.
+- A flat wall touches only two 2 mm strips on each sleeve: 1–3 mm and 31–33 mm above the tip.
+- The sleeves probably meet at a reading of about 32.5–34.7 mm, not 45.6, so 52.3 was a gap of
+  about 18–20 mm.
+- The closing line was about 21° off the wall's normal, so the corners probably pushed the
+  housing round.
+This leg's own check of the CAD and the logs agrees (README, "What leg 2 learned").
+
+## What works and what doesn't (end of leg 2)
+
+- **Works, on the arm:** the gates, the stop signal and its hold, backing out and parking; the
+  gripper measurement from a full-resolution still; down in front and along the wall without
+  touching; a shift at the gate.
+- **Works, simulated arm only (commit 4612eb5):** the squeeze check, the regrip gate (after a miss:
+  open where it is, then grip again or shift, as the same try), refusing a shift that fails the
+  plan, the watcher stopping only on stop or wait requests (18 tests).
+- **Doesn't work yet:** the planner's sleeve model (wrong size and shape, `FINGERTIP_MM` in doubt),
+  so `--go` refuses to run; no plan for the turned, loose housing; no 5° turn at the regrip gate;
+  no trials-database parser for `remove_parts.py`.
+
+## Next: a regular session for the housing's second try (Sterling, 00:13 UTC)
+
+The campaign ends here (`stop`): leg 3 only prints, and the plate isn't empty. The next try is a
+regular session, not another campaign leg. It needs:
 1. The real sleeves in `pr_kin.py`, `pr_settings.py` and `render_sim.py` (the README has the
    shape), `FINGERTIP_MM` settled (CAD 152.1 mm vs 162; gate 5's still fits 152.1 better), then
    `SLEEVE_MODEL_CHECKED = True`.
