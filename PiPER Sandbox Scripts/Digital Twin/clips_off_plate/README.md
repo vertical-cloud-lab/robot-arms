@@ -74,6 +74,66 @@ What works is walking it:
 - Two 40 mm pushes took it to about (160, 78).
 - From there a −Y push from Y ≈ 126 takes it off the front edge.
 
+## Clip 2 with the housing as a tool (`housing_tool.py`)
+
+Added on 2026-12-30 for the clip 2 that issue 119 left behind: half over the plate's back
+corner on the arm side, with the Z column's foot behind it. The idea is to pick up the
+housing and draw the clip out with it.
+
+```shell
+pip install mujoco numpy trimesh shapely scipy networkx pillow
+python housing_tool.py --plan --bare --iters 8 --pop 24 --train-seeds 8 --eval-seeds 40
+#   -> docs/housing_report.json, about 25 min per mode on 4 cores
+```
+
+**What changed from `clip_sim.py`:**
+- **The plate is 8.2 mm lower** than the arm's model (`PLATE_DZ_MM`). Heights in this
+  section are above the real plate, so ask the IK for real − 8.2.
+- **Clip 2's start** comes from the 1816Z front frame (`SCENE = "photo"`). It lies with its
+  long axis across the +X edge and its centre near (178, 150), with the ring on the plate and
+  the tab over the printer's base. Set `CLIP2_SCENE=plus_x` for the other reading: (175, 140)
+  with its long axis along Y and the foot beside it.
+- **New geometry:**
+  - The Z column's foot, a box just behind the clip.
+  - The base under the overhang.
+  - The housing's real mesh (issue 119's `parts_plate.json` "body" at `052b901`, in
+    `housing_plate.json` and `housing.stl`), with 116 merged voxel boxes for contact.
+- **The housing hangs in the grip the way the sleeves held it before.** It sits on a 3 mm
+  compliant mount and can turn about the closing line against a slipping torsion spring
+  (`GripSlip`, which slips at 0.05–0.14 N·m).
+- **Every pose goes through `pr_kin`'s keep-outs** with the housing counted as carried. The
+  sleeves may go to 0.5 mm above the real plate.
+- **The planner is a cross-entropy method.** It searches over the grip (on the wall, or on
+  either end block), which end leads, the tilt in the grip, the closing line, the start, the
+  height, and two draw legs given as a direction and a length each. Training uses 8
+  randomised seeds (common random numbers); the 3 best distinct plans then run on 40 new seeds.
+- **What the seeds randomise:**
+  - friction on the plate (0.25–0.45) and on PLA (0.30–0.50);
+  - how the housing sits in the grip (±5° tilt, ±4° yaw, slip torque);
+  - aim error, up to 3 mm across and ±1 mm in height;
+  - the clip's position (±6 mm in X, ±10 mm in Y) and angle (±25°);
+  - where the foot and the base are.
+- **What counts as a success:** the clip ends flat in the open part of the plate (or off the
+  front or left edge), the housing never pushes on the foot with more than 1 N, and it doesn't
+  turn more than 40° in the grip.
+
+**What it found** (housing; `docs/housing_report.json`):
+- **One strategy wins.** Grip the housing on the end block at the 30 mm end (sliced-file Y 54,
+  across its 17.8 mm width), with the other end leading, about 96 mm out. Put that end's bottom
+  edge into the clip's ring, 2.6–4.2 mm above the plate, and draw it toward the front left in
+  two legs: 70–80 mm at 245–260°, then 50–90 mm at 220–230° (0° = +X, 90° = +Y).
+- **Its 3 best variants worked in 26, 24 and 23 of 40 new seeds.**
+- **The failures split two ways:**
+  - **The clip stays wedged on the edge** (8–12 of 40). This happens when it sits 2–4 mm
+    further +X, so more of it is over the base.
+  - **The housing touches the foot** (3–9 of 40). This happens when the clip is turned 8–13°
+    and the foot sits further −X than guessed.
+- **Measuring the clip's overhang and the foot's X in a frame before the run** would remove
+  most of both.
+- The housing turns a median of 17° in the grip; the peak push is about 3 N.
+
+![Plan 1](docs/housing_plan_1.gif)
+
 ## What's uncertain
 
 - **What is under each edge.** The pedestal is a guess. PR #9's base box reaches 60 mm in front
@@ -90,6 +150,10 @@ What works is walking it:
 - `clip_sim.py`: the model, the scenarios and the report.
 - `clips_plate.json`: the clips' meshes.
 - `vendor/pr_kin.py`, `vendor/pr_settings.py`: Print Removal's kinematics and limits, copied
-  from `claude/issue-119-20261230-0033` at `0cea738`.
+  from `claude/issue-119-20261230-0033` at `0cea738`; `pr_kin.py` updated to `052b901` (adds `tip_floor`).
 - `docs/clip_report.json`: every case's numbers.
 - `docs/clips_plan.gif`: the plan.
+- `housing_tool.py`: clip 2 with the housing (or the bare sleeves) and the CEM planner.
+- `housing_plate.json`, `housing.stl`, `housing_boxes.json`: the housing's mesh and its contact boxes.
+- `tip_map.npz`: where the bare tool's tips can go (a quick filter for the planner).
+- `docs/housing_report.json`, `docs/housing_plan_*.gif`: the planner's results and plans.
