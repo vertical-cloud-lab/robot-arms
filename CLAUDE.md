@@ -259,7 +259,7 @@ On 2026-12-30 the by-eye session (issue 119) copied `jog.py` and the new `pr_kin
 the arm from there twice: `jog_run_20261230.log` (stopped at the first move, J6 −52.01) and
 `jog_run_20261230b.log` (the removal), with their `trace_jog_20261230*.json`, in
 `~/print_removal/`, and `~/arm_power_runs/20261230-031530.141Z.log` and `20261230-031725.217Z.log`.
-The copies of `jog.py` and `pr_kin.py` it ran carry the J6 tolerance fix (commit after 28a5b27).
+The copies of `jog.py` and `pr_kin.py` it ran carry the J6 tolerance fix (commit 47750e8).
 Its files in `/dev/shm` were removed afterwards.
 
 ## Secret inventory

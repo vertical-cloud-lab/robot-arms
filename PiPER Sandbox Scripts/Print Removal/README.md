@@ -176,7 +176,7 @@ the thread (one line per step) is issue 119.
    don't swing away yet), up 85 more, `ready`, `park`.
 
 **Where it ended up.** Upright on the table at arm (242, −20), in front of the printer and
-behind the cardboard ArUco card. The campaign's table spot, plate (170, −55), doesn't fit the
+behind the cardboard ArUco card. [Front camera, 03:42 UTC, sleeves lifted off it](frames/20261230T0342Z_housing_on_table.jpg). The campaign's table spot, plate (170, −55), doesn't fit the
 housing as it was held. Its 120 mm length lies along plate Y, so at that spot the checks put it
 over the printer's base and within 25 mm of the screen.
 
