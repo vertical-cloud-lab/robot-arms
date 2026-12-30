@@ -51,6 +51,10 @@ the broadcast's public watch page, with no credentials, before going back to a
 saved broadcast and every ``LIVE_CHECK_SEC`` while streaming. Two "ended"
 answers in a row replace it with a new broadcast; an unclear answer keeps it.
 Refused requests for a new broadcast are spaced out (``CREATE_RETRY_SEC``).
+
+YouTube keeps a recording only of broadcasts shorter than 12 hours, so every
+``ROLLOVER_HOURS`` the stream moves to a new broadcast, without a reboot. See
+``Rollover``.
 """
 
 import argparse
@@ -169,6 +173,13 @@ CREATE_RETRY_MAX_SEC = getattr(S, "CREATE_RETRY_MAX_SEC", 7200)
 PACER_STATE = Path(getattr(S, "PACER_STATE", HERE / f"pacer{SUFFIX}.json"))
 # A private broadcast's page needs a login, so it can't be checked.
 CHECKABLE = bool(LIVE_CHECK_SEC) and PRIVACY_STATUS != "private"
+# YouTube saves no recording of a broadcast longer than 12 hours, so after ROLLOVER_HOURS the
+# stream moves to a new one (0 turns it off). While the arm is in use (rollover_held()) it waits,
+# so nobody watching loses the link, but never past ROLLOVER_LATEST_HOURS.
+ROLLOVER_HOURS = getattr(S, "ROLLOVER_HOURS", 8)
+ROLLOVER_LATEST_HOURS = getattr(S, "ROLLOVER_LATEST_HOURS", 11)
+ROLLOVER_HOLD_FILE = Path(getattr(S, "ROLLOVER_HOLD_FILE", "/tmp/picam-hold-broadcast"))
+ROLLOVER_HOLD_SEC = getattr(S, "ROLLOVER_HOLD_SEC", 3600)
 # Exists once systemd-timesyncd has set the clock since boot.
 CLOCK_SYNCED = Path("/run/systemd/timesync/synchronized")
 # Where another program asks to borrow the camera: PAUSE_DIR/picam-pause-<index>.
@@ -298,6 +309,22 @@ def create_broadcast(pacer):
         call_lambda("end")
     except RuntimeError as e:
         print(f"Could not end previous broadcast; continuing: {e}", flush=True)
+    state = request_broadcast(pacer)
+    keep_broadcast(state)
+    return state
+
+
+def keep_broadcast(state):
+    """Save a broadcast to go back to after a restart, if that's on."""
+    if BROADCAST_REUSE_SEC:
+        try:
+            save_broadcast({k: v for k, v in state.items() if k != "reused"})
+        except OSError as e:
+            print(f"Could not save the broadcast state: {e}", flush=True)
+
+
+def request_broadcast(pacer):
+    """A new broadcast from the Lambda. It goes live when video reaches it."""
     try:
         body = call_lambda("create", privacy_status=PRIVACY_STATUS)
         result = json.loads(body) if isinstance(body, str) else body
@@ -312,16 +339,82 @@ def create_broadcast(pacer):
     # Log the watch link but never the stream key.
     info = {k: v for k, v in result["result"].items() if k != "ffmpeg_url"}
     print(f"Broadcast: {info}", flush=True)
-    state = {"ffmpeg_url": ffmpeg_url, "video_id": info.get("video_id"),
-             "workflow_name": WORKFLOW_NAME, "privacy_status": PRIVACY_STATUS,
-             "created": time.time(), "last_sent": time.time()}  # fmt: skip
-    if BROADCAST_REUSE_SEC:
+    return {"ffmpeg_url": ffmpeg_url, "video_id": info.get("video_id"),
+            "workflow_name": WORKFLOW_NAME, "privacy_status": PRIVACY_STATUS,
+            "created": time.time(), "last_sent": time.time(), "reused": False}  # fmt: skip
+
+
+def rollover_held():
+    """Why the broadcast shouldn't change now, or None: the arm's CAN interface is up on this Pi,
+    or someone touched ROLLOVER_HOLD_FILE within ROLLOVER_HOLD_SEC (for a Pi without the arm)."""
+    for flags in Path("/sys/class/net").glob("can*/flags"):
         try:
-            save_broadcast(state)
-        except OSError as e:
-            print(f"Could not save the broadcast state: {e}", flush=True)
-    state["reused"] = False
-    return state
+            if int(flags.read_text(), 16) & 1:  # IFF_UP
+                return f"{flags.parent.name} is up"
+        except (OSError, ValueError):
+            pass
+    try:
+        if time.time() - ROLLOVER_HOLD_FILE.stat().st_mtime < ROLLOVER_HOLD_SEC:
+            return f"{ROLLOVER_HOLD_FILE} was touched"
+    except OSError:
+        pass
+    return None
+
+
+class Rollover:
+    """Moves the stream to a new broadcast before the current one is too long for YouTube to save.
+
+    In a thread, while video still goes to the old broadcast: make the next one, then end the old
+    one. The Lambda's "end" ends only broadcasts that are live, and the next one isn't until video
+    reaches it, so it is safe. Then .ready is set, and the stream switches: a gap of seconds. If
+    no new broadcast can be made, the old one carries on and the pacer decides when to ask again."""
+
+    def __init__(self, state, pacer):
+        self.old, self.pacer, self.next = state, pacer, None
+        self.ready = threading.Event()
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="rollover", daemon=True)
+
+    def start(self):
+        if ROLLOVER_HOURS:
+            self._thread.start()
+        return self
+
+    def stop(self):
+        """Stop, once any change under way is done. True if there's a new broadcast to switch to."""
+        self._stop.set()
+        if self._thread.is_alive():
+            self._thread.join()
+        return self.ready.is_set()
+
+    def _run(self):
+        said = None
+        while not self._stop.wait(min(20, ROLLOVER_HOURS * 360)):
+            hours = (time.time() - float(self.old.get("created") or 0)) / 3600
+            if hours < ROLLOVER_HOURS or self.pacer.wait() > 0:
+                continue
+            why = rollover_held() if hours < ROLLOVER_LATEST_HOURS else None
+            if why:
+                if why != said:
+                    log(f"Broadcast {self.old.get('video_id')} is {hours:.1f} h old; keeping it for now: {why}")
+                said = why
+                continue
+            log(f"Broadcast {self.old.get('video_id')} is {hours:.1f} h old; making the next one")
+            try:
+                self.next = request_broadcast(self.pacer)
+            except RuntimeError as e:
+                log(f"No new broadcast ({e}); keeping the old one")
+                self._stop.wait(60)
+                continue
+            for wait in (5, 15, 0):
+                try:
+                    call_lambda("end")
+                    break
+                except RuntimeError as e:
+                    log(f"Could not end broadcast {self.old.get('video_id')}: {e}")
+                    time.sleep(wait)
+            self.ready.set()
+            return
 
 
 class CenterFaceDetector:
@@ -778,9 +871,10 @@ def draw_timestamp(frame):
                 (255, 255, 255), thick, cv2.LINE_AA)  # fmt: skip
 
 
-def stream_once(state, view, blur, index=None, ended=None):
+def stream_once(state, view, blur, index=None, ended=None, rolled=None):
     """Run one camera -> blur -> ffmpeg session until something exits or the
-    broadcast has ended (`ended`, a threading.Event). While another program
+    broadcast has ended (`ended`, a threading.Event) or been replaced (`rolled`,
+    another). While another program
     borrows the camera (see borrower()), ffmpeg keeps running on a card, so the
     broadcast stays live."""
     enc = subprocess.Popen(ffmpeg_cmd(state["ffmpeg_url"], *view.out),
@@ -790,7 +884,7 @@ def stream_once(state, view, blur, index=None, ended=None):
     last_snap = last_beat = lent_at = 0.0
     sent = card = lent_to = gone_at = None  # last frame sent; card; borrower; when it exited
     try:
-        while enc.poll() is None and not (ended and ended.is_set()):
+        while enc.poll() is None and not any(e and e.is_set() for e in (ended, rolled)):
             pid = borrower(index, PAUSE_DIR)
             if pid and pid != lent_to:
                 cam.stop()  # the borrower is waiting for this rpicam-vid to exit
@@ -858,7 +952,7 @@ def stream_once(state, view, blur, index=None, ended=None):
         if enc.poll() is None:
             enc.terminate()
         try:
-            enc.wait(timeout=10)
+            enc.wait(timeout=1)  # it never stops when asked, with its endless silent audio
         except subprocess.TimeoutExpired:
             enc.kill()
 
@@ -914,10 +1008,10 @@ def main(preview_path=None):
     if preview_path:
         return preview(preview_path, view, blur, index)
     pacer = ytlive.Pacer(PACER_STATE, CREATE_RETRY_SEC, CREATE_RETRY_MAX_SEC, log=log)
-    delay, replacing = 30, None
+    delay, replacing, state = 30, None, None
     while True:
         try:
-            state = create_broadcast(pacer)
+            state = state or create_broadcast(pacer)
         except Unreachable as e:  # nothing was made: try again soon
             print(f"Could not reach the Lambda ({e}); trying again in {delay} s", flush=True)
             time.sleep(delay)
@@ -937,9 +1031,13 @@ def main(preview_path=None):
                              log=log)  # fmt: skip
         if CHECKABLE:
             watch.start()
+        roll = Rollover(state, pacer).start()
         quick = 0
         try:
             while True:
+                if roll.ready.is_set() or (watch.ended.is_set() and roll.stop()):
+                    log(f"Moving from broadcast {state.get('video_id')} to {roll.next.get('video_id')}")
+                    break
                 if watch.ended.is_set():
                     print(f"Stopped sending to broadcast {state.get('video_id')}, which "
                           "has ended; starting a new one", flush=True)  # fmt: skip
@@ -948,8 +1046,8 @@ def main(preview_path=None):
                     break
                 print("Starting stream", flush=True)
                 t = time.monotonic()
-                stream_once(state, view, blur, index, watch.ended)
-                if watch.ended.is_set():
+                stream_once(state, view, blur, index, watch.ended, roll.ready)
+                if watch.ended.is_set() or roll.ready.is_set():
                     continue
                 if state["reused"]:
                     # A broadcast gone back to that keeps failing within a minute
@@ -967,6 +1065,10 @@ def main(preview_path=None):
                 watch.ended.wait(5)
         finally:
             watch.stop()
+        old, state = state, roll.next if roll.stop() else None
+        if state:
+            retire(old, pacer)
+            keep_broadcast(state)
 
 
 if __name__ == "__main__":

@@ -411,6 +411,20 @@ gap in its video. A start waits for the clock to be set by NTP before trusting t
 [checks the broadcast is still live](#is-the-broadcast-still-live). If a broadcast it went back to
 fails three times within a minute of starting, it starts a new one.
 
+## A new broadcast every 8 hours
+
+**YouTube saves no recording of a broadcast longer than 12 hours.** By 2026-12-30 every arm
+broadcast over that (23 hours to 33 days) said "This live stream recording is not available", and
+the one of 8.4 hours had been saved. So after 8 hours (`ROLLOVER_HOURS`) the stream moves to a new
+broadcast by itself, with no reboot: it makes the next broadcast while the old one still gets video,
+ends the old one, and switches. The old recording is then in the camera's playlist, and the new
+broadcast, also in the playlist, has **a new link and a new stream key**.
+
+**It waits while the arm is in use**, so that nobody watching loses the link: while `can0` is up on
+that Pi, or for an hour after `touch /tmp/picam-hold-broadcast` (for eufi, which doesn't have the
+arm). At 11 hours (`ROLLOVER_LATEST_HOURS`) it moves anyway, or the recording would be lost.
+`python3 livestream/test_rollover.py` tests all of it against a fake Lambda (about 30 s).
+
 ## Is the broadcast still live?
 
 YouTube can end a broadcast while video still reaches it, and nothing in the Pi's logs shows it. On

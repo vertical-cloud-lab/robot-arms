@@ -105,5 +105,10 @@ SNAPSHOT_SEC = 30
 # frame went out less than this many seconds before; 0 always starts a new one.
 # The broadcast and its stream key are kept in BROADCAST_STATE (mode 600).
 BROADCAST_REUSE_SEC = 600
+# YouTube saves no recording of a broadcast over 12 hours, so the stream moves to a new one after
+# this many hours. It waits while the arm's CAN interface is up on this Pi, or while
+# /tmp/picam-hold-broadcast was touched in the last hour, but only up to ROLLOVER_LATEST_HOURS.
+ROLLOVER_HOURS = 8  # 0: never
+ROLLOVER_LATEST_HOURS = 11
 # BROADCAST_STATE = "/home/<user>/picam-stream/broadcast.json"  (broadcast-<name>.json
 # for picam-stream@<name>.service)
