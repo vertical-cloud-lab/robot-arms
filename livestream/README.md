@@ -316,7 +316,8 @@ arm relies on it:
   and 0.15 % in scale, in both kinds of still. Through the 4 Dec calibration that is 1.0-2.1 mm on
   the table. **Run `calibrate.py` again before relying on the camera to a millimeter or two.**
 - **Load:** stream + recording + stills: CPU 80-90 %, 59 C, never throttled, 31 of 31 stills shared.
-  The stream gets about 4 new frames a second (it asks for 5), with gaps up to 1.1 s during stills.
+  The stream sends about 4.2 new frames a second (5.0 before sharing), at most 0.4 s apart, with or
+  without stills. Its 2-core limit is what holds it there.
 - **Memory is the limit.** mpzy has 1 GB, and sharing leaves about 200-250 MB free (it was about
   430). A test script that briefly took another 290 MB stalled the camera both times; it came back
   when the memory did. Don't hold several full-size images, or convert one to float64.
