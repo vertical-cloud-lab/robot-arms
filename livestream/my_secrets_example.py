@@ -83,6 +83,18 @@ MASK_RECTS = []
 STRICT_RECTS = []
 # STRICT_THRESHOLDS = {"centerface": 0.6, "yunet": 0.7}
 
+# Sharing the camera with local code (camera.py, picam-camera.service). With a name here, that
+# service owns the camera, and the stream and any program on the Pi read its frames at once. None:
+# the stream runs the camera itself and lends it out whole. mpzy: "front".
+SHARED_FEED = None
+# The sensor mode it runs, which is the size of the shared stills: a Camera Module 3's full size
+# (at most 14 fps), or "2028:1520" for the HQ Camera.
+SHARED_MODE = "4608:2592"
+SHARED_FPS = 14
+# Fixed focus in dioptres (1/m), or None for continuous autofocus. The arm's calibration holds for
+# one focus only: mpzy needs 1.2, CAMERA_LENS_POSITION in the powder doser workflow's settings.py.
+SHARED_LENS_POSITION = None
+
 CV_THREADS = 2  # OpenCV threads; the streaming Pi also drives the arm
 # Last frame sent, every SNAPSHOT_SEC. Defaults to /tmp/picam-stream-latest.jpg,
 # or /tmp/picam-stream-<name>-latest.jpg for picam-stream@<name>.service, so

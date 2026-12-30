@@ -439,7 +439,7 @@ class Look:
         if image is None:
             if not (self.video and self.video.proc is not None and self.video.proc.poll() is None):
                 return None
-            image, camera = tail_frame(self.video.path), self.video_camera
+            image, camera = self.video.frame(), self.video_camera
             if image is None:
                 return None
         top = S.AUGER_TUBE_DIAMETER_MM - 1.0
@@ -650,7 +650,8 @@ def write_leg(leg, arm, out):
 # ---------------------------------------------------------------- the video
 class Video:
     """mpzy's camera recorded to <folder>/<UTC start>.ts (H.264, 1920 x 1080, 15 fps) until
-    stop(). The camera is borrowed from the livestream the way vision.capture() borrows it: the
+    stop(). If livestream/camera.py shares the camera, this records its video feed and the
+    livestream carries on. If not, the camera is borrowed the way vision.capture() borrows it: the
     stream lets go of it while the process whose PID is in /tmp/picam-pause-<camera> runs
     (this one), and takes it back once this process ends. If this process dies, the recorder
     gets SIGINT (setpriv --pdeathsig) and stops too."""
@@ -658,7 +659,7 @@ class Video:
     SIZE, FPS = (1920, 1080), 15
 
     def __init__(self, folder):
-        self.folder, self.proc, self.path = folder, None, None
+        self.folder, self.proc, self.path, self.shared = folder, None, None, None
         self.started, self.retry_at, self.files = 0.0, 0.0, []
 
     def keep_going(self, free_gb):
@@ -685,10 +686,12 @@ class Video:
 
     def start(self, tries=3):
         os.makedirs(self.folder, exist_ok=True)
-        with open(f"/tmp/picam-pause-{S.CAMERA_INDEX}", "w") as f:
-            f.write(f"{os.getpid()}\n")
+        self.shared = shared = self._shared_feed()
+        if not shared:
+            with open(f"/tmp/picam-pause-{S.CAMERA_INDEX}", "w") as f:
+                f.write(f"{os.getpid()}\n")
         for _ in range(tries):
-            if not self._wait_for_stream_to_let_go(20.0):
+            if not shared and not self._wait_for_stream_to_let_go(20.0):
                 continue
             self.path = os.path.join(self.folder, time.strftime("%Y%m%dT%H%M%SZ.ts", time.gmtime()))
             w, h = self.SIZE
@@ -699,6 +702,9 @@ class Video:
                    "--codec", "libav", "--libav-format", "mpegts", "--libav-video-codec", "libx264",
                    "--libav-video-codec-opts", "preset=ultrafast;crf=24", "-g", str(2 * self.FPS),
                    "-o", self.path]
+            if shared:
+                cmd = ["setpriv", "--pdeathsig", "INT", "--", "nice", "-n", "10", sys.executable,
+                       "-u", shared, f"{S.CAMERA_FEED}-video", self.path, "--fps", str(self.FPS)]
             self.log = open(os.path.join(self.folder, "recorder.log"), "a")
             self.proc = subprocess.Popen(cmd, stdout=self.log, stderr=subprocess.STDOUT)
             t0 = time.time()
@@ -711,6 +717,35 @@ class Video:
                 time.sleep(0.25)
             self.stop()
         return False
+
+    def _shared_feed(self):
+        """Path of feed_video.py, which records the shared camera, or None to borrow the camera."""
+        cam = V.shared_camera(video=True)
+        if cam is None:
+            return None
+        try:
+            cam.read_i420(timeout=5.0)
+            if (cam.width, cam.height) != self.SIZE:
+                return None
+            return os.path.join(os.path.dirname(sys.modules["frameshare"].__file__), "feed_video.py")
+        except TimeoutError:
+            return None
+        finally:
+            cam.close()
+
+    def frame(self):
+        """The newest picture: the shared camera's next frame, or the end of the recording."""
+        if self.shared:
+            cam = V.shared_camera(video=True)
+            try:
+                return cam.read(timeout=2.0) if cam else None
+            except TimeoutError as e:
+                print(f"  camera: no frame ({e})", flush=True)
+                return None
+            finally:
+                if cam:
+                    cam.close()
+        return tail_frame(self.path)
 
     @staticmethod
     def _wait_for_stream_to_let_go(timeout_s):

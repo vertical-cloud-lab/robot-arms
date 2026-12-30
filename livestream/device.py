@@ -38,7 +38,11 @@ Another program on the Pi can borrow the camera without stopping the stream
 (teleop.py does): it writes its PID to ``/tmp/picam-pause-<camera index>``.
 Within a frame or so the stream lets go of the camera and sends a "camera in
 use" card instead, so the broadcast and its link stay up, and once that process
-has exited it takes the camera back. See ``borrower()``.
+has exited it takes the camera back. See ``lending.py``.
+
+With ``SHARED_FEED`` set, the camera belongs to ``camera.py`` instead, a service of
+its own, and this program reads the frames it shares. Local code can then read the
+same camera's full-size frames at the same time, and the stream carries on.
 
 YouTube can end a broadcast while video still reaches it, and nothing on the
 Pi's side shows it. So ``ytlive.py`` (next to this file; from
@@ -66,7 +70,9 @@ import cv2
 import numpy as np
 import requests
 
-import ytlive  # next to this file
+import frameshare  # these three are next to this file
+import ytlive
+from lending import borrower, process_name
 
 HERE = Path(__file__).resolve().parent
 
@@ -171,7 +177,11 @@ PAUSE_DIR = Path(getattr(S, "PAUSE_DIR", "/tmp"))
 # the camera's modes, which needs it free, then streams it) gets it back
 # without the stream grabbing it in between.
 LEND_GRACE_SEC = getattr(S, "LEND_GRACE_SEC", 5)
-CLK_TCK = os.sysconf("SC_CLK_TCK")
+# The name camera.py shares this camera under, or None for this program to run the
+# camera itself. SHARED_MODE is the sensor mode it runs, so its shape is the picture's.
+SHARED_FEED = getattr(S, "SHARED_FEED", None)
+if SHARED_FEED:
+    SENSOR_MODE = getattr(S, "SHARED_MODE", "4608:2592")
 
 
 def log(msg):
@@ -573,8 +583,23 @@ def wait_for_camera():
 
     Called before the Lambda is touched, so a Pi that boots without its camera
     (a loose ribbon, or a reboot the firmware's auto-detect missed) neither ends
-    the broadcast that is live nor opens one that never gets video.
+    the broadcast that is live nor opens one that never gets video. With a shared
+    camera, block until camera.py delivers a frame or has lent the camera out.
     """
+    while SHARED_FEED:
+        info = frameshare.read_info(SHARED_FEED)
+        if info:
+            if borrower(info["index"], PAUSE_DIR):
+                return info["index"]
+            try:
+                frameshare.Reader(f"{SHARED_FEED}-video").read_i420(timeout=5)
+                print(f"Reading camera {info['index']} ({info['sensor']}) from camera.py's "
+                      f"'{SHARED_FEED}-video'", flush=True)  # fmt: skip
+                return info["index"]
+            except TimeoutError:
+                pass
+        print("camera.py isn't sharing the camera yet; checking again in 10 s", flush=True)
+        time.sleep(10)
     cmd = shutil.which("rpicam-hello") or shutil.which("libcamera-hello")
     if not cmd:
         raise SystemExit("rpicam-hello not found")
@@ -617,37 +642,29 @@ def camera_cmd(width, height, index=None):
     return args + ["-o", "-"]
 
 
-def borrower(index):
-    """The PID of a running program that has asked to borrow this stream's
-    camera, or None.
+class SharedFeed:
+    """The camera's shared video feed (camera.py), with the same calls as CameraFeed. This program
+    never holds the camera, so local code reading it doesn't interrupt the stream."""
 
-    A program asks by writing its PID to PAUSE_DIR/picam-pause-<camera index>
-    (``echo $$ > /tmp/picam-pause-0`` in a shell that then runs the camera, as
-    teleop.py does). The request lasts while that process runs, so a crash or a
-    dropped SSH session ends it too, and nothing has to clean up. A zombie, or a
-    process started after the file was written (its PID was reused), doesn't
-    count.
-    """
-    path = PAUSE_DIR / f"picam-pause-{index or 0}"
-    try:
-        written = path.stat().st_mtime
-        pid = int(path.read_text().split()[0])
-        with open(f"/proc/{pid}/stat") as f:  # "pid (comm) state ppid ... starttime ..."
-            state, *rest = f.read().rpartition(")")[2].split()
-        with open("/proc/stat") as f:
-            btime = next(int(ln.split()[1]) for ln in f if ln.startswith("btime "))
-        started = btime + int(rest[18]) / CLK_TCK  # field 22, in clock ticks since boot
-    except (OSError, ValueError, IndexError, StopIteration):
-        return None
-    return pid if state != "Z" and started <= written + 2 else None
+    def __init__(self):
+        self.reader, self.due, self.running = frameshare.Reader(f"{SHARED_FEED}-video"), 0.0, False
 
+    def start(self):
+        self.running = True
 
-def process_name(pid):
-    try:
-        with open(f"/proc/{pid}/cmdline", "rb") as f:
-            return f.read().replace(b"\0", b" ").decode(errors="replace").strip()[:80]
-    except OSError:
-        return "?"
+    def get(self):
+        # The camera runs faster than the stream: take every FRAME_RATE-th of a second's newest.
+        self.due = max(self.due + 1 / FRAME_RATE, time.monotonic() - 1 / FRAME_RATE)
+        time.sleep(max(0.0, self.due - time.monotonic()))
+        try:
+            frame = self.reader.read(timeout=5.0, fresh="next")
+        except TimeoutError:
+            return None
+        flip = {(True, True): -1, (True, False): 0, (False, True): 1}.get((CAMERA_VFLIP, CAMERA_HFLIP))
+        return frame if flip is None else cv2.flip(frame, flip)
+
+    def stop(self):
+        self.running = False
 
 
 class CameraFeed:
@@ -758,13 +775,13 @@ def stream_once(state, view, blur, index=None, ended=None):
     broadcast stays live."""
     enc = subprocess.Popen(ffmpeg_cmd(state["ffmpeg_url"], *view.out),
                            stdin=subprocess.PIPE)  # fmt: skip
-    cam = CameraFeed(view, index)
+    cam = SharedFeed() if SHARED_FEED else CameraFeed(view, index)
     n, cards, faces, t0, slow = 0, 0, 0, time.monotonic(), 0.0
     last_snap = last_beat = lent_at = 0.0
     sent = card = lent_to = gone_at = None  # last frame sent; card; borrower; when it exited
     try:
         while enc.poll() is None and not (ended and ended.is_set()):
-            pid = borrower(index)
+            pid = borrower(index, PAUSE_DIR)
             if pid and pid != lent_to:
                 cam.stop()  # the borrower is waiting for this rpicam-vid to exit
                 if lent_to is None:
@@ -789,7 +806,7 @@ def stream_once(state, view, blur, index=None, ended=None):
                     cam.start()
                 frame = cam.get()
                 if frame is None:
-                    if borrower(index):
+                    if borrower(index, PAUSE_DIR):
                         continue  # asked for while waiting for a frame
                     print("Camera stopped delivering frames", flush=True)
                     break
@@ -838,7 +855,13 @@ def stream_once(state, view, blur, index=None, ended=None):
 
 def preview(path, view, blur, index=None):
     """Save one frame to path, made exactly as the stream makes the frames it
-    sends, and return. Never calls the Lambda. The camera must be free."""
+    sends, and return. Never calls the Lambda. The camera must be free, unless it
+    is shared."""
+    if SHARED_FEED:
+        frame, faces = render(SharedFeed().get(), view, blur)
+        cv2.imwrite(path, frame)
+        print(f"Saved {path}: {faces} face boxes ({blur.summary()})", flush=True)
+        return
     cam = subprocess.Popen(camera_cmd(*view.capture, index), stdout=subprocess.PIPE)
     reader = LatestFrame(cam.stdout, *view.capture)
     reader.start()
