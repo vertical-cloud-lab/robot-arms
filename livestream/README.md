@@ -268,8 +268,8 @@ changed `WORKFLOW_NAME` or `PRIVACY_STATUS`.
 ## Sharing the camera
 
 With `SHARED_FEED` set in the settings, the stream and any program on the Pi use the camera at the
-same time, with no "camera in use" card. **Written 2026-12-29 and tested only with a simulated
-camera; not on any Pi yet.** Without `SHARED_FEED`, nothing changes.
+same time, with no "camera in use" card. **On mpzy since 2026-12-29** (results below); eufi and
+76zj don't have it. Without `SHARED_FEED`, nothing changes.
 
 [`camera.py`](camera.py), in its own service, runs the camera once and shares two feeds through
 memory ([`frameshare.py`](frameshare.py), from digital-alloy-lab's camhub):
@@ -308,6 +308,19 @@ arm relies on it:
    Until now a recording paused the stream's face detection, which uses up to 2 cores, so this is
    more work than the Pi has done during an arm run.
 
+**Results on mpzy, 2026-12-29** (arm off, nothing moved):
+
+- **Shared stills match `rpicam-still`:** taken in turns, 4 rounds, the tags' corners agree to about
+  0.3 px. A still takes 2 s with no card.
+- **The view itself moved since the camera began running all the time at a fixed focus:** about 2 px
+  and 0.15 % in scale, in both kinds of still. Through the 4 Dec calibration that is 1.0-2.1 mm on
+  the table. **Run `calibrate.py` again before relying on the camera to a millimeter or two.**
+- **Load:** stream + recording + stills: CPU 80-90 %, 59 C, never throttled, 31 of 31 stills shared.
+  The stream gets about 4 new frames a second (it asks for 5), with gaps up to 1.1 s during stills.
+- **Memory is the limit.** mpzy has 1 GB, and sharing leaves about 200-250 MB free (it was about
+  430). A test script that briefly took another 290 MB stalled the camera both times; it came back
+  when the memory did. Don't hold several full-size images, or convert one to float64.
+
 **To undo it:** `sudo systemctl disable --now picam-camera.service`, set `SHARED_FEED = None`, and
 restart `picam-stream.service`.
 
@@ -341,7 +354,7 @@ the loan ends when it does):
 
 ```bash
 bash -c 'echo $$ > /tmp/picam-pause-0
-  for i in $(seq 100); do pgrep -f "rpicam-vid .*--codec yuv420 .*--camera 0 " >/dev/null || break; sleep 0.1; done
+  for i in $(seq 100); do pgrep -f "[r]picam-vid .*--codec yuv420 .*--camera 0 " >/dev/null || break; sleep 0.1; done
   exec rpicam-still -o still.jpg'
 ```
 

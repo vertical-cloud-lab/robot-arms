@@ -155,7 +155,8 @@ def capture(path, camera_index=None):
             print(f"  camera: {e}; borrowing it instead", flush=True)
         finally:
             cam.close()
-    stream = f"pgrep -f 'rpicam-vid .*--codec yuv420 .*--camera {idx} ' >/dev/null"
+    # [r]: or it would match this very script's command line, and always wait the full 10 s
+    stream = f"pgrep -f '[r]picam-vid .*--codec yuv420 .*--camera {idx} ' >/dev/null"
     script = (f"echo $$ > /tmp/picam-pause-{idx}; "
               f"for i in $(seq 100); do {stream} || break; sleep 0.1; done; "
               f"exec rpicam-still -n --camera {idx} -t 1500 --width {w} --height {h} "

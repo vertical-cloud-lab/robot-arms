@@ -64,6 +64,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -648,11 +649,19 @@ class SharedFeed:
 
     def __init__(self):
         self.reader, self.due, self.running = frameshare.Reader(f"{SHARED_FEED}-video"), 0.0, False
+        self.worker, self.coming = ThreadPoolExecutor(1), None
 
     def start(self):
         self.running = True
 
     def get(self):
+        # The next frame is fetched while this one is blurred: one after the other, mpzy's stream
+        # fell from 5 to 3.3 fps.
+        frame = (self.coming or self.worker.submit(self._read)).result()
+        self.coming = self.worker.submit(self._read)
+        return frame
+
+    def _read(self):
         # The camera runs faster than the stream: take every FRAME_RATE-th of a second's newest.
         self.due = max(self.due + 1 / FRAME_RATE, time.monotonic() - 1 / FRAME_RATE)
         time.sleep(max(0.0, self.due - time.monotonic()))
@@ -665,6 +674,7 @@ class SharedFeed:
 
     def stop(self):
         self.running = False
+        self.coming = None  # so that a frame from before a loan isn't sent after it
 
 
 class CameraFeed:
