@@ -423,6 +423,10 @@ broadcast, also in the playlist, has **a new link and a new stream key**.
 **It waits while the arm is in use**, so that nobody watching loses the link: while `can0` is up on
 that Pi, or for an hour after `touch /tmp/picam-hold-broadcast` (for eufi, which doesn't have the
 arm). At 11 hours (`ROLLOVER_LATEST_HOURS`) it moves anyway, or the recording would be lost.
+**Installed on mpzy and eufi 2026-12-30.** Both changed broadcast at 18:50 UTC; the new ones went live
+7 and 9 s after the old ones ended. Also seen on the two they replaced: YouTube kept all of the first
+18 hours or so, then had hours missing on both at once until someone opened the page.
+
 `python3 livestream/test_rollover.py` tests all of it against a fake Lambda (about 30 s).
 
 ## Is the broadcast still live?
