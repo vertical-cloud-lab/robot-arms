@@ -441,6 +441,30 @@ look by a person.
 - **To set a part down, match the pickup's pitch,** and `target` the part before lifting the open
   sleeves away from it.
 
+## The strip off the front edge (2026-12-30, 23:38–23:50 UTC)
+
+After clip 2, a thin dark strip lay across the plate's front edge at about model X 95, half over
+it. It was probably the prime line, peeled up by the clip sweeps: it lay where the start G-code
+draws that line (X 68–113). `jog.py` was unchanged. Closed sleeves, J6 +10, `gone clip1`,
+`gone clip2`, then a touch behind the strip and −Y sweeps of 70 mm past the edge
+(`target both`, `plateat -9.0`).
+
+- **Sweep 1 missed because the lowest corner wasn't where the strip was.** With J6 +10 and
+  J5 about 50, the sleeves' lowest corner is about 28 mm toward plate +X and 15 mm toward −Y
+  of the TCP, and their bottom rises about 2 mm for every 11 mm away from that corner
+  (`pr_kin.body_points`). With the TCP at X 96, the corner ran at X 124, and the sleeves passed
+  about 4 mm over the strip. Aim the corner, not the TCP, at anything thin.
+- **Sweep 2, with the TCP at X 69, took it off.** The touch there read contact at −8.0 mm
+  measured (−8.6 commanded), and the sweep ran just above it. J2 peaked at 1.8 A, and nothing
+  tripped. Front and printer cameras then showed the plate empty.
+- **After a touch, `sweep` checks the commanded height,** which runs about 0.5 mm below the
+  measured one, so it may refuse at the floor. Lower `plateat` by 0.5 mm, or lift 0.5 mm first.
+
+The run is `~/print_removal/jog_run_20261230k.log` on mpzy (relay on 23:38:16, off 23:50:30).
+
+![printer camera before and after](../../campaign/strip/2351Z_printer_camera_before_after.jpg)
+![front camera before and after](../../campaign/strip/2349Z_front_before_after.jpg)
+
 ## What leg 2 learned (2026-12-29 and 30)
 
 Two tries on the real arm, both gated, and both parked with the motors and the relay off

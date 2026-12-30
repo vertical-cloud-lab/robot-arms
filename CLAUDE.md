@@ -294,6 +294,11 @@ SSH `-L` tunnel via mpzy, which installed nothing. Its run is `jog_run_20261230j
 `~/print_removal/`, and `~/arm_power_runs/20261230-203845.889Z.log`. It parked at 21:17:57 UTC with the relay off and
 `can0` down. It removed its `/tmp` stills and its `/dev/shm` command and status files, apart from the heartbeat file.
 As Sterling asked, it touched `/tmp/picam-hold-broadcast` on mpzy and eufi.
+The strip session (issue 119, sgbaird, 23:32–23:55 UTC on 2026-12-30) changed no scripts on mpzy. It touched
+`/tmp/picam-hold-broadcast` on mpzy and eufi, ran `jog.py` (log `jog_run_20261230k.log`, `trace_jog_20261230k.json`,
+`~/arm_power_runs/20261230-233815.947Z.log`), read the A1 mini through the same SSH `-L` tunnel, and parked at
+23:50:24 UTC with the relay off and `can0` down. It removed its `/tmp` stills and `/dev/shm` command and status files,
+apart from the heartbeat file.
 
 ## Secret inventory
 
