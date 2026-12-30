@@ -131,6 +131,19 @@ python housing_tool.py --plan --bare --iters 8 --pop 24 --train-seeds 8 --eval-s
 - **Measuring the clip's overhang and the foot's X in a frame before the run** would remove
   most of both.
 - The housing turns a median of 17° in the grip; the peak push is about 3 N.
+- **Bare sleeves: 0 of 40 for each of their 3 best plans.** The tips stop at Y ≈ 100–107, in
+  front of the clip.
+- **Plan 1 (the first in `housing_best`) holds up when the clip is somewhere else; the other
+  two don't:**
+
+  | Clip 2 scene | Plan 1 | Plan 2 | Plan 3 |
+  |---|---|---|---|
+  | Photo reading, (178, 150) | 65% | 60% | 58% |
+  | `plus_x`, (175, 140) along Y | 68% | 8% | 35% |
+  | SAM 2.1 + CAD fit of the 1816Z frame, (182, 143), yaw +47° | 65% | 5% | 25% |
+
+  These are `housing_best_in_plus_x_scene` and `housing_best_at_fitted_pose` in the report.
+  The fit is from `../vision/pose_fit.py`.
 
 ![Plan 1](docs/housing_plan_1.gif)
 
