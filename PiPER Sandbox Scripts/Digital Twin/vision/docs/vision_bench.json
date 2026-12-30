@@ -925,5 +925,156 @@
     "text": "```json\n[\n\t{\"bbox_2d\": [261, 522, 320, 617], \"label\": \"black plastic clip\"}\n]\n```"
    }
   ]
+ },
+ "molmo3": {
+  "model": "Molmo3 4B (allenai/Molmo3-4B), pointing",
+  "kind": "point",
+  "load_s": 56.4,
+  "median_s_per_query": 31.3,
+  "total": {
+   "gt": 10,
+   "found": 4,
+   "false_pos": 4
+  },
+  "rows": [
+   {
+    "frame": "front_0413",
+    "class": "clip",
+    "seconds": 35.3,
+    "gt": 2,
+    "found": 2,
+    "false_pos": 0,
+    "top": [
+     [
+      477.9,
+      434.2
+     ],
+     [
+      495.2,
+      446.6
+     ]
+    ],
+    "scores": [
+     1.0,
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"12\">black plastic clip.</points>"
+   },
+   {
+    "frame": "front_1816",
+    "class": "clip",
+    "seconds": 30.7,
+    "gt": 2,
+    "found": 1,
+    "false_pos": 0,
+    "top": [
+     [
+      842.2,
+      713.1
+     ]
+    ],
+    "scores": [
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"1\">black plastic clip.</points>"
+   },
+   {
+    "frame": "front_1816",
+    "class": "housing",
+    "seconds": 31.3,
+    "gt": 1,
+    "found": 0,
+    "false_pos": 1,
+    "top": [
+     [
+      1028.3,
+      617.0
+     ]
+    ],
+    "scores": [
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"1\">black camera housing.</points>"
+   },
+   {
+    "frame": "front_1816",
+    "class": "gripper",
+    "seconds": 31.3,
+    "gt": 1,
+    "found": 1,
+    "false_pos": 0,
+    "top": [
+     [
+      1005.5,
+      615.2
+     ]
+    ],
+    "scores": [
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"1\">robot gripper.</points>"
+   },
+   {
+    "frame": "printer_0413",
+    "class": "clip",
+    "seconds": 31.5,
+    "gt": 2,
+    "found": 0,
+    "false_pos": 1,
+    "top": [
+     [
+      487.5,
+      625.1
+     ]
+    ],
+    "scores": [
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"1\">black plastic clip.</points>"
+   },
+   {
+    "frame": "printer_1616",
+    "class": "clip",
+    "seconds": 30.8,
+    "gt": 2,
+    "found": 0,
+    "false_pos": 1,
+    "top": [
+     [
+      487.5,
+      619.2
+     ]
+    ],
+    "scores": [
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"1\">black plastic clip</points>"
+   },
+   {
+    "frame": "printer_1818",
+    "class": "clip",
+    "seconds": 31.4,
+    "gt": 0,
+    "found": 0,
+    "false_pos": 1,
+    "top": [
+     [
+      492.5,
+      625.1
+     ]
+    ],
+    "scores": [
+     1.0
+    ],
+    "error": null,
+    "text": "<points coords=\"1\">black plastic clip.</points>"
+   }
+  ]
  }
 }

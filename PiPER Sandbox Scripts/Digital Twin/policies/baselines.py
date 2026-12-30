@@ -3,6 +3,7 @@ and seeds, and the runner that scores them.
 
   scripted  the sweep that took clip 1 off on the third try (issue 119, 17:34-17:37 UTC): lift,
             go behind the clip's back (+Y) side, down to 2.5 mm, sweep -Y past the edge, repeat.
+  random    uniform random steps (dx, dy within +-8 mm, up 30 % of the time): the floor.
   planner_wide  the same, but any push direction from 190 to 350 deg, from the clip's far side
             along it, 24 candidates per push; it can push from the side where the keep-outs stop the
             tips getting behind the clip.
@@ -194,6 +195,12 @@ def episode(args):
         info = run_scripted(env)
     elif name == "planner":
         info = run_planner(env, rng=np.random.default_rng(i))
+    elif name == "random":
+        rng = np.random.default_rng(i)
+        done, info = env.status()
+        while not done:
+            _, done, info = env.step(rng.uniform(-E.STEP_MM, E.STEP_MM), rng.uniform(-E.STEP_MM, E.STEP_MM),
+                                     bool(rng.random() < 0.3))
     elif name == "planner_wide":
         info = run_planner(env, n_cand=24, rng=np.random.default_rng(i), wide=True)
     elif name == "bc":

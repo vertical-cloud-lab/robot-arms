@@ -74,20 +74,35 @@ def inside(pt, b, grow=0.15):
 
 def score(preds, gts, kind="box"):
     """preds: list of boxes (or points), best first. Takes the top max(len(gts), 1); a GT counts as
-    found if a kept prediction's centre (or point) is inside it (15 % margin) or IoU >= 0.3."""
+    found if a kept prediction's centre (or point) is inside it (15 % margin) or IoU >= 0.3, with
+    each prediction matched to at most one GT (optimal assignment)."""
+    from scipy.optimize import linear_sum_assignment
     keep = preds[:max(len(gts), 1)]
-    found, used = 0, set()
-    for g in gts:
-        for i, p in enumerate(keep):
-            if i in used:
-                continue
-            c = p if kind == "point" else ((p[0] + p[2]) / 2, (p[1] + p[3]) / 2)
-            if inside(c, g) or (kind == "box" and iou(p, g) >= 0.3):
-                found += 1
-                used.add(i)
-                break
-    false_pos = len(keep) - len(used) if gts else len(keep)
+    found = 0
+    if gts and keep:
+        M = np.zeros((len(gts), len(keep)))
+        for i, g in enumerate(gts):
+            for j, p in enumerate(keep):
+                c = p if kind == "point" else ((p[0] + p[2]) / 2, (p[1] + p[3]) / 2)
+                M[i, j] = 1.0 if (inside(c, g) or (kind == "box" and iou(p, g) >= 0.3)) else 0.0
+        r, c = linear_sum_assignment(-M)
+        found = int(M[r, c].sum())
+    false_pos = len(keep) - found
     return {"gt": len(gts), "found": found, "false_pos": false_pos}
+
+
+def rescore(path):
+    """Re-score saved answers (the top 4 of each query) with score()."""
+    res = json.load(open(path))
+    for key, v in res.items():
+        if "rows" not in v:
+            continue
+        for row in v["rows"]:
+            gts = FRAMES[row["frame"]]["gt"][row["class"]]
+            row.update(score(row["top"], gts, v["kind"]))
+        v["total"] = {k: sum(r[k] for r in v["rows"]) for k in ("gt", "found", "false_pos")}
+    json.dump(res, open(path, "w"), indent=1)
+    return res
 
 
 # ---------------------------------------------------------------- models
@@ -203,11 +218,14 @@ class Molmo3:
         with torch.no_grad():
             out = self.m.generate(**inp, max_new_tokens=120, do_sample=False, return_dict_in_generate=True)
         pts = []
+        self.last_err = None
+        gen = out.sequences[:, inp["input_ids"].shape[1]:]
         try:
-            g = self.p.post_process_grounding(out.sequences, out.grounding, inp, target_sizes=[[im.size[1], im.size[0]]])
-            for item in g[0] if isinstance(g, list) else g:
-                for pt in (item.get("points") if isinstance(item, dict) else item) or []:
-                    pts.append([float(pt[0]), float(pt[1])])
+            # one list of (height, width) per prompt; ids without the prompt
+            g = self.p.post_process_grounding(gen, out.grounding, inp, target_sizes=[[(im.size[1], im.size[0])]])
+            for el in g[0]:
+                if "points" in el:
+                    pts += [[float(x), float(y)] for x, y in el["points"].tolist()]
         except Exception as e:
             self.last_err = repr(e)[:300]
         self.last_text = self.p.batch_decode(out.sequences[:, inp["input_ids"].shape[1]:], skip_special_tokens=True)[0]
@@ -218,6 +236,10 @@ REG = {"owlv2": OWLv2, "gdino": GDINO, "florence2": Florence2, "qwen3vl": QwenVL
 
 
 def main():
+    if MODELS == ["rescore"]:
+        for k, v in rescore(OUT).items():
+            print(k, v.get("total"))
+        return
     res = json.load(open(OUT)) if os.path.exists(OUT) else {}
     for key in MODELS:
         t0 = time.time()
@@ -244,6 +266,7 @@ def main():
                 times.append(dt)
                 full = [to_full(fr, p) for p in preds]
                 sc = score(full, gts, kind)
+                err = err or getattr(M, "last_err", None)
                 rows.append({"frame": fname, "class": cls, "seconds": round(dt, 1), **sc,
                              "top": [[round(v, 1) for v in p] for p in full[:4]],
                              "scores": [round(s, 3) for s in scores[:4]], "error": err,
