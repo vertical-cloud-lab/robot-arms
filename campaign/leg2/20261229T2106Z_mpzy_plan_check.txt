@@ -1,0 +1,18 @@
+housing: grasp at plate (62.3, 100.0), arm (362, -310); fingers close along 163.9 deg (plate), 10.0 mm apart on it, between (63.8, 87.1) and (60.8, 112.9); sleeve tips (centres) 14.3 and 16.9 mm above the plate; reach 477 mm, leaning 14.5 deg; J1 -40.6, J5 69.0, J6 -50.0; squeeze 1.5 (~12 N)
+clip 1: left on the plate, no safe grasp: the other clip is 9 mm away along the only closing lines that reach low enough, and the far sleeve would meet at most its top 2 mm
+clip 2: left on the plate, no safe grasp: the other clip is 9 mm away along the only closing lines that reach low enough, and the far sleeve would meet none of it
+problems: none
+  closest to the housing itself: 8 mm (sleeve, along housing)
+  closest to the clip 2: 13 mm (sleeve tip, along housing)
+  closest to the clip 1: 13 mm (sleeve tip, along housing)
+  closest to the table: 14 mm (sleeve tip, up from housing)
+  closest to the base: 20 mm (part, rock housing)
+  closest to the bed: 20 mm (part, carry housing)
+  closest to the toolhead: 30 mm (gripper, lift housing)
+  closest to the gantry: 35 mm (gripper, lift housing)
+  closest to the screen: 44 mm (part, carry housing)
+  closest to the PTFE tubes: 65 mm (wrist, rock housing)
+  closest to the Z column: 79 mm (gripper, rock housing)
+  closest to the AMS lite: 112 mm (forearm, rock housing)
+grasps shifted by up to 10 mm in any direction: all pass
+exit 0 after 341 s

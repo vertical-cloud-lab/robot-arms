@@ -1,0 +1,209 @@
+# Print removal: the camera housing off the A1 mini's plate (issue 119)
+
+Takes a finished print off the A1 mini's plate with the PiPER and sets it on the table. Built in
+leg 1 of the lab campaign on [issue 119](https://github.com/vertical-cloud-lab/robot-arms/issues/119),
+with no arm motion. **Only the housing has a safe grasp. The two clips stay on the plate**
+(`pr_settings.py`, above `PARTS`, says why).
+
+| File | What it is |
+| --- | --- |
+| `remove_parts.py` | The job: plans every move, checks it, then runs it one gated step at a time under the stop guard. `--plan`, `--dry-run` (simulated arm), `--go` (the real arm). |
+| `pr_settings.py` | Every number: the plate and parts as the front camera measured them, the gripper, the joint rules, the keep-out boxes, the grasps, speeds and checks. |
+| `pr_kin.py`, `pr_arm.py` | Kinematics and the clearance checks; streaming moves with the spike, stall and current checks. Adapted from the Powder-Doser Workflow (PR #83), which has run on the real arm. |
+| `stop_guard.py`, `hb_receiver.py`, `campaign_watch.py` | The stop signal: the watcher on the runner, the heartbeat receiver on mpzy, the guard inside the motion program. |
+| `parts_plate.json`, `front_camera_calibration.json` | The sliced parts (plate frame) and mpzy's front camera calibration (2026-12-04). |
+| `render_sim.py` | Draws a trace from the front camera's calibrated viewpoint and close up. |
+| `tests/` | The stop signal's tests: 18 on the runner against a stand-in GitHub, and the real path on mpzy (`mpzy_stop_test_2026-12-29.json`). `test_remove_parts.py` drives the whole program on the simulated arm through refused shifts (too far, and one that fails the J5 limit), a shift and backing out, and through a missed grip (`sim_miss.py`: nothing between the sleeves), about 6 min. `shift_range_2026-12-29.json` is the check over the whole range of grasp shifts. |
+
+## What it may and may not do
+
+- It is the only arm script allowed over the bed. It goes over the bed only, and keeps
+  the arm, the gripper and any part it carries away from keep-out boxes for the gantry
+  (20 mm), toolhead (20 mm), Z column, screen, AMS lite and its tubes (25 mm), and the printer's
+  base. It also keeps 15 mm above the plate, except the sleeves' tips while grasping (1.5 mm),
+  5 mm above the table, 8 mm from parts still on the plate, and on the way in the sleeves stay
+  6 mm from the part itself (its camera shelf and bosses). The boxes are deliberately
+  oversized: placed with the nearer of the two plate fits, the gantry 11 mm lower than measured.
+- The one limit it changes: J1 may go to −55 (the lab's window is −20..70) to reach the
+  bed. J4 stays at 0, J5 at most 69, J6 inside −52..38 (the wrist camera's cable), at most 10 %
+  speed (`MotionCtrl_2`), 8 deg/s in free space, 4 mm/s near the part, 3 mm/s lifting.
+- Every path starts where the arm is (`follow()` refuses a jump of more than 1°). A spike
+  (1 A in 0.5 s), a stall (3° behind) or, while gripping, a joint drawing 1 A more than before
+  the move holds the arm and waits at the gate. Two tries at most per part.
+
+## The stop signal
+
+Stop means halt and hold with the motors on (the arm has no brakes), and never park, back out or
+resume until Sterling replies in the thread and the stop is released on both ends.
+
+- `campaign_watch.py` on the runner reads the motion comment's 👎 reactions every 2 s with
+  conditional requests, and the `campaign-stop` label and new comments every 15 s. After every
+  clean read it sends "ok" over SSH to `hb_receiver.py` on mpzy, which writes
+  `/dev/shm/print_removal_heartbeat.json`.
+- A new comment stops the arm only if it asks to stop or wait, meaning it contains stop, wait,
+  hold, pause, halt, don't, hands off or a similar word, or 🛑 or ✋. The full list is
+  deliberately broad: it is `STOP_PHRASES` and `STOP_SYMBOLS` in `campaign_watch.py`. Edited
+  comments are checked again. Any other comment is only logged. The bot's own comments, and
+  comments from before the watcher started, are ignored.
+- `stop_guard.py` checks that file every 20 ms inside `remove_parts.py`. It trips on a stop,
+  or when the heartbeat is over 5 s old. Every motion command is also checked before it is
+  sent. A killed watcher, a cancelled run, a dropped connection or GitHub being unreachable
+  all stop the arm.
+- Measured on mpzy against a simulated arm (`tests/mpzy_stop_test_2026-12-29.json`):
+  - 👎 from GitHub: halted 0.6–1.7 s after it was added (worst case about 2.5 s).
+  - Watcher killed: 0.25 s. Connection cut: 0.27 s.
+  - Connection hung open: halted when the heartbeat reached 5.0 s old.
+
+## Running it (leg 2)
+
+On the runner (needs the session's GitHub token, `/tmp/.ghtok`, re-minted hourly):
+
+```bash
+python3 campaign_watch.py --thread 119 --comment <motion comment id> \
+  --transport "ssh -o BatchMode=yes -o ServerAliveInterval=2 -o ServerAliveCountMax=2 $CAM2_PI_USERNAME@$CAM2_PI_HOSTNAME \"python3 -u 'print_removal/Print Removal/hb_receiver.py'\"" \
+  --status /tmp/watch_status.json --log /tmp/watch.jsonl
+```
+
+On mpzy (the scripts are in `~/print_removal/`, the same layout as here). Start this only
+once the watcher's heartbeat is flowing. It refuses to start without a heartbeat under 2 s
+old:
+
+```bash
+cd ~/print_removal/"Print Removal"
+python3 remove_parts.py --plan                       # the plan and its checks, about 30 s
+~/piper-venv/bin/python ~/arm_power.py run -- ~/piper-venv/bin/python remove_parts.py --go
+```
+
+At each step it prints `WAITING at the gate` and holds. Look at fresh frames from both
+cameras, then on mpzy write `echo 'go N' > /dev/shm/print_removal_go` to carry on, or
+`echo park > /dev/shm/print_removal_go` to back out the way it came and park. At the step after
+"above", `go N shift dx dy` moves the grasp if the frames show the gripper off the wall's line:
+up to 10 mm in total, in any direction (plate frame), measured from the planned grasp, so a
+second shift replaces the first rather than adding to it. It never turns the grasp. This is the
+correction Sterling allowed without a new simulation (issue 119, 18:28 UTC on 2026-12-29: 10 mm
+and 5°). `tests/shift_range_2026-12-29.json` has the checks over that whole range. The part is
+re-planned and re-checked, the arm moves over, and the same step waits again under the next
+step number.
+
+The steps:
+
+1. A 10° turn of the base and back, in free space.
+2. Above the housing: over the empty plate in front of it, sleeves open 58 mm.
+3. Down in front of it, tips 12 mm above the plate. Then along its wall with a sleeve on each
+   side, without touching.
+4. Grip: close toward a 0.5 mm gap, squeezing at 1.5 (about 12 N), so the wall stops the
+   sleeves. It counts as a grip only if the gripper then reads at least 40 % of that effort.
+5. Rock the wrist 2° each way, lift 12 mm at 3 mm/s, then back out the way it came.
+6. Up, carry it round, set it down with its lowest point 4 mm above the table, let go. From the
+   grip on, the tool keeps the grasp's pitch, so the housing stays upright: within 1.4° on the
+   lift and 0.3° from the carry on.
+7. Back to READY and park on the rest, motors off.
+
+## What leg 2 learned (2026-12-29 and 30)
+
+Two tries on the real arm, both gated, and both parked with the motors and the relay off
+afterwards. Neither lifted the housing. The logs are `~/print_removal/run_20261229T213919Z.log`
+and `run_20261229T232842Z.log` on mpzy; the frames and measurements are in `campaign/leg2/` on
+the campaign branch, and the thread is issue 119.
+
+**What worked.**
+- The gated steps, the stop signal and backing out. The first try was stopped by a comment at
+  gate 3 and held with the motors on for 26 minutes, until Sterling's reply. Then it backed out
+  the way it came and parked. No move's peak current went over 2.5 A, and no jump over 0.5 A.
+- Measuring the gripper against the plan from one full-resolution front still, compared with a
+  still of the empty scene (`campaign/tools/measure_g3.py`). It found the arm's own error,
+  below. After the correction the gripper came down 6.5 mm off the planned line; a −2.5 mm
+  shift at the gate brought that to about 1.6 mm.
+- Down in front of the housing, then 96 mm along its wall at 4 mm/s with a sleeve on each
+  side, without touching it.
+
+**The arm lands about 16 mm off.** At the hover the gripper was 15.6 ± 2 mm toward plate −X of
+where the plan put it ([measurement](https://github.com/vertical-cloud-lab/robot-arms/blob/e1c325f/campaign/leg2/20261229T2235Z_gate3_alignment.md)).
+The plate pose fitted through the front camera is right for the camera, but the arm puts the
+gripper somewhere else. `ARM_CORRECTION_PLATE_MM = (19.6, 0)` in `pr_settings.py` moves the
+arm's idea of the plate 19.6 mm toward +X; it aims to land 4 mm on the open side of the grasp.
+The cause isn't known yet.
+
+**The sleeves aren't what the planner models.** The fingers carry the auger-swap attachments
+(PR 44's `alt_b_sleeves.step`; the printed shell is issue 55's `sleeve_main_shell_x2.stl`,
+byte-identical to the CAD's). The planner models each sleeve as an 8 mm × 28 mm block with a
+flat lower 20 mm. The real sleeves:
+- are **48.4 mm wide** across the closing direction, centred on the J6 axis, with square side
+  edges;
+- are **22.1 mm deep** face to back at the lip (h 3 to 9.4 mm above the tip), and **33.5 mm**
+  with the finger and the fixing shell (h about 13 to 44);
+- have a **25.2 mm bore** in each face, centred 17.1 mm above the tip and up to 11.6 mm deep,
+  for holding an auger. That bore is the "recess" the planner put 22 mm up;
+- can hold a flat wall **only on two 2 mm strips:** the jaw strip, 1.0–3.05 mm above the tip,
+  split into two 19.2 mm pads by a 10 mm notch, and the tooth strip, 31.15–33.15 mm up, across
+  the full width;
+- put their tips **152.1 mm** from the J6 face in the CAD, not the planner's 162, which came
+  from a camera still. If the planner's flange is the J6 face, the strips sit about 10 mm
+  higher than planned.
+
+**The closed reading is about 35, not 45.6.** Under power, the sleeves shut on nothing at a
+reading of 34.7–36.2 (Dec 4–10: the Powder-Doser README and the #94 runbook). The 45.6 came from
+teleop on 2026-11-12, with the gripper moved by hand.
+
+**What the failed grip looked like.** On the second try (23:43 UTC) the sleeves closed from a
+reading of 99.5 to their target, 52.3, and stopped there. The gripper read −0.05 N m of the
+1.5 it was given. The code counted that as a grip, because it only checked for closing past the
+part.
+- **Where the sleeves really were.** With the real closed reading, the target was a 17.6 mm gap,
+  not 6.7, and the open sleeves had been 64.8 mm apart, not 53.9.
+- **Why it turned the housing.** The real sleeves are 48.4 mm wide, closed 16° off square and
+  lean with the tool. Their corners meet a 3 mm wall at a gap of about 17 to 24 mm. So the
+  corners pushed the housing, which had come loose from the plate, and turned it about 9–10°
+  instead of squeezing it
+  ([open vs closed](https://github.com/vertical-cloud-lab/robot-arms/blob/6fde988/campaign/leg2/frames/2345Z_run2_grip_open_vs_closed.jpg),
+  [stills with the arm parked](https://github.com/vertical-cloud-lab/robot-arms/blob/e533253/campaign/leg2/frames/0001Z_housing_turned_front_still.jpg)).
+- **Why I missed it.** From the front camera, a sleeve hiding part of the wall looked like
+  nothing had moved, and the printer camera's view looked much the same at a glance. Sterling
+  saw it turn on the stream. Before saying a part hasn't moved, compare a still with the arm
+  parked against the empty scene.
+
+**Changed after leg 2, not yet run on the arm:**
+- `GRIPPER_CLOSED_READING_MM` is now 35.0 (was 45.6), and `GRIPPER_MAX_READING_MM` is 99.5.
+- A grip counts only with a real squeeze: the gripper's effort reading has to be at least 40 %
+  of the effort it was given (`GRIP_SQUEEZE_FRACTION`). The housing's grip aims for a 0.5 mm gap,
+  so the wall stops the sleeves, not the target. The lift's drop check now compares with the
+  gap at the grip.
+- A shift at the gate that can't be planned, or that fails a check, is refused and the step
+  waits again. It used to end the program with a traceback: +3 mm X needs J5 past 69 for the
+  carry.
+- The watcher: only a comment that asks to stop or wait stops the arm. A 👎, the
+  `campaign-stop` label, a lost connection and the heartbeat still do.
+- **Don't reset after a miss** (in a gated run). The sleeves open where they are and the grip
+  gate waits again. `go N` grips again there, `go N shift dx dy` moves the grasp first (the same
+  re-planned, re-checked shift as at the hover, up to 10 mm in total from the planned grasp), and
+  `park` backs out. It's the same try, up to `REGRIP_LIMIT` (3) times; after that a miss backs out
+  over the part and counts a try, as before. It never turns the grasp.
+- `--go` refuses to run until `SLEEVE_MODEL_CHECKED` is set in `pr_settings.py`, once the
+  planner and `render_sim.py` use the real sleeves.
+
+**Before the next try** (Sterling, issue 119, 23:55 and 23:57 UTC on 2026-12-29):
+1. Put the real sleeves in `pr_kin.py` (the backs, and the contact strips in `grasp_on_part`),
+   `pr_settings.py` and `render_sim.py`. Settle `FINGERTIP_MM`. Gate 5's front still fits the
+   CAD's 152.1 better than 162: both sleeves' bottoms sit at or above the outline drawn for 152.1,
+   well above the one for 162 (`campaign/leg2/frames/2335Z_fingertip_162_vs_152.jpg`; one view,
+   and the arm's own error may have a vertical part). Drawn with the real 48.4 mm sleeves, the
+   lowest tip corner comes out 6.1 mm above the plate with 162 and 15.8 mm with 152.1, where the
+   plan aimed for 12.
+2. At READY, close the gripper on nothing with the removal's effort. That confirms the closed
+   reading and shows what the effort reads in a squeeze.
+3. Plan for where the housing is now. It's loose and turned about 9–10°; the fit is within
+   about ±1 mm across its wall but only ±10 mm along it, so measure again first. The slide and
+   the grasp follow the turned wall, and the set-down spot may need to move. The 48.4 mm sleeves
+   are as wide as the wall's flat stretch between its bosses (48 mm, Y 76–124), so the grasp
+   needs to keep the corners off the bosses.
+4. Don't reset after a near miss: the regrip gate above does that for shifts. A turn of up to
+   5° isn't in it yet, and would only fit one way, since J6 is 2° from its stop at −52.
+5. A GIF is enough for the simulation, and notes can be short while the arm waits.
+
+## Rebuilding the video
+
+```bash
+python3 remove_parts.py --dry-run --no-gate --trace /tmp/trace.json
+MUJOCO_GL=egl python3 render_sim.py /tmp/trace.json sim.mp4 --gif sim.gif \
+  --twin "<PR 77's branch>/PiPER Sandbox Scripts/Digital Twin"
+```

@@ -238,6 +238,21 @@ it, centre the base the old way and set the zero again. mpzy's own `~/Up_and_Dow
 2026-11-06 copy: it enables with `EnablePiper()`, which also enables the gripper and sets it
 closing onto its finger sleeves, so replace it with the repo copy before running it on its own.
 
+**Print removal files on mpzy (issue 119, 2026-12-29).** Leg 1 of the print-removal lab campaign
+copied `PiPER Sandbox Scripts/Print Removal/` (its scripts and `parts_plate.json`) and
+`Arm Control/Up_and_Down.py` and `fake_piper.py` to `~/print_removal/` on mpzy, keeping the repo's
+folder names, to test the stop signal against a simulated arm. Nothing else changed, and the
+test's files in `/dev/shm` and `/tmp` were removed. Delete `~/print_removal/` to undo it.
+Leg 2 (2026-12-29 and 30) ran the arm from there twice. The logs and traces are
+`~/print_removal/run_20261229T213919Z.log`, `run_20261229T232842Z.log` and their `trace_*.json`,
+plus `~/arm_power_runs/20261229-213926.170Z.log` and `20261229-232850.553Z.log`. It replaced
+`Print Removal/pr_settings.py` with the 19.6 mm correction; the leg-1 copy is
+`pr_settings.py.bak-leg2-first-try`. At the end it copied over the post-leg-2 `remove_parts.py`,
+`pr_settings.py` and `pr_arm.py` (commit 4612eb5: the measured closed reading, the squeeze check,
+the regrip gate), whose `--go` refuses to run until the planner's sleeve model is replaced
+(`SLEEVE_MODEL_CHECKED` in `pr_settings.py`). Its temporary files in `/tmp` and `/dev/shm`, and a stale `/tmp/picam-pause-0`
+from its camera stills, were removed. Nothing else on mpzy changed.
+
 ## Secret inventory
 
 Names and purposes only — **never** echo, grep, or print the values. Every secret below is
