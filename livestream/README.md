@@ -405,7 +405,8 @@ sudo systemctl start picam-stream.service
 ```
 
 How it works: `device.py` keeps the live broadcast's ingest URL in `~/picam-stream/broadcast.json`
-(mode 600, since it holds the stream key) and writes the time of the last frame sent there every
+(mode 600, since it holds the stream key; ffmpeg gets the key through a pipe, so it isn't in
+the process list or the log, which [`test_stream_key.py`](test_stream_key.py) checks) and writes the time of the last frame sent there every
 30 s. The Lambda makes broadcasts with `enableAutoStop` off, so YouTube keeps one live through a
 gap in its video. A start waits for the clock to be set by NTP before trusting that time, then
 [checks the broadcast is still live](#is-the-broadcast-still-live). If a broadcast it went back to

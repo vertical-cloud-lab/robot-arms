@@ -76,17 +76,17 @@ class Blur:
     summary = describe
 
 
-real_cmd = device.ffmpeg_cmd
+real_start = device.start_ffmpeg
 
 
-def cmd(url, w, h):
+def start(url, w, h):
     live.add(url.rsplit("/", 1)[1])
     starts.append((url.rsplit("/", 1)[1], time.time()))
-    return real_cmd(url, w, h)[:-1] + [os.path.join(TMP, url.rsplit("/", 1)[1] + ".flv")]
+    return real_start(os.path.join(TMP, url.rsplit("/", 1)[1] + ".flv"), w, h)
 
 
 starts = []
-device.ffmpeg_cmd, device.SharedFeed, device.FaceBlur = cmd, Camera, Blur
+device.start_ffmpeg, device.SharedFeed, device.FaceBlur = start, Camera, Blur
 device.render = lambda f, v, b: (f, 0)
 device.wait_for_camera = lambda: 0
 device.CHECKABLE = False
