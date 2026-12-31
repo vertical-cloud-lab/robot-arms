@@ -433,6 +433,21 @@ The run is `~/print_removal/jog_run_20261230k.log` on mpzy (relay on 23:38:16, o
 ![printer camera before and after](../../campaign/strip/2351Z_printer_camera_before_after.jpg)
 ![front camera before and after](../../campaign/strip/2349Z_front_before_after.jpg)
 
+## Campaign 133, leg 1: pinion 1 off, the prime line out of reach (2026-12-31, 17:03–21:45 UTC)
+
+Issue 133 (sgbaird): print the powder doser's 14T pinion on the A1 mini twice, and take each one off with the arm.
+- **Round 1.** Sent 17:15:21, done 17:33:34, bed at 30 °C 17:56:29. With J6 +10, `touch` found the plate at
+  −8.55 mm. Two −Y sweeps at −9 mm (17:57, 17:59) slid the pinion off the front edge onto the table. Parked 18:07.
+- **The prime line stayed on the front edge** (the start G-code's X 68–113 at Y −2.5). Sterling asked for it to come
+  off with the arm before round 2. The sleeves (0.5 mm touch steps to −9.04) and the housing held as a tool (a touch
+  at −9.18, then three strokes at −9.0 to −9.9) both stopped at the base keep-out's floor, and the line didn't move.
+  A held part adds reach, not depth.
+- **A printed scraper** (`campaign/pinion/scraper/`): its blade hangs 33 mm below a grip block, out of `jog.py`'s
+  model. Printed 19:55–20:26. Its motion comment (blade numbers worked out by hand, at Sterling's request) had no
+  👍 by 21:30, so the arm stayed parked. Leg 2 starts with the scraper on the plate.
+- **Round 2's file** (`campaign/pinion/round2/`) has the prime line moved to the purge spot.
+- The gripper read wider than on 30 Dec: 42.8 closing on nothing, and 60.2 on the housing (58.9 then).
+
 ## Files on mpzy, session by session
 
 **Print removal files on mpzy (issue 119, 2026-12-29).** Leg 1 of the print-removal lab campaign
@@ -496,3 +511,8 @@ The strip session (issue 119, sgbaird, 23:32–23:55 UTC on 2026-12-30) changed 
 `~/arm_power_runs/20261230-233815.947Z.log`), read the A1 mini through the same SSH `-L` tunnel, and parked at
 23:50:24 UTC with the relay off and `can0` down. It removed its `/tmp` stills and `/dev/shm` command and status files,
 apart from the heartbeat file.
+Campaign 133's leg 1 (issue 133, sgbaird, 17:03–21:45 UTC on 2026-12-31) changed no scripts on mpzy. It touched
+`/tmp/picam-hold-broadcast` on mpzy and eufi, read the A1 mini through the same SSH `-L` tunnel, and ran `jog.py` twice:
+`jog_run_20261231a.log` and `jog_run_20261231b.log`, with `trace_jog_20261231a.json` and `trace_jog_20261231b.json`,
+in `~/print_removal/`, plus their `~/arm_power_runs/` logs. It parked at 18:06:53 and 19:45:21 UTC, both times with
+the relay off and `can0` down.

@@ -40,16 +40,69 @@ Frames: `campaign/pinion/round1/`.
 - **Gripper oddity:** `grip 35.4 1.0` at READY stopped at 42.8 with a squeeze (−2.4 N m); on 30 Dec the
   same command reached 35.4 with no squeeze. Nothing visible between the sleeves. Opened to 44.8.
 
+### The prime line (Sterling, 18:09: off with the arm before round 2; keep-outs and limits unchanged)
+
+- **Sleeves** (motion comment [8261898686](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8261898686),
+  👍 19:15:00; log `jog_run_20261231b.log`, trace `trace_jog_20261231b.json`): `touch 10 0.5` at plate (68, 21) found
+  no plate down to −9.04 mm commanded (−7.96 measured), then the base keep-out refused the next step. A sweep at
+  −8.1 left the line.
+- **The housing as a tool** (same run, 19:26–19:44): picked up as on 30 Dec (`open 96.3`, `target housing`,
+  `to 221 13.6 109.6 -49`, `rel` down to z 17.4, grips 71 → 60.7 → squeeze at 60.3, then `grip 57.0 1.5` held at
+  60.2, −1.05 N m, about 1.4 mm wider and softer than on 30 Dec). Its lowest corner touched the plate 6 mm behind the
+  line at −9.18 commanded. Two −Y strokes across the line (−9.0, −9.6) and one along it from X 64 (−9.9, no contact)
+  left the line untouched on the printer camera. The same keep-out floor applies to a held part, so the housing gives
+  reach, not depth. The housing went back to its spot (let go 3.5 mm over the table, pitch within 0.4° of pickup).
+  Parked 19:45:21, relay off, `can0` down.
+- **A printed scraper** (`campaign/pinion/scraper/`, README there): a grip block (26 mm between the jaws), a stem,
+  and a 2 mm blade at 45° whose edge is 33 mm below the block. It's sliced with the CLI from the pinion's own
+  settings, 2 walls, 10 % infill, its edge prime line moved off the plate, and packed G-code-only so Studio sends
+  it as is. Sent 19:55:14 in A1 blue PLA, flow calibration off. FINISH 20:26:00 (30 min 46 s), bed at 30 °C
+  20:49:41 (23 min 41 s). It stands at plate X 55–85, Y 38–73, blade toward −Y.
+- **Its motion comment** [8264074620](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8264074620)
+  (posted 19:56:37). Sterling (19:44, 19:57) asked for the blade's reach to be worked out by hand first, and it was
+  edited in at 20:06. The plan, rehearsed on the simulated arm:
+  - pick it up at J6 +23 (jaws along plate Y) and pitch −73 (J5's limit at that reach), TCP 53 mm over the plate;
+  - measure the blade by touch on bare plate and on camera;
+  - lowest TCP = touched height − 1 mm; −Y strokes in lanes X 65–95 and 85–115, to Y −8 at most, then straight up;
+  - put it away on the table at about plate (61, −112), let go 25 mm up.
+
 ### Round 2: not started
 
 File ready: `campaign/pinion/round2/servo_pinion_A1mini_PLA_noprime.gcode.3mf`, the same G-code with the
 "extrude cali test" line replaced by the same extrusion at the purge position (X −13.5, Z 10) and a wipe;
 MD5 updated. Send it with **flow dynamics calibration off** so the Y −4 line isn't drawn either.
 
-## Hardware as left
+## Hardware as left (21:35 UTC)
 
-(Filled in at the end of the leg.)
+- **Arm:** parked at 19:45:21 (J1–J6 −3.95, −2.00, 2.17, −0.52, 23.62, −52.37), relay off, `can0` down. Checked
+  at 21:31: no `jog.py` or `arm_power.py` running. Gripper left closed to 46.7. Its readings are wider than on
+  30 Dec (it closed on nothing at 42.8 with a squeeze at 17:47; it held the housing at 60.2), so a person could
+  check the sleeves.
+- **A1 mini:** idle, FINISH (the scraper), bed cool. On the plate: **the scraper** (blue, standing, block centre
+  at plate X 70, Y 60, blade edge toward −Y at Y 38–41) and **the old prime line** at the front edge (X 68–113,
+  Y −2.5). AMS lite: A1 blue PLA (used for both prints), A2 empty, A3 black PLA, A4 PETG. Nozzle 0.4 mm.
+- **Table:** round 1's pinion lies in front of the printer's base by the ArUco tags. The housing stands on its
+  30 Dec spot (jog.py's default `housing_pose_from_camera()`), and the two clips are beside it.
+- **Streams:** front `ixy97CtbWyM`, back `HFjC-zw2erU`, hold files last touched 20:45. They roll over by about 21:50
+  UTC unless touched again, so leg 2 should check the links first.
+- **mpzy:** no script changes; new logs `jog_run_20261231{a,b}.log` and traces.
 
-## Next
+## Next (leg 2)
 
-(Filled in at the end of the leg.)
+1. Read the thread first: anything after 21:30 UTC, and the 👍 on
+   [8264074620](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8264074620). If it's stale,
+   post a fresh motion comment with the same numbers.
+2. **Scraper**, with 👍. Its plan is in that comment and was rehearsed on the simulated arm:
+   - `gone clip1`, `gone clip2`, `open 96`, `joint 6 75` (J6 +23), `pto 70 60 120`, `pitch -5` and `pitch -2`
+     (to −73);
+   - `prel` down to TCP about 53 mm over the plate (tips about 37); close in stages to about 61 (gap 26); lift and
+     measure the blade;
+   - `prel` to TCP plate (80, 23.5) for lane 1, touch the blade on bare plate (0.5 mm steps), then `sweep 0 -9` and
+     up 10 mm; lane 2 at TCP X 100;
+   - put it on the table at about plate (61, −112), letting go at TCP z 80 or higher (the base keep-out stops the
+     sleeves lower).
+3. **If the line comes off:** round 2 with `campaign/pinion/round2/servo_pinion_A1mini_PLA_noprime.gcode.3mf`, flow
+   calibration off, A1 blue PLA. Use round 1's removal (J6 +10, touch, `plateat`, −Y sweeps), and check where it
+   lands. If the scraper misses too, ask Sterling whether to print round 2 anyway, since its own line is moved off
+   the plate.
+4. At the end: park and check it, then STATE, the skill, HISTORY, PR (this branch), `stop` or `continue`.

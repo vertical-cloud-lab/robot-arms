@@ -19,6 +19,8 @@ The long plans and simulations before it mostly ended with the arm parked and th
 4. Post a **new, short** comment tagging the person who asked: both stream links, what you'll do in
    a line or two, 👍 to go, 👎 to stop.
 5. Start the watcher on that comment and check that its heartbeat reaches mpzy.
+6. While you wait, read every new comment since your last check. Use the exact time of that check, not a
+   rounded one: a request at 19:44 was missed by a query from 19:45. Requests often ask for numbers first.
 
 Their 👍 means they're watching and the workspace is clear. It's the only approval needed. **After it, keep
 going without asking between steps.**
@@ -56,8 +58,13 @@ plate, a held part slipping, or the sensible options running out. Then say what 
   edge, up to 80 mm a stroke. Try a few XY lanes.
 - **Aim the sleeves' lowest corner, not the TCP.** With J6 at +10 it's about 28 mm toward +X and 15 mm toward −Y
   of the TCP, and the bottom rises about 2 mm for every 11 mm away from it. Thin parts need that corner.
-- **Use a held part for reach.** The housing, held by its end block at 1.5 N m, got 96 mm past the sleeves into a
-  corner they can't reach. Hooking a ring and drawing it out beat pushing.
+- **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the
+  sleeves into a corner they can't reach. Hooking a ring and drawing it out beat pushing. But the keep-out floor
+  (about −10 mm from the model over the plate) applies to a held part too, so it can't get lower than the sleeves.
+- **A printed tool can reach lower,** because `jog.py` doesn't model it. Before asking for the 👍, work out by hand
+  how far it hangs below the sleeves, the lowest TCP you'll command, and its clearance from the printer's base
+  (top 20 mm below the plate, front face at plate Y −60). Then measure it after gripping. Print it upright, grip end
+  up. Far out on the plate the tool tilts only to about −73° (J5's limit), so plan for that.
 - **To pick up a part,** open wide in front of it, slide along it, close in stages, then lift a few mm and look.
   Set it down at the pitch you picked it up at, and `target` it before lifting the open sleeves away.
 - **Look with the printer's camera,** with the arm lifted 25–30 mm. Lower than that, the wrist blocks its view.
@@ -71,6 +78,13 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 - **Batches of commands near a part.** Send one at a time, and look at each result.
 
 ## For a new print
+
+- **Keep the edge prime line off the plate.** At the front edge the plate is at the keep-out floor, so the sleeves
+  and a held part both pass over the start G-code's "extrude cali test" line (X 68–113, Y −2.5). Replace it with the
+  same extrusion at the purge spot (X −13.5, Z 10), and send with flow calibration off (its line is at Y −4). Pack
+  the file G-code-only, like a Studio export, so the GUI sends it as is instead of re-slicing.
+  `campaign/pinion/round2/` and `campaign/pinion/scraper/` have examples.
+
 
 `jog.py` still checks against the 2026-12-29 print. Say `gone clip1` and `gone clip2` once they're off, and
 `housing x y yaw` if the housing has moved. Other parts aren't in its checks: watch them by camera, or
