@@ -238,67 +238,12 @@ it, centre the base the old way and set the zero again. mpzy's own `~/Up_and_Dow
 2026-11-06 copy: it enables with `EnablePiper()`, which also enables the gripper and sets it
 closing onto its finger sleeves, so replace it with the repo copy before running it on its own.
 
-**Print removal files on mpzy (issue 119, 2026-12-29).** Leg 1 of the print-removal lab campaign
-copied `PiPER Sandbox Scripts/Print Removal/` (its scripts and `parts_plate.json`) and
-`Arm Control/Up_and_Down.py` and `fake_piper.py` to `~/print_removal/` on mpzy, keeping the repo's
-folder names, to test the stop signal against a simulated arm. Nothing else changed, and the
-test's files in `/dev/shm` and `/tmp` were removed. Delete `~/print_removal/` to undo it.
-Leg 2 (2026-12-29 and 30) ran the arm from there twice. The logs and traces are
-`~/print_removal/run_20261229T213919Z.log`, `run_20261229T232842Z.log` and their `trace_*.json`,
-plus `~/arm_power_runs/20261229-213926.170Z.log` and `20261229-232850.553Z.log`. It replaced
-`Print Removal/pr_settings.py` with the 19.6 mm correction; the leg-1 copy is
-`pr_settings.py.bak-leg2-first-try`. At the end it copied over the post-leg-2 `remove_parts.py`,
-`pr_settings.py` and `pr_arm.py` (commit 4612eb5: the measured closed reading, the squeeze check,
-the regrip gate), whose `--go` refuses to run until the planner's sleeve model is replaced
-(`SLEEVE_MODEL_CHECKED` in `pr_settings.py`). Its temporary files in `/tmp` and `/dev/shm`, and a stale `/tmp/picam-pause-0`
-from its camera stills, were removed. Nothing else on mpzy changed.
-On 2026-12-30 the by-eye session (issue 119) copied `jog.py` and the new `pr_kin.py` and
-`pr_settings.py` (the real sleeves as boxes, `SLEEVE_MODEL_CHECKED` set) into
-`~/print_removal/Print Removal/`. The copies they replaced are `pr_kin.py.bak-20261230` and
-`pr_settings.py.bak-20261230`. Its stop test left `/tmp/jog_sim_test.log`, since removed. It then ran
-the arm from there twice: `jog_run_20261230.log` (stopped at the first move, J6 −52.01) and
-`jog_run_20261230b.log` (the removal), with their `trace_jog_20261230*.json`, in
-`~/print_removal/`, and `~/arm_power_runs/20261230-031530.141Z.log` and `20261230-031725.217Z.log`.
-The copies of `jog.py` and `pr_kin.py` it ran carry the J6 tolerance fix (commit 47750e8).
-Its files in `/dev/shm` were removed afterwards.
-The clips session the same night (issue 119, 04:11–04:53 UTC) copied a new `jog.py` (target clip,
-`push`, the housing on the table as a keep-out), `jogcmd.py` and `pr_arm.py` there; the copies
-they replaced are `jog.py.bak-20261230-housing` and `pr_arm.py.bak-20261230-housing`. Its run is
-`jog_run_20261230c.log` and `trace_jog_20261230c.json` in `~/print_removal/`, and
-`~/arm_power_runs/20261230-042227.335Z.log`. Its `/tmp` and `/dev/shm` files were removed, apart from the
-heartbeat file `/dev/shm/print_removal_heartbeat.json`.
-The second clips session (issue 119, jss265, from 06:42 UTC on 2026-12-30) copied a new `jog.py`
-(`target both`, 10 mm pushes, 0.7 A allowance) and `pr_arm.py` (a median baseline for pushes)
-there; the copies they replaced are `jog.py.bak-20261230-clips2` and `pr_arm.py.bak-20261230-clips2`
-(and `jogcmd.py.bak-20261230-clips2`, identical to the repo's). It added `/tmp/mpzy_still.py` (saves one
-frameshare still) and `/tmp/capture.py`, a front-camera time-lapse (1280×720 every 2 s, 06:58–09:28 UTC).
-The time-lapse is still in `~/print_removal/capture_20261230/` (4,500 frames, 462 MB). Delete it to undo.
-Its run is `jog_run_20261230d.log` in `~/print_removal/`, and `~/arm_power_runs/20261230-065919.713Z.log`
-(no trace file). After the park at 10:42 UTC it removed its `/tmp` and `/dev/shm` files, apart from the
-heartbeat file. `/tmp/still_pr.jpg`, from 2026-12-29 18:08 UTC, isn't its file and was left alone.
-The third clips session (issue 119, sgbaird, 16:35–17:41 UTC on 2026-12-30) copied a new `jog.py`
-(`touch`, `plateat`, `sweep`, resuming by itself after a short GitHub outage) and `pr_kin.py` (`tip_floor`)
-there. The copies they replaced are `jog.py.bak-20261230-clips3` and `pr_kin.py.bak-20261230-clips3`. `jog.py` was
-re-copied three times that session as the contact rule was tuned; the last copy matches the branch's
-(sha256 `20b098b46568…`). Its stop test ran a simulated arm from there (`/tmp/jog_sim_c3.log`, since removed).
-Its runs are `jog_run_20261230e.log` to `jog_run_20261230i.log` (`f` is a start that was refused) and
-`trace_jog_20261230{e,g,h,i}.json` in `~/print_removal/`, and `~/arm_power_runs/20261230-163506.899Z.log`,
-`…164612.475Z`, `…165646.448Z`, `…170252.349Z` and `…171048.444Z`. It parked at 17:40:54 UTC with the relay off
-and `can0` down, then removed its `/tmp` and `/dev/shm` files apart from the heartbeat file.
-The fourth clips session (issue 119, sgbaird, 18:14–21:19 UTC on 2026-12-30) copied a new `jog.py` (the housing as a
-carried tool, `target housing`, `housing x y yaw`), `pr_kin.py` (`carried_table_floor`) and `jogcmd.py` there. The
-copies they replaced are `jog.py.bak-20261230-clips4` and `pr_kin.py.bak-20261230-clips4`; the old `jogcmd.py` was the
-repo's copy at commit 052b901. The copies on mpzy match the branch's (`jog.py` sha256 `017d0b289145…`). Its stop test ran a
-simulated arm from there (`/tmp/jog_stoptest.log`, since removed). It read the A1 mini's camera and status through an
-SSH `-L` tunnel via mpzy, which installed nothing. Its run is `jog_run_20261230j.log` and `trace_jog_20261230j.json` in
-`~/print_removal/`, and `~/arm_power_runs/20261230-203845.889Z.log`. It parked at 21:17:57 UTC with the relay off and
-`can0` down. It removed its `/tmp` stills and its `/dev/shm` command and status files, apart from the heartbeat file.
-As Sterling asked, it touched `/tmp/picam-hold-broadcast` on mpzy and eufi.
-The strip session (issue 119, sgbaird, 23:32–23:55 UTC on 2026-12-30) changed no scripts on mpzy. It touched
-`/tmp/picam-hold-broadcast` on mpzy and eufi, ran `jog.py` (log `jog_run_20261230k.log`, `trace_jog_20261230k.json`,
-`~/arm_power_runs/20261230-233815.947Z.log`), read the A1 mini through the same SSH `-L` tunnel, and parked at
-23:50:24 UTC with the relay off and `can0` down. It removed its `/tmp` stills and `/dev/shm` command and status files,
-apart from the heartbeat file.
+**Print removal files on mpzy (issue 119).** `~/print_removal/` holds a copy of `PiPER Sandbox Scripts/Print
+Removal/`, `Arm Control/Up_and_Down.py` and `fake_piper.py`, with the run logs beside them. Delete it to undo.
+What each session changed there is in `Print Removal/HISTORY.md`; add new entries there, not here.
+
+**Moving things with the arm.** Load the `arm-by-eye` skill first: it's how to do these jobs in small camera-checked
+steps, with one 👍 to start. That 👍 is the go-ahead that the workspace is clear. Update the skill at the end of the run.
 
 ## Secret inventory
 
