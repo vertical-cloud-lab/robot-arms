@@ -1,0 +1,20 @@
+{
+ "what": "jog.py --dry-run (simulated arm) on mpzy with the housing-tool changes (sha256 2508e48e...), heartbeat from campaign_watch.py on the runner watching the tracking comment",
+ "test_comment": 8230230792,
+ "thumbs_down": {
+  "reaction_post_started_utc": "18:53:40.99",
+  "reaction_post_returned_utc": "18:53:41.51",
+  "watcher_saw_stop_utc": "18:53:41.83",
+  "jog_halted_log_utc": "18:53:42",
+  "result": "HALTED (holding, motors on) mid-move: J6 at -48.43 on its way from -52 to +8",
+  "start_to_halt_s": "about 1.0 (the jog log has 1 s resolution)",
+  "released": "after the reaction was removed and a fresh watcher was ok: 'release' at 18:54:19"
+ },
+ "connection_drop": {
+  "watcher_killed_utc": "18:54:28.21",
+  "jog_halted_utc": "18:54:28.30",
+  "watcher_restarted_utc": "18:54:36.34",
+  "resumed_by_itself_utc": "18:54:41",
+  "resumed_line": "resumed by itself after 12.8 s (the stop was: stop signal: heartbeat connection closed (stdin ended))"
+ }
+}

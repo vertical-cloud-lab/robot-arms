@@ -238,6 +238,13 @@ it, centre the base the old way and set the zero again. mpzy's own `~/Up_and_Dow
 2026-11-06 copy: it enables with `EnablePiper()`, which also enables the gripper and sets it
 closing onto its finger sleeves, so replace it with the repo copy before running it on its own.
 
+**Print removal files on mpzy (issue 119).** `~/print_removal/` holds a copy of `PiPER Sandbox Scripts/Print
+Removal/`, `Arm Control/Up_and_Down.py` and `fake_piper.py`, with the run logs beside them. Delete it to undo.
+What each session changed there is in `Print Removal/HISTORY.md`; add new entries there, not here.
+
+**Moving things with the arm.** Load the `arm-by-eye` skill first: it's how to do these jobs in small camera-checked
+steps, with one 👍 to start. That 👍 is the go-ahead that the workspace is clear. Update the skill at the end of the run.
+
 ## Secret inventory
 
 Names and purposes only — **never** echo, grep, or print the values. Every secret below is

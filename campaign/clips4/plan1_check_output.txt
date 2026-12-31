@@ -1,0 +1,18 @@
+grip at [221.4  13.9] z 16.0 q [3.6, 85.95, -39.8, 0.0, 48.86, -49.0] off-square 0.1 pitch -90.0
+grip pose problems (housing not an obstacle): []
+far end points 58
+pitch None: q [-45.7, np.float64(111.7), np.float64(-94.8), 0.0, 69.0, -21.8] far end [178.3 151.8  -5.3] housing low -5.3 bottom spread 3.8 mm | problems []
+   clearances: [('bed', (0.0, 'part')), ('base', (14.656286194827857, 'part')), ('gantry', (37.761165859685775, 'gripper')), ('screen', (54.76620009280139, 'sleeve')), ('Z column', (57.21598766857838, 'part')), ('PTFE tubes', (59.37069827812806, 'wrist')), ('toolhead', (65.76633097947509, 'gripper'))]
+  leg 1: 42 poses, end q [-34.9, np.float64(107.1), np.float64(-87.7), 0.0, 66.6, -21.8], problems: None, housing low -5.3, far end now [132.3  91.   -5.3]
+  leg 2: 35 poses, end q [-25.7, np.float64(110.1), np.float64(-92.3), 0.0, 68.1, -21.8], problems: None, housing low -5.3, far end now [74.1 50.2 -5.3]
+pitch -85 IK: at r = 423, z = 109, pitch -85.0 needs J5 over 69 (J5 at 69 gives -80.3)
+pitch -80: q [-45.7, np.float64(110.9), np.float64(-93.4), 0.0, np.float64(67.5), -21.9] far end [178.1 152.   -5.4] housing low -5.5 bottom spread 4.1 mm | problems []
+   clearances: [('bed', (0.0, 'part')), ('base', (14.543624781390776, 'part')), ('gantry', (38.85099755889188, 'gripper')), ('screen', (54.515688940147065, 'sleeve')), ('Z column', (57.10270203027552, 'part')), ('PTFE tubes', (61.87381932327358, 'wrist')), ('toolhead', (67.99780602819324, 'gripper'))]
+pitch -75: q [-45.6, np.float64(106.4), np.float64(-85.7), 0.0, np.float64(59.3), -21.9] far end [178.1 152.   -5.3] housing low -5.4 bottom spread 6.1 mm | problems []
+   clearances: [('bed', (0.0, 'part')), ('base', (14.60805401147634, 'part')), ('gantry', (46.51985008355012, 'gripper')), ('screen', (51.541912919018664, 'sleeve')), ('Z column', (57.186074390048134, 'part')), ('PTFE tubes', (76.43638317974485, 'wrist')), ('table', (78.0, 'upper arm'))]
+pitch -70: q [-45.6, np.float64(102.2), np.float64(-78.4), 0.0, np.float64(51.2), -22.0] far end [178.2 151.9  -5.3] housing low -5.3 bottom spread 8.0 mm | problems []
+   clearances: [('bed', (0.0, 'part')), ('base', (14.665177138016432, 'part')), ('screen', (47.92873529922234, 'sleeve')), ('gantry', (56.033035779976494, 'gripper')), ('Z column', (57.30326880749471, 'part')), ('table', (78.0, 'upper arm')), ('PTFE tubes', (88.22330678544706, 'gripper'))]
+pitch -65: q [-45.6, np.float64(98.4), np.float64(-71.4), 0.0, np.float64(43.0), -22.2] far end [178.2 151.9  -5.2] housing low -5.3 bottom spread 9.8 mm | problems []
+   clearances: [('bed', (-0.21084674555488903, 'sleeve tip')), ('base', (14.706992213703288, 'part')), ('screen', (43.61384548105849, 'sleeve')), ('Z column', (57.45398507299263, 'part')), ('gantry', (66.6180184051727, 'gripper')), ('table', (78.0, 'upper arm')), ('AMS lite', (92.49824915515725, 'forearm'))]
+pitch -60: q [-45.6, np.float64(95.1), np.float64(-64.7), 0.0, np.float64(34.7), -22.3] far end [178.3 151.8  -5.2] housing low -5.3 bottom spread 11.4 mm | problems []
+   clearances: [('bed', (-0.5, 'sleeve tip')), ('base', (14.737510779518331, 'part')), ('screen', (38.90120218438082, 'sleeve')), ('Z column', (57.63538529366235, 'part')), ('gantry', (73.52874573007547, 'gripper')), ('table', (78.0, 'upper arm')), ('AMS lite', (92.33552339246503, 'forearm'))]

@@ -1,0 +1,1222 @@
+{
+ "what": "remove_parts.py grasp shift at the gate over the part: the housing re-planned at every shift up to SHIFT_MAX_MM in total (no shift, then rings at 5 and 10 mm every 15 deg; plate mm) and every one of its moves checked, approach to return. closest_mm is the closest each keep-out, the bed, the table, the clips and the housing itself come over all its moves (table and bed as in --plan)",
+ "shift_max_mm": 10.0,
+ "turn_deg": 0,
+ "seconds": 414,
+ "all_pass": true,
+ "worst_over_range_mm": {
+  "AMS lite": {
+   "mm": 107.7,
+   "at_shift": [
+    7.07,
+    7.07
+   ]
+  },
+  "PTFE tubes": {
+   "mm": 56.8,
+   "at_shift": [
+    2.59,
+    9.66
+   ]
+  },
+  "Z column": {
+   "mm": 69.5,
+   "at_shift": [
+    5.0,
+    8.66
+   ]
+  },
+  "base": {
+   "mm": 19.8,
+   "at_shift": [
+    0.0,
+    0.0
+   ]
+  },
+  "bed": {
+   "mm": 20.0,
+   "at_shift": [
+    0.0,
+    0.0
+   ]
+  },
+  "clip 1": {
+   "mm": 12.8,
+   "at_shift": [
+    9.66,
+    2.59
+   ]
+  },
+  "clip 2": {
+   "mm": 12.6,
+   "at_shift": [
+    10.0,
+    0.0
+   ]
+  },
+  "gantry": {
+   "mm": 34.4,
+   "at_shift": [
+    2.59,
+    9.66
+   ]
+  },
+  "housing itself": {
+   "mm": 8.2,
+   "at_shift": [
+    8.66,
+    5.0
+   ]
+  },
+  "screen": {
+   "mm": 40.9,
+   "at_shift": [
+    8.66,
+    5.0
+   ]
+  },
+  "table": {
+   "mm": 13.8,
+   "at_shift": [
+    0.0,
+    10.0
+   ]
+  },
+  "toolhead": {
+   "mm": 21.9,
+   "at_shift": [
+    -8.66,
+    5.0
+   ]
+  }
+ },
+ "shifts": [
+  {
+   "shift_plate_mm": [
+    0.0,
+    0.0
+   ],
+   "r_mm": 0.0,
+   "dir_deg": 0,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.9,
+    "PTFE tubes": 64.8,
+    "Z column": 78.6,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.8,
+    "gantry": 35.1,
+    "housing itself": 8.5,
+    "screen": 44.0,
+    "table": 13.9,
+    "toolhead": 30.4
+   }
+  },
+  {
+   "shift_plate_mm": [
+    5.0,
+    0.0
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 0,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.8,
+    "PTFE tubes": 64.2,
+    "Z column": 76.1,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 35.4,
+    "housing itself": 8.5,
+    "screen": 42.7,
+    "table": 13.9,
+    "toolhead": 33.5
+   }
+  },
+  {
+   "shift_plate_mm": [
+    4.83,
+    1.29
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 15,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.4,
+    "PTFE tubes": 63.2,
+    "Z column": 75.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 35.3,
+    "housing itself": 8.4,
+    "screen": 42.5,
+    "table": 13.9,
+    "toolhead": 32.7
+   }
+  },
+  {
+   "shift_plate_mm": [
+    4.33,
+    2.5
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 30,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.1,
+    "PTFE tubes": 62.3,
+    "Z column": 74.5,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 35.2,
+    "housing itself": 8.4,
+    "screen": 42.5,
+    "table": 13.9,
+    "toolhead": 31.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    3.54,
+    3.54
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 45,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 109.8,
+    "PTFE tubes": 61.5,
+    "Z column": 74.1,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.8,
+    "gantry": 35.1,
+    "housing itself": 8.4,
+    "screen": 42.5,
+    "table": 13.9,
+    "toolhead": 30.9
+   }
+  },
+  {
+   "shift_plate_mm": [
+    2.5,
+    4.33
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 60,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 109.8,
+    "PTFE tubes": 61.0,
+    "Z column": 74.1,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.8,
+    "gantry": 35.0,
+    "housing itself": 8.4,
+    "screen": 42.6,
+    "table": 13.9,
+    "toolhead": 29.9
+   }
+  },
+  {
+   "shift_plate_mm": [
+    1.29,
+    4.83
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 75,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 109.8,
+    "PTFE tubes": 60.8,
+    "Z column": 74.3,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.8,
+    "gantry": 34.9,
+    "housing itself": 8.4,
+    "screen": 42.8,
+    "table": 13.9,
+    "toolhead": 29.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    0.0,
+    5.0
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 90,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.0,
+    "PTFE tubes": 60.8,
+    "Z column": 74.9,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.8,
+    "gantry": 34.8,
+    "housing itself": 8.4,
+    "screen": 43.1,
+    "table": 13.9,
+    "toolhead": 28.4
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -1.29,
+    4.83
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 105,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.4,
+    "PTFE tubes": 61.0,
+    "Z column": 75.8,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.9,
+    "gantry": 34.8,
+    "housing itself": 8.4,
+    "screen": 43.4,
+    "table": 13.9,
+    "toolhead": 27.6
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -2.5,
+    4.33
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 120,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.8,
+    "PTFE tubes": 61.6,
+    "Z column": 76.8,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.9,
+    "gantry": 34.8,
+    "housing itself": 8.3,
+    "screen": 43.8,
+    "table": 13.9,
+    "toolhead": 26.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -3.54,
+    3.54
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 135,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.3,
+    "PTFE tubes": 62.3,
+    "Z column": 78.0,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 34.7,
+    "housing itself": 8.4,
+    "screen": 44.2,
+    "table": 13.9,
+    "toolhead": 26.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -4.33,
+    2.5
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 150,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.9,
+    "PTFE tubes": 63.2,
+    "Z column": 79.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 34.8,
+    "housing itself": 8.5,
+    "screen": 44.6,
+    "table": 13.9,
+    "toolhead": 26.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -4.83,
+    1.29
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 165,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 112.4,
+    "PTFE tubes": 64.3,
+    "Z column": 80.4,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 34.8,
+    "housing itself": 8.5,
+    "screen": 44.8,
+    "table": 13.9,
+    "toolhead": 26.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -5.0,
+    0.0
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 180,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 112.9,
+    "PTFE tubes": 65.3,
+    "Z column": 81.4,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 34.9,
+    "housing itself": 8.6,
+    "screen": 45.0,
+    "table": 13.9,
+    "toolhead": 26.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -4.83,
+    -1.29
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 195,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.3,
+    "PTFE tubes": 66.3,
+    "Z column": 82.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 34.9,
+    "housing itself": 8.7,
+    "screen": 45.3,
+    "table": 13.9,
+    "toolhead": 27.0
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -4.33,
+    -2.5
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 210,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.6,
+    "PTFE tubes": 67.2,
+    "Z column": 82.9,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 35.0,
+    "housing itself": 8.7,
+    "screen": 45.4,
+    "table": 13.9,
+    "toolhead": 27.5
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -3.54,
+    -3.54
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 225,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.9,
+    "PTFE tubes": 68.0,
+    "Z column": 83.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 35.2,
+    "housing itself": 8.8,
+    "screen": 45.4,
+    "table": 13.9,
+    "toolhead": 28.2
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -2.5,
+    -4.33
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 240,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.9,
+    "PTFE tubes": 68.5,
+    "Z column": 83.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 35.3,
+    "housing itself": 8.8,
+    "screen": 45.4,
+    "table": 13.9,
+    "toolhead": 29.2
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -1.29,
+    -4.83
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 255,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.9,
+    "PTFE tubes": 68.7,
+    "Z column": 82.9,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 35.4,
+    "housing itself": 8.8,
+    "screen": 45.1,
+    "table": 13.9,
+    "toolhead": 30.4
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -0.0,
+    -5.0
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 270,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.7,
+    "PTFE tubes": 68.8,
+    "Z column": 82.4,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.8,
+    "gantry": 35.5,
+    "housing itself": 8.7,
+    "screen": 44.7,
+    "table": 13.9,
+    "toolhead": 31.6
+   }
+  },
+  {
+   "shift_plate_mm": [
+    1.29,
+    -4.83
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 285,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.4,
+    "PTFE tubes": 68.5,
+    "Z column": 81.6,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.8,
+    "gantry": 35.5,
+    "housing itself": 8.6,
+    "screen": 44.4,
+    "table": 13.9,
+    "toolhead": 32.9
+   }
+  },
+  {
+   "shift_plate_mm": [
+    2.5,
+    -4.33
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 300,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.0,
+    "PTFE tubes": 68.0,
+    "Z column": 80.6,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.8,
+    "gantry": 35.5,
+    "housing itself": 8.6,
+    "screen": 44.0,
+    "table": 13.9,
+    "toolhead": 34.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    3.54,
+    -3.54
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 315,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 112.5,
+    "PTFE tubes": 67.2,
+    "Z column": 79.5,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 35.5,
+    "housing itself": 8.5,
+    "screen": 43.7,
+    "table": 14.0,
+    "toolhead": 34.5
+   }
+  },
+  {
+   "shift_plate_mm": [
+    4.33,
+    -2.5
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 330,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.9,
+    "PTFE tubes": 66.3,
+    "Z column": 78.3,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 35.5,
+    "housing itself": 8.5,
+    "screen": 43.3,
+    "table": 13.9,
+    "toolhead": 34.6
+   }
+  },
+  {
+   "shift_plate_mm": [
+    4.83,
+    -1.29
+   ],
+   "r_mm": 5.0,
+   "dir_deg": 345,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.3,
+    "PTFE tubes": 65.3,
+    "Z column": 77.1,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 35.4,
+    "housing itself": 8.5,
+    "screen": 43.0,
+    "table": 13.9,
+    "toolhead": 34.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    10.0,
+    0.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 0,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 109.1,
+    "PTFE tubes": 63.7,
+    "Z column": 73.7,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.9,
+    "clip 2": 12.6,
+    "gantry": 35.6,
+    "housing itself": 8.4,
+    "screen": 41.5,
+    "table": 14.0,
+    "toolhead": 36.2
+   }
+  },
+  {
+   "shift_plate_mm": [
+    9.66,
+    2.59
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 15,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 108.4,
+    "PTFE tubes": 61.6,
+    "Z column": 71.8,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.8,
+    "clip 2": 12.6,
+    "gantry": 35.5,
+    "housing itself": 8.3,
+    "screen": 41.1,
+    "table": 14.0,
+    "toolhead": 34.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    8.66,
+    5.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 30,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 107.9,
+    "PTFE tubes": 59.8,
+    "Z column": 70.4,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.9,
+    "clip 2": 12.7,
+    "gantry": 35.3,
+    "housing itself": 8.2,
+    "screen": 40.9,
+    "table": 13.9,
+    "toolhead": 33.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    7.07,
+    7.07
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 45,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 107.7,
+    "PTFE tubes": 58.3,
+    "Z column": 69.6,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.9,
+    "clip 2": 12.7,
+    "gantry": 35.1,
+    "housing itself": 8.2,
+    "screen": 41.1,
+    "table": 13.9,
+    "toolhead": 31.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    5.0,
+    8.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 60,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 107.7,
+    "PTFE tubes": 57.3,
+    "Z column": 69.5,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.9,
+    "clip 2": 12.7,
+    "gantry": 34.9,
+    "housing itself": 8.2,
+    "screen": 41.4,
+    "table": 13.9,
+    "toolhead": 29.4
+   }
+  },
+  {
+   "shift_plate_mm": [
+    2.59,
+    9.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 75,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 107.8,
+    "PTFE tubes": 56.8,
+    "Z column": 70.0,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.8,
+    "gantry": 34.4,
+    "housing itself": 8.2,
+    "screen": 41.8,
+    "table": 13.9,
+    "toolhead": 27.6
+   }
+  },
+  {
+   "shift_plate_mm": [
+    0.0,
+    10.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 90,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 108.2,
+    "PTFE tubes": 56.8,
+    "Z column": 71.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.9,
+    "gantry": 34.5,
+    "housing itself": 8.2,
+    "screen": 42.4,
+    "table": 13.8,
+    "toolhead": 26.0
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -2.59,
+    9.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 105,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 109.0,
+    "PTFE tubes": 57.4,
+    "Z column": 73.0,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.9,
+    "gantry": 34.5,
+    "housing itself": 8.3,
+    "screen": 43.0,
+    "table": 13.8,
+    "toolhead": 24.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -5.0,
+    8.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 120,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 109.6,
+    "PTFE tubes": 58.4,
+    "Z column": 75.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 13.0,
+    "gantry": 34.4,
+    "housing itself": 8.4,
+    "screen": 43.7,
+    "table": 13.8,
+    "toolhead": 23.4
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -7.07,
+    7.07
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 135,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.4,
+    "PTFE tubes": 59.9,
+    "Z column": 77.6,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 13.0,
+    "gantry": 34.4,
+    "housing itself": 8.4,
+    "screen": 44.4,
+    "table": 13.8,
+    "toolhead": 22.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -8.66,
+    5.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 150,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.3,
+    "PTFE tubes": 61.7,
+    "Z column": 80.0,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 13.0,
+    "gantry": 34.4,
+    "housing itself": 8.5,
+    "screen": 45.1,
+    "table": 13.8,
+    "toolhead": 21.9
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -9.66,
+    2.59
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 165,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 112.3,
+    "PTFE tubes": 63.7,
+    "Z column": 82.3,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 13.1,
+    "gantry": 34.5,
+    "housing itself": 8.7,
+    "screen": 45.7,
+    "table": 13.8,
+    "toolhead": 22.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -10.0,
+    0.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 180,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.3,
+    "PTFE tubes": 65.8,
+    "Z column": 84.4,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 13.1,
+    "gantry": 34.6,
+    "housing itself": 8.8,
+    "screen": 46.2,
+    "table": 13.8,
+    "toolhead": 22.0
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -9.66,
+    -2.59
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 195,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 114.2,
+    "PTFE tubes": 67.9,
+    "Z column": 86.1,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 13.0,
+    "gantry": 34.8,
+    "housing itself": 8.8,
+    "screen": 46.6,
+    "table": 13.9,
+    "toolhead": 22.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -8.66,
+    -5.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 210,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 115.0,
+    "PTFE tubes": 69.7,
+    "Z column": 87.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 13.0,
+    "gantry": 35.1,
+    "housing itself": 8.9,
+    "screen": 46.7,
+    "table": 13.9,
+    "toolhead": 23.3
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -7.07,
+    -7.07
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 225,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 115.7,
+    "PTFE tubes": 71.2,
+    "Z column": 87.8,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 13.0,
+    "gantry": 35.5,
+    "housing itself": 8.9,
+    "screen": 46.8,
+    "table": 13.9,
+    "toolhead": 24.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -5.0,
+    -8.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 240,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 116.0,
+    "PTFE tubes": 72.2,
+    "Z column": 87.8,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.3,
+    "clip 2": 12.9,
+    "gantry": 35.9,
+    "housing itself": 8.9,
+    "screen": 46.6,
+    "table": 13.9,
+    "toolhead": 26.8
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -2.59,
+    -9.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 255,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 115.9,
+    "PTFE tubes": 72.8,
+    "Z column": 87.3,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.9,
+    "gantry": 36.2,
+    "housing itself": 8.9,
+    "screen": 46.2,
+    "table": 13.9,
+    "toolhead": 29.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    -0.0,
+    -10.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 270,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 115.5,
+    "PTFE tubes": 72.8,
+    "Z column": 86.2,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.2,
+    "clip 2": 12.8,
+    "gantry": 36.3,
+    "housing itself": 8.9,
+    "screen": 45.7,
+    "table": 14.0,
+    "toolhead": 31.6
+   }
+  },
+  {
+   "shift_plate_mm": [
+    2.59,
+    -9.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 285,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 114.8,
+    "PTFE tubes": 72.2,
+    "Z column": 84.7,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.1,
+    "clip 2": 12.8,
+    "gantry": 36.4,
+    "housing itself": 8.8,
+    "screen": 45.1,
+    "table": 14.0,
+    "toolhead": 34.1
+   }
+  },
+  {
+   "shift_plate_mm": [
+    5.0,
+    -8.66
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 300,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 113.7,
+    "PTFE tubes": 71.2,
+    "Z column": 82.8,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 36.3,
+    "housing itself": 8.7,
+    "screen": 44.3,
+    "table": 14.0,
+    "toolhead": 36.5
+   }
+  },
+  {
+   "shift_plate_mm": [
+    7.07,
+    -7.07
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 315,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 112.5,
+    "PTFE tubes": 69.7,
+    "Z column": 80.6,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 13.0,
+    "clip 2": 12.7,
+    "gantry": 36.1,
+    "housing itself": 8.6,
+    "screen": 43.4,
+    "table": 14.0,
+    "toolhead": 38.5
+   }
+  },
+  {
+   "shift_plate_mm": [
+    8.66,
+    -5.0
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 330,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 111.3,
+    "PTFE tubes": 67.8,
+    "Z column": 78.3,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.9,
+    "clip 2": 12.6,
+    "gantry": 35.9,
+    "housing itself": 8.6,
+    "screen": 42.6,
+    "table": 14.0,
+    "toolhead": 38.2
+   }
+  },
+  {
+   "shift_plate_mm": [
+    9.66,
+    -2.59
+   ],
+   "r_mm": 10.0,
+   "dir_deg": 345,
+   "problems": [],
+   "closest_mm": {
+    "AMS lite": 110.1,
+    "PTFE tubes": 65.8,
+    "Z column": 75.9,
+    "base": 19.8,
+    "bed": 20.0,
+    "clip 1": 12.9,
+    "clip 2": 12.6,
+    "gantry": 35.8,
+    "housing itself": 8.5,
+    "screen": 42.0,
+    "table": 14.0,
+    "toolhead": 37.3
+   }
+  }
+ ]
+}
