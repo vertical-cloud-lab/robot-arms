@@ -860,6 +860,23 @@ def ffmpeg_cmd(ffmpeg_url, width, height):
     ]  # fmt: skip
 
 
+def start_ffmpeg(ffmpeg_url, width, height):
+    """Start ffmpeg. It reads the stream key from a pipe, as a one-line preset, so the key
+    isn't in the process list or in ffmpeg's error messages, which name the output address."""
+    if not ffmpeg_url.startswith("rtmp"):  # a file, in the tests
+        return subprocess.Popen(ffmpeg_cmd(ffmpeg_url, width, height), stdin=subprocess.PIPE)
+    server, _, key = ffmpeg_url.rpartition("/")
+    cmd = ffmpeg_cmd(server, width, height)
+    r, w = os.pipe()
+    try:
+        os.write(w, f"rtmp_playpath={key}\n".encode())
+        os.close(w)
+        cmd[-3:-3] = ["-fpre", f"/dev/fd/{r}"]
+        return subprocess.Popen(cmd, stdin=subprocess.PIPE, pass_fds=(r,))
+    finally:
+        os.close(r)
+
+
 def draw_timestamp(frame):
     text = time.strftime("%Y-%m-%d %H:%M:%S %Z")
     scale = frame.shape[0] / 720 * 0.8
@@ -877,8 +894,7 @@ def stream_once(state, view, blur, index=None, ended=None, rolled=None):
     another). While another program
     borrows the camera (see borrower()), ffmpeg keeps running on a card, so the
     broadcast stays live."""
-    enc = subprocess.Popen(ffmpeg_cmd(state["ffmpeg_url"], *view.out),
-                           stdin=subprocess.PIPE)  # fmt: skip
+    enc = start_ffmpeg(state["ffmpeg_url"], *view.out)
     cam = SharedFeed() if SHARED_FEED else CameraFeed(view, index)
     n, cards, faces, t0, slow = 0, 0, 0, time.monotonic(), 0.0
     last_snap = last_beat = lent_at = 0.0
