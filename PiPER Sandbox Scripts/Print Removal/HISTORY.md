@@ -521,4 +521,4 @@ mpzy. It touched `/tmp/picam-hold-broadcast` on mpzy and eufi, read the A1 mini 
 ran `jog.py` four times in `~/print_removal/`: `jog_run_20261231c.log` (refused, heartbeat 2.1 s old), `…c2.log` (the
 scraper tipped over while the sleeves closed on it), `…d.log` (the scraper swept off the plate) and `…e.log` (pinion 2
 swept off), with `trace_jog_20261231{c2,d,e}.json` and their `~/arm_power_runs/` logs. It parked at 22:53:27,
-23:24:44 and 01:58:44 UTC, each time with the relay off and `can0` down.
+23:24:44 and 01:58:44 UTC, each time with the relay off and `can0` down, then removed its `/dev/shm` command and status files, apart from the heartbeat file.
