@@ -38,4 +38,3 @@ strokes.
 3. Find the bar by camera before closing: slicer (90, 62) was gripped at jog plate (44, 38).
 
 The steepest overhang is one side of the V under the bar, about 55° from vertical: check it in the slicer's preview.
-Not checked yet: the real sleeve fit.

@@ -69,3 +69,17 @@ Frames: `campaign/pinion/scraper2/frames/`.
   the auger and housing. His 08:21 comment asked for the log facts and a park-only plan; both are in motion 3
   ([8276930428](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8276930428)), with the path
   checked in pr_kin (`sim/park_sim.py`: at least 73 mm from the table and 96 mm from the base).
+- **Leg 1 ended at 09:41 with the arm NOT parked.** I asked for the 👍 on motion 3 at 08:25 and again at 09:13
+  ([8277700103](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8277700103)); none came. As
+  left: `jog.py` (`jog_run_20270101b.log`) still running on mpzy, halted at READY, J [3.91, 20.01, −20.09, 0, 5.07,
+  −51.99], **motors on, relay on, `can0` up**, gripper open at 59.2. The watcher ends with this run, so the heartbeat
+  stops, but the arm was already halted. A1 mini idle, plate empty.
+
+## Next
+
+1. **Park the arm first.** Post a new motion comment (the 👎 on 8275524925 would trip any watcher restarted on that
+   comment), get Sterling's 👍 on it, and start `campaign_watch.py --comment <new id>`. Check the heartbeat reads
+   `ok`, then send `jog.py` `release` and then `park` (the plan and its check are in motion 3). Check relay off and
+   `can0` down, then `bash trials_db/refresh.sh`.
+2. **The goal's other conditions are met:** the line is off, the plate is empty, and the scraper is on the table
+   clear of the bed (tipped over, next to the auger and housing). No second leg is needed for the job itself.
