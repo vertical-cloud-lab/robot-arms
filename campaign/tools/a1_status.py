@@ -89,7 +89,7 @@ except OSError:
 keys = ["gcode_state", "print_type", "mc_percent", "mc_remaining_time", "layer_num", "total_layer_num",
         "bed_temper", "bed_target_temper", "nozzle_temper", "nozzle_target_temper", "chamber_temper",
         "print_error", "stg_cur", "mc_print_stage", "home_flag", "sdcard", "spd_lvl", "wifi_signal",
-        "subtask_name", "gcode_file", "fan_gear", "lights_report"]
+        "subtask_name", "gcode_file", "fan_gear", "lights_report", "nozzle_diameter", "nozzle_type"]
 out = {k: merged.get(k) for k in keys if k in merged}
 out["hms"] = merged.get("hms")
 out["full_report"] = got_full
