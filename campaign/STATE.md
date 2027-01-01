@@ -66,12 +66,35 @@ Frames: `campaign/pinion/round1/`.
   - lowest TCP = touched height − 1 mm; −Y strokes in lanes X 65–95 and 85–115, to Y −8 at most, then straight up;
   - put it away on the table at about plate (61, −112), let go 25 mm up.
 
-### Round 2: not started
+### Round 2 file
 
-File ready: `campaign/pinion/round2/servo_pinion_A1mini_PLA_noprime.gcode.3mf`, the same G-code with the
-"extrude cali test" line replaced by the same extrusion at the purge position (X −13.5, Z 10) and a wipe;
-MD5 updated. Send it with **flow dynamics calibration off** so the Y −4 line isn't drawn either.
+`campaign/pinion/round2/servo_pinion_A1mini_PLA_noprime.gcode.3mf`: the same G-code with the "extrude cali test"
+line replaced by the same extrusion at the purge position (X −13.5, Z 10) and a wipe; MD5 updated. Send it with
+**flow dynamics calibration off** so the Y −4 line isn't drawn either.
 
+## Leg 2 (2026-12-31, from 21:35 UTC)
+
+Branch `claude/issue-133-20261231-2135`. Progress comment
+[133#issuecomment-8265978366](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8265978366).
+Frames: `campaign/pinion/leg2/`.
+
+- **Scraper pickup** (👍 22:19:57 on the leg-1 comment; log `jog_run_20261231c2.log`; the first start,
+  `…c.log`, was refused with the heartbeat 2.1 s old): three misses. The sleeves closed too high, because the
+  plate model is 8.2 mm above the real plate and the tilted sleeves overlapped the block only at one corner.
+  10 mm lower, a sleeve caught the block and **the scraper tipped over** (22:39:37). Asked
+  ([8267199774](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8267199774)), parked 22:53.
+- **Scraper swept off** (👍 23:10:42; `jog_run_20261231d.log`): the first descent landed on the lying scraper
+  (J2 at its 1.9 A ceiling), so up, +20 mm Y, down to the plate by touch, three `sweep 0 -40` strokes
+  (23:20–23:22). It's on the table in front of the base. Parked 23:24:44.
+- **Sterling (23:13):** (a) print round 2 with the old line on the front edge (it doesn't count against the
+  empty-plate check; anything else does); then (b) a tube-grip scraper if there's time.
+- **Round 2 print:** fresh frame 23:25:41, no replies in 90 s, sent **23:28:27** (A1 blue PLA, timelapse off,
+  ABL on, flow calibration off), `FINISH` **23:45:12** (16 min 45 s). Good part. The old line still looks the
+  same on the printer camera. Bed under 30 °C about 00:07 (28.1 °C at 00:12:41).
+- **(b)** designed, not printed: `campaign/pinion/scraper2/` (README there has the steps before printing).
+- **Removal of pinion 2:** motion comment
+  [8268324821](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8268324821), posted 23:47:38.
+  ROUND2_REMOVAL
 ## Hardware as left (21:35 UTC)
 
 - **Arm:** parked at 19:45:21 (J1–J6 −3.95, −2.00, 2.17, −0.52, 23.62, −52.37), relay off, `can0` down. Checked

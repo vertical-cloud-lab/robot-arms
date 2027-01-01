@@ -51,7 +51,9 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 
 ## What works
 
-- **Find the plate by touch first.** It's about 8.2 mm below the arm's model. Use `touch 10 1.0`, then
+- **Find the plate by touch first.** It's about 8.2 mm below the arm's model, so heights from the model (a grip
+  height too) come out 8 mm high. jog's plate Y has also run about 25 mm larger than the slicer's: find parts by
+  camera, not by the slicer's coordinates. Use `touch 10 1.0`, then
   `plateat`. Light contact with the plate is fine. Real contact is J2 and J3's settled currents falling
   together. Contact 6–7 mm over the model with no current change is J2 friction: go on, or touch elsewhere.
 - **Sweep at constant height toward the front edge (−Y).** Start on bare plate behind the part and go past the
@@ -64,10 +66,14 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 - **A printed tool can reach lower,** because `jog.py` doesn't model it. Before asking for the 👍, work out by hand
   how far it hangs below the sleeves, the lowest TCP you'll command, and its clearance from the printer's base
   (top 20 mm below the plate, front face at plate Y −60). Then measure it after gripping. Print it upright, grip end
-  up. Far out on the plate the tool tilts only to about −73° (J5's limit), so plan for that.
+  up. Far out on the plate the tool tilts only to about −73° (J5's limit), so plan for that. A narrow-based tool
+  tips over when a sleeve catches it (2026-12-31): give it a wide foot and a round bar the sleeves were made for
+  (`campaign/pinion/scraper2/`). A tipped tool lying on the plate sweeps off like a part.
 - **To pick up a part,** open wide in front of it, slide along it, close in stages, then lift a few mm and look.
   Set it down at the pitch you picked it up at, and `target` it before lifting the open sleeves away.
 - **Look with the printer's camera,** with the arm lifted 25–30 mm. Lower than that, the wrist blocks its view.
+  It looks along the plate from the side, and the tilted tool leans toward it, so the sleeves look in front of
+  a part they're really behind. Check depth on the cell cameras too.
 - **If a long move holds partway while gripping,** send it again from where it stopped.
 
 ## What doesn't
