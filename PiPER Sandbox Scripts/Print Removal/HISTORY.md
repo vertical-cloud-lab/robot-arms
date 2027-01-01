@@ -527,4 +527,6 @@ Campaign 136's leg 1 (PR 136, sgbaird, from 04:36 UTC on 2027-01-01) changed no 
 twice in `~/print_removal/`. `jog_run_20270101a.log` (motion 1, sleeves over the old line) parked at 06:13:58 with the
 relay off and `can0` down. `jog_run_20270101b.log` (motion 2, from 07:12:06) held the new bar scraper, took the
 line off, set the scraper down standing, then knocked it over with `ready` and was halted at READY by Sterling's 👎
-at 08:20:49. Traces are `trace_jog_20270101{a,b}.json`. How motion 3's park went is in `campaign/STATE.md`.
+at 08:20:49. Traces are `trace_jog_20270101{a,b}.json`. Motion 3 got no 👍. The park run (PR 136, from 19:30 UTC) changed no files on mpzy: it touched the hold
+files, sent `status`, `release` and `park` to the same `jog.py`, and it parked at 19:34:00 with the relay off at 19:34:27 and
+`can0` down. `campaign_watch.py` ran on the runner on motion 4 (8289167002) from 19:33:15 to 19:34:39.

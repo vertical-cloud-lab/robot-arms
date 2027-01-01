@@ -34,7 +34,8 @@ Camera and printer helpers: [campaign/tools](../../../campaign/tools/README.md).
 - 10 % speed, 1.5 N m grip, the joint limits and the keep-out boxes. `jog.py` enforces them. Don't loosen
   them to finish a job.
 - Stop means halt and hold with the motors on: the arm has no brakes. After a person's stop, wait
-  for that person.
+  for that person. A halted `jog.py` holds for hours: a `status` reads fresh joints, and a new motion comment,
+  a watcher on it, `release` and `park` bring it down (11 h at READY, 2027-01-01).
 - Always end parked, relay off and `can0` down, and check it. Leave time for that before the job's 6 h limit.
 
 ## What not to add

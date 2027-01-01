@@ -75,11 +75,30 @@ Frames: `campaign/pinion/scraper2/frames/`.
   −51.99], **motors on, relay on, `can0` up**, gripper open at 59.2. The watcher ends with this run, so the heartbeat
   stops, but the arm was already halted. A1 mini idle, plate empty.
 
+## Park (2027-01-01, from 19:30 UTC; campaign `legs=1`, a new request)
+
+[Run](https://github.com/vertical-cloud-lab/robot-arms/actions/runs/53187386658). Request:
+[8288995571](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8288995571), park and power off only.
+Progress comment: [8289125331](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8289125331).
+
+- **As found, 19:31–19:32.** `jog.py` still running on mpzy, halted since the 👎. A `131 status` was refused
+  ("needs 'release'") but wrote fresh joints: [3.91, 20.01, −20.09, 0, 5.07, −51.99], the same as at 08:21. `can0` up,
+  motors holding (J5 −1.7 A). Both cameras showed the arm at READY and nobody in the cell
+  (`frames/20270101T193213Z_before_park_composite.jpg`). The blurred patch at the back camera's top left is there at
+  night too. Hold files touched on mpzy and eufi.
+- **Motion 4** ([8289167002](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8289167002), park
+  only, reusing motion 3's check), posted 19:32:48, 👍 sgbaird 19:33:07. Watcher on it from 19:33:15, heartbeat `ok`
+  (0.3 s old). `132 release` at 19:33:36, then `133 park`: down to home in 4.0 s, landed in 1.2 s, J5 lowered to 23.57,
+  motors disabled, J2/J3 firmware limits back to 0. **Parked 19:34:00** at [3.91, −2.02, 2.18, −0.45, 23.79, −52.30].
+  **Relay off 19:34:27**, arm silent 1.5 s later, **`can0` down**. Watcher stopped 19:34:39, nothing latched.
+  Frame: `frames/20270101T193440Z_parked_composite.jpg`.
+- **Trials database** refreshed: motion 2 and the park are session `s-20270101T071154Z` (relay on 12.4 h).
+- **Hardware as left:** arm parked and off, relay off, `can0` down, no arm script on mpzy. A1 mini idle, plate empty.
+  The scraper lies on the table where `ready` knocked it over.
+
 ## Next
 
-1. **Park the arm first.** Post a new motion comment (the 👎 on 8275524925 would trip any watcher restarted on that
-   comment), get Sterling's 👍 on it, and start `campaign_watch.py --comment <new id>`. Check the heartbeat reads
-   `ok`, then send `jog.py` `release` and then `park` (the plan and its check are in motion 3). Check relay off and
-   `can0` down, then `bash trials_db/refresh.sh`.
-2. **The goal's other conditions are met:** the line is off, the plate is empty, and the scraper is on the table
-   clear of the bed (tipped over, next to the auger and housing). No second leg is needed for the job itself.
+1. **Campaign 136 is done.** The line is off, the plate is empty, the scraper is on the table clear of the bed, and the
+   arm is parked and off. Nothing is waiting.
+2. For the next job with the scraper: after letting go of a standing part, get the sleeves clear of its top by the
+   model before `ready` (in the skill).
