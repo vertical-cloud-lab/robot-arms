@@ -1,0 +1,26 @@
+1081,1089c1081,1095
+< G0 X68 Y-2.5 F30000
+< G0 Z0.3 F18000 ;Move to start position
+< G0 X88 E10  F904.991
+< G0 X93 E.3742  F1508.32
+< G0 X98 E.3742  F6033.27
+< G0 X103 E.3742  F1508.32
+< G0 X108 E.3742  F6033.27
+< G0 X113 E.3742  F1508.32
+< G0 X115 Z0 F20000
+---
+> ; (robot-arms PR 136) the prime line at Y -2.5 is moved off the plate: the same extrusion
+> ; at the purge position (X -13.5), as in round 2's file (issue 133)
+> G1 X-13.5 Y0 Z10 F10000
+> M400
+> G1 E11.5 F300
+> M400
+> M106 P1 S178
+> M400 S3
+> G1 X0 F18000
+> G1 X-13.5 F3000
+> G1 X0 F18000 ;wipe and shake
+> G1 X-13.5 F3000
+> G1 X0 F12000 ;wipe and shake
+> M400
+> M106 P1 S0
