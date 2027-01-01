@@ -19,6 +19,8 @@ The long plans and simulations before it mostly ended with the arm parked and th
 4. Post a **new, short** comment tagging the person who asked: both stream links, what you'll do in
    a line or two, 👍 to go, 👎 to stop.
 5. Start the watcher on that comment and check that its heartbeat reaches mpzy.
+6. While you wait, read every new comment since your last check. Use the exact time of that check, not a
+   rounded one: a request at 19:44 was missed by a query from 19:45. Requests often ask for numbers first.
 
 Their 👍 means they're watching and the workspace is clear. It's the only approval needed. **After it, keep
 going without asking between steps.**
@@ -49,18 +51,32 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 
 ## What works
 
-- **Find the plate by touch first.** It's about 8.2 mm below the arm's model. Use `touch 10 1.0`, then
+- **Find the plate by touch first.** It's about 8.2 mm below the arm's model, so heights from the model (a grip
+  height too) come out 8 mm high. jog's plate Y has also run about 25 mm larger than the slicer's: find parts by
+  camera, not by the slicer's coordinates. Use `touch 10 1.0`, then
   `plateat`. Light contact with the plate is fine. Real contact is J2 and J3's settled currents falling
   together. Contact 6–7 mm over the model with no current change is J2 friction: go on, or touch elsewhere.
 - **Sweep at constant height toward the front edge (−Y).** Start on bare plate behind the part and go past the
-  edge, up to 80 mm a stroke. Try a few XY lanes.
+  edge, up to 80 mm a stroke. Try a few XY lanes. To get behind a part mid-plate, lower the pitch to about −61°
+  (`pitch` up from `pto`'s −72°) or the toolhead keep-out stops the wrist. If `touch` meets something about the
+  part's height over the plate, the corner is on the part: lift, go 3 mm further back and touch again. The
+  sweep's path dips below the start, so lift 3–4 mm after `plateat` if it's refused.
 - **Aim the sleeves' lowest corner, not the TCP.** With J6 at +10 it's about 28 mm toward +X and 15 mm toward −Y
   of the TCP, and the bottom rises about 2 mm for every 11 mm away from it. Thin parts need that corner.
-- **Use a held part for reach.** The housing, held by its end block at 1.5 N m, got 96 mm past the sleeves into a
-  corner they can't reach. Hooking a ring and drawing it out beat pushing.
+- **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the
+  sleeves into a corner they can't reach. Hooking a ring and drawing it out beat pushing. But the keep-out floor
+  (about −10 mm from the model over the plate) applies to a held part too, so it can't get lower than the sleeves.
+- **A printed tool can reach lower,** because `jog.py` doesn't model it. Before asking for the 👍, work out by hand
+  how far it hangs below the sleeves, the lowest TCP you'll command, and its clearance from the printer's base
+  (top 20 mm below the plate, front face at plate Y −60). Then measure it after gripping. Print it upright, grip end
+  up. Far out on the plate the tool tilts only to about −73° (J5's limit), so plan for that. A narrow-based tool
+  tips over when a sleeve catches it (2026-12-31): give it a wide foot and a round bar the sleeves were made for
+  (`campaign/pinion/scraper2/`). A tipped tool lying on the plate sweeps off like a part.
 - **To pick up a part,** open wide in front of it, slide along it, close in stages, then lift a few mm and look.
   Set it down at the pitch you picked it up at, and `target` it before lifting the open sleeves away.
 - **Look with the printer's camera,** with the arm lifted 25–30 mm. Lower than that, the wrist blocks its view.
+  It looks along the plate from the side, and the tilted tool leans toward it, so the sleeves look in front of
+  a part they're really behind. Check depth on the cell cameras too.
 - **If a long move holds partway while gripping,** send it again from where it stopped.
 
 ## What doesn't
@@ -71,6 +87,13 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 - **Batches of commands near a part.** Send one at a time, and look at each result.
 
 ## For a new print
+
+- **Keep the edge prime line off the plate.** At the front edge the plate is at the keep-out floor, so the sleeves
+  and a held part both pass over the start G-code's "extrude cali test" line (X 68–113, Y −2.5). Replace it with the
+  same extrusion at the purge spot (X −13.5, Z 10), and send with flow calibration off (its line is at Y −4). Pack
+  the file G-code-only, like a Studio export, so the GUI sends it as is instead of re-slicing.
+  `campaign/pinion/round2/` and `campaign/pinion/scraper/` have examples.
+
 
 `jog.py` still checks against the 2026-12-29 print. Say `gone clip1` and `gone clip2` once they're off, and
 `housing x y yaw` if the housing has moved. Other parts aren't in its checks: watch them by camera, or
