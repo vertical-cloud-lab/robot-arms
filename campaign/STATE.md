@@ -47,3 +47,25 @@ Frames: `campaign/pinion/scraper2/frames/`.
 - **Print:** frame 06:14:53, no replies, frame again 06:16:44, **sent 06:17:10**:
   `bar_scraper_noprime_approachB.gcode.3mf`, A1 blue PLA, timelapse off, ABL on, flow calibration off. The nozzle-wipe
   stage (14) ran 06:20:33–06:21:05 with no HMS, and the first layer started at 06:22.
+- **Printed:** finished 07:10:41 and stands upright, clean. Motion 2
+  ([8275524925](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8275524925), 👍 07:06:47;
+  `jog_run_20270101b.log`, `trace_jog_20270101b.json`), arm on 07:12:06, bed 34.7 °C at the grip.
+- **Pick-up:** the first close (07:35) met nothing (38.7). The printer camera looks toward −X and −Y, so it misjudged
+  Y, and I'd read the skill's "25 mm" note the wrong way round. Sterling's stream tips (07:30, 07:43) and the front
+  camera put it right. **Gripped 07:47:58** at jog plate (≈44, 38), reading 43.4, squeezing. The scraper slid
+  into line, so it was already loose. Slicer (90, 62) → jog (44, 38).
+- **Scrape:** `touch` met the plate 12.6–13.7 mm over the commanded low tip. Strokes of 30, 20 and 12 mm toward −Y
+  left the strand, because at pitch −67.5° the foot was tilted about 3.7 mm across its length. After `pitch -4`
+  (−71.5°, flat to 0.4 mm by the design axes), a touch, a 1.5 mm press and `sweep 0 -32` at 08:06 **took the strand
+  off**. The front camera shows a clean edge from 08:07:17
+  (`frames/front_edge_before_after.jpg`). I couldn't find the strand at stream resolution: it's off the plate,
+  and neither camera shows it on the base.
+- **Put away:** carried to arm (131.7, −87.1), between the screen and the arm's base. The keep-outs refused several
+  routes nearer the printer (J1 −55 limit, J5 limit, screen 25 mm, base 10 mm). Lowered to about 5 mm, `open 60`
+  at 08:18:57, `rel 0 0 30`: **standing on its foot** (frame 08:19:51).
+- **Then `ready` (#129, 08:19:59–08:20:18) knocked it over.** The open sleeves (gap 24.2 mm) were still level with
+  the Ø25 bar, which sits 17 mm above the grip. READY's first ~20 mm went +X and up (`sim/ready_replay_output.txt`).
+  Sterling added a 👎 at 08:20:49 and the arm halted at READY, motors on. Per Sterling it's on the table next to
+  the auger and housing. His 08:21 comment asked for the log facts and a park-only plan; both are in motion 3
+  ([8276930428](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8276930428)), with the path
+  checked in pr_kin (`sim/park_sim.py`: at least 73 mm from the table and 96 mm from the base).

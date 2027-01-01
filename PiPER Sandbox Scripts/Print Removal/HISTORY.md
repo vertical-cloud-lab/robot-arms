@@ -522,3 +522,9 @@ ran `jog.py` four times in `~/print_removal/`: `jog_run_20261231c.log` (refused,
 scraper tipped over while the sleeves closed on it), `…d.log` (the scraper swept off the plate) and `…e.log` (pinion 2
 swept off), with `trace_jog_20261231{c2,d,e}.json` and their `~/arm_power_runs/` logs. It parked at 22:53:27,
 23:24:44 and 01:58:44 UTC, each time with the relay off and `can0` down, then removed its `/dev/shm` command and status files, apart from the heartbeat file.
+Campaign 136's leg 1 (PR 136, sgbaird, from 04:36 UTC on 2027-01-01) changed no scripts on mpzy. It touched
+`/tmp/picam-hold-broadcast` on mpzy and eufi hourly, read the A1 mini through the same SSH `-L` tunnel, and ran `jog.py`
+twice in `~/print_removal/`. `jog_run_20270101a.log` (motion 1, sleeves over the old line) parked at 06:13:58 with the
+relay off and `can0` down. `jog_run_20270101b.log` (motion 2, from 07:12:06) held the new bar scraper, took the
+line off, set the scraper down standing, then knocked it over with `ready` and was halted at READY by Sterling's 👎
+at 08:20:49. Traces are `trace_jog_20270101{a,b}.json`. How motion 3's park went is in `campaign/STATE.md`.
