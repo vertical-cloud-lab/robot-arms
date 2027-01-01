@@ -34,7 +34,8 @@ Camera and printer helpers: [campaign/tools](../../../campaign/tools/README.md).
 - 10 % speed, 1.5 N m grip, the joint limits and the keep-out boxes. `jog.py` enforces them. Don't loosen
   them to finish a job.
 - Stop means halt and hold with the motors on: the arm has no brakes. After a person's stop, wait
-  for that person.
+  for that person. A halted `jog.py` holds for hours: a `status` reads fresh joints, and a new motion comment,
+  a watcher on it, `release` and `park` bring it down (11 h at READY, 2027-01-01).
 - Always end parked, relay off and `can0` down, and check it. Leave time for that before the job's 6 h limit.
 
 ## What not to add
@@ -52,8 +53,8 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 ## What works
 
 - **Find the plate by touch first.** It's about 8.2 mm below the arm's model, so heights from the model (a grip
-  height too) come out 8 mm high. jog's plate Y has also run about 25 mm larger than the slicer's: find parts by
-  camera, not by the slicer's coordinates. Use `touch 10 1.0`, then
+  height too) come out 8 mm high. Parts also sit away from their slicer position in jog's plate frame: the scraper
+  sliced at (90, 62) was gripped at jog (44, 38). Find parts by camera, not by the slicer. Use `touch 10 1.0`, then
   `plateat`. Light contact with the plate is fine. Real contact is J2 and J3's settled currents falling
   together. Contact 6–7 mm over the model with no current change is J2 friction: go on, or touch elsewhere.
 - **Sweep at constant height toward the front edge (−Y).** Start on bare plate behind the part and go past the
@@ -69,14 +70,21 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 - **A printed tool can reach lower,** because `jog.py` doesn't model it. Before asking for the 👍, work out by hand
   how far it hangs below the sleeves, the lowest TCP you'll command, and its clearance from the printer's base
   (top 20 mm below the plate, front face at plate Y −60). Then measure it after gripping. Print it upright, grip end
-  up. Far out on the plate the tool tilts only to about −73° (J5's limit), so plan for that. A narrow-based tool
+  up. Far out on the plate the tool tilts only to about −73° (J5's limit), so plan for that. Hold it at its design
+  pitch, or its foot tilts: at −67.5° instead of −71.3° only one end touched, and three strokes missed the strand
+  that one stroke took off after `pitch -4` (2027-01-01). A narrow-based tool
   tips over when a sleeve catches it (2026-12-31): give it a wide foot and a round bar the sleeves were made for
   (`campaign/pinion/scraper2/`). A tipped tool lying on the plate sweeps off like a part.
 - **To pick up a part,** open wide in front of it, slide along it, close in stages, then lift a few mm and look.
-  Set it down at the pitch you picked it up at, and `target` it before lifting the open sleeves away.
+  Set it down at the pitch you picked it up at, and `target` it before lifting the open sleeves away. **Before
+  `ready`, get the sleeves clear of the part's top by the model**: `ready` is a long joint move, and after a 30 mm
+  lift the open sleeves were still around the scraper's bar and knocked it over (2027-01-01). A clear table
+  spot the arm reaches with a held tool: arm (131, −87), between the printer's screen and the arm's base.
 - **Look with the printer's camera,** with the arm lifted 25–30 mm. Lower than that, the wrist blocks its view.
-  It looks along the plate from the side, and the tilted tool leans toward it, so the sleeves look in front of
-  a part they're really behind. Check depth on the cell cameras too.
+  It rides on the gantry and looks toward −X *and* −Y (image x ≈ −4.3·ΔX + 6.8·ΔY px per mm near the gripper),
+  so it misjudges Y badly: it put the first grip 60 mm off. Check on the cell cameras: the front one's left/right
+  is plate X, the back one's is roughly plate Y. The front Pi's still can be a minute old: take frames with
+  `frames.py --after` set to when the move finished.
 - **If a long move holds partway while gripping,** send it again from where it stopped.
 
 ## What doesn't

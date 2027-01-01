@@ -19,7 +19,8 @@ origin at the tips' centre):
   - rib: 2.2 mm thick (across a), 48 mm wide (along w), from 34 mm up the axis down to the
     foot. The sleeves stop on it at both strips (2.2 mm apart, a little more than the 2 mm they
     would close to on a 25.2 mm tube), so the rib, not the bar, takes the twist when the blade
-    drags and the bar can't roll;
+    drags and the bar can't roll. Below the tips, where nothing closes on it, it thickens to
+    5 mm so it bends less;
   - foot: a slab 3 mm thick, flat on the plate when the arm holds the tool at the scraping
     pose; its front 8 mm tapers to a 0.4 mm edge (flat underneath, bevel on top). That front
     edge is the blade, and it rides on the plate.
@@ -49,7 +50,8 @@ PICK_TURN_DEG = -6.4  # J1 at the pickup spot (plate 90, 62) minus J1 at the scr
 BAR_D, BAR_UP, BAR_LEN = 25.0, 17.1, 52.0
 RIB_T, RIB_W, RIB_TOP = 2.2, 48.0, 34.0
 FOOT_T, BEVEL_LEN, EDGE_T = 3.0, 8.0, 0.4
-FOOT_X = (-36.0, 16.0)   # plate X of the foot, relative to the tips' centre
+LEG_T, LEG_FROM, LEG_FULL = 5.0, 4.0, 7.0  # the rib's thickness below the tips (mm down the tool axis)
+FOOT_X = (-36.0, 30.0)   # plate X of the foot, relative to the tips' centre: covers X 68-113 from X 90
 FOOT_Y = (-14.0, 22.0)   # plate Y; the front (-Y) is the blade
 
 
@@ -101,7 +103,12 @@ def main(out):
     rib = trimesh.creation.box(extents=[RIB_T, RIB_W, RIB_TOP + depth])
     rib.apply_translation([0, 0, (depth - RIB_TOP) / 2])
     rib.apply_transform(Tp)
-    body = trimesh.boolean.union([bar, rib], engine="manifold")
+    # the thick lower part, tapered in from the rib's thickness, all of it below the sleeves' tips
+    leg_pts = [[sx * t / 2, sy * RIB_W / 2, z] for sx in (-1, 1) for sy in (-1, 1)
+               for t, z in ((RIB_T, LEG_FROM), (LEG_T, LEG_FULL), (LEG_T, depth))]
+    leg = trimesh.convex.convex_hull(np.array(leg_pts))
+    leg.apply_transform(Tp)
+    body = trimesh.boolean.union([bar, rib, leg], engine="manifold")
     # cut everything below the foot's top so the foot alone meets the plate
     cut = trimesh.creation.box(extents=[400, 400, 200])
     cut.apply_translation([0, 0, -H - 100 + 0.01])

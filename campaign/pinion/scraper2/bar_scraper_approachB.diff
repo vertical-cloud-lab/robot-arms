@@ -1,0 +1,16 @@
+808a809,812
+> ; (robot-arms PR 136) behind the old line's lifted end, at Z 15
+> G1 Z15 F1200
+> G1 X90 Y30 F30000
+> G1 X-1 Y30
+809a814
+> G1 Z5 F1200
+828c833,838
+< G0 X90 Y-4 F30000
+---
+> ; (robot-arms PR 136) come to the cleaning spot from behind at Z 15, then down to Z 5 as before
+> G1 Z15 F1200
+> G0 X-1 Y30 F30000
+> G0 X90 Y30
+> G0 X90 Y-4
+> G1 Z5 F1200

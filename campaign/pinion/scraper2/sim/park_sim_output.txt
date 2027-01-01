@@ -1,0 +1,48 @@
+ready [3.99, 20.0, -20.0, 0.0, 5.0, -52.0] 
+home [3.99, 0.0, 0.0, 0.0, 5.0, -52.0] 
+land [3.99, -1.4700000000000002, 1.3399999999999999, 0.0, 5.13, -52.0] 
+lower [3.99, -1.4700000000000002, 1.3399999999999999, 0.0, 23.68, -52.0]
+
+now->READY: end tips [238.2, 16.6, 299.6]
+   table      closest    78.0 mm (upper arm)
+   base       closest   145.1 mm (upper arm)
+   AMS lite   closest   183.6 mm (gripper)
+   screen     closest   208.2 mm (upper arm)
+   bed        closest   243.6 mm (gripper)
+   gantry     closest   292.6 mm (gripper)
+   PTFE tubes closest   299.3 mm (gripper)
+   Z column   closest   344.0 mm (gripper)
+   toolhead   closest   354.4 mm (gripper)
+
+READY->home: end tips [208.1, 14.5, 205.3]
+   table      closest    78.0 mm (upper arm)
+   base       closest   142.4 mm (gripper)
+   screen     closest   153.6 mm (gripper)
+   AMS lite   closest   171.5 mm (gripper)
+   bed        closest   184.4 mm (gripper)
+   gantry     closest   292.8 mm (gripper)
+   PTFE tubes closest   299.5 mm (gripper)
+   Z column   closest   344.1 mm (gripper)
+   toolhead   closest   354.5 mm (gripper)
+
+home->land: end tips [207.1, 14.4, 198.6]
+   table      closest    78.0 mm (upper arm)
+   base       closest   136.5 mm (gripper)
+   screen     closest   149.6 mm (gripper)
+   AMS lite   closest   171.2 mm (gripper)
+   bed        closest   181.0 mm (gripper)
+   gantry     closest   308.3 mm (gripper)
+   PTFE tubes closest   322.8 mm (gripper)
+   Z column   closest   344.1 mm (gripper)
+   toolhead   closest   374.3 mm (gripper)
+
+land->lower gripper: end tips [194.5, 13.6, 121.3]
+   table      closest    72.7 mm (gripper)
+   base       closest    96.1 mm (gripper)
+   screen     closest   127.0 mm (gripper)
+   bed        closest   163.6 mm (gripper)
+   AMS lite   closest   168.4 mm (gripper)
+   gantry     closest   310.4 mm (gripper)
+   PTFE tubes closest   325.4 mm (gripper)
+   Z column   closest   344.1 mm (gripper)
+   toolhead   closest   375.7 mm (gripper)
