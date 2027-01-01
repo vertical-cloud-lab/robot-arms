@@ -516,3 +516,9 @@ Campaign 133's leg 1 (issue 133, sgbaird, 17:03–21:45 UTC on 2026-12-31) chang
 `jog_run_20261231a.log` and `jog_run_20261231b.log`, with `trace_jog_20261231a.json` and `trace_jog_20261231b.json`,
 in `~/print_removal/`, plus their `~/arm_power_runs/` logs. It parked at 18:06:53 and 19:45:21 UTC, both times with
 the relay off and `can0` down.
+Campaign 133's leg 2 (issue 133, sgbaird, 21:35 UTC on 2026-12-31 to 02:05 UTC on 2027-01-01) changed no scripts on
+mpzy. It touched `/tmp/picam-hold-broadcast` on mpzy and eufi, read the A1 mini through the same SSH `-L` tunnel, and
+ran `jog.py` four times in `~/print_removal/`: `jog_run_20261231c.log` (refused, heartbeat 2.1 s old), `…c2.log` (the
+scraper tipped over while the sleeves closed on it), `…d.log` (the scraper swept off the plate) and `…e.log` (pinion 2
+swept off), with `trace_jog_20261231{c2,d,e}.json` and their `~/arm_power_runs/` logs. It parked at 22:53:27,
+23:24:44 and 01:58:44 UTC, each time with the relay off and `can0` down.

@@ -57,7 +57,10 @@ plate, a held part slipping, or the sensible options running out. Then say what 
   `plateat`. Light contact with the plate is fine. Real contact is J2 and J3's settled currents falling
   together. Contact 6–7 mm over the model with no current change is J2 friction: go on, or touch elsewhere.
 - **Sweep at constant height toward the front edge (−Y).** Start on bare plate behind the part and go past the
-  edge, up to 80 mm a stroke. Try a few XY lanes.
+  edge, up to 80 mm a stroke. Try a few XY lanes. To get behind a part mid-plate, lower the pitch to about −61°
+  (`pitch` up from `pto`'s −72°) or the toolhead keep-out stops the wrist. If `touch` meets something about the
+  part's height over the plate, the corner is on the part: lift, go 3 mm further back and touch again. The
+  sweep's path dips below the start, so lift 3–4 mm after `plateat` if it's refused.
 - **Aim the sleeves' lowest corner, not the TCP.** With J6 at +10 it's about 28 mm toward +X and 15 mm toward −Y
   of the TCP, and the bottom rises about 2 mm for every 11 mm away from it. Thin parts need that corner.
 - **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the

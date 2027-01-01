@@ -94,38 +94,36 @@ Frames: `campaign/pinion/leg2/`.
 - **(b)** designed, not printed: `campaign/pinion/scraper2/` (README there has the steps before printing).
 - **Removal of pinion 2:** motion comment
   [8268324821](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8268324821), posted 23:47:38.
-  ROUND2_REMOVAL
-## Hardware as left (21:35 UTC)
+  👍 at 01:45:33 (Sterling). `jog_run_20261231e.log`, `trace_jog_20261231e.json`, READY 01:46:11. `gone clip1/2`,
+  `plateat -8.2`, `joint 6 62`, `pto 62 60 150`, `pto 62 60 75` (pitch −72), `prel 0 10 0` ×5 to jog Y 110; the
+  toolhead keep-out refused more until `pitch 5` and `pitch 4` (to −61, round 1's wrist), then Y 120 and 127.
+  Down to tips 8, `target both`, `touch 10 1.0`: contact 11 mm over the plate (J3 −0.40 A), the sleeves' corner
+  on the pinion's back edge; it didn't move. Up 10, `prel 0 3 0` (to Y 130, the keep-out's limit), touches to
+  −9.3 commanded with no contact. `plateat -9`, up 3.6 (the sweep's path dips), `sweep 0 -80` (01:55:10): the
+  pinion let go and slid to the front edge. Up 30, down 30, `sweep 0 -60` (01:56:44): off the edge, onto the table
+  by pinion 1. Parked 01:58:44, relay off 01:58:50, `can0` down. **Both pinions are off; the goal is met.**
+## Timings
 
-- **Arm:** parked at 19:45:21 (J1–J6 −3.95, −2.00, 2.17, −0.52, 23.62, −52.37), relay off, `can0` down. Checked
-  at 21:31: no `jog.py` or `arm_power.py` running. Gripper left closed to 46.7. Its readings are wider than on
-  30 Dec (it closed on nothing at 42.8 with a squeeze at 17:47; it held the housing at 60.2), so a person could
-  check the sleeves.
-- **A1 mini:** idle, FINISH (the scraper), bed cool. On the plate: **the scraper** (blue, standing, block centre
-  at plate X 70, Y 60, blade edge toward −Y at Y 38–41) and **the old prime line** at the front edge (X 68–113,
-  Y −2.5). AMS lite: A1 blue PLA (used for both prints), A2 empty, A3 black PLA, A4 PETG. Nozzle 0.4 mm.
-- **Table:** round 1's pinion lies in front of the printer's base by the ArUco tags. The housing stands on its
-  30 Dec spot (jog.py's default `housing_pose_from_camera()`), and the two clips are beside it.
-- **Streams:** front `ixy97CtbWyM`, back `HFjC-zw2erU`, hold files last touched 20:45. They roll over by about 21:50
-  UTC unless touched again, so leg 2 should check the links first.
-- **mpzy:** no script changes; new logs `jog_run_20261231{a,b}.log` and traces.
+| | Round 1 | Round 2 |
+| --- | --- | --- |
+| Print (Send to FINISH) | 17:15:21–17:33:34, 18 min 13 s | 23:28:27–23:45:12, 16 min 45 s |
+| Cooling to 30 °C | 22 min 55 s | about 22 min (28.1 °C at 00:12:41) |
+| Waiting for 👍 | 👍 came during the print | 00:08–01:45:33, about 1 h 38 min |
+| Removal (READY to parked) | 17:47:16–18:06:53, 19 min 37 s (part off at 17:59:26) | 01:46:11–01:58:44, 12 min 33 s (part off at 01:56:44) |
 
-## Next (leg 2)
+## Hardware as left (02:00 UTC, 2027-01-01)
 
-1. Read the thread first: anything after 21:30 UTC, and the 👍 on
-   [8264074620](https://github.com/vertical-cloud-lab/robot-arms/issues/133#issuecomment-8264074620). If it's stale,
-   post a fresh motion comment with the same numbers.
-2. **Scraper**, with 👍. Its plan is in that comment and was rehearsed on the simulated arm:
-   - `gone clip1`, `gone clip2`, `open 96`, `joint 6 75` (J6 +23), `pto 70 60 120`, `pitch -5` and `pitch -2`
-     (to −73);
-   - `prel` down to TCP about 53 mm over the plate (tips about 37); close in stages to about 61 (gap 26); lift and
-     measure the blade;
-   - `prel` to TCP plate (80, 23.5) for lane 1, touch the blade on bare plate (0.5 mm steps), then `sweep 0 -9` and
-     up 10 mm; lane 2 at TCP X 100;
-   - put it on the table at about plate (61, −112), letting go at TCP z 80 or higher (the base keep-out stops the
-     sleeves lower).
-3. **If the line comes off:** round 2 with `campaign/pinion/round2/servo_pinion_A1mini_PLA_noprime.gcode.3mf`, flow
-   calibration off, A1 blue PLA. Use round 1's removal (J6 +10, touch, `plateat`, −Y sweeps), and check where it
-   lands. If the scraper misses too, ask Sterling whether to print round 2 anyway, since its own line is moved off
-   the plate.
-4. At the end: park and check it, then STATE, the skill, HISTORY, PR (this branch), `stop` or `continue`.
+- **Arm:** parked at 01:58:44 (J1–J6 −3.98, −2.04, 2.17, −0.49, 23.63, −52.35), relay off, `can0` down, no `jog.py` or
+  `arm_power.py` running. Gripper at 52.9.
+- **A1 mini:** idle, FINISH, bed cool. The plate is empty apart from the old prime line on the front edge (X 68–113,
+  Y −2.5), which Sterling said doesn't count; after the sweeps a short blue sliver sticks up at its end on the printer
+  camera, so it may be partly lifted. AMS lite: A1 blue PLA, A2 empty, A3 black PLA, A4 PETG. Nozzle 0.4 mm.
+- **Table:** both pinions and the tipped scraper lie in front of the printer's base by the ArUco tags. The housing and
+  the clips are where they were.
+- **Streams:** front `ixy97CtbWyM`, back `HFjC-zw2erU`, hold files last touched 01:26 UTC.
+- **mpzy:** no script changes; new logs `jog_run_20261231{c,c2,d,e}.log` and traces.
+
+## Next
+
+The campaign's goal is met. If a later campaign wants the old prime line off, print `campaign/pinion/scraper2/`
+(README there) and get a new 👍 for it. Collect the two pinions and the scraper from the table by hand.
