@@ -33,3 +33,17 @@ Frames: `campaign/pinion/scraper2/frames/`.
   is `bar_scraper_noprime_approachB.gcode.3mf`. Send with flow dynamics calibration off, timelapse off.
 - **Studio** 02.09.02.65 AppImage on the runner (Xvfb `:99`, openbox), logged in with password + `bambu-totp`,
   no e-mailed code. Device page reads Thumbelina.
+- **Sterling chose A** (05:49, [8274279660](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8274279660)).
+  Sterling's local Claude Code session adds the 👍s from his account and watches the streams, at his request.
+- **Motion 1** ([8274302898](https://github.com/vertical-cloud-lab/robot-arms/pull/136#issuecomment-8274302898),
+  👍 05:52:46; `jog_run_20270101a.log`, `trace_jog_20270101a.json`). READY 05:53:26. `grip 35.4 1.0` on nothing stopped
+  at **38.4**, squeezing. Then `gone clip1/2`, `plateat -8.2`, `target both`, `joint 6 62`, `pto 47 45 150`, `pto 47 45 75`
+  (pitch −71.7), and down in 10 mm `prel` steps. Four `sweep 0 -40` strokes across the front edge: lowest corner at about
+  X 75, 90 (twice) and 100, at −5.8, −5.3, −6.8 and −6.8 mm from the model. `touch` found the plate at −8.19 commanded in the
+  X 90 lane, 29 mm behind the edge, and no plate down to −8.45 in the X 100 lane. The strand didn't move: it stands lower
+  than the sleeves reach at the keep-out floor (under about 3–5 mm), not the 10–20 mm I'd guessed from the pictures.
+  Moves of more than 10 mm near the plate are refused (a diagonal `prel 8 10 0` is 12.8 mm). Parked 06:13:58, relay off
+  06:14:05, `can0` down.
+- **Print:** frame 06:14:53, no replies, frame again 06:16:44, **sent 06:17:10**:
+  `bar_scraper_noprime_approachB.gcode.3mf`, A1 blue PLA, timelapse off, ABL on, flow calibration off. The nozzle-wipe
+  stage (14) ran 06:20:33–06:21:05 with no HMS, and the first layer started at 06:22.
