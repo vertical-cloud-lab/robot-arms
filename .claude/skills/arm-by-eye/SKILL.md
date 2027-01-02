@@ -25,8 +25,7 @@ The long plans and simulations before it mostly ended with the arm parked and th
 Their 👍 means they're watching and the workspace is clear. It's the only approval needed. **After it, keep
 going without asking between steps.** In an `unattended` campaign there's no 👍: follow `docs/lab-campaign.md`.
 
-Commands, the watcher and how to start `jog.py`:
-[Print Removal README](../../../PiPER%20Sandbox%20Scripts/Print%20Removal/README.md).
+Commands, the watcher, `jog.py`: [Print Removal README](../../../PiPER%20Sandbox%20Scripts/Print%20Removal/README.md).
 Camera and printer helpers: [campaign/tools](../../../campaign/tools/README.md).
 
 ## Limits that don't change
@@ -62,8 +61,9 @@ plate, a held part slipping, or the sensible options running out. Then say what 
   (`pitch` up from `pto`'s −72°) or the toolhead keep-out stops the wrist. If `touch` meets something about the
   part's height over the plate, the corner is on the part: lift, go 3 mm further back and touch again. The
   sweep's path dips below the start, so lift 3–4 mm after `plateat` if it's refused.
-- **Aim the sleeves' lowest corner, not the TCP.** With J6 at +10 it's about 28 mm toward +X and 15 mm toward −Y
-  of the TCP, and the bottom rises about 2 mm for every 11 mm away from it. Thin parts need that corner.
+- **Aim the part of the sleeves that pushes, not the TCP.** Thin parts need the lowest corner: with J6 at +10 it's
+  about 28 mm +X and 15 mm −Y of the TCP, rising 2 mm per 11 mm away. For 12 mm pinions (J6 62, pitch −60) it's about
+  TCP + (56, 26): a lane at TCP X ≈ part X − 59, aimed a few mm −X, and strokes to TCP Y −35 or it stops on the edge.
 - **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the
   sleeves into a corner they can't reach. Hooking a ring and drawing it out beat pushing. But the keep-out floor
   (about −10 mm from the model over the plate) applies to a held part too, so it can't get lower than the sleeves.
@@ -98,10 +98,10 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 
 - **Keep the edge prime line off the plate.** At the front edge the plate is at the keep-out floor, so the sleeves
   and a held part both pass over the start G-code's "extrude cali test" line (X 68–113, Y −2.5). Replace it with the
-  same extrusion at the purge spot (X −13.5, Z 10), and send with flow calibration off (its line is at Y −4). Pack
-  the file G-code-only, like a Studio export, so the GUI sends it as is instead of re-slicing.
-  `campaign/pinion/round2/` and `campaign/pinion/scraper/` have examples.
-
+  same extrusion at the purge spot (X −13.5, Z 10), end its wipe off the plate (at X 0 it left a blob), and send
+  with flow calibration off (its line is at Y −4). Pack the file G-code-only, like a Studio export, so the GUI sends
+  it as is. Several parts to a plate: 40 mm apart in rows along X, front row swept first; 30 mm apart, an off-centre
+  hit slid one into the next and they jammed (2027-01-02). Examples: `campaign/pinion/round2/`, `…/batch/`.
 
 `jog.py` still checks against the 2026-12-29 print. Say `gone clip1` and `gone clip2` once they're off, and
 `housing x y yaw` if the housing has moved. Other parts aren't in its checks: watch them by camera, or
