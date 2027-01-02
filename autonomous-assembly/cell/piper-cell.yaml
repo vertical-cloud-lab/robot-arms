@@ -1,0 +1,130 @@
+# The PiPER cell as it really is: every limit a plan for this cell has to respect, in one place.
+#
+# Start every layout, simulation and arm script from these numbers, not from a simulator's defaults.
+# On #94/#95 the first two weeks of layouts swung J1 from -103 to +140 deg and J6 through 196 deg,
+# while the real cell allows 90 deg of each; nobody noticed until 16 Dec, and the layout had to be
+# redone (autonomous-assembly/lessons/2026-12-22-powder-doser.md, lesson 2).
+#
+# This is the PLANNING copy. The real arm reads PR #83's settings.py and PR #114/#115's
+# clip_settings.py. If they disagree with this file, they win: fix this file, and say so in the
+# run's lessons file.
+#
+# status says how far to trust each number:
+#   rule      a limit the lab chose (safety, cables, keep-outs). Don't plan past it.
+#   measured  measured on the real cell (source says how and when).
+#   estimated worked out from other data (logs, CAD, a photo). Good for planning, check before relying on it.
+#   assumed   a placeholder or a guess. Measure it before a plan depends on it.
+#   vendor    from the maker's data sheet.
+#
+# Frame: piper_sdk's arm frame. Origin under the arm's base on the table, x straight out at J1 = 0,
+# y to the arm's left, z up. Millimetres, degrees, newtons, grams.
+
+updated: 2026-12-22
+sources:
+  pr83_settings: https://github.com/vertical-cloud-lab/robot-arms/blob/459196e/PiPER%20Sandbox%20Scripts/Powder-Doser%20Workflow%201/settings.py
+  pr114_settings: https://github.com/vertical-cloud-lab/robot-arms/blob/c0ab101/PiPER%20Sandbox%20Scripts/Doser%20Assembly/clip_settings.py
+  pr115_readme: https://github.com/vertical-cloud-lab/robot-arms/blob/b57f8af/PiPER%20Sandbox%20Scripts/Doser%20Assembly/README.md
+  pr95_monday: https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/monday/README.md
+
+arm:
+  name: AgileX PiPER, 6 joints, on the lab's wooden table
+  payload_kg: {value: 1.5, status: vendor, source: "https://global.agilex.ai/products/piper"}
+  continuous_rotation: {value: false, status: rule, note: "no joint may spin round and round; J6 is the tightest (below)"}
+  joints_deg:
+    J1: {window: [-20, 70], status: rule, why: "keeps the arm off the A1 mini at its front right", source: "pr83_settings#L169"}
+    J4: {hold: 0, status: rule, why: "forearm roll held centred the whole time", source: "pr83_settings#L165"}
+    J5: {max: 69, hard_limit: 70, status: rule, why: "PR #114's margin under the joint's stop", source: "pr114_settings#L87"}
+    J6: {window: [-52, 38], status: rule, why: "the wrist camera's cable; it jammed the wrist at -55 on 30 Oct", source: "pr83_settings#L164"}
+  model_to_real:
+    simulator: "MuJoCo Menagerie agilex_piper at 79a68d4"
+    J6_offset_deg:
+      value: 64.3
+      rule: "real J6 = Menagerie J6 + 64.3"
+      status: estimated
+      source: "PR #83's FINGERS_ALONG_REACH_J6_DEG = -25.7 (pr83_settings#L156) and the camera calibration, which agree within 2.2 deg"
+      open_question: "The two fingers look alike, so this can't tell 64.3 from 64.3 +/- 180. That decides which side of the hand the camera mount is on in the model. One photo settles it: gripper pointing down at J6 = -25.7, showing the camera's side."
+    J1_to_J5: {value: "same in the model and on the arm", status: estimated}
+  accuracy:
+    calculated_pose_error_mm:
+      value: 10
+      status: measured
+      source: "PR #83 settings.py: in runs 6 and 7 the gripper ended up about 1 cm too far out from the arm, until REACH_SHIFT_MM = -10 corrected it"
+    taught_pose_repeat_mm: {value: null, status: assumed, how_to_measure: "PR #114's clip_step.py repeat, on the real arm"}
+  stiffness_n_per_mm:
+    sideways: {value: 12, range: [7.5, 21], status: estimated}
+    along: {value: 9, range: [6, 15], status: estimated}
+    down: {value: 22, range: [15, 35], status: estimated}
+    source: "#95 monday/stiffness/, from PR #83's logged currents and joint readings, at about 240 mm out"
+    how_to_measure: "luggage scale on the sleeves, dial gauge, 5 and 10 N (CHECKLIST.md, try 2)"
+  press:
+    comfortable_n: {value: 15, status: estimated, note: "each newton of press adds about 0.2 N.m on J2 and J3, against the arm's own weight, so the weight covers the first 15 N or so (#95 monday/torques). Keep snaps under this"}
+    station_max_n: {value: 150, status: estimated, note: "a 10:1 lever press at a station, worked by the arm's comfortable push; more stays a person's job (the servo pinion's 280-490 N)", source: "#95 monday/fea/RESULTS.md, the stepper pinion's press"}
+    stop_on_current_jump_a: {value: 1.0, status: rule, source: "PR #83's spike check (LIMITS.md)"}
+  senses: "joint angles, gripper opening, motor currents. No touch, no force sensor. A camera has to check each step."
+
+gripper:
+  fingers: "two parallel fingers in the lab's printed finger sleeves"
+  fingertip_from_flange_mm: {value: 162, status: estimated, source: "pr83_settings#L127 (from mpzy's still, MEASURE)"}
+  tcp_from_flange_mm: {auger: 140, clip_step: 156, status: estimated}
+  sleeve_thickness_mm: {value: 8, status: assumed, source: "pr83_settings#L128"}
+  sleeve_width_mm: {value: 28, status: estimated}
+  reading_mm: {closed: 45.6, fully_open: 108.0, status: measured, note: "gap between the sleeves = reading - 45.6, so at most about 62 mm"}
+  max_grip_width_mm: {value: 62, status: estimated}
+  grip_effort: {scale: "piper_sdk 0-5, 5 is about 40 N", clip: 2, auger: 4, status: vendor}
+  ease_open_per_side_mm: {value: 0.5, status: assumed, how_to_measure: "calipers on the sleeves while teach mode eases them"}
+  fingertip_friction: {value: 0.35, range: [0.2, 0.5], status: assumed, how_to_measure: "tilt test: tan(angle where it slides)"}
+
+reach:
+  straight_down_tip_height_mm:
+    value: [79, 86]
+    at_radius_mm: [175, 295]
+    status: estimated
+    source: "#95 monday/reach.py (piper_sdk's DH table, J5 <= 69, 162 mm sleeves)"
+    so: "Everything the arm builds on has to sit low and close: about 200-300 mm out and under 80 mm. Build machines lying down or in a well, legs last."
+
+keep_out_boxes_mm:
+  # (x_min, y_min, z_min, x_max, y_max, z_max). Nothing the arm holds may enter these either.
+  A1 mini: {box: [28, -714, -10, 483, -130, 450], status: measured, source: "pr83_settings#L181 (calibrated camera, 2026-12-04). The bed slides while printing: check how far toward the arm it comes"}
+  black shelf: {box: [140, -495, -10, 500, -35, 95], status: assumed, source: "pr83_settings#L182; gone on 2026-12-03, kept until someone checks"}
+  auger holder: {box: [255, 80, -10, 410, 390, 80], status: assumed, source: "#95 monday/cell.py; the block's size is a guess. Only while PR #83's test clamp is on the table"}
+
+table:
+  surface_z_mm: 0
+  clearance_mm: {value: 5, status: rule, source: "pr83_settings#L184"}
+  extents: {status: assumed, how_to_measure: "tape measure and a photo from above"}
+  fixing: "printed fixtures are taped or screwed down; a Gridfinity grid was designed (#95 table_grid.py) but its 10.75 mm of height doesn't fit under the sleeves' reach for clip-height work"
+
+cameras:
+  cell_camera: {where: "front left of the arm, about J1 = +46", status: measured, note: "calibrated 2026-12-03 to about 0.4 mm (PR #83 calibration.json); recalibrate if it moves"}
+  wrist_camera_mount: {design: "PR #10's assembly.step: HQ camera, Camera Module 3 Wide, Pi 5 carrier, on link 6", status: estimated, open_question: "which side of the hand it sits on (see model_to_real)"}
+
+safety:
+  power: "everything that moves the arm runs through ~/arm_power.py run -- ... on mpzy (relay and can0)"
+  workspace_clear: "the person writes 'the workspace is clear and I'm at the E-stop' in the same request that asks for motion"
+  heat: "none in the cell: no soldering iron, no heat-set insert tool. A person solders elsewhere, in batches"
+  first_runs: "dry run on the simulated arm, then --until steps one at a time, then full runs"
+
+printers:
+  A1 mini:
+    count: 2
+    bed_mm: [180, 180, 180]
+    nozzle: {value: "0.4 mm stainless", status: measured, when: "2026-12-20, read over the LAN from mpzy"}
+    note: "AMS lite; what's loaded changes, read it before slicing"
+  H2D:
+    count: 1
+    nozzles: "two; read both diameters off the printer before slicing and before sending"
+    rule: "every nozzle the print uses must be 0.2 or 0.4 mm (CLAUDE.md)"
+  slicer: {value: "Bambu Studio 02.09.02.62, the desktop app run headless", status: rule}
+  slice_check: "every slice must carry the printer's own start G-code; #95's print_plan.py --check tests it (all 48 slices committed before 2026-12-21 had Studio's generic start; all 62 now pass)"
+  sending: "@claude-print and an approver; a person posts the GitHub link in the lab's printing Slack channel (runs have no Slack)"
+
+materials:
+  PETG HF: {E_gpa_along_layers: 1.81, E_gpa_across_layers: 1.54, strength_mpa_along: 34, strength_mpa_across: 23, status: vendor, source: "Bambu's data sheet"}
+  PLA Basic: {strain_once_limit_pct: 1.4, status: estimated, source: "#95 monday/iterations/wall-chamfer"}
+  printed_on_printed_friction: {value: 0.35, range: [0.2, 0.5], status: assumed}
+  as_printed_stiffness: "the clip's printed leg came out 0.72 x as stiff as a solid one in CalculiX, modelled bead by bead from the slice (#95 as_printed.py); model the slice, not a solid"
+
+software:
+  real_arm: "PR #83 (power, limits, keep-outs, spike check), PR #114 (teach and repeat, the clip step), PR #115 (the motor step, one DECK line)"
+  trials_database: "trials_db/ on main: every arm session and attempt"
+  simulation: "MuJoCo 3.x with Menagerie's PiPER; #95's monday/cell.py loads it with this cell's limits"

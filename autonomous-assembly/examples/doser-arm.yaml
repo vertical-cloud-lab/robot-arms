@@ -1,0 +1,56 @@
+# The same doser changed so the arm can build all of it but the soldering and wiring: #95's arm-doser/,
+# in the order the arm builds it (arm-doser/README.md, "How the arm builds it"). Snap forces are
+# #95's arm-doser/snap_forces.py's; the motor clip's comes from clip_press.py. The legs stand in a well
+# about 25 cm deep, so the Base sits at the bench top and the highest push is about 6 cm up.
+# Clearances and lead-ins that #95's READMEs don't give are rough guesses (0.2 mm a side, 1 mm).
+# Run: python autonomous-assembly/screen.py autonomous-assembly/examples/doser-arm.yaml
+
+machine: "Powder doser #193 changed for the arm (#95 arm-doser/, 175 mm auger, turned motor clip)"
+sources:
+  cad: "https://github.com/vertical-cloud-lab/robot-arms/tree/27a447f/bom/station-concept/arm-doser/cad"
+  assembly_notes: "https://github.com/vertical-cloud-lab/robot-arms/blob/27a447f/bom/station-concept/arm-doser/README.md#how-the-arm-builds-it"
+  function: "as #193; #95's monday/doser_sim.py compared tilt, stepper, taps and stand with #193's"
+
+parts:
+  - {id: legs, source: bought, count: 3, rests_stably: true, notes: "in the stand jig's sockets"}
+  - {id: stand-brackets, source: printed, count: 3, size_mm: [72, 138, 25], rests_stably: true, notes: "the short doser's back bracket"}
+  - {id: base, source: printed, count: 1, size_mm: [190, 190, 52], supports: false, rests_stably: true, notes: "gussets instead of supports. 190 mm doesn't fit the A1 mini: H2D, or #95's two halves and a splice"}
+  - {id: stand-pins, source: printed, count: 12, size_mm: [12, 12, 20], rests_stably: true}
+  - {id: servos, source: bought, count: 2, rests_stably: true}
+  - {id: servo-pinions, source: printed, count: 2, size_mm: [20.4, 20.8, 12.3]}
+  - {id: mounting-plate, source: printed, count: 1, size_mm: [108, 150, 55], supports: false, grip_width_mm: 6, rests_stably: true, notes: "gear cradles and webs instead of supports"}
+  - {id: hinge-caps, source: printed, count: 2, rests_stably: true}
+  - {id: c-clips, source: printed, count: 2, size_mm: [60, 50, 12], rests_stably: true}
+  - {id: stepper, source: bought, count: 1, size_mm: [28.2, 28.2, 44.5], mass_g: 180, grip_width_mm: 28.2, rests_stably: true, notes: "in a cradle, leads out of the side away from the arm"}
+  - {id: stepper-pinion, source: printed, count: 1, size_mm: [28.4, 28.4, 16.1]}
+  - {id: motor-clip, source: printed, count: 1, grip_width_mm: 16, rests_stably: true, notes: "tab turned into a fin, in its rack"}
+  - {id: auger, source: printed, count: 1, size_mm: [46, 46, 175], grip_width_mm: 25, supports: false, rests_stably: true, notes: "175 mm; a sleeve holds up its gear while it prints"}
+  - {id: auger-cap, source: printed, count: 1, size_mm: [29, 29, 27], rests_stably: true}
+  - {id: tap-collar, source: printed, count: 1, size_mm: [46, 70, 17], rests_stably: true}
+  - {id: solenoid, source: bought, count: 1, rests_stably: true, notes: "in a nest at the auger station"}
+  - {id: solenoid-strap, source: printed, count: 1, rests_stably: true}
+  - {id: collar-clip, source: printed, count: 1, rests_stably: true}
+  - {id: board, source: bought, count: 1}
+  - {id: leads, source: bought, count: 4, flexible: true}
+
+joints:
+  - {id: legs-in-jig, what: "the three legs into the stand jig in the well", parts: [legs], fastening: drop_in, insert: down, held_by_shape: true, clearance_mm: 0.3, lead_in_mm: 1, work_height_mm: 40}
+  - {id: back-bracket, what: "back bracket down over the back leg, 2 pins in sideways", parts: [stand-brackets, stand-pins, legs], fastening: pin, count: 2, insert: side, held_by_shape: true, press_n: 12.4, clearance_mm: 0.1, lead_in_mm: 1, work_height_mm: 30, notes: "held up by the jig's posts until its pins are in"}
+  - {id: base-on-rails, what: "Base down onto the back bracket's rails, 2 pins down", parts: [base, stand-pins], fastening: pin, count: 2, insert: down, held_by_shape: true, press_n: 12.4, clearance_mm: 0.1, lead_in_mm: 1, work_height_mm: 30}
+  - {id: side-brackets, what: "side brackets onto the legs and the Base's ears, 4 pins down and 4 sideways", parts: [stand-brackets, stand-pins, base, legs], fastening: pin, count: 8, insert: side, held_by_shape: true, press_n: 12.4, clearance_mm: 0.1, lead_in_mm: 1, work_height_mm: 30}
+  - {id: servo-pinions, what: "pinion pressed onto each centred servo's spline", parts: [servo-pinions, servos], fastening: press_fit, count: 2, insert: down, press_n: 490, driven_by: person, sets: ["plate's tilt angle (phase of the pinion)"], notes: "280-490 N (#95 monday/shigley.py): by hand, in the electronics batch, after centring each servo with a tester"}
+  - {id: servos-into-channels, what: "servos pushed down into the Base's channels; hooks snap over the tabs", parts: [servos, base], fastening: snap, count: 2, insert: down, held_by_shape: true, press_n: 3.5, clearance_mm: 0.2, lead_in_mm: 1, work_height_mm: 45, sets: ["servo pinion to 28T gear mesh"]}
+  - {id: plate-on-towers, what: "the bare plate's pins drop into open-top seats in the Base's towers", parts: [mounting-plate, base], fastening: drop_in, insert: down, held_by_shape: true, clearance_mm: 0.1, lead_in_mm: 1, work_height_mm: 55, sets: ["hinge axis", "28T to servo pinion mesh"]}
+  - {id: hinge-caps, what: "a snap cap over each hinge pin", parts: [hinge-caps, base], fastening: snap, count: 2, insert: down, held_by_shape: true, press_n: 12.5, clearance_mm: 0.2, lead_in_mm: 1, work_height_mm: 60, notes: "1.26 % strain by the beam formula, 1.76 % in CalculiX as printed, against PETG's one-time 1.88 %: snap each cap on once (#95 monday/fea)"}
+  - {id: c-clips-snap, what: "C-clips snap down through slots in the plate", parts: [c-clips, mounting-plate], fastening: snap, count: 2, insert: down, held_by_shape: true, press_n: 10.5, clearance_mm: 0.2, lead_in_mm: 1, work_height_mm: 55, sets: ["auger axis"]}
+  - {id: stepper-pinion-on, what: "20T pinion pressed onto the stepper's D-shaft at a lever press", parts: [stepper-pinion, stepper], fastening: press_fit, insert: down, press_n: 150, held_by_shape: true, clearance_mm: 0.05, lead_in_mm: 0.5, work_height_mm: 60, notes: "a printed 5:1 lever press (#95 full-build-plan.md): designed, not modelled"}
+  - {id: stepper-into-cradle, what: "stepper straight down into the plate's slot and cradle", parts: [stepper, mounting-plate], fastening: drop_in, insert: down, held_by_shape: true, clearance_mm: 0.15, lead_in_mm: 1, work_height_mm: 50, sets: ["gear centre distance (20T to 44T)"], notes: "teach the let-go 0.5 mm back from the wall; the 1 mm chamfer forgives 0.5 mm toward it"}
+  - {id: motor-clip, what: "motor clip pressed onto the wall over the motor, held by its fin", parts: [motor-clip, mounting-plate], fastening: snap, insert: down, held_by_shape: true, press_n: 4.6, clearance_mm: 0.5, lead_in_mm: 1, work_height_mm: 60, notes: "goes on from 1.0 mm off along the wall and -0.5 to +0.25 mm across it (held_press.py)"}
+  - {id: collar-on-auger, what: "at the auger station: the collar slides onto the tube from the outlet end", parts: [tap-collar, auger], fastening: drop_in, insert: side, held_by_shape: true, clearance_mm: 0.3, lead_in_mm: 1, work_height_mm: 40}
+  - {id: solenoid-on-pegs, what: "solenoid onto the collar's two pegs", parts: [solenoid, tap-collar], fastening: drop_in, insert: down, held_by_shape: true, clearance_mm: 0.2, lead_in_mm: 0.5, work_height_mm: 50, sets: ["plunger line", "plunger's gap to the tube"]}
+  - {id: solenoid-strap, what: "strap pushed on over the solenoid", parts: [solenoid-strap, tap-collar], fastening: strap, insert: down, held_by_shape: true, press_n: 6.5, clearance_mm: 0.2, lead_in_mm: 1, work_height_mm: 55}
+  - {id: auger-into-clips, what: "auger and tapper together into the C-clips, carried by the collar's ears", parts: [auger, c-clips], fastening: snap, insert: down, held_by_shape: true, press_n: 10, clearance_mm: 0.5, lead_in_mm: 1, work_height_mm: 60, sets: ["auger axis", "gear mesh"], notes: "PR #83's arm did this move 182 of 184 times on a test clamp; press_n approximate"}
+  - {id: collar-clip, what: "a printed U pushed over the collar's ears", parts: [collar-clip, tap-collar], fastening: snap, insert: down, held_by_shape: true, press_n: 11.7, clearance_mm: 0.2, lead_in_mm: 0.5, work_height_mm: 60, sets: ["collar's fit on the turning tube (the taps)"]}
+  - {id: auger-cap, what: "the arm holds the cap while the doser's own stepper turns the auger into it", parts: [auger-cap, auger], fastening: thread, turns: 7, driven_by: machine, insert: side, held_by_shape: true, work_height_mm: 60, notes: "after the wiring, so the stepper can run"}
+  - {id: board-soldering, what: "the board, soldered by a person in batches, away from the cell", parts: [board], fastening: solder, heat: true}
+  - {id: wiring, what: "leads plugged into the board", parts: [leads, board], fastening: connector}
