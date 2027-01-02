@@ -74,6 +74,7 @@ jobs:
       # which these do not touch.
       pull-requests: write
       issues: write
+      checks: write  # the live session log
       # Both the Claude action and the Tailscale step exchange GitHub's OIDC
       # token; Tailscale needs no stored secret because of it.
       id-token: write
@@ -390,6 +391,25 @@ jobs:
           command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
           python3 "$RUNNER_TEMP/pick_seat.py"
 
+      # Shows what the session thinks, runs and sees in the Claude step's log as it happens, so
+      # that other sessions can follow it. Used instead of show_full_output, which would also
+      # publish every image Claude opens (unblurred camera stills, screenshots of the Bambu
+      # login) and filters only registered secrets. main's copy runs, whatever is on the
+      # session's branch, and nothing is shown unless the filter's tests pass.
+      - name: Start the live session log
+        id: livelog
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          CHECKS_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/session-log-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set .claude/hooks
+          python3 -B "$d/.claude/hooks/test_redact.py" || { echo "The filter's own tests failed, so the session isn't shown."; exit 1; }
+          python3 -B "$d/.claude/hooks/session_log.py" start
+
       - name: Run Claude Code
         id: claude
         # The job decides what to do with a failure in the next steps, so this
@@ -408,7 +428,7 @@ jobs:
           trigger_phrase: ${{ steps.select.outputs.phrase }}
 
           # Optional (riskier): Print the full turn-by-turn JSON execution log in the step output
-          # show_full_output: true  # off in this repo (full logs are riskier)
+          # show_full_output: true  # off: see "Start the live session log"
 
           # Optional (riskier): Render a human-readable "Claude Code Report" in the job's Step Summary
           # display_report: true  # off in this repo (full logs are riskier)
@@ -980,6 +1000,14 @@ jobs:
               echo "$which attempt: uploading $(basename "$f").age (encrypted, as this repo is public)"
             fi
           done
+
+      - name: Show anything the live log missed
+        if: always() && steps.livelog.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CHECKS_TOKEN: ${{ github.token }}
+        run: python3 -B "$RUNNER_TEMP/session-log-main/.claude/hooks/session_log.py" rest
 
       - name: Upload Claude execution log
         if: always() && steps.claude.outputs.execution_file != ''

@@ -35,6 +35,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
+      checks: write  # the live session log
       id-token: write
       actions: read
     outputs:
@@ -257,6 +258,28 @@ jobs:
           command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
           python3 "$RUNNER_TEMP/pick_seat.py"
 
+      # Shows what the session thinks, runs and sees in the Claude step's log as it happens, so
+      # that other sessions can follow it. Used instead of show_full_output, which would also
+      # publish every image Claude opens (unblurred camera stills, screenshots of the Bambu
+      # login) and filters only registered secrets. main's copy runs, whatever is on the
+      # session's branch, and nothing is shown unless the filter's tests pass.
+      - name: Start the live session log
+        id: livelog
+        continue-on-error: true
+        timeout-minutes: 3
+        env:  # so that the filter can hide the exact values, and any code the leg could have used
+          BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
+          BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
+          BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
+          CHECKS_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/session-log-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set .claude/hooks
+          python3 -B "$d/.claude/hooks/test_redact.py" || { echo "The filter's own tests failed, so the session isn't shown."; exit 1; }
+          python3 -B "$d/.claude/hooks/session_log.py" start
+
       - name: Run this leg
         id: claude
         continue-on-error: true
@@ -333,6 +356,17 @@ jobs:
           name: claude-execution-log-leg${{ inputs.leg }}
           path: ${{ runner.temp }}/claude-execution-logs/
           if-no-files-found: ignore
+
+      - name: Show anything the live log missed
+        if: always() && steps.livelog.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:  # so that the filter can hide the exact values, and any code the leg could have used
+          BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
+          BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
+          BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
+          CHECKS_TOKEN: ${{ github.token }}
+        run: python3 -B "$RUNNER_TEMP/session-log-main/.claude/hooks/session_log.py" rest
 
       - name: Upload new arm sessions to the trials database
         if: ${{ !cancelled() }}
