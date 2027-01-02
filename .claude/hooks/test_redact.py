@@ -1,13 +1,12 @@
-"""Checks for redact_stream_keys.py and print_session_log.py, with made-up secrets only.
+"""Checks for redact_stream_keys.py and session_log.py, with made-up secrets only.
 
     python3 .claude/hooks/test_redact.py
 """
 import base64
-import contextlib
-import io
 import json
 import os
 import random
+import re
 import string
 import subprocess
 import sys
@@ -86,20 +85,61 @@ img = {"type": "image", "file": {"base64": "iVBORw0" + "aB3+" * 4000, "type": "i
 assert r.clean(img, s) == img, "Claude still sees its screenshots"
 
 with tempfile.TemporaryDirectory() as d:
-    p = os.path.join(d, "log.json")
-    ts = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(now - 3 * 3600))
-    old = next(iter(r.login_codes(now - 7200, now - 7200)))
-    mid = {"assistant": [{"type": "thinking", "thinking": f"The code was {old}, so {TOK}"}, {"type": "text", "text": "Logged in."},
+    ts = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(now))
+    mid = {"assistant": [{"type": "thinking", "thinking": f"The code was {code}, so {TOK}"}, {"type": "text", "text": "Logged in."},
                          {"type": "tool_use", "name": "Bash", "input": {"command": f"curl -H 'Authorization: Bearer {TOK}' 100.101.102.103"}}],
-           "user": [{"type": "tool_result", "is_error": True, "content": [{"type": "text", "text": f"::add-mask::x\n{hidden['json in json']} a.b@byu.edu pi.tail1234.ts.net"},
-                                                         {"type": "image", "source": {"type": "base64", "data": img["file"]["base64"]}}]}]}
-    msgs = [{"type": "system", "secretish": TOK}] + [{"type": k, "timestamp": ts, "message": {"content": v}} for k, v in mid.items()]
-    for body in (json.dumps(msgs), "\n".join(map(json.dumps, msgs)) + '\n{"cut'):
-        open(p, "w", encoding="utf-8").write(body)
-        out = subprocess.run([sys.executable, "-B", os.path.join(HERE, "print_session_log.py"), p], capture_output=True, check=True).stdout.decode()
-        assert not any(b in out for b in bad + [old, "iVBORw0", "byu.edu", "tail1234", "100.101"]), out
-        assert all(w in out for w in ("thinking", "The code was <CODE>", "Logged in.", "[image left out]", "result, failed")), out
-        assert out.startswith("::stop-commands::") and out.index("::add-mask::") < out.rindex("\n::"), out
+           "user": [{"type": "tool_result", "is_error": True, "content": [
+               {"type": "text", "text": f"::add-mask::x\n  ::warning::y\r::error::z ##[group]\n{hidden['json in json']} a.b@byu.edu pi.tail1234.ts.net"},
+               {"type": "image", "source": {"type": "base64", "data": img["file"]["base64"]}}]}]}
+    msgs = [json.dumps({"type": k, "timestamp": ts, "message": {"content": v}}) for k, v in mid.items()]
+    msgs.append(json.dumps({"type": "assistant", "timestamp": ts, "message": {"content": [{"type": "text", "text": "last words"}]}}))
+
+    def check(out, *wanted):
+        assert not any(b in out for b in bad + [code, "iVBORw0", "byu.edu", "tail1234", "100.101", "##["]), out
+        assert not any(line.lstrip().startswith("::") for line in re.split("[\r\n]", out)), out
+        assert all(w in out for w in wanted), (wanted, out)
+
+    import session_log
+    session_log.WORK, session_log.STATE = d, os.path.join(d, "state.json")
+    os.environ["CLAUDE_CONFIG_DIR"] = d
+    os.makedirs(os.path.join(d, "projects", "p", "s", "subagents"))
+    with open(os.path.join(d, "projects", "p", "s.jsonl"), "w") as f:
+        f.write("\n".join(msgs) + '\n{"type": "assist')
+    state, out = {"since": now - 60, "printed": {}}, os.path.join(d, "out")
+    fd = os.open(out, os.O_CREAT | os.O_WRONLY | getattr(os, "O_BINARY", 0))
+    session_log.show(fd, state)
+    size = os.path.getsize(out)
+    session_log.show(fd, state)
+    os.close(fd)
+    assert os.path.getsize(out) == size, "printed twice"
+    check(open(out, encoding="utf-8").read(), "The code was <CODE>", "Logged in.", "[image left out]", "result, failed", "last words")
+
+    if sys.platform == "linux":  # live, with a stand-in for the action and for Claude
+        env = dict(os.environ, RUNNER_TEMP=d, CLAUDE_CONFIG_DIR=os.path.join(d, "c"))
+        log = [sys.executable, "-B", os.path.join(HERE, "session_log.py")]
+        os.makedirs(os.path.join(d, "c", "projects", "p"))
+        claude = ("import sys, time; f = open(sys.argv[1], 'a')\n"
+                  "for m in sys.stdin.read().splitlines(): f.write(m + chr(10)); f.flush(); time.sleep(1.5)")
+        action = ("import subprocess, sys; print('action starts', flush=True)\n"
+                  "subprocess.run([sys.executable, '-c', sys.argv[1], sys.argv[2], 'stream' + '-json'], stdout=subprocess.PIPE)")
+        subprocess.run(log + ["start"], env=env, check=True, stdout=subprocess.DEVNULL)
+        q = subprocess.Popen([sys.executable, "-c", action, claude, os.path.join(d, "c", "projects", "p", "s.jsonl")],
+                             env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        q.stdin.write("\n".join(msgs[:2]).encode())
+        q.stdin.close()
+        seen, t0 = b"", time.time()
+        while b"Logged in." not in seen and time.time() - t0 < 10:
+            seen += os.read(q.stdout.fileno(), 65536)
+        assert q.poll() is None, "shown only after the session ended"
+        seen += q.stdout.read()
+        q.wait()
+        assert time.time() - t0 < 12, "the step was kept from ending"
+        with open(os.path.join(d, "c", "projects", "p", "s.jsonl"), "a") as f:
+            f.write(msgs[2] + "\n")
+        rest = subprocess.run(log + ["rest"], env=env, check=True, capture_output=True).stdout.decode()
+        check(seen.decode(), "action starts", "The code was <CODE>", "Logged in.", "[image left out]")
+        check(rest, "last words", "what the live log missed")
+        assert "Logged in." not in rest, "printed twice"
     for fail in (0, 1):  # the shell filter, including a command that fails
         env = dict(os.environ, CLAUDE_ENV_FILE=os.path.join(d, f"env{fail}"))
         hook = os.path.join(HERE, "redact_stream_keys.py")

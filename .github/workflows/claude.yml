@@ -390,6 +390,23 @@ jobs:
           command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || true
           python3 "$RUNNER_TEMP/pick_seat.py"
 
+      # Shows what the session thinks, runs and sees in the Claude step's log as it happens, so
+      # that other sessions can follow it. Used instead of show_full_output, which would also
+      # publish every image Claude opens (unblurred camera stills, screenshots of the Bambu
+      # login) and filters only registered secrets. main's copy runs, whatever is on the
+      # session's branch, and nothing is shown unless the filter's tests pass.
+      - name: Start the live session log
+        id: livelog
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/session-log-main"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set .claude/hooks
+          python3 -B "$d/.claude/hooks/test_redact.py" || { echo "The filter's own tests failed, so the session isn't shown."; exit 1; }
+          python3 -B "$d/.claude/hooks/session_log.py" start
+
       - name: Run Claude Code
         id: claude
         # The job decides what to do with a failure in the next steps, so this
@@ -408,7 +425,7 @@ jobs:
           trigger_phrase: ${{ steps.select.outputs.phrase }}
 
           # Optional (riskier): Print the full turn-by-turn JSON execution log in the step output
-          # show_full_output: true  # off: see "Print the filtered session log" below
+          # show_full_output: true  # off: see "Start the live session log"
 
           # Optional (riskier): Render a human-readable "Claude Code Report" in the job's Step Summary
           # display_report: true  # off in this repo (full logs are riskier)
@@ -981,28 +998,11 @@ jobs:
             fi
           done
 
-      # Prints what the session thought, ran and saw, so that other sessions can read it with
-      # `gh run view <run id> --log`. Used instead of show_full_output, which would also publish
-      # every image Claude opens (unblurred camera stills, screenshots of the Bambu login) and
-      # filters only registered secrets. main's copy of the filter runs, whatever is on the
-      # session's branch, and nothing is printed unless its tests pass.
-      - name: Print the filtered session log
-        if: always() && (steps.claude.outputs.execution_file != '' || steps.fallback.outputs.execution_file != '')
+      - name: Show anything the live log missed
+        if: always() && steps.livelog.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 10
-        env:
-          FIRST_FILE: ${{ steps.claude.outputs.execution_file }}
-          RETRY_FILE: ${{ steps.fallback.outputs.execution_file }}
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/log-filter-main"
-          rm -rf "$d"
-          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
-          git -C "$d" sparse-checkout set .claude/hooks
-          python3 -B "$d/.claude/hooks/test_redact.py" || { echo "The filter's own tests failed, so the log isn't printed."; exit 1; }
-          for f in "$FIRST_FILE" "$RETRY_FILE"; do
-            if [ -n "$f" ] && [ -f "$f" ]; then python3 -B "$d/.claude/hooks/print_session_log.py" "$f"; fi
-          done
+        timeout-minutes: 5
+        run: python3 -B "$RUNNER_TEMP/session-log-main/.claude/hooks/session_log.py" rest
 
       - name: Upload Claude execution log
         if: always() && steps.claude.outputs.execution_file != ''

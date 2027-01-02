@@ -34,12 +34,15 @@ Everything else keeps the wrapper's rule: never push to `main`, to a person's
 branch or to another existing PR's branch, and never force-push. Use the
 wrapper for pushes to this run's own branch as usual.
 
-### What another run was thinking
+### What another run is thinking
 
-Each `@claude` run and campaign leg prints its reasoning, commands and results to its own log
-when it ends, with secrets and images filtered out:
-`gh run view <run id> --repo vertical-cloud-lab/robot-arms --log`, then search for
-`Print the filtered session log`. A run that is still going shows only its progress comment.
+Each `@claude` run and campaign leg shows its reasoning, commands and results in its own log
+as it goes, with secrets and images filtered out. To read one, running or finished:
+
+```
+gh api repos/vertical-cloud-lab/robot-arms/actions/runs/<run id>/jobs --jq '.jobs[] | "\(.id) \(.name) \(.status)"'
+gh api repos/vertical-cloud-lab/robot-arms/actions/jobs/<job id>/logs | grep -E '=== |\| '
+```
 
 ### The GitHub token dies at minute 60 (push early, re-mint to continue)
 
