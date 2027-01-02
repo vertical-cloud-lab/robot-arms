@@ -12,6 +12,7 @@ then `stop`. Nothing runs on Sunday.
 
 | Plate | Gears | Sent | Finished | Swept off | Good | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4 (one row, Y 70) | 03:12:50 | 04:01:34 | 05:08:49 | 4 | Bed 30 °C at 04:29. Sweeps 04:30–05:08: 9 strokes, learning the lanes (below). A purge blob at the front-left corner went with gear 1. Parked 05:12:34. |
 
 ## Hardware at the start (02:34 UTC, 2 January, from the streams)
 
