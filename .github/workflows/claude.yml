@@ -408,7 +408,7 @@ jobs:
           trigger_phrase: ${{ steps.select.outputs.phrase }}
 
           # Optional (riskier): Print the full turn-by-turn JSON execution log in the step output
-          # show_full_output: true  # off in this repo (full logs are riskier)
+          # show_full_output: true  # off: see "Print the filtered session log" below
 
           # Optional (riskier): Render a human-readable "Claude Code Report" in the job's Step Summary
           # display_report: true  # off in this repo (full logs are riskier)
@@ -979,6 +979,29 @@ jobs:
               "$RUNNER_TEMP/age/age" -r "$AGE_RECIPIENT" -o "$out/$which/$(basename "$f").age" "$f"
               echo "$which attempt: uploading $(basename "$f").age (encrypted, as this repo is public)"
             fi
+          done
+
+      # Prints what the session thought, ran and saw, so that other sessions can read it with
+      # `gh run view <run id> --log`. Used instead of show_full_output, which would also publish
+      # every image Claude opens (unblurred camera stills, screenshots of the Bambu login) and
+      # filters only registered secrets. main's copy of the filter runs, whatever is on the
+      # session's branch, and nothing is printed unless its tests pass.
+      - name: Print the filtered session log
+        if: always() && (steps.claude.outputs.execution_file != '' || steps.fallback.outputs.execution_file != '')
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          FIRST_FILE: ${{ steps.claude.outputs.execution_file }}
+          RETRY_FILE: ${{ steps.fallback.outputs.execution_file }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/log-filter-main"
+          rm -rf "$d"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set .claude/hooks
+          python3 -B "$d/.claude/hooks/test_redact.py" || { echo "The filter's own tests failed, so the log isn't printed."; exit 1; }
+          for f in "$FIRST_FILE" "$RETRY_FILE"; do
+            if [ -n "$f" ] && [ -f "$f" ]; then python3 -B "$d/.claude/hooks/print_session_log.py" "$f"; fi
           done
 
       - name: Upload Claude execution log

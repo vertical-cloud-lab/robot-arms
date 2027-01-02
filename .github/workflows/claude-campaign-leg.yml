@@ -334,6 +334,26 @@ jobs:
           path: ${{ runner.temp }}/claude-execution-logs/
           if-no-files-found: ignore
 
+      # As in claude.yml. This step gets the Bambu login so that the filter can hide the exact
+      # values, and any authenticator code the leg could have used.
+      - name: Print the filtered session log
+        if: always() && steps.claude.outputs.execution_file != ''
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
+          BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
+          BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
+          LOG_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/log-filter-main"
+          rm -rf "$d"
+          git clone -q --depth=1 --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY.git" "$d"
+          git -C "$d" sparse-checkout set .claude/hooks
+          python3 -B "$d/.claude/hooks/test_redact.py" || { echo "The filter's own tests failed, so the log isn't printed."; exit 1; }
+          python3 -B "$d/.claude/hooks/print_session_log.py" "$LOG_FILE"
+
       - name: Upload new arm sessions to the trials database
         if: ${{ !cancelled() }}
         continue-on-error: true
