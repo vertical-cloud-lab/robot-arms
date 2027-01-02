@@ -42,15 +42,26 @@ label to the thread.
     - **Close miss:** if a grip misses or the part shifts, stay there, open, measure again, correct within what
       the 👍 covers, and retry, rather than parking and starting over.
     - **Go slowly:** at most 10% speed, in small steps, with fresh frames from two cameras between steps.
-  - `unattended`: only steps that have already passed `attended` or `remote` on the same setup, at the
-    same or lower speed, with taught poses. Look at a fresh frame from every camera before each motion and don't move
-    if a person, or anything unexpected, is in view, or if a camera is down.
+  - `unattended`: nobody is watching, and no 👍 is needed after the approval.
+    - **Only kinds of job the arm has already done** attended or remote, at the same or lower speed. By-eye work counts:
+      what has to match is the kind of part, tool, move and area of the plate, not the exact pose. Example: sweeping
+      small parts off the front edge. Use the `arm-by-eye` skill, without a simulation or video.
+    - **Look before every motion** at a fresh frame from both cell cameras. Don't start if a person or anything unexpected
+      is in view, a camera is down, or it's too dark to see. Try again later. If a person appears during a motion,
+      hold still, then park once they've gone.
+    - **Keep the watcher running** while the arm is powered, on one motion comment per leg that says what the arm will do.
+      A 👎, the label or a stop comment still halts the arm, and only a person can restart it. After an automatic
+      halt (a dropped connection, GitHub not answering), look at fresh frames, restart the watcher, `release`, and go on
+      or park.
+    - **When a removal fails,** change one thing and try again, up to five times. Then park, power off, say so in the
+      thread, and print nothing more until the plate is clear. Don't leave the arm up to wait for a person.
+    - **After a collision, a fault or a held part slipping,** don't try again: park if the path is clear, then end the campaign.
 - **Never:** raise or bypass a limit, move while another run is using the arm, buy anything, or change
   the workflows.
 
 Before every print and every motion, check for the `campaign-stop` label and new comments in the thread.
 
-**Stop and ask a person** after a jam, collision, fault or dropped part, after two failures in a row at
+**Stop and ask a person** (`unattended` has its own rules for the arm, above) after a jam, collision, fault or dropped part, after two failures in a row at
 the same step, or when a pose needs teaching.
 
 ## Each leg

@@ -23,7 +23,7 @@ The long plans and simulations before it mostly ended with the arm parked and th
    rounded one: a request at 19:44 was missed by a query from 19:45. Requests often ask for numbers first.
 
 Their 👍 means they're watching and the workspace is clear. It's the only approval needed. **After it, keep
-going without asking between steps.**
+going without asking between steps.** In an `unattended` campaign there's no 👍: follow `docs/lab-campaign.md`.
 
 Commands, the watcher and how to start `jog.py`:
 [Print Removal README](../../../PiPER%20Sandbox%20Scripts/Print%20Removal/README.md).
