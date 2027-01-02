@@ -1,7 +1,8 @@
-"""Show a Claude session in the run log as it happens: reasoning, commands and results, filtered.
+"""Show a Claude session as it happens: reasoning, commands and results, filtered.
 
-    python3 session_log.py start    # before the Claude step: runs in the background
-    python3 session_log.py rest     # after it: prints whatever the live log missed
+    python3 session_log.py start       # before the Claude step: runs in the background
+    python3 session_log.py rest        # after it: shows whatever the live log missed
+    python3 session_log.py read RUN    # print a session, running or finished (needs gh)
 
 Used in place of show_full_output, which also publishes every image Claude opens (camera
 stills, screenshots of the Bambu login) and filters nothing but registered secrets. Here
@@ -9,8 +10,11 @@ images are left out, every rule in redact_stream_keys.py applies to everything, 
 Claude wrote, and e-mail addresses, IP addresses and tailnet names are hidden too.
 
 Claude Code writes each message of a session to a file as it goes. `start` follows that file
-and writes to the output of the process that started Claude, which is the Claude step's log.
-If it can't, nothing is lost: `rest` prints it all after the session.
+and writes each new message to two places:
+  - the Claude step's log, for people watching the run's page. GitHub's API can be many
+    minutes behind with a step that is still running, so this isn't enough for sessions.
+  - a check run named "Session log <run id>" on the run's commit, which `read` reads. It needs
+    CHECKS_TOKEN, with checks: write. A new one starts every 60,000 characters.
 """
 import glob
 import json
@@ -20,10 +24,12 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.request
 
 from redact_stream_keys import strict
 
 CLIP = 20_000  # characters of one result
+PART = 60_000  # characters in one check run, which can hold 65,535 bytes
 WORK = os.path.join(os.environ.get("RUNNER_TEMP") or "/tmp", "session-log")
 STATE = os.path.join(WORK, "state.json")  # when it started, and how much of each file is printed
 PERSONAL = [
@@ -79,11 +85,11 @@ def save(state):
     os.replace(STATE + ".new", STATE)
 
 
-def show(fd, state):
-    """Print the messages added to the session files since last time."""
+def new_entries(state):
+    """What was added to the session files since last time, filtered, as blocks of lines."""
     rule = None
     for path in session_files():
-        done = state["printed"].get(path, 0)
+        done = state["read"].get(path, 0)
         if os.path.getsize(path) <= done:
             continue
         with open(path, "rb") as f:
@@ -103,24 +109,51 @@ def show(fd, state):
                     text = rx.sub(hidden, text)
                 if len(text) > CLIP:
                     text = f"{text[:CLIP]}\n[{len(text) - CLIP} more characters]"
-                write(fd, f"=== {at} {title}", text)
+                # "| " and "# #[" keep GitHub from taking anything in it as a workflow command.
+                state["text"] += f"=== {at} {title}\n" + "".join(
+                    f"| {x}\n" for x in re.split(r"\r\n|\r|\n", text.replace("##[", "# #[")))
             done += len(line)
-            state["printed"][path] = done
-            save(state)
+        state["read"][path] = done
 
 
-def write(fd, title, text):
-    # "| " and "# #[" keep GitHub from taking anything in the session as a workflow command.
-    lines = [title] + ["| " + x for x in re.split(r"\r\n|\r|\n", text.replace("##[", "# #["))]
-    block = b""
-    for line in lines:
-        line = line.encode("utf-8", "replace") + b"\n"
-        if block and len(block) + len(line) > 4096:  # written whole up to this size
-            os.write(fd, block)
-            block = b""
-        block += line
-    while block:
-        block = block[os.write(fd, block):]
+def show(fd, state):
+    """Write what isn't in the step's log yet."""
+    data = state["text"].encode("utf-8", "replace")
+    while len(data) > state["shown"]:
+        block = data[state["shown"]:state["shown"] + 4096]  # written whole up to this size
+        block = block[:block.rfind(b"\n") + 1] or block
+        state["shown"] += os.write(fd, block)
+
+
+def post(state):
+    """Put what isn't in a check run yet into the newest one, or into new ones."""
+    token = os.environ.get("CHECKS_TOKEN")
+    while token and len(state["text"]) > state["posted"]:
+        first = state["part_from"]
+        text = state["text"][first:first + PART]
+        while len(text.encode()) > PART:
+            text = text[:len(text) * 9 // 10]
+        full = first + len(text) < len(state["text"])
+        if full:
+            text = text[:text.rfind("\n") + 1] or text
+        run = os.environ["GITHUB_RUN_ID"]
+        body = {"name": f"Session log {run}", "status": "completed", "conclusion": "neutral",
+                "external_id": f"session-{run}-{first:09d}",
+                "details_url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}",
+                "output": {"title": "What Claude is doing in this run", "text": f"~~~~~~text\n{text}~~~~~~",
+                           "summary": "Filtered, without images. Updated while the session runs."}}
+        url = f"{os.environ['GITHUB_API_URL']}/repos/{os.environ['GITHUB_REPOSITORY']}/check-runs"
+        if state["check"]:
+            url += f"/{state['check']}"
+        else:
+            body["head_sha"] = os.environ["GITHUB_SHA"]
+        request = urllib.request.Request(url, json.dumps(body).encode(), method="PATCH" if state["check"] else "POST",
+                                         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(request, timeout=20) as reply:
+            state["check"] = json.load(reply)["id"]
+        state["posted"] = first + len(text)
+        if full:
+            state["part_from"], state["check"] = state["posted"], None
 
 
 def claude_log():
@@ -146,28 +179,51 @@ def claude_log():
 
 
 def follow():
-    """Until told to stop, print new messages to the Claude step's log."""
+    """Until told to stop, show new messages in the Claude step's log and the check run."""
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
-    state = json.load(open(STATE))
+    state, next_post = json.load(open(STATE)), 0
     while not stop:
+        new_entries(state)
         # Only open it while there's something to write: the step can't end while we hold it.
-        if any(os.path.getsize(p) > state["printed"].get(p, 0) for p in session_files()):
-            fd = claude_log()
-            if fd is not None:
-                try:
-                    show(fd, state)
-                except BrokenPipeError:
-                    pass  # that step is over; `rest` prints this message
-                finally:
-                    os.close(fd)
+        fd = claude_log() if len(state["text"].encode("utf-8", "replace")) > state["shown"] else None
+        if fd is not None:
+            try:
+                show(fd, state)
+            except BrokenPipeError:
+                pass  # that step is over; `rest` shows it
+            finally:
+                os.close(fd)
+        if time.time() > next_post and len(state["text"]) > state["posted"]:
+            next_post = time.time() + 15
+            try:
+                post(state)
+            except OSError as e:  # includes HTTP errors; try again later
+                print(f"check run: {type(e).__name__} {getattr(e, 'code', '')}", file=sys.stderr, flush=True)
+                next_post = time.time() + 60
+        save(state)
         time.sleep(1)
+
+
+def read(run):
+    repo = os.environ.get("GITHUB_REPOSITORY") or "vertical-cloud-lab/robot-arms"
+
+    def gh(path, jq):
+        return subprocess.run(["gh", "api", "--paginate", path, "--jq", jq], capture_output=True, check=True).stdout.decode()
+    sha = gh(f"repos/{repo}/actions/runs/{run}", ".head_sha").strip()
+    found = gh(f"repos/{repo}/commits/{sha}/check-runs?check_name=Session%20log%20{run}&filter=all&per_page=100",
+               ".check_runs[] | [.external_id, .output.text] | @json").splitlines()
+    for _, text in sorted(json.loads(x) for x in found):
+        sys.stdout.write(text.removeprefix("~~~~~~text\n").removesuffix("~~~~~~"))
+    if not found:
+        sys.exit("No session log for that run yet")
 
 
 def main():
     if sys.argv[1] == "start":
         os.makedirs(WORK, exist_ok=True)
-        save({"since": time.time(), "printed": {p: os.path.getsize(p) for p in session_files()}})
+        save({"since": time.time(), "read": {p: os.path.getsize(p) for p in session_files()},
+              "text": "", "shown": 0, "posted": 0, "part_from": 0, "check": None})
         with open(os.path.join(WORK, "errors.txt"), "w") as err:
             child = subprocess.Popen([sys.executable, "-B", os.path.abspath(__file__), "follow"], start_new_session=True,
                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err)
@@ -187,13 +243,20 @@ def main():
                 time.sleep(0.1)
         except OSError:
             pass  # it has stopped
+        sys.stdout.reconfigure(line_buffering=True)
         errors = open(os.path.join(WORK, "errors.txt")).read().strip().splitlines()
         if errors:
-            print("The live log stopped early:", re.sub(r"[^\w .:]", "", errors[-1].split(":")[0]))
+            print("The live log had a problem:", re.sub(r"[^\w .:]", "", errors[-1])[:80])
         state = json.load(open(STATE))
-        before = sum(state["printed"].values())
+        new_entries(state)
+        missed = len(state["text"].encode("utf-8", "replace")) > state["shown"]
         show(1, state)
-        print("Everything was shown live" if sum(state["printed"].values()) == before else "That was what the live log missed")
+        print("That was what the live log missed" if missed else "Everything was shown live")
+        post(state)
+        save(state)
+    elif sys.argv[1] == "read":
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        read(sys.argv[2])
 
 
 if __name__ == "__main__":

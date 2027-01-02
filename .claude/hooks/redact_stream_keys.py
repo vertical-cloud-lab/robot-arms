@@ -61,7 +61,7 @@ STRICT = [
 ]
 # Any other long random string: URL-safe (judged between slashes, so paths stay), or base64 with + and /
 OPAQUE = re.compile(r"(?<![A-Za-z0-9_=+-])[A-Za-z0-9_-]{32,}={0,2}(?![A-Za-z0-9_=-])|(?<![A-Za-z0-9+/=])(?=[A-Za-z0-9/]*\+)[A-Za-z0-9+/]{32,}={0,2}")
-SECRET_NAME = re.compile(r"(PASSWORD|PASSWD|SECRET|TOKEN|SEED|_KEY|ACCESS_CODE|SERIAL|MONGODB_URI|^BAMBU_USERNAME)")
+SECRET_NAME = re.compile(r"(PASSWORD|PASSWD|SECRET|TOKEN|SEED|_KEY|ACCESS_CODE|SERIAL|MONGODB_URI|LAMBDA_FUNCTION_URL|USERNAME$|_IP$)")
 
 
 def looks_random(s):
@@ -77,10 +77,17 @@ def known_values():
     """Secrets in the environment, as they are and in the forms GitHub doesn't mask."""
     found = set()
     for name, v in os.environ.items():
-        if not SECRET_NAME.search(name) or len(v) < 8 or os.path.exists(v):
+        short = 4 if re.search("PASSWORD|ACCESS_CODE", name) else 7
+        if not SECRET_NAME.search(name) or len(v) < short or os.path.exists(v):
             continue
+        raw = v.encode()
+        for before in range(3):  # base64 of a longer text that has it somewhere inside
+            b64 = base64.b64encode(bytes(before) + raw).decode().rstrip("=")
+            part = b64[[0, 2, 3][before]:len(b64) - (1 if (before + len(raw)) % 3 else 0)]
+            if len(part) >= 8:
+                found |= {part, part.replace("+", "-").replace("/", "_")}
         found |= {v, urllib.parse.quote(v, safe=""), urllib.parse.quote_plus(v), json.dumps(v)[1:-1],
-                  base64.b64encode(v.encode()).decode(), base64.urlsafe_b64encode(v.encode()).decode(), v.encode().hex()}
+                  raw.hex()}
     return sorted(found, key=len, reverse=True)
 
 

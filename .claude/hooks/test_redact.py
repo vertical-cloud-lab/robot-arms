@@ -3,6 +3,7 @@
     python3 .claude/hooks/test_redact.py
 """
 import base64
+import http.server
 import json
 import os
 import random
@@ -11,6 +12,7 @@ import string
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.parse
 
@@ -70,7 +72,7 @@ code = next(iter(r.login_codes(now, now)))
 s = r.strict()
 hidden = dict(always, **{
     "password": f"typed {PW}.", "url-encoded": "p=" + urllib.parse.quote(PW, safe=""), "base64": base64.b64encode(PW.encode()).decode(),
-    "json-escaped": json.dumps({"p": PW}), "user": f"u={USER}", "seed": SEED, "other token": OTHER, "in a path": f"/users/{OTHER}/x", "base64 with +": made_up(30) + "+/" + made_up(30, string.ascii_letters), "login code": json.dumps({"account": "x", "code": "123456"}), "private key": PEM,
+    "inside base64": " ".join(base64.b64encode(("x" * i + "user:" + PW + ":z").encode()).decode() for i in range(3)), "json-escaped": json.dumps({"p": PW}), "user": f"u={USER}", "seed": SEED, "other token": OTHER, "in a path": f"/users/{OTHER}/x", "base64 with +": made_up(30) + "+/" + made_up(30, string.ascii_letters), "login code": json.dumps({"account": "x", "code": "123456"}), "private key": PEM,
     "old upload link": f"https://s3.us-west-2.amazonaws.com/or-cloud-upload-prod/users/1/a?AWSAccessKeyId=A&Expires=1&Signature={SIG}",
     "model link": f"https://model-file.bambulab.com/a.3mf?at=1&key={SIG}", "code": f"{code}",
     "spaced code": f"{code[:3]} {code[3:]}", "cookie": f"Set-Cookie: token={TOK}; Path=/", "token field": json.dumps({"token": made_up(24)}),
@@ -105,14 +107,52 @@ with tempfile.TemporaryDirectory() as d:
     os.makedirs(os.path.join(d, "projects", "p", "s", "subagents"))
     with open(os.path.join(d, "projects", "p", "s.jsonl"), "w") as f:
         f.write("\n".join(msgs) + '\n{"type": "assist')
-    state, out = {"since": now - 60, "printed": {}}, os.path.join(d, "out")
+    state, out = {"since": now - 60, "read": {}, "text": "", "shown": 0, "posted": 0, "part_from": 0, "check": None}, os.path.join(d, "out")
     fd = os.open(out, os.O_CREAT | os.O_WRONLY | getattr(os, "O_BINARY", 0))
+    session_log.new_entries(state)
     session_log.show(fd, state)
     size = os.path.getsize(out)
+    session_log.new_entries(state)
     session_log.show(fd, state)
     os.close(fd)
     assert os.path.getsize(out) == size, "printed twice"
     check(open(out, encoding="utf-8").read(), "The code was <CODE>", "Logged in.", "[image left out]", "result, failed", "last words")
+
+    # The check runs, with a stand-in for GitHub: growing text, several parts, and a failure
+    checks, broken = {}, [False]
+
+    class GitHub(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            n = int(self.path.rsplit("/", 1)[1]) if self.command == "PATCH" else len(checks) + 1
+            self.send_response(500 if broken[0] else 200)
+            self.end_headers()
+            if not broken[0]:
+                assert len(body["output"]["text"].encode()) < 65535
+                checks[n] = (body["external_id"], body["output"]["text"])
+                self.wfile.write(json.dumps({"id": n}).encode())
+        do_PATCH = do_POST
+
+        def log_message(self, *a): pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), GitHub)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    os.environ.update(CHECKS_TOKEN="x", GITHUB_API_URL=f"http://127.0.0.1:{server.server_port}", GITHUB_REPOSITORY="a/b",
+                      GITHUB_RUN_ID="7", GITHUB_SHA="c" * 40, GITHUB_SERVER_URL="https://github.com")
+
+    def posted():
+        return "".join(x.removeprefix("~~~~~~text\n").removesuffix("~~~~~~") for _, x in sorted(checks.values()))
+    session_log.post(state)
+    assert posted() == state["text"] and len(checks) == 1
+    for i in range(40):
+        state["text"] += f"| line {i} " + "\u00e9" * 4000 + "\n"
+        broken[0] = i == 20
+        try:
+            session_log.post(state)
+        except OSError:
+            assert i == 20
+    assert posted() == state["text"] and len(checks) > 3, (len(checks), len(posted()), len(state["text"]))
+    del os.environ["CHECKS_TOKEN"]
 
     if sys.platform == "linux":  # live, with a stand-in for the action and for Claude
         env = dict(os.environ, RUNNER_TEMP=d, CLAUDE_CONFIG_DIR=os.path.join(d, "c"))
