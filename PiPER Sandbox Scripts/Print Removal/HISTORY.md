@@ -536,3 +536,9 @@ touched `/tmp/picam-hold-broadcast` on mpzy and eufi hourly, read the A1 mini th
 `jog_run_20270102b.log` (plate 2's front row of 4 swept off, parked 07:38:46), with `trace_jog_20270102{a,b}.json` and
 their `~/arm_power_runs/` logs. Both times the relay went off and `can0` went down. `campaign_watch.py` ran on the
 runner on motion comment 8298393148 from 04:03.
+Campaign 139's leg 1 (issue 139, sgbaird, 09:01–14:16 UTC on 2027-01-02, unattended) changed no scripts on mpzy. It
+touched `/tmp/picam-hold-broadcast` on mpzy and eufi hourly, read the A1 mini through the same SSH `-L` tunnel, and ran
+`jog.py` twice in `~/print_removal/`: `jog_run_20270102c.log` (plate 2's back row swept off, parked 10:10:46) and
+`jog_run_20270102d.log` (7 of plate 3's 8 swept off, parked 13:35:55), with `trace_jog_20270102{c,d}.json` and their
+`~/arm_power_runs/` logs. Both times the relay went off and `can0` went down. `campaign_watch.py` ran on the runner on
+motion comment 8303390114 from 09:08 to 13:36.

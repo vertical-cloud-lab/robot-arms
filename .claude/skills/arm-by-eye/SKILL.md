@@ -62,8 +62,8 @@ plate, a held part slipping, or the sensible options running out. Then say what 
   part's height over the plate, the corner is on the part: lift, go 3 mm further back and touch again. The
   sweep's path dips below the start, so lift 3–4 mm after `plateat` if it's refused.
 - **Aim the part of the sleeves that pushes, not the TCP.** Thin parts need the lowest corner: with J6 at +10 it's
-  about 28 mm +X and 15 mm −Y of the TCP, rising 2 mm per 11 mm away. For 12 mm pinions (J6 62, pitch −60) it's about
-  TCP + (56, 26): a lane at TCP X ≈ part X − 59, aimed a few mm −X, and strokes to TCP Y −35 or it stops on the edge.
+  about 28 mm +X and 15 mm −Y of the TCP, rising 2 mm per 11 mm away. For 12 mm pinions at J6 2°, pitch −60: lane
+  TCP X ≈ part X − 70 (−75 to −80 near plate X 28), lowered at part Y − 11 to − 14; each stroke carries it 10–40 mm.
 - **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the
   sleeves into a corner they can't reach. Hooking a ring and drawing it out beat pushing. But the keep-out floor
   (about −10 mm from the model over the plate) applies to a held part too, so it can't get lower than the sleeves.

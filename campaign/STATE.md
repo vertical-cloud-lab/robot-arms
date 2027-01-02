@@ -15,7 +15,7 @@ then `stop`. Nothing runs on Sunday.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 4 (one row, Y 70) | 03:12:50 | 04:01:34 | 05:08:49 | 4 | Bed 30 °C at 04:29. Sweeps 04:30–05:08: 18 `sweep` commands, 3 of them held on a current ceiling, learning the lanes (below). A purge blob at the front-left corner went with gear 1. Parked 05:12:34. |
 | 2 | 8 (rows at Y 72 and 32) | 05:19:22 | 06:50:54 | front row 07:20–07:32, back row 09:12–10:07 (leg 2) | 8 | First layers all down at 05:28; checked every ≤15 min; all 8 whole (1 h 31 min 32 s). Bed 30 °C at 07:19. Front row off (X 148, 108, 68, 28). Parked 07:38:46. Leg 2 swept the back row: 30 strokes, 11 of them held, see below. One stopped just past the plate's front-right corner, by the screen. |
-| 3 | 8 (rows at Y 72 and 32) | 10:18:23 | | | | Sent from leg 2, fresh frame 10:16:08, no replies in the 90 s. |
+| 3 | 8 (rows at Y 72 and 32) | 10:18:23 | 11:50:14 | 12:17–13:33 (leg 2) | 7 of 8 | Sent from leg 2, fresh frame 10:16:08, no replies in the 90 s. All 8 whole (1 h 31 min 51 s). Bed 29.9 °C at 12:17. 36 strokes, 4 held. **The back X 68 gear is still on the plate** (slicer ≈ (68, 72)): 5 lanes and 2 `touch` probes didn't move it. |
 
 ### Plate 1's sweeps (04:30–05:08, `jog_run_20270102a`)
 
@@ -72,6 +72,43 @@ Where they land: gears pushed off at X ≥ 140 drifted to the front-right corner
 base in front of the plate, by the screen (the printer camera sees it at the bed's front edge). The bed travelled
 over it at the start of plate 3 with no alert. Keep the exit X at 130 or less.
 
+### Plate 3's sweeps (leg 2, 12:09–13:36, `jog_run_20270102d`)
+
+J6 30° (`joint 6 82`) first, because the model said it would square sleeve A's face: **2 strokes missed the X 28 gear
+entirely**, so back to J6 2° (`joint 6 -4.65` six times, 50 mm up; near the plate a turn is limited to 5°). Lanes that
+moved each gear, all at J6 2°, the TCP lowered at gear Y − 11 to − 14:
+
+| Gear (slicer) | Lanes tried (TCP X) | Strokes | Result |
+| --- | --- | --- | --- |
+| front 28 | −39 (clipped its +X side), −55, −53, −47, −48, −42, −42 | 8 + 2 at J6 30 | off 12:35:44 |
+| front 68 | −3 | 2 | off 12:39:51 |
+| front 108 | 37 | 1 | off 12:42:06 |
+| front 148 | 78 with `sweep -15 -50` (J5 hold), then 76 | 2 | off 12:45:16, landed on the table right of the pile |
+| back 28 | −42, −33, −22 missed; `touch` at −33; −52, then −50, −45, −37, −25, −22 following it | 10 | off 13:07:46 |
+| back 68 | −5 and −8 (J4 holds), −14, −22, +4; `touch` at −8 | 5 | **not moved** |
+| back 108 | 36 (caught its −X side, +10 X), 52, 47 | 3 | off 13:26:33 |
+| back 148 | 88 missed, 78, 78 | 3 | off 13:33:19 |
+
+So **lane ≈ gear X − 70** (−75 to −80 near X 28, where the wrist yaws more), and a stroke that catches the gear's −X
+side drifts it +X, so re-aim a few mm +X after each. **The back half of the plate is about 3 mm higher than the
+model**: `touch` met it at 2.4–3.3 mm at TCP Y 45–56 from X −8 to 88. Strokes at low 1.3–1.8 there held on J4; keep low
+≥ 3.5 behind Y 40, 1.5–3 in front. The printer camera showed sleeve B (higher, −X side) as the lowest part at first;
+judge sleeve A by what the gear does. `find_gears.py` misses a gear near the edge or behind the wrist: look at the crop.
+
+## Leg 2 (issue 139, 09:01–14:16 UTC, 2 January)
+
+- **Made:** plate 3 printed (8 whole). **11 swept onto the table** (plate 2's back row of 4, plate 3's 7). With leg 1's 8
+  and the 2 from before, 21 are on the table (one of plate 2's stopped on the printer's base and later left the camera's
+  view, so the table count may be 20). 1 is on the plate. Printed so far 20 of the 48 wanted, **28 still to print**.
+- **Timings, plate 3:** send prep 3 min (Studio set up once, 15 min), printing 1 h 31 min 51 s, cooling 27 min
+  (to 29.9 °C), arm up and set up 8 min inside the cooling, sweeping 7 gears 1 h 16 min (the J6 30 test and the back
+  X 28 and X 68 gears took most of it; the front row took 28 min), parking 2 min.
+- **Hardware as left (13:36):** arm parked, relay off at 13:36:04, `can0` down, `jog.py` exited, watcher stopped.
+  A1 mini `FINISH`, idle, bed 23 °C, no HMS, blue PLA in A1. One gear standing on the plate at slicer ≈ (68, 72). The
+  table pile in front of the printer is clear of the bed, the base and the arm's path
+  (`frames/20270102T1336Z_cells_after_leg2.jpg`). Bambu Studio on the runner closes with the run.
+- **Failed / to watch:** the back X 68 gear; holds on J2, J4 and J5, none harmful. Nothing collided or slipped.
+
 ## Leg 1 (02:45–08:00 UTC, 2 January)
 
 - **Made:** 12 pinions printed (plate 1: 4, plate 2: 8), **8 swept onto the table**, 4 left on the plate. With the 2
@@ -85,14 +122,14 @@ over it at the start of plate 3 with no alert. Keep the exit X at 130 or less.
 - **Failed / to watch:** holds on J2 (long reach at −X) and J4 (pushing), none harmful; the gear at slicer X 28 needs
   the sleeves low. Nothing collided and nothing slipped.
 
-## Next (leg 2)
+## Next (leg 3)
 
-1. Check the hardware; the 4 back-row gears of plate 2 are on the plate. Sweep them first (bed is cold): lanes 89, 49,
-   9, −31 from TCP Y ≈ 60, low ≈ −1 to −2, strokes of 80 then ~17 mm to reach TCP Y −35. Resend a held stroke; lower
-   1–2 mm if a hold leaves the gear in place.
-2. Then print `servo_pinion_x8_rows_noprime.gcode.3mf` again (8 per plate, 1 h 31 min) and repeat: print, cool, sweep
-   front row then back row. About 2 h 45 min a round, so about one and a half rounds a leg.
-3. Watch the table pile after each plate. Last print sent by 04:00 UTC on 3 January; arm off by 06:00 UTC.
+1. Check the hardware. Sweep the last gear of plate 3 (back row, slicer ≈ (68, 72)) at J6 2°, low ≥ 3.5. Lanes −22 to
+   +4 didn't move it, so try −30 and −40, then +12, lowering the last 7 mm with `touch 7 1.0` (it stops on a gear top).
+   If 5 tries fail, change J6 to 10° (leg 1's) and try lanes −31 and −40.
+2. Then print `servo_pinion_x8_rows_noprime.gcode.3mf` again (Send: re-map filament to A1, flow calibration off). A round
+   is about 1 h 32 min printing, 27 min cooling and 30–75 min sweeping: about 2 h 45 min to 3 h 15 min.
+3. Last print sent by 04:00 UTC on 3 January (only if it can cool and be swept by 06:00); arm off by 06:00 UTC.
 
 ## Hardware at the start (02:34 UTC, 2 January, from the streams)
 
