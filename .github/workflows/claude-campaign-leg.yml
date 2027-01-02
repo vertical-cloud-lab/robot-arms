@@ -303,6 +303,37 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/issues/$THREAD/comments" --silent -f body="Lab campaign leg $LEG ended without finishing ($OUTCOME), so the campaign has stopped. Check the printer and the arm. [Run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
           fi
 
+      # The session's full log, encrypted because anyone signed in can download a public repo's
+      # artifacts. See the same steps in claude.yml. Only the .age file is uploaded; if encryption
+      # fails, nothing is. Each leg needs its own artifact name, since all legs share one run.
+      - name: Encrypt the session log
+        if: always() && steps.claude.outputs.execution_file != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          AGE_RECIPIENT: ${{ vars.CLAUDE_TRANSCRIPT_AGE_RECIPIENT || 'age1kf0wgmqu2h03tmr3v5q48ql4dwafyhf7m7fdamhlns7kdlqv03kq2e69pf' }}
+          LOG_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/claude-execution-logs"
+          rm -rf "$out"; mkdir -p "$out"
+          v=1.3.2   # pinned and checksum-verified
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/age.tgz" \
+            "https://github.com/FiloSottile/age/releases/download/v$v/age-v$v-linux-amd64.tar.gz"
+          echo "cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10  $RUNNER_TEMP/age.tgz" | sha256sum -c - >/dev/null
+          tar -xzf "$RUNNER_TEMP/age.tgz" -C "$RUNNER_TEMP" age/age
+          "$RUNNER_TEMP/age/age" -r "$AGE_RECIPIENT" -o "$out/$(basename "$LOG_FILE").age" "$LOG_FILE"
+
+      - name: Upload the encrypted session log
+        if: always() && steps.claude.outputs.execution_file != ''
+        continue-on-error: true
+        timeout-minutes: 10
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-execution-log-leg${{ inputs.leg }}
+          path: ${{ runner.temp }}/claude-execution-logs/
+          if-no-files-found: ignore
+
       - name: Upload new arm sessions to the trials database
         if: ${{ !cancelled() }}
         continue-on-error: true
