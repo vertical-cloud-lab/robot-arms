@@ -13,7 +13,7 @@ then `stop`. Nothing runs on Sunday.
 | Plate | Gears | Sent | Finished | Swept off | Good | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 4 (one row, Y 70) | 03:12:50 | 04:01:34 | 05:08:49 | 4 | Bed 30 °C at 04:29. Sweeps 04:30–05:08: 18 `sweep` commands, 3 of them held on a current ceiling, learning the lanes (below). A purge blob at the front-left corner went with gear 1. Parked 05:12:34. |
-| 2 | 8 (rows at Y 72 and 32) | 05:19:22 | | | | First layers all down at 05:28. |
+| 2 | 8 (rows at Y 72 and 32) | 05:19:22 | 06:50:54 | | | First layers all down at 05:28; checked every ≤15 min; all 8 whole at the end (1 h 31 min 32 s). |
 
 ### Plate 1's sweeps (04:30–05:08, `jog_run_20270102a`)
 
