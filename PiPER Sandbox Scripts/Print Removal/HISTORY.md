@@ -448,6 +448,16 @@ Issue 133 (sgbaird): print the powder doser's 14T pinion on the A1 mini twice, a
 - **Round 2's file** (`campaign/pinion/round2/`) has the prime line moved to the purge spot.
 - The gripper read wider than on 30 Dec: 42.8 closing on nothing, and 60.2 on the housing (58.9 then).
 
+## Campaign 139, leg 2: plate 3 cleared, plate 4 stuck and the sheet slid (2027-01-02, 13:41–17:30 UTC)
+
+Plate 3's last gear came off after a +X `push` broke it loose, where three −Y strokes had held on J4/J5. Plate 4 printed
+whole. Two of its gears came off: front X 148 went onto the printer's base, out of reach. Front X 68 and back X 148
+each held through five tries (strokes and pushes, all stopped by J5 or J4 within a few mm). The printer camera then
+showed the PEI sheet had slid about 5 mm toward the front during back X 148's tries: the gear was holding the sheet
+better than its magnets. Parked with 6 gears on the plate, and stopped the campaign for a person to reseat the sheet.
+Touches on bare plate found it 5–7 mm below the model all over; the "3 mm high" readings from leg 1 were gear tops.
+Details and frames: `campaign/STATE.md` and `campaign/pinion/batch/frames/` on branch `claude/issue-139-20270102-1341`.
+
 ## Files on mpzy, session by session
 
 **Print removal files on mpzy (issue 119, 2026-12-29).** Leg 1 of the print-removal lab campaign
@@ -542,3 +552,8 @@ touched `/tmp/picam-hold-broadcast` on mpzy and eufi hourly, read the A1 mini th
 `jog_run_20270102d.log` (7 of plate 3's 8 swept off, parked 13:35:55), with `trace_jog_20270102{c,d}.json` and their
 `~/arm_power_runs/` logs. Both times the relay went off and `can0` went down. `campaign_watch.py` ran on the runner on
 motion comment 8303390114 from 09:08 to 13:36.
+Campaign 139's leg 2 (issue 139, 13:41–17:30 UTC on 2027-01-02, unattended) changed no scripts on mpzy (sha256 matched
+main; `arm_power.py` differs only in CRLF line endings). It touched the hold files, used the same tunnel, and ran `jog.py`
+three times: `jog_run_20270102e_refused.log` (J2's firmware-limit read empty, nothing moved), `jog_run_20270102e.log`
+(plate 3's last gear, parked 14:09:44) and `jog_run_20270102f.log` with `trace_jog_20270102f.json` (plate 4, parked
+17:17:16). Relay off and `can0` down each time. `campaign_watch.py` ran on motion comment 8308188327 from 13:46.

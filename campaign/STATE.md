@@ -16,7 +16,7 @@ then `stop`. Nothing runs on Sunday.
 | 1 | 4 (one row, Y 70) | 03:12:50 | 04:01:34 | 05:08:49 | 4 | Bed 30 °C at 04:29. Sweeps 04:30–05:08: 18 `sweep` commands, 3 of them held on a current ceiling, learning the lanes (below). A purge blob at the front-left corner went with gear 1. Parked 05:12:34. |
 | 2 | 8 (rows at Y 72 and 32) | 05:19:22 | 06:50:54 | front row 07:20–07:32, back row 09:12–10:07 (leg 2) | 8 | First layers all down at 05:28; checked every ≤15 min; all 8 whole (1 h 31 min 32 s). Bed 30 °C at 07:19. Front row off (X 148, 108, 68, 28). Parked 07:38:46. Leg 2 swept the back row: 30 strokes, 11 of them held, see below. One stopped just past the plate's front-right corner, by the screen. |
 | 3 | 8 (rows at Y 72 and 32) | 10:18:23 | 11:50:14 | 12:17–13:33 (leg 2), last one 14:06:44 (leg 3) | 8 | Sent from leg 2, fresh frame 10:16:08, no replies in the 90 s. All 8 whole (1 h 31 min 51 s). Bed 29.9 °C at 12:17. 36 strokes, 4 held. The back X 68 gear stayed stuck through 5 lanes and 2 `touch` probes; leg 3 freed it with a +X `push` (below). |
-| 4 | 8 (rows at Y 72 and 32) | 14:19:09 | | | | Sent from leg 3, fresh frame 14:17:05 and 14:19:00, no replies in the 90 s. Layer 2 at 14:28 with the first layers down. |
+| 4 | 8 (rows at Y 72 and 32) | 14:19:09 | 15:50:42 | 2 off, 16:10–17:08 (leg 3); **6 still on the plate** | 8 | Sent from leg 3, fresh frames 14:17:05 and 14:19:00, no replies in the 90 s. All 8 whole (1 h 31 min). Bed 29.8 °C at 16:18. Front X 148 and the moved front X 108 are off. Front X 68 and back X 148 each failed 5 tries, and **the PEI sheet slid about 5 mm toward the front** during back X 148's strokes (below). |
 
 ### Plate 1's sweeps (04:30–05:08, `jog_run_20270102a`)
 
@@ -91,9 +91,9 @@ moved each gear, all at J6 2°, the TCP lowered at gear Y − 11 to − 14:
 | back 148 | 88 missed, 78, 78 | 3 | off 13:33:19 |
 
 So **lane ≈ gear X − 70** (−75 to −80 near X 28, where the wrist yaws more), and a stroke that catches the gear's −X
-side drifts it +X, so re-aim a few mm +X after each. **The back half of the plate is about 3 mm higher than the
-model**: `touch` met it at 2.4–3.3 mm at TCP Y 45–56 from X −8 to 88. Strokes at low 1.3–1.8 there held on J4; keep low
-≥ 3.5 behind Y 40, 1.5–3 in front. The printer camera showed sleeve B (higher, −X side) as the lowest part at first;
+side drifts it +X, so re-aim a few mm +X after each. `touch` met something at 2.4–3.3 mm over the model
+at TCP Y 45–56 from X −8 to 88, read then as the back half being 3 mm high; leg 3's touches on bare plate found −5 to −6.7
+there (below), so those were probably gear tops. Strokes at low 1.3–1.8 there held on J4. The printer camera showed sleeve B (higher, −X side) as the lowest part at first;
 judge sleeve A by what the gear does. `find_gears.py` misses a gear near the edge or behind the wrist: look at the crop.
 
 ### Plate 3's last gear (leg 3, 13:46–14:10, `jog_run_20270102e`)
@@ -112,6 +112,38 @@ put the gear at slicer ≈ (62–69, 66.5).
 - Then lane 0 at TCP Y 53 (plate touched at −4.5 there): one 50 mm −Y stroke carried it from (65, 67) to (72, 29).
   Lane 4 at Y 15 clipped its −X side (to (80, 25)). Lane 13 at Y 10 took it off the edge at 14:06:44. The plate
   touched at −5.1 at (13, 10) too. Parked 14:09:44 (`pto 47 60 150`, `ready`, `park`), relay off 14:09:50.
+
+### Plate 4 (leg 3, 16:05–17:17, `jog_run_20270102f`)
+
+Setup as leg 2. The gears are 12 mm tall. **Touches on bare plate (J2 and J3 falling together):** −6.0 between the rows at
+TCP (55, 27); −5.0 at TCP (70, 22); −6.7 at TCP (79, 60); −5.5 at TCP (69, 54). One touch at TCP (82, 66) stopped at
+−1.5, probably on a gear's edge. So the plate is about 5–7 mm below the model everywhere we touched, not higher at +X.
+After a touch below the `plateat` floor, lifts are refused: go back to `plateat -8.2`, lift, then set the found value.
+
+| Gear (slicer) | What was tried | Result |
+| --- | --- | --- |
+| front 148 | 4 strokes, lane ≈ 78 | off; it landed on the printer's base in front of the plate by the screen, out of reach |
+| front 108 | lane 40.5 at Y 13 clipped it to (139.5, 31.6); then lane 69.7 from Y 22 at plate + 2.5, `sweep 0 -58` to TCP Y −36 | off 17:07:53 |
+| front 68 | 2 strokes (J5 hold, the sleeve digging in; J4 hold 21 mm in), 3 `push 10 0` (one passed behind it, two J5 holds at 1.5 A) | **5 tries, not moved** |
+| back 148 | lane 77.7 Y 58 at low 4.3 missed; lane 79 from Y 60 at plate + 2.5 and + 3.2: J5 held after 2.7 and 1.2 mm; `push 10 0` from TCP (69, 54) at plate + 1 and + 2.5: J5 held at once | **5 tries, not moved** |
+
+**The sheet moved, not the gears.** The printer camera shows the PEI sheet's right edge and rear tab shifted 24–35 px toward
+the front (about 5 mm, and slightly turned) between 17:08 and 17:15, while the background didn't move
+(`frames/20270102T171515Z_a1mini_p4_before_after.jpg`). So back X 148 holds the sheet better than the magnets do, and
+the J5 holds were the sheet sliding until something stopped it. Don't stroke the sheet until a person has reseated it.
+
+## Leg 3 (issue 139 leg 2, 13:41–17:30 UTC, 2 January)
+
+- **Made:** plate 4 printed (8 whole). **3 swept off:** plate 3's last gear (14:06:44), then plate 4's front X 148 and
+  X 108. 6 are on the plate. Printed so far 28 of the 48 wanted, **20 still to print**. Off the plate: 22, plus the 2
+  from before. Two of them (plate 2's and plate 4's front X 148) are on the printer's base, out of reach.
+- **Timings, plate 4:** send prep 3 min (Studio set up once, ~15 min), printing 1 h 31 min, cooling 28 min (to 29.8 °C),
+  arm up at 16:05 inside the cooling, sweeping 16:10–17:14 (2 off, 2 gears to 5 tries each), parking 3 min.
+- **Hardware as left (17:20):** arm parked on its rest, relay off at 17:17:26, `can0` down, `jog.py` exited. A1 mini
+  `FINISH`, idle, bed 24 °C, no HMS, blue PLA in A1. **6 gears stuck on the plate, and the PEI sheet has slid about
+  5 mm toward the front.** The table pile is clear of the bed, the base and the arm's path
+  (`frames/20270102T171754Z_cell_parked.jpg`). Studio logged out, closed, and its config deleted.
+- **Failed:** front X 68 and back X 148 (5 tries each), then the sheet moving. Nothing collided and no held part slipped.
 
 ## Leg 2 (issue 139, 09:01–14:16 UTC, 2 January)
 
@@ -140,14 +172,16 @@ put the gear at slicer ≈ (62–69, 66.5).
 - **Failed / to watch:** holds on J2 (long reach at −X) and J4 (pushing), none harmful; the gear at slicer X 28 needs
   the sleeves low. Nothing collided and nothing slipped.
 
-## Next (leg 3)
+## Next: waiting on a person
 
-1. Check the hardware. Sweep the last gear of plate 3 (back row, slicer ≈ (68, 72)) at J6 2°, low ≥ 3.5. Lanes −22 to
-   +4 didn't move it, so try −30 and −40, then +12, lowering the last 7 mm with `touch 7 1.0` (it stops on a gear top).
-   If 5 tries fail, change J6 to 10° (leg 1's) and try lanes −31 and −40.
-2. Then print `servo_pinion_x8_rows_noprime.gcode.3mf` again (Send: re-map filament to A1, flow calibration off). A round
-   is about 1 h 32 min printing, 27 min cooling and 30–75 min sweeping: about 2 h 45 min to 3 h 15 min.
-3. Last print sent by 04:00 UTC on 3 January (only if it can cool and be swept by 06:00); arm off by 06:00 UTC.
+The campaign stopped after leg 3 (`stop`): the rule says print nothing more until the plate is clear, and the sheet needs
+hands. A person needs to:
+1. Take the 6 gears off the sheet (flexing it off the bed pops them), reseat the sheet on the bed's rear pins, and
+   pick up the two gears on the printer's base (in front of the plate by the screen, and under the bed's front edge).
+2. Start a new `@claude-campaign` if more rounds are wanted before the cutoffs: the last print sent by 04:00 UTC on 3 January, the arm
+   off by 06:00 UTC, nothing on Sunday. A round is about 1 h 32 min printing, 28 min cooling and 30–75 min sweeping.
+3. A gear that holds J5 or J4 from the first mm is bonded to the sheet; more force only slides the sheet. 4 of 28 gears
+   have stuck like this (plates 3 and 4). Leg 3 didn't test anything to loosen them.
 
 ## Hardware at the start (02:34 UTC, 2 January, from the streams)
 

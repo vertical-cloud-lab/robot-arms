@@ -51,8 +51,8 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 
 ## What works
 
-- **Find the plate by touch first.** It's 5–8 mm below the arm's model (−8.2 at the front-left corner, −4.5 to −5.5
-  over lanes −5 to 13 at plate Y 10–55), so model heights (a grip height too) come out that much high. Parts sit away
+- **Find the plate by touch first.** It's 5–8 mm below the arm's model all over (−8.2 at the front-left corner, −5 to
+  −6.7 elsewhere; readings near +3 were gear tops), so model heights (a grip height too) come out that much high. Parts sit away
   from their slicer spot in jog's frame: the scraper sliced at (90, 62) was gripped at jog (44, 38). Find them by camera. Use `touch 10 1.0`, then
   `plateat`. Light contact with the plate is fine. Real contact is J2 and J3's settled currents falling
   together. Contact 6–7 mm over the model with no current change is J2 friction: go on, or touch elsewhere.
@@ -64,8 +64,8 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 - **Aim the part of the sleeves that pushes, not the TCP.** Thin parts need the lowest corner: with J6 at +10 it's
   about 28 mm +X and 15 mm −Y of the TCP, rising 2 mm per 11 mm away. For 12 mm pinions at J6 2°, pitch −60: lane
   TCP X ≈ part X − 70 (−75 to −80 near plate X 28), lowered at part Y − 11 to − 14; each stroke carries it 10–40 mm.
-  **A part that holds J4 or J5 on −Y strokes without moving is stuck down**: come down on its −X side and `push 10 0`.
-  +X points at the arm's base, so J2/J3 take the load; that freed a pinion three −Y strokes hadn't (2027-01-02).
+  **A part that holds J4 or J5 on −Y strokes is stuck down**: from its −X side, `push 10 0` (J2/J3 take that load; it
+  freed one pinion). **If that holds too, stop: the sheet slides, not the part** (5 mm, 2027-01-02; see the printer camera).
 - **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the
   sleeves into a corner they can't reach. Hooking a ring and drawing it out beat pushing. But the keep-out floor
   (about −10 mm from the model over the plate) applies to a held part too, so it can't get lower than the sleeves.
