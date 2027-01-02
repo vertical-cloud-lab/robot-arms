@@ -15,7 +15,8 @@ then `stop`. Nothing runs on Sunday.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 4 (one row, Y 70) | 03:12:50 | 04:01:34 | 05:08:49 | 4 | Bed 30 °C at 04:29. Sweeps 04:30–05:08: 18 `sweep` commands, 3 of them held on a current ceiling, learning the lanes (below). A purge blob at the front-left corner went with gear 1. Parked 05:12:34. |
 | 2 | 8 (rows at Y 72 and 32) | 05:19:22 | 06:50:54 | front row 07:20–07:32, back row 09:12–10:07 (leg 2) | 8 | First layers all down at 05:28; checked every ≤15 min; all 8 whole (1 h 31 min 32 s). Bed 30 °C at 07:19. Front row off (X 148, 108, 68, 28). Parked 07:38:46. Leg 2 swept the back row: 30 strokes, 11 of them held, see below. One stopped just past the plate's front-right corner, by the screen. |
-| 3 | 8 (rows at Y 72 and 32) | 10:18:23 | 11:50:14 | 12:17–13:33 (leg 2) | 7 of 8 | Sent from leg 2, fresh frame 10:16:08, no replies in the 90 s. All 8 whole (1 h 31 min 51 s). Bed 29.9 °C at 12:17. 36 strokes, 4 held. **The back X 68 gear is still on the plate** (slicer ≈ (68, 72)): 5 lanes and 2 `touch` probes didn't move it. |
+| 3 | 8 (rows at Y 72 and 32) | 10:18:23 | 11:50:14 | 12:17–13:33 (leg 2), last one 14:06:44 (leg 3) | 8 | Sent from leg 2, fresh frame 10:16:08, no replies in the 90 s. All 8 whole (1 h 31 min 51 s). Bed 29.9 °C at 12:17. 36 strokes, 4 held. The back X 68 gear stayed stuck through 5 lanes and 2 `touch` probes; leg 3 freed it with a +X `push` (below). |
+| 4 | 8 (rows at Y 72 and 32) | 14:19:09 | | | | Sent from leg 3, fresh frame 14:17:05 and 14:19:00, no replies in the 90 s. Layer 2 at 14:28 with the first layers down. |
 
 ### Plate 1's sweeps (04:30–05:08, `jog_run_20270102a`)
 
@@ -94,6 +95,23 @@ side drifts it +X, so re-aim a few mm +X after each. **The back half of the plat
 model**: `touch` met it at 2.4–3.3 mm at TCP Y 45–56 from X −8 to 88. Strokes at low 1.3–1.8 there held on J4; keep low
 ≥ 3.5 behind Y 40, 1.5–3 in front. The printer camera showed sleeve B (higher, −X side) as the lowest part at first;
 judge sleeve A by what the gear does. `find_gears.py` misses a gear near the edge or behind the wrist: look at the crop.
+
+### Plate 3's last gear (leg 3, 13:46–14:10, `jog_run_20270102e`)
+
+The first `jog.py` start was refused before anything moved: J2's firmware-limit read came back empty (`None`) while
+J3's read fine. Relay off, then the second start worked. Setup as leg 2 (J6 2° in one `joint 6 54` from READY; `pto 60 -80
+170` first, because `pto -5 60 150` straight from READY was refused as too big; then `prel` down). The printer camera
+put the gear at slicer ≈ (62–69, 66.5).
+
+- Lane −5, lowered at TCP Y 56: `touch` found no gear top, and the plate only at about −5 from the model (J2 and J3
+  falling together from −4.3), not −8.2. Three −Y strokes, at low −0.9 and then −4.4, all met the gear at TCP Y
+  48–49 and held: J4 0.8 A, then J5 0.7 A on a diagonal `sweep 20 -12`, then J4 again. The gear didn't move at all.
+- **What freed it:** up over it, across to TCP X −21 (same Y 50), down (no contact to −6.4), then `push 10 0` twice.
+  The first met nothing; the second went the full 10 mm and the gear shifted a few mm. Plate +X points almost straight
+  at the arm's base (J1 −32°), so J2/J3 take that load, not J4 (a −Y stroke is mostly sideways to the arm: J4).
+- Then lane 0 at TCP Y 53 (plate touched at −4.5 there): one 50 mm −Y stroke carried it from (65, 67) to (72, 29).
+  Lane 4 at Y 15 clipped its −X side (to (80, 25)). Lane 13 at Y 10 took it off the edge at 14:06:44. The plate
+  touched at −5.1 at (13, 10) too. Parked 14:09:44 (`pto 47 60 150`, `ready`, `park`), relay off 14:09:50.
 
 ## Leg 2 (issue 139, 09:01–14:16 UTC, 2 January)
 

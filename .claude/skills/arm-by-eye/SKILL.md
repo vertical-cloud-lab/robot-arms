@@ -51,9 +51,9 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 
 ## What works
 
-- **Find the plate by touch first.** It's about 8.2 mm below the arm's model, so heights from the model (a grip
-  height too) come out 8 mm high. Parts also sit away from their slicer position in jog's plate frame: the scraper
-  sliced at (90, 62) was gripped at jog (44, 38). Find parts by camera, not by the slicer. Use `touch 10 1.0`, then
+- **Find the plate by touch first.** It's 5–8 mm below the arm's model (−8.2 at the front-left corner, −4.5 to −5.5
+  over lanes −5 to 13 at plate Y 10–55), so model heights (a grip height too) come out that much high. Parts sit away
+  from their slicer spot in jog's frame: the scraper sliced at (90, 62) was gripped at jog (44, 38). Find them by camera. Use `touch 10 1.0`, then
   `plateat`. Light contact with the plate is fine. Real contact is J2 and J3's settled currents falling
   together. Contact 6–7 mm over the model with no current change is J2 friction: go on, or touch elsewhere.
 - **Sweep at constant height toward the front edge (−Y).** Start on bare plate behind the part and go past the
@@ -64,6 +64,8 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 - **Aim the part of the sleeves that pushes, not the TCP.** Thin parts need the lowest corner: with J6 at +10 it's
   about 28 mm +X and 15 mm −Y of the TCP, rising 2 mm per 11 mm away. For 12 mm pinions at J6 2°, pitch −60: lane
   TCP X ≈ part X − 70 (−75 to −80 near plate X 28), lowered at part Y − 11 to − 14; each stroke carries it 10–40 mm.
+  **A part that holds J4 or J5 on −Y strokes without moving is stuck down**: come down on its −X side and `push 10 0`.
+  +X points at the arm's base, so J2/J3 take the load; that freed a pinion three −Y strokes hadn't (2027-01-02).
 - **Use a held part for reach, not depth.** The housing, held by its end block at 1.5 N m, got 96 mm past the
   sleeves into a corner they can't reach. Hooking a ring and drawing it out beat pushing. But the keep-out floor
   (about −10 mm from the model over the plate) applies to a held part too, so it can't get lower than the sleeves.
@@ -89,10 +91,9 @@ plate, a held part slipping, or the sensible options running out. Then say what 
 
 ## What doesn't
 
-- **Sweeping toward +X.** It pushed a clip into the back corner by the Z column, out of the sleeves' reach.
+- **Sweeping toward +X** (a 10 mm `push` to free a part is fine). It pushed a clip into the back corner by the Z column.
 - **Working low over the plate from the model alone.** Two sessions swept right over the clips.
-- **Gripping a 10 mm tall clip.** Push it instead.
-- **Batches of commands near a part.** Send one at a time, and look at each result.
+- **Gripping a 10 mm tall clip** (push it instead), or **batches of commands near a part** (send one, look).
 
 ## For a new print
 
@@ -103,9 +104,8 @@ plate, a held part slipping, or the sensible options running out. Then say what 
   it as is. Several parts to a plate: 40 mm apart in rows along X, front row swept first; 30 mm apart, an off-centre
   hit slid one into the next and they jammed (2027-01-02). Examples: `campaign/pinion/round2/`, `…/batch/`.
 
-`jog.py` still checks against the 2026-12-29 print. Say `gone clip1` and `gone clip2` once they're off, and
-`housing x y yaw` if the housing has moved. Other parts aren't in its checks: watch them by camera, or
-add them to `parts_plate.json` if they're tall.
+`jog.py` still checks against the 2026-12-29 print: say `gone clip1`, `gone clip2`, and `housing x y yaw` if it moved.
+Other parts aren't in its checks: watch them by camera, or add them to `parts_plate.json` if they're tall.
 
 ## At the end of every run: update this file
 
