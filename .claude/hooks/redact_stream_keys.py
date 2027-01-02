@@ -35,6 +35,8 @@ ALWAYS = [
     (re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"), "<TOKEN>"),
     (re.compile(r"(?i)(\bbearer\s+)(?=[A-Za-z._~+/=-]*\d)[A-Za-z0-9._~+/=-]{20,}"), r"\1<TOKEN>"),
     (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})"), "<TOKEN>"),
+    # ...and other services' tokens: Claude, Hugging Face, Google, AWS, Slack, Tailscale
+    (re.compile(r"\b(?:sk-ant-[\w-]{20,}|hf_[A-Za-z0-9]{30,}|AIza[\w-]{35}|ya29\.[\w-]{20,}|GOCSPX-[\w-]{20,}|1//0[\w-]{30,}|(?:AKIA|ASIA)[A-Z0-9]{16}\b|xox[a-z]-[\w-]{20,}|tskey-[\w-]{20,})"), "<TOKEN>"),
     # Bambu's access and refresh tokens, which are the whole login
     (re.compile(r"(?<![A-Za-z0-9_-])AQ[A-Z][A-Za-z0-9_-]{80,}={0,2}"), "<TOKEN>"),
     # A password inside an address, as in a printer camera's rtsps://bblp:CODE@...
@@ -61,7 +63,7 @@ STRICT = [
 ]
 # Any other long random string: URL-safe (judged between slashes, so paths stay), or base64 with + and /
 OPAQUE = re.compile(r"(?<![A-Za-z0-9_=+-])[A-Za-z0-9_-]{32,}={0,2}(?![A-Za-z0-9_=-])|(?<![A-Za-z0-9+/=])(?=[A-Za-z0-9/]*\+)[A-Za-z0-9+/]{32,}={0,2}")
-SECRET_NAME = re.compile(r"(PASSWORD|PASSWD|SECRET|TOKEN|SEED|_KEY|ACCESS_CODE|SERIAL|MONGODB_URI|LAMBDA_FUNCTION_URL|USERNAME$|_IP$)")
+SECRET_NAME = re.compile(r"(PASSWORD|PASSWD|SECRET|TOKEN|SEED|_KEY|_PAT(?:_|$)|ACCESS_CODE|SERIAL|MONGODB_URI|LAMBDA_FUNCTION_URL|USERNAME$|_IP$)")
 
 
 def looks_random(s):
@@ -75,8 +77,12 @@ def looks_random(s):
 
 def known_values():
     """Secrets in the environment, as they are and in the forms GitHub doesn't mask."""
-    found = set()
-    for name, v in os.environ.items():
+    found, env = set(), list(os.environ.items())
+    for name, v in list(env):  # a login inside an address, such as the database's
+        inside = re.match(r"\w[\w+.-]*://[^/:@\s]*:([^/@\s]+)@", v)
+        if inside:
+            env += [(name + "_PASSWORD", inside[1]), (name + "_PASSWORD", urllib.parse.unquote(inside[1]))]
+    for name, v in env:
         short = 4 if re.search("PASSWORD|ACCESS_CODE", name) else 7
         if not SECRET_NAME.search(name) or len(v) < short or os.path.exists(v):
             continue

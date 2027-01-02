@@ -35,6 +35,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
+      checks: write  # the live session log
       id-token: write
       actions: read
     outputs:
@@ -270,6 +271,7 @@ jobs:
           BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
           BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
           BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
+          CHECKS_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/session-log-main"
@@ -363,6 +365,7 @@ jobs:
           BAMBU_USERNAME: ${{ secrets.BAMBU_USERNAME }}
           BAMBU_PASSWORD: ${{ secrets.BAMBU_PASSWORD }}
           BAMBU_TOTP_SEED: ${{ secrets.BAMBU_TOTP_SEED }}
+          CHECKS_TOKEN: ${{ github.token }}
         run: python3 -B "$RUNNER_TEMP/session-log-main/.claude/hooks/session_log.py" rest
 
       - name: Upload new arm sessions to the trials database

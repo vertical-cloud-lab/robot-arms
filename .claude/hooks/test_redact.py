@@ -37,6 +37,8 @@ import redact_stream_keys as r  # noqa: E402
 always = {
     "stream key": f"key {KEY}", "stream address": f"rtmp://a.rtmp.youtube.com/live2/{KEY}?x=1",
     "JWT": f"got {JWT} ok", "bearer": f"Authorization: Bearer {TOK}", "GitHub": "ghs_" + "a1" * 20,
+    **{f"{x} token": x + "b2" * 20 for x in ("sk-ant-oat01-", "hf_", "ya29.", "GOCSPX-", "1//0", "xoxb-", "tskey-auth-")},
+    "Google key": "AIza" + "c" * 35, "AWS key": "AKIA" + "D4" * 8,
     "json": json.dumps({"accessToken": TOK, "refreshToken": REF, "expiresIn": 7776000}),
     "json in json": json.dumps({"body": json.dumps({"accessToken": TOK, "tfaKey": made_up(30)})}),
     "python dict": str({"access_token": TOK}), "env": f"ACCESS_TOKEN={TOK}", "camera": json.dumps({"ttcode": made_up(20), "authkey": made_up(10)}),
@@ -66,12 +68,12 @@ harmless = [
 for text in harmless:
     assert r.basic(text) == text, (text, r.basic(text))
 
-os.environ.update(BAMBU_PASSWORD=PW, BAMBU_USERNAME=USER, BAMBU_TOTP_SEED=SEED)
+os.environ.update(SOME_MONGODB_URI="mongodb+srv://me:Db-made-up@h.example/x", BAMBU_PASSWORD=PW, BAMBU_USERNAME=USER, BAMBU_TOTP_SEED=SEED)
 now = time.time()
 code = next(iter(r.login_codes(now, now)))
 s = r.strict()
 hidden = dict(always, **{
-    "password": f"typed {PW}.", "url-encoded": "p=" + urllib.parse.quote(PW, safe=""), "base64": base64.b64encode(PW.encode()).decode(),
+    "database password": "it is Db-made-up", "password": f"typed {PW}.", "url-encoded": "p=" + urllib.parse.quote(PW, safe=""), "base64": base64.b64encode(PW.encode()).decode(),
     "inside base64": " ".join(base64.b64encode(("x" * i + "user:" + PW + ":z").encode()).decode() for i in range(3)), "json-escaped": json.dumps({"p": PW}), "user": f"u={USER}", "seed": SEED, "other token": OTHER, "in a path": f"/users/{OTHER}/x", "base64 with +": made_up(30) + "+/" + made_up(30, string.ascii_letters), "login code": json.dumps({"account": "x", "code": "123456"}), "private key": PEM,
     "old upload link": f"https://s3.us-west-2.amazonaws.com/or-cloud-upload-prod/users/1/a?AWSAccessKeyId=A&Expires=1&Signature={SIG}",
     "model link": f"https://model-file.bambulab.com/a.3mf?at=1&key={SIG}", "code": f"{code}",
@@ -129,7 +131,8 @@ with tempfile.TemporaryDirectory() as d:
             self.end_headers()
             if not broken[0]:
                 assert len(body["output"]["text"].encode()) < 65535
-                checks[n] = (body["external_id"], body["output"]["text"])
+                checks[n] = body["output"]["text"]
+                assert self.command == "PATCH" or body["head_sha"] == "d" * 40
                 self.wfile.write(json.dumps({"id": n}).encode())
         do_PATCH = do_POST
 
@@ -138,10 +141,13 @@ with tempfile.TemporaryDirectory() as d:
     server = http.server.HTTPServer(("127.0.0.1", 0), GitHub)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     os.environ.update(CHECKS_TOKEN="x", GITHUB_API_URL=f"http://127.0.0.1:{server.server_port}", GITHUB_REPOSITORY="a/b",
-                      GITHUB_RUN_ID="7", GITHUB_SHA="c" * 40, GITHUB_SERVER_URL="https://github.com")
+                      GITHUB_RUN_ID="7", GITHUB_EVENT_PATH=os.path.join(d, "event.json"), GITHUB_SHA="c" * 40, GITHUB_SERVER_URL="https://github.com")
+
+    with open(os.path.join(d, "event.json"), "w") as f:
+        json.dump({"pull_request": {"head": {"sha": "d" * 40}}}, f)
 
     def posted():
-        return "".join(x.removeprefix("~~~~~~text\n").removesuffix("~~~~~~") for _, x in sorted(checks.values()))
+        return "".join(x.removeprefix("~~~~~~text\n").removesuffix("~~~~~~") for _, x in sorted(checks.items()))
     session_log.post(state)
     assert posted() == state["text"] and len(checks) == 1
     for i in range(40):

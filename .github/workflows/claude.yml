@@ -74,6 +74,7 @@ jobs:
       # which these do not touch.
       pull-requests: write
       issues: write
+      checks: write  # the live session log
       # Both the Claude action and the Tailscale step exchange GitHub's OIDC
       # token; Tailscale needs no stored secret because of it.
       id-token: write
@@ -399,6 +400,8 @@ jobs:
         id: livelog
         continue-on-error: true
         timeout-minutes: 3
+        env:
+          CHECKS_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           d="$RUNNER_TEMP/session-log-main"
@@ -1002,6 +1005,8 @@ jobs:
         if: always() && steps.livelog.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 5
+        env:
+          CHECKS_TOKEN: ${{ github.token }}
         run: python3 -B "$RUNNER_TEMP/session-log-main/.claude/hooks/session_log.py" rest
 
       - name: Upload Claude execution log

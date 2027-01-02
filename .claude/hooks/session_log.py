@@ -138,7 +138,6 @@ def post(state):
             text = text[:text.rfind("\n") + 1] or text
         run = os.environ["GITHUB_RUN_ID"]
         body = {"name": f"Session log {run}", "status": "completed", "conclusion": "neutral",
-                "external_id": f"session-{run}-{first:09d}",
                 "details_url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run}",
                 "output": {"title": "What Claude is doing in this run", "text": f"~~~~~~text\n{text}~~~~~~",
                            "summary": "Filtered, without images. Updated while the session runs."}}
@@ -146,7 +145,9 @@ def post(state):
         if state["check"]:
             url += f"/{state['check']}"
         else:
-            body["head_sha"] = os.environ["GITHUB_SHA"]
+            with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:  # a PR's own commit, not its test merge
+                pr = json.load(f).get("pull_request") or {}
+            body["head_sha"] = (pr.get("head") or {}).get("sha") or os.environ["GITHUB_SHA"]
         request = urllib.request.Request(url, json.dumps(body).encode(), method="PATCH" if state["check"] else "POST",
                                          headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(request, timeout=20) as reply:
@@ -184,6 +185,7 @@ def follow():
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
     state, next_post = json.load(open(STATE)), 0
     while not stop:
+        before = (len(state["text"]), state["shown"], state["posted"], len(state["read"]))
         new_entries(state)
         # Only open it while there's something to write: the step can't end while we hold it.
         fd = claude_log() if len(state["text"].encode("utf-8", "replace")) > state["shown"] else None
@@ -195,13 +197,14 @@ def follow():
             finally:
                 os.close(fd)
         if time.time() > next_post and len(state["text"]) > state["posted"]:
-            next_post = time.time() + 15
+            next_post = time.time() + 20  # GitHub allows 1,000 requests an hour for the whole repo
             try:
                 post(state)
             except OSError as e:  # includes HTTP errors; try again later
                 print(f"check run: {type(e).__name__} {getattr(e, 'code', '')}", file=sys.stderr, flush=True)
                 next_post = time.time() + 60
-        save(state)
+        if before != (len(state["text"]), state["shown"], state["posted"], len(state["read"])):
+            save(state)
         time.sleep(1)
 
 
@@ -212,7 +215,7 @@ def read(run):
         return subprocess.run(["gh", "api", "--paginate", path, "--jq", jq], capture_output=True, check=True).stdout.decode()
     sha = gh(f"repos/{repo}/actions/runs/{run}", ".head_sha").strip()
     found = gh(f"repos/{repo}/commits/{sha}/check-runs?check_name=Session%20log%20{run}&filter=all&per_page=100",
-               ".check_runs[] | [.external_id, .output.text] | @json").splitlines()
+               ".check_runs[] | [.id, .output.text] | @json").splitlines()
     for _, text in sorted(json.loads(x) for x in found):
         sys.stdout.write(text.removeprefix("~~~~~~text\n").removesuffix("~~~~~~"))
     if not found:
