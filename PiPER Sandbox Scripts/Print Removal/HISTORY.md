@@ -530,3 +530,9 @@ line off, set the scraper down standing, then knocked it over with `ready` and w
 at 08:20:49. Traces are `trace_jog_20270101{a,b}.json`. Motion 3 got no 👍. The park run (PR 136, from 19:30 UTC) changed no files on mpzy: it touched the hold
 files, sent `status`, `release` and `park` to the same `jog.py`, and it parked at 19:34:00 with the relay off at 19:34:27 and
 `can0` down. `campaign_watch.py` ran on the runner on motion 4 (8289167002) from 19:33:15 to 19:34:39.
+Campaign 138's leg 1 (PR 138, sgbaird, 02:45–08:00 UTC on 2027-01-02, unattended) changed no scripts on mpzy. It
+touched `/tmp/picam-hold-broadcast` on mpzy and eufi hourly, read the A1 mini through the same SSH `-L` tunnel, and ran
+`jog.py` twice in `~/print_removal/`: `jog_run_20270102a.log` (plate 1's 4 pinions swept off, parked 05:12:34) and
+`jog_run_20270102b.log` (plate 2's front row of 4 swept off, parked 07:38:46), with `trace_jog_20270102{a,b}.json` and
+their `~/arm_power_runs/` logs. Both times the relay went off and `can0` went down. `campaign_watch.py` ran on the
+runner on motion comment 8298393148 from 04:03.
