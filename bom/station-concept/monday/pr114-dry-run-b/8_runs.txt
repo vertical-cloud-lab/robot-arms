@@ -1,0 +1,83 @@
+DRY RUN: simulated arm and clip cell (sim_clip.py)
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 88 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (220.3, 10.0, 30.00) mm, fingers -27.1 deg: J5 53.6 there, 68.3 at the travel height
+  wall  TCP (172.9, 184.7, 81.45) mm, fingers -27.0 deg: J5 66.6 there, 68.2 at the travel height
+saved poses (/tmp/bt-dry/poses.json):
+  clip_pick    TCP (221.57, 10.66, 30.00) mm, fingers -27.10 deg, J5 53.6, gripper 40.70 mm, saved 2026-12-20T11:56:26Z (DRY RUN)
+  clip_release TCP (173.15, 183.36, 81.10) mm, fingers -27.00 deg, J5 66.6, gripper 40.70 mm, saved 2026-12-20T11:56:52Z (DRY RUN)
+the run: plan OK, every path checked
+  clip_pick    TCP (221.57, 10.66, 30.00) mm, fingers -27.1 deg, J1 2.8, J5 53.6, J6 4.2; saved 2026-12-20T11:56:26Z (DRY RUN)
+  clip_release TCP (173.15, 183.36, 81.10) mm, fingers -27.0 deg, J1 46.6, J5 66.6, J6 47.9; saved 2026-12-20T11:56:52Z (DRY RUN)
+  carried at TCP 88 mm (J5 up to 68.4); the press goes 15.7 mm down at 3 mm/s, stopping on a rise of 2/2/2/2/2/2 A; taught grip on the tab 40.70 mm
+NOTE: these poses came from a dry run: teach the real ones on the arm
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.01 s; rising to READY
+level the wrist: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30] over 2.6 s
+  reached in 2.6 s: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30]
+up off the rest: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30] over 2.9 s
+  reached in 2.9 s: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30]
+READY: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00]
+gripper shut on nothing at 34.70 mm
+---- run 5
+READY to above the rack: 234 mm, 9.2 s
+  peak current (A, J1-J6) 0.2/2.5/1.9/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to the clip: 53 mm, 2.1 s
+  peak current (A, J1-J6) 0.2/2.6/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+onto the clip: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+gripper closed at 40.70 mm (on the tab when taught: 40.70; shut on nothing: 34.70)
+lift the clip off its rib: 58 mm, 6.1 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+carry it to the wall: 179 mm, 7.0 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to the wall: 2 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+to the let-go pose: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+eased from 40.70 to 41.70 mm: the clip drops onto the wall
+press: 15.7 mm, 8.2 s (contact: no spike check; stops on a rise of 2/2/2/2/2/2 A)
+  press: pressed the full 15.70 mm; the current rose at most (A, J1-J6) 0.00/1.53/1.48/0.00/0.00/0.00
+up from the wall: 23 mm, 0.9 s
+  peak current (A, J1-J6) 0.2/4.2/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+back to READY: 322 mm, 12.6 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+run 5: suggested A, on and snapped (the simulated clip is on; pressed 15.70 mm).
+  Enter = A, or type A/B/C/D/F and an optional note: (--yes)
+run 5: A, on and snapped (the simulated clip is on; pressed 15.70 mm), 51 s
+reset: a clip in the rack's first place, the wall bare (0 s)
+---- run 6
+READY to above the rack: 234 mm, 9.2 s
+  peak current (A, J1-J6) 0.2/2.5/1.9/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to the clip: 53 mm, 2.1 s
+  peak current (A, J1-J6) 0.2/2.6/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+onto the clip: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+gripper closed at 40.70 mm (on the tab when taught: 40.70; shut on nothing: 34.70)
+lift the clip off its rib: 58 mm, 6.1 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+carry it to the wall: 179 mm, 7.0 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+down to the wall: 2 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+to the let-go pose: 5 mm, 0.5 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+eased from 40.70 to 41.70 mm: the clip drops onto the wall
+press: 15.7 mm, 8.2 s (contact: no spike check; stops on a rise of 2/2/2/2/2/2 A)
+  press: pressed the full 15.70 mm; the current rose at most (A, J1-J6) 0.00/1.53/1.48/0.00/0.00/0.00
+up from the wall: 23 mm, 0.9 s
+  peak current (A, J1-J6) 0.2/4.2/2.0/0.1/1.8/0.1; biggest jump 0.0/0.0/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+back to READY: 322 mm, 12.6 s
+  peak current (A, J1-J6) 0.2/2.7/2.0/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+run 6: suggested A, on and snapped (the simulated clip is on; pressed 15.70 mm).
+  Enter = A, or type A/B/C/D/F and an optional note: (--yes)
+run 6: A, on and snapped (the simulated clip is on; pressed 15.70 mm), 51 s
+down to home: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00]
+land on the rest: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00] over 1.3 s
+  reached in 1.4 s: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00]
+lower the gripper: J5 from 4.80 toward 24.80 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 23.42: resting: J5 carries -0.10 A (was -1.80 A hanging free)
+disabled; settled (deg): J1 +0.00, J2 -0.40, J3 +0.40, J4 +0.00, J5 +0.58, J6 +0.00
+firmware limits back to J2 >= 0, J3 <= 0

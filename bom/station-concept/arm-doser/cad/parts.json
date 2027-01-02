@@ -1,0 +1,104 @@
+{
+ "mounting-plate-arm": {
+  "replaces": "mounting plate and tap-collar base",
+  "frame": "#193's plate",
+  "volume_cm3": 115.68,
+  "watertight": true
+ },
+ "base-arm": {
+  "replaces": "Base",
+  "frame": "#193's base",
+  "volume_cm3": 148.79,
+  "watertight": true
+ },
+ "c-clip-arm-rear": {
+  "replaces": "rear C-clip",
+  "frame": "#193's c-clip-1",
+  "volume_cm3": 10.58,
+  "watertight": true
+ },
+ "c-clip-arm-front": {
+  "replaces": "front C-clip",
+  "frame": "#193's c-clip-2",
+  "volume_cm3": 10.58,
+  "watertight": true
+ },
+ "tap-collar-arm": {
+  "replaces": "tap collar",
+  "frame": "#193's tap-collar",
+  "volume_cm3": 12.7,
+  "watertight": true
+ },
+ "hinge-cap-left": {
+  "replaces": "new: left hinge cap",
+  "frame": "#193's base",
+  "volume_cm3": 1.15,
+  "watertight": true
+ },
+ "hinge-cap-right": {
+  "replaces": "new: right hinge cap",
+  "frame": "#193's base",
+  "volume_cm3": 1.15,
+  "watertight": true
+ },
+ "auger-cap-arm": {
+  "replaces": "auger cap",
+  "frame": "#193's cap",
+  "volume_cm3": 5.33,
+  "watertight": true
+ },
+ "servo-pinion-arm": {
+  "replaces": "servo pinions",
+  "frame": "#193's servo-pinion-2",
+  "volume_cm3": 2.91,
+  "watertight": true
+ },
+ "solenoid-strap": {
+  "replaces": "new: holds the solenoid on (with the pegs, its 2 M3 x 5 screws)",
+  "frame": "#193's tap-collar",
+  "volume_cm3": 0.64,
+  "watertight": true
+ },
+ "collar-clip": {
+  "replaces": "new: the collar's M3 x 20 clamp screw and locknut",
+  "frame": "#193's tap-collar",
+  "volume_cm3": 0.32,
+  "watertight": true
+ },
+ "auger-sleeve": {
+  "replaces": "new: print aid round each auger",
+  "frame": "#193's auger",
+  "volume_cm3": 13.8,
+  "watertight": true
+ },
+ "gear-cradles": {
+  "replaces": "new: print aid under the plate's gears",
+  "frame": "#193's plate",
+  "volume_cm3": 15.83,
+  "watertight": true
+ },
+ "stand-pin-16": {
+  "replaces": "new: 4 of them, the side brackets' bolts and nuts into the Base",
+  "frame": "its own: the head's underside at z = 0, going in along -z",
+  "volume_cm3": 0.59,
+  "watertight": true
+ },
+ "stand-pin-15.5": {
+  "replaces": "new: 6 of them, the legs' bolts and nuts",
+  "frame": "its own: the head's underside at z = 0, going in along -z",
+  "volume_cm3": 0.58,
+  "watertight": true
+ },
+ "stand-pin-13.8": {
+  "replaces": "new: 2 of them, the back bracket's bolts and nuts into the Base",
+  "frame": "its own: the head's underside at z = 0, going in along -z",
+  "volume_cm3": 0.55,
+  "watertight": true
+ },
+ "stepper-pinion-20t-arm": {
+  "replaces": "stepper pinion (PR #170's 20T)",
+  "frame": "its STL's",
+  "volume_cm3": 3.16,
+  "watertight": true
+ }
+}

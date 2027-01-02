@@ -1,0 +1,1745 @@
+{
+ "_about": "Closed-form checks for the arm-built #193 doser, before Monday's first try (#94). Writes shigley.json.",
+ "_reference": "Budynas & Nisbett, Shigley's Mechanical Engineering Design, 10th ed. (2015)",
+ "shared_constants": {
+  "materials_MPa": {
+   "PLA": {
+    "name": "Bambu PLA Basic",
+    "E_xy": 2580.0,
+    "E_z": 2060.0,
+    "St_xy": 35.0,
+    "St_z": 31.0,
+    "nu": 0.35,
+    "E_snaps_json": 3500.0
+   },
+   "PETG": {
+    "name": "Bambu PETG HF",
+    "E_xy": 1810.0,
+    "E_z": 1540.0,
+    "St_xy": 34.0,
+    "St_z": 23.0,
+    "nu": 0.35,
+    "E_snaps_json": 2000.0
+   }
+  },
+  "steel": {
+   "E": 207000.0,
+   "nu": 0.292
+  },
+  "allowable_strain_pct": {
+   "PLA": {
+    "single": 1.357,
+    "repeated": 0.814,
+    "across_layers": 1.505
+   },
+   "PETG": {
+    "single": 1.878,
+    "repeated": 1.127,
+    "across_layers": 1.494
+   }
+  },
+  "allowable_source": "single assembly: TDS tensile strength / modulus along the beads (Bambu PLA Basic TDS V3.0, PETG HF TDS V1.0); repeated assembly: 60 % of that, after Bayer MaterialScience, 'Snap-Fit Joints for Plastics: A Design Guide' (about 60 % of the one-time permissible strain for frequent separation); across the layers: Z strength / Z modulus",
+  "shear_strength_MPa": {
+   "barb": 25.0,
+   "distortion_energy": {
+    "PLA": 20.195,
+    "PETG": 19.618
+   },
+   "note": "barb: the README's 25 MPa; elsewhere Sec. 5-5, 0.577 x the TDS strength"
+  },
+  "friction": 0.35,
+  "friction_sweep": [
+   0.2,
+   0.35,
+   0.5
+  ],
+  "lead_in_deg": 45.0,
+  "self_locking_catch_angle_deg": 70.7,
+  "arm_push_limit_N": 15.0,
+  "gripper_N": 40.0,
+  "safety_factor_target": 2.0,
+  "servo_stall_Nm": 1.0,
+  "stepper_holding_Nm": 0.1,
+  "J6_torque_limit_Nm": 1.4,
+  "slices": {
+   "A1M 0.20 Standard (every PLA part but the plate and auger)": {
+    "walls": 2,
+    "outer_line": 0.42,
+    "inner_line": 0.45,
+    "top_layers": 5,
+    "bottom_layers": 3,
+    "layer": 0.2,
+    "infill": "15 % grid, 45 deg"
+   },
+   "plate and auger (powder-doser's settings, DOSER_PLATE)": {
+    "walls": 3,
+    "outer_line": 0.42,
+    "inner_line": 0.45,
+    "top_layers": 5,
+    "bottom_layers": 3,
+    "layer": 0.2,
+    "infill": "25 % grid, 45 deg"
+   },
+   "PETG parts (bambu_slice.CLIP)": {
+    "walls": 3,
+    "outer_line": 0.42,
+    "inner_line": 0.45,
+    "top_layers": 5,
+    "bottom_layers": 3,
+    "layer": 0.2,
+    "infill": "100 % zig-zag"
+   }
+  }
+ },
+ "snaps": {
+  "summary": {
+   "C-clip, 2 hooks": {
+    "strain_pct": 0.43,
+    "allowable_pct": 1.357,
+    "use": "single",
+    "push_mu_0_35_N": 7.76,
+    "push_mu_0_5_N": 11.21,
+    "verdict": "ok"
+   },
+   "servo, 2 hooks": {
+    "strain_pct": 0.402,
+    "allowable_pct": 1.357,
+    "use": "single",
+    "push_mu_0_35_N": 2.6,
+    "push_mu_0_5_N": 3.75,
+    "verdict": "ok"
+   },
+   "hinge cap, 1 prong": {
+    "strain_pct": 1.258,
+    "allowable_pct": 1.127,
+    "use": "repeated",
+    "push_mu_0_35_N": 11.31,
+    "push_mu_0_5_N": 16.34,
+    "verdict": "fails"
+   },
+   "solenoid strap, 2 legs": {
+    "strain_pct": 0.544,
+    "allowable_pct": 1.878,
+    "use": "single",
+    "push_mu_0_35_N": 5.85,
+    "push_mu_0_5_N": 8.44,
+    "verdict": "ok"
+   },
+   "collar clip, 2 legs": {
+    "strain_pct": 0.883,
+    "allowable_pct": 1.127,
+    "use": "repeated",
+    "push_mu_0_35_N": 10.59,
+    "push_mu_0_5_N": 15.29,
+    "verdict": "marginal"
+   },
+   "stand pin, 16 mm grip, 2 prongs": {
+    "strain_pct": 0.52,
+    "allowable_pct": 1.878,
+    "use": "single",
+    "push_mu_0_35_N": 6.94,
+    "push_mu_0_5_N": 10.02,
+    "verdict": "ok"
+   },
+   "stand pin, 15.5 mm grip, 2 prongs": {
+    "strain_pct": 0.556,
+    "allowable_pct": 1.878,
+    "use": "single",
+    "push_mu_0_35_N": 7.68,
+    "push_mu_0_5_N": 11.1,
+    "verdict": "ok"
+   },
+   "stand pin, 13.8 mm grip, 2 prongs": {
+    "strain_pct": 0.714,
+    "allowable_pct": 1.878,
+    "use": "single",
+    "push_mu_0_35_N": 11.18,
+    "push_mu_0_5_N": 16.15,
+    "verdict": "marginal"
+   },
+   "motor clip, 2 legs": {
+    "strain_pct": 0.654,
+    "allowable_pct": 1.127,
+    "use": "repeated",
+    "push_mu_0_35_N": 5.39,
+    "push_mu_0_5_N": 8.31,
+    "verdict": "ok"
+   }
+  },
+  "cases": {
+   "C-clip, 2 hooks": {
+    "inputs": {
+     "material": "PLA",
+     "thickness_mm": 1.2,
+     "width_mm": 12.0,
+     "length_to_barb_mm": 17.11,
+     "deflection_mm": 0.7,
+     "members": 2,
+     "I_mm4": 1.728,
+     "c_mm": 0.6,
+     "lead_in_deg": 45.0,
+     "E_MPa": 2580.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.43,
+     "root_stress_MPa": 11.1,
+     "force_each_N": 1.869,
+     "force_each_N_at_snaps_json_E": 2.536,
+     "push_N": {
+      "mu 0.2": 5.61,
+      "mu 0.35": 7.76,
+      "mu 0.5": 11.21
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 10.53,
+     "push_over_15N_at": [],
+     "allowable_strain_pct": {
+      "single": 1.357,
+      "repeated": 0.814,
+      "across_layers": 1.505
+     },
+     "use": "single",
+     "use_why": "stays on once the plate is built",
+     "strain_margin": 3.15,
+     "stress_safety_factor": 3.15,
+     "holds_each_N": 345,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "must_hold_each_N": 9.0,
+     "must_hold_why": "pulling the auger out of a clip takes about 18 N (PR #77), about 9 N a hook",
+     "hold_safety_factor": 38.33,
+     "peel_under_its_load": {
+      "e_mm": 1.0,
+      "overlap_mm": 0.6,
+      "EI_Nmm2": 4458.0,
+      "load_N": 9.0,
+      "tip_deflection_at_load_frictionless_mm": 0.24,
+      "lets_go_frictionless_at_N": 37.4,
+      "friction_needed_to_hold": 0.087,
+      "friction_assumed": 0.35,
+      "holds": true,
+      "shigley": "eccentric loading, the secant-formula beam-column in tension (cosh); Table A-9 cantilever with end moment and with end load"
+     }
+    },
+    "verdict": "ok",
+    "verdict_why": "root strain 0.43 % against 1.36 % (single use)"
+   },
+   "servo, 2 hooks": {
+    "inputs": {
+     "material": "PLA",
+     "thickness_mm": 1.2,
+     "width_mm": 6.06,
+     "length_to_barb_mm": 24.13,
+     "deflection_mm": 1.3,
+     "members": 2,
+     "I_mm4": 0.8726,
+     "c_mm": 0.6,
+     "lead_in_deg": 45.0,
+     "E_MPa": 2580.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.402,
+     "root_stress_MPa": 10.37,
+     "force_each_N": 0.625,
+     "force_each_N_at_snaps_json_E": 0.848,
+     "push_N": {
+      "mu 0.2": 1.87,
+      "mu 0.35": 2.6,
+      "mu 0.5": 3.75
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 3.52,
+     "push_over_15N_at": [],
+     "allowable_strain_pct": {
+      "single": 1.357,
+      "repeated": 0.814,
+      "across_layers": 1.505
+     },
+     "use": "single",
+     "use_why": "stays on; a person releases it to change a servo",
+     "strain_margin": 3.38,
+     "stress_safety_factor": 3.38,
+     "holds_each_N": 182,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "must_hold_each_N": 22.0,
+     "must_hold_why": "the case's torque at stall lifts one end against its hook with about 22 N (README)",
+     "hold_safety_factor": 8.27,
+     "peel_under_its_load": {
+      "e_mm": 1.55,
+      "overlap_mm": 0.7,
+      "EI_Nmm2": 2251.0,
+      "load_N": 22.0,
+      "tip_deflection_at_load_frictionless_mm": 1.27,
+      "lets_go_frictionless_at_N": 5.6,
+      "friction_needed_to_hold": 0.089,
+      "friction_assumed": 0.35,
+      "holds": true,
+      "shigley": "eccentric loading, the secant-formula beam-column in tension (cosh); Table A-9 cantilever with end moment and with end load"
+     }
+    },
+    "verdict": "ok",
+    "verdict_why": "root strain 0.40 % against 1.36 % (single use); holds its 22 N only by friction at the catch (needs mu > 0.09); frictionless it would bend off its catch at 5.6 N"
+   },
+   "hinge cap, 1 prong": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": 1.6,
+     "width_mm": 6.0,
+     "length_to_barb_mm": 10.7,
+     "deflection_mm": 0.6,
+     "members": 1,
+     "I_mm4": 2.048,
+     "c_mm": 0.8,
+     "lead_in_deg": 45.0,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 1.258,
+     "root_stress_MPa": 22.77,
+     "force_each_N": 5.447,
+     "force_each_N_at_snaps_json_E": 6.018,
+     "push_N": {
+      "mu 0.2": 8.17,
+      "mu 0.35": 11.31,
+      "mu 0.5": 16.34
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 12.5,
+     "push_over_15N_at": [
+      "mu 0.5"
+     ],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "repeated",
+     "use_why": "the README asks to test that the caps come out and go back in (risk 5), and the 2 mm hole is there to push the barb out",
+     "strain_margin": 0.9,
+     "stress_safety_factor": 1.49,
+     "holds_each_N": 165,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "must_hold_each_N": 80.0,
+     "must_hold_why": "1.6-2 x the pin's 40 N lift at the servos' stall (README): 64-80 N",
+     "hold_safety_factor": 2.06,
+     "peel_under_its_load": {
+      "e_mm": 1.15,
+      "overlap_mm": 0.5,
+      "EI_Nmm2": 3707.0,
+      "load_N": 80.0,
+      "tip_deflection_at_load_frictionless_mm": 0.69,
+      "lets_go_frictionless_at_N": 44.5,
+      "friction_needed_to_hold": 0.155,
+      "friction_assumed": 0.35,
+      "holds": true,
+      "shigley": "eccentric loading, the secant-formula beam-column in tension (cosh); Table A-9 cantilever with end moment and with end load"
+     },
+     "options": {
+      "cases": {
+       "t 1.6 mm, free length 10.7 mm, barb 0.6 mm": {
+        "strain_pct": 1.26,
+        "within_repeated": false,
+        "push_N_mu_0_35": 11.3,
+        "push_N_mu_0_5": 16.3,
+        "frictionless_release_N": 44.5,
+        "friction_needed_at_80N": 0.155,
+        "barb_shear_hold_N": 165.0
+       },
+       "t 1.6 mm, free length 11.7 mm, barb 0.6 mm": {
+        "strain_pct": 1.05,
+        "within_repeated": true,
+        "push_N_mu_0_35": 8.7,
+        "push_N_mu_0_5": 12.5,
+        "frictionless_release_N": 37.2,
+        "friction_needed_at_80N": 0.141,
+        "barb_shear_hold_N": 165.0
+       },
+       "t 1.6 mm, free length 12.7 mm, barb 0.6 mm": {
+        "strain_pct": 0.89,
+        "within_repeated": true,
+        "push_N_mu_0_35": 6.8,
+        "push_N_mu_0_5": 9.8,
+        "frictionless_release_N": 31.6,
+        "friction_needed_at_80N": 0.129,
+        "barb_shear_hold_N": 165.0
+       },
+       "t 1.4 mm, free length 10.7 mm, barb 0.6 mm": {
+        "strain_pct": 1.1,
+        "within_repeated": true,
+        "push_N_mu_0_35": 7.6,
+        "push_N_mu_0_5": 10.9,
+        "frictionless_release_N": 34.6,
+        "friction_needed_at_80N": 0.14,
+        "barb_shear_hold_N": 165.0
+       },
+       "t 1.6 mm, free length 10.7 mm, barb 0.5 mm": {
+        "strain_pct": 1.05,
+        "within_repeated": true,
+        "push_N_mu_0_35": 9.4,
+        "push_N_mu_0_5": 13.6,
+        "frictionless_release_N": 33.9,
+        "friction_needed_at_80N": 0.149,
+        "barb_shear_hold_N": 150.0
+       },
+       "t 1.8 mm, free length 12.7 mm, barb 0.6 mm": {
+        "strain_pct": 1.0,
+        "within_repeated": true,
+        "push_N_mu_0_35": 9.6,
+        "push_N_mu_0_5": 13.9,
+        "frictionless_release_N": 39.5,
+        "friction_needed_at_80N": 0.142,
+        "barb_shear_hold_N": 165.0
+       }
+      },
+      "how": "Table A-9 / Sec. 3-10 as above; the free length grows by deepening the cap's cavity (it now stops 7.5 mm over the tower's top); the barb's shear area scales with its height (1.1 mm now: 165 N)",
+      "pick": "free length 11.7 mm (cavity 1 mm deeper) brings the strain to 1.05 % (repeated use) and the push to ~8.7 N at mu 0.35, keeping the barb; 12.7 mm gives 0.89 %"
+     }
+    },
+    "verdict": "fails",
+    "verdict_why": "root strain 1.26 % is over the repeated-use allowable 1.13 % for PETG; push 16.3 N > 15 N if mu reaches 0.5; holds its 80 N only by friction at the catch (needs mu > 0.15); frictionless it would bend off its catch at 44.5 N"
+   },
+   "solenoid strap, 2 legs": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": 1.5,
+     "width_mm": 6.0,
+     "length_to_barb_mm": 15.75,
+     "deflection_mm": 0.6,
+     "members": 2,
+     "I_mm4": 1.6875,
+     "c_mm": 0.75,
+     "lead_in_deg": 45.0,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.544,
+     "root_stress_MPa": 9.85,
+     "force_each_N": 1.407,
+     "force_each_N_at_snaps_json_E": 1.555,
+     "push_N": {
+      "mu 0.2": 4.22,
+      "mu 0.35": 5.85,
+      "mu 0.5": 8.44
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 6.46,
+     "push_over_15N_at": [],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "single",
+     "use_why": "stays on",
+     "strain_margin": 3.45,
+     "stress_safety_factor": 3.45,
+     "holds_each_N": 120.0,
+     "holds_how": "barb sheared at the face it catches behind (6 x 0.8 mm at 25 MPa; measured from arm_doser.py's barb polygons)"
+    },
+    "verdict": "ok",
+    "verdict_why": "root strain 0.54 % against 1.88 % (single use)"
+   },
+   "collar clip, 2 legs": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": 1.2,
+     "width_mm": 6.0,
+     "length_to_barb_mm": 9.03,
+     "deflection_mm": 0.4,
+     "members": 2,
+     "I_mm4": 0.864,
+     "c_mm": 0.6,
+     "lead_in_deg": 45.0,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.883,
+     "root_stress_MPa": 15.98,
+     "force_each_N": 2.549,
+     "force_each_N_at_snaps_json_E": 2.816,
+     "push_N": {
+      "mu 0.2": 7.65,
+      "mu 0.35": 10.59,
+      "mu 0.5": 15.29
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 11.7,
+     "push_over_15N_at": [
+      "mu 0.5"
+     ],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "repeated",
+     "use_why": "tuned on the first doser: the 0, 0.3 and 0.6 mm versions go on and off",
+     "strain_margin": 1.28,
+     "stress_safety_factor": 2.13,
+     "holds_each_N": 82.5,
+     "holds_how": "barb sheared at the face it catches behind (6 x 0.55 mm at 25 MPa; measured from arm_doser.py's barb polygons)"
+    },
+    "verdict": "marginal",
+    "verdict_why": "root strain 0.88 % against 1.13 % (repeated use); push 15.3 N > 15 N if mu reaches 0.5"
+   },
+   "stand pin, 16 mm grip, 2 prongs": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": "2.2 (prong depth, split to the shank's edge)",
+     "width_mm": "segment of \u00d86.8 beyond the split",
+     "length_to_barb_mm": 14.95,
+     "deflection_mm": 0.3,
+     "members": 2,
+     "I_mm4": 3.4258,
+     "c_mm": 1.29,
+     "lead_in_deg": 45.0,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.52,
+     "root_stress_MPa": 9.4,
+     "force_each_N": 1.67,
+     "force_each_N_at_snaps_json_E": 1.845,
+     "push_N": {
+      "mu 0.2": 5.01,
+      "mu 0.35": 6.94,
+      "mu 0.5": 10.02
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 7.67,
+     "push_over_15N_at": [],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "single",
+     "use_why": "stays in; the stand is taken apart rarely",
+     "strain_margin": 3.62,
+     "stress_safety_factor": 3.62,
+     "holds_each_N": 82,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "prong_area_mm2": 10.176,
+     "shear_at_joint_N": 509,
+     "note": "prong: the segment of the \u00d86.8 shank outside the 2.4 mm split; I and c computed numerically as snap_forces.py does"
+    },
+    "verdict": "ok",
+    "verdict_why": "root strain 0.52 % against 1.88 % (single use)"
+   },
+   "stand pin, 15.5 mm grip, 2 prongs": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": "2.2 (prong depth, split to the shank's edge)",
+     "width_mm": "segment of \u00d86.8 beyond the split",
+     "length_to_barb_mm": 14.45,
+     "deflection_mm": 0.3,
+     "members": 2,
+     "I_mm4": 3.4258,
+     "c_mm": 1.29,
+     "lead_in_deg": 45.0,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.556,
+     "root_stress_MPa": 10.07,
+     "force_each_N": 1.85,
+     "force_each_N_at_snaps_json_E": 2.044,
+     "push_N": {
+      "mu 0.2": 5.55,
+      "mu 0.35": 7.68,
+      "mu 0.5": 11.1
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 8.49,
+     "push_over_15N_at": [],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "single",
+     "use_why": "stays in; the stand is taken apart rarely",
+     "strain_margin": 3.38,
+     "stress_safety_factor": 3.38,
+     "holds_each_N": 82,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "prong_area_mm2": 10.176,
+     "shear_at_joint_N": 509,
+     "note": "prong: the segment of the \u00d86.8 shank outside the 2.4 mm split; I and c computed numerically as snap_forces.py does"
+    },
+    "verdict": "ok",
+    "verdict_why": "root strain 0.56 % against 1.88 % (single use)"
+   },
+   "stand pin, 13.8 mm grip, 2 prongs": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": "2.2 (prong depth, split to the shank's edge)",
+     "width_mm": "segment of \u00d86.8 beyond the split",
+     "length_to_barb_mm": 12.75,
+     "deflection_mm": 0.3,
+     "members": 2,
+     "I_mm4": 3.4258,
+     "c_mm": 1.29,
+     "lead_in_deg": 45.0,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: arm_doser.py constants via snaps.json (snap_forces.py's lengths)",
+     "E": "assumed: Bambu TDS printed-bar modulus along the beads (the member flexes in its layers)",
+     "friction": "assumed: 0.35, printed plastic on printed plastic, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.714,
+     "root_stress_MPa": 12.93,
+     "force_each_N": 2.692,
+     "force_each_N_at_snaps_json_E": 2.975,
+     "push_N": {
+      "mu 0.2": 8.08,
+      "mu 0.35": 11.18,
+      "mu 0.5": 16.15
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 12.36,
+     "push_over_15N_at": [
+      "mu 0.5"
+     ],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "single",
+     "use_why": "stays in; the stand is taken apart rarely",
+     "strain_margin": 2.63,
+     "stress_safety_factor": 2.63,
+     "holds_each_N": 82,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "prong_area_mm2": 10.176,
+     "shear_at_joint_N": 509,
+     "note": "prong: the segment of the \u00d86.8 shank outside the 2.4 mm split; I and c computed numerically as snap_forces.py does"
+    },
+    "verdict": "marginal",
+    "verdict_why": "root strain 0.71 % against 1.88 % (single use); push 16.1 N > 15 N if mu reaches 0.5"
+   },
+   "motor clip, 2 legs": {
+    "inputs": {
+     "material": "PETG",
+     "thickness_mm": 1.2,
+     "width_mm": 4.9,
+     "length_to_barb_mm": 12.85,
+     "deflection_mm": 0.6,
+     "members": 2,
+     "I_mm4": 0.7056,
+     "c_mm": 0.6,
+     "lead_in_deg": 48.81,
+     "E_MPa": 1810.0,
+     "friction": 0.35
+    },
+    "source": {
+     "geometry": "measured: animate_station.py / clip_press.py constants (leg 14 x 1.2 x 4.9 mm, contact a = 12.85 mm, spread 0.6 mm, barb underside 48.8 deg)",
+     "E": "assumed: Bambu TDS PETG HF along the beads",
+     "friction": "assumed: 0.35, swept 0.2-0.5"
+    },
+    "shigley": "Table A-9 cantilever with end load (F = 3EI delta / L^3); Sec. 3-10 sigma = Mc/I at the root (eps = 3 delta c / L^2); push: inclined plane with friction (Sec. 8-2's thread-as-wedge), W = n F (mu + tan a)/(1 - mu tan a) (Bayer's mating force)",
+    "result": {
+     "root_strain_pct": 0.654,
+     "root_stress_MPa": 11.84,
+     "force_each_N": 1.083,
+     "force_each_N_at_snaps_json_E": 1.197,
+     "push_N": {
+      "mu 0.2": 3.77,
+      "mu 0.35": 5.39,
+      "mu 0.5": 8.31
+     },
+     "push_N_at_snaps_json_E_mu_0_35": 5.96,
+     "push_over_15N_at": [],
+     "allowable_strain_pct": {
+      "single": 1.878,
+      "repeated": 1.127,
+      "across_layers": 1.494
+     },
+     "use": "repeated",
+     "use_why": "the motor comes out for service; the cycle tests press it many times",
+     "strain_margin": 1.72,
+     "stress_safety_factor": 2.87,
+     "holds_each_N": 281.8,
+     "holds_how": "barb sheared off at the face it catches behind, at 25 MPa. The catch faces are square (90 deg), steeper than the self-locking angle atan(1/mu) = 70.7 deg, so a pull can't cam the barb out: it has to shear it",
+     "must_hold_each_N": 7.3,
+     "must_hold_why": "clip_press.py's gear-load test: 12.8-14.5 N on the barbs, both legs, doser tilted 30 deg",
+     "hold_safety_factor": 38.6,
+     "comparison": {
+      "clip_press_mujoco_peak_press_N": {
+       "mu 0.2": 3.23,
+       "mu 0.35": 4.6,
+       "mu 0.5": 6.88,
+       "E": "2.0 GPa, rigid bar on a sprung hinge"
+      },
+      "as_printed_voxel_FE": {
+       "stiffness_at_barb_N_per_mm": {
+        "solid CAD, E 2.0 GPa": 1.76,
+        "as sliced, 3 walls 100 %": 1.433,
+        "formula, solid, E 2.0 GPa": 1.995
+       },
+       "force_at_0_6_mm_N": {
+        "solid CAD": 1.056,
+        "as sliced": 0.86
+       },
+       "peak_strain_near_root_pct": {
+        "solid CAD": 0.836,
+        "as sliced": 0.588
+       },
+       "nominal_strain_0_4_to_1_2_mm_below_root_pct": {
+        "solid CAD": 0.523,
+        "as sliced": 0.514
+       },
+       "source": "../fea/as_printed.json"
+      },
+      "note": "the formula's root strain (load at a = 12.85 mm, root rigid) is an upper bound on the nominal strain; the voxel FE puts the leg's root rotation and its beads in, and finds 0.51 % nominal, 0.59 % peak as sliced"
+     },
+     "barb_shear_area_mm2": 11.27,
+     "peel_under_its_load": {
+      "e_mm": 1.0,
+      "overlap_mm": 0.6,
+      "EI_Nmm2": 1277.0,
+      "load_N": 7.3,
+      "tip_deflection_at_load_frictionless_mm": 0.34,
+      "lets_go_frictionless_at_N": 19.0,
+      "friction_needed_to_hold": 0.115,
+      "friction_assumed": 0.35,
+      "holds": true,
+      "shigley": "eccentric loading, the secant-formula beam-column in tension (cosh); Table A-9 cantilever with end moment and with end load",
+      "compare": "clip_press.py's frictionless pull let go at 24.3 N for both legs (rigid-bar legs, 0.15 mm barb-tip radius); this formula gives 38 N for both"
+     }
+    },
+    "verdict": "ok",
+    "verdict_why": "root strain 0.65 % against 1.13 % (repeated use)"
+   }
+  },
+  "note": "Strain is set by the geometry (displacement-driven), so the TDS modulus only changes the forces: PLA's printed-bar 2580 MPa is 0.74 x snaps.json's 3500, PETG HF's 1810 is 0.905 x 2000. delta is the barb's full depth (snaps.json's choice), which overstates the bend by the 0.05-0.1 mm clearance where a barb passes a flat face. Root fillets are not drawn (sharp roots): a real root strain concentration of 1.5-2 x is expected at a sharp inside corner, which the FE shows."
+ },
+ "hinge_pin": {
+  "inputs": {
+   "pin_diameter_mm": 6.0,
+   "flat_below_axis_mm": 2.55,
+   "lengths_mm": {
+    "left": {
+     "gear_mm": 12.3,
+     "tower_mm": 12.3,
+     "knuckle_mm": 12.5,
+     "gap_gear_tower_mm": 0.44,
+     "gap_tower_knuckle_mm": 0.46
+    },
+    "right": {
+     "gear_mm": 12.3,
+     "tower_mm": 12.0,
+     "knuckle_mm": 12.5,
+     "gap_gear_tower_mm": 0.76,
+     "gap_tower_knuckle_mm": 0.44
+    }
+   },
+   "servo_stall_Nm": 1.0,
+   "pinion": "14T, module 1.3, pitch radius 9.1 mm",
+   "pressure_angle_deg": 20.0,
+   "slice": "3 walls (1.32 mm), 25 % grid, top 5 / bottom 3 layers",
+   "material": "PLA (Bambu PLA Basic), bending along the beads: St 35 MPa"
+  },
+  "source": {
+   "geometry": "measured: arm_doser.py PIN_R, PIN_FLAT, GEARS, TOWERS, KNUCKLES (the right tower's face moved in 0.3 mm)",
+   "module": "measured: servo-pinion-arm.stl tip \u00d820.8 (14T) and the 27.3 mm centre distance",
+   "stall": "assumed: about 1 N m per servo (README; MG996R-class)",
+   "slice": "measured: bambu_slice.DOSER_PLATE and Studio's A1M 0.20 Standard preset"
+  },
+  "shigley": "Sec. 13-14 force analysis of spur gearing, W_t = T/r and W_r = W_t tan(phi); Sec. 3-10 sigma = Mc/I with M from Table A-9 (cantilever end load; fixed supports, uniform load) and the clevis-pin statics of Sec. 3-2; Sec. 3-11 Table 3-2 tau = 4V/3A; Sec. 3-19 cylindrical contact; Sec. 3-12 torsion; Sec. 6-12 modified Goodman",
+  "gear_forces_at_stall": {
+   "W_t_horizontal_N": 109.9,
+   "W_r_lift_N": 40.0,
+   "resultant_N": 116.9,
+   "note": "the pinion is directly under the hinge (27.22 mm, 0.44 mm off vertical), so W_t is horizontal: the seat's side walls take it. The README's 40 N is only W_r, the lift the cap holds; the pin itself carries the 117 N resultant"
+  },
+  "section": {
+   "solid": {
+    "A_mm2": 27.318,
+    "centroid_above_axis_mm": 0.096,
+    "I_h_mm4": 56.215,
+    "I_v_mm4": 63.126
+   },
+   "as_printed_walls_only": {
+    "A_mm2": 16.009,
+    "centroid_above_axis_mm": 0.164,
+    "I_h_mm4": 43.599,
+    "I_v_mm4": 54.714,
+    "I_ratio_to_solid": {
+     "h": 0.776,
+     "v": 0.867
+    }
+   }
+  },
+  "result": {
+   "bending": {
+    "stall, resultant (110 N horizontal + 40 N up)": {
+     "F_N": 116.9,
+     "cantilever (all through the gear end)": {
+      "M_Nmm": 808.1,
+      "sigma_solid_MPa": 39.45,
+      "sigma_as_printed_walls_only_MPa": 46.81,
+      "shear_MPa": 5.71,
+      "shear_SF": 3.54,
+      "bending_SF": 0.75,
+      "diameter_for_SF2_mm": 8.33
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "M_Nmm": 579.5,
+      "sigma_solid_MPa": 28.29,
+      "sigma_as_printed_walls_only_MPa": 33.57,
+      "shear_MPa": 2.85,
+      "shear_SF": 7.08,
+      "bending_SF": 1.04,
+      "diameter_for_SF2_mm": 7.45
+     },
+     "fixed-fixed (rigid plate)": {
+      "M_Nmm": 128.6,
+      "sigma_solid_MPa": 6.28,
+      "sigma_as_printed_walls_only_MPa": 7.45,
+      "shear_MPa": 2.85,
+      "shear_SF": 7.08,
+      "bending_SF": 4.7,
+      "diameter_for_SF2_mm": 4.51
+     }
+    },
+    "stall, lift only (the README's 40 N)": {
+     "F_N": 40.0,
+     "cantilever (all through the gear end)": {
+      "M_Nmm": 276.4,
+      "sigma_solid_MPa": 14.28,
+      "sigma_as_printed_walls_only_MPa": 17.98,
+      "shear_MPa": 1.95,
+      "shear_SF": 10.34,
+      "bending_SF": 1.95,
+      "diameter_for_SF2_mm": 6.05
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "M_Nmm": 198.2,
+      "sigma_solid_MPa": 10.24,
+      "sigma_as_printed_walls_only_MPa": 12.89,
+      "shear_MPa": 0.98,
+      "shear_SF": 20.69,
+      "bending_SF": 2.72,
+      "diameter_for_SF2_mm": 5.42
+     },
+     "fixed-fixed (rigid plate)": {
+      "M_Nmm": 44.0,
+      "sigma_solid_MPa": 2.27,
+      "sigma_as_printed_walls_only_MPa": 2.86,
+      "shear_MPa": 0.98,
+      "shear_SF": 20.69,
+      "bending_SF": 12.23,
+      "diameter_for_SF2_mm": 3.28
+     }
+    },
+    "stall, horizontal only (110 N)": {
+     "F_N": 109.9,
+     "cantilever (all through the gear end)": {
+      "M_Nmm": 759.3,
+      "sigma_solid_MPa": 36.09,
+      "sigma_as_printed_walls_only_MPa": 41.63,
+      "shear_MPa": 5.36,
+      "shear_SF": 3.77,
+      "bending_SF": 0.84,
+      "diameter_for_SF2_mm": 8.01
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "M_Nmm": 544.5,
+      "sigma_solid_MPa": 25.88,
+      "sigma_as_printed_walls_only_MPa": 29.86,
+      "shear_MPa": 2.68,
+      "shear_SF": 7.53,
+      "bending_SF": 1.17,
+      "diameter_for_SF2_mm": 7.17
+     },
+     "fixed-fixed (rigid plate)": {
+      "M_Nmm": 120.9,
+      "sigma_solid_MPa": 5.74,
+      "sigma_as_printed_walls_only_MPa": 6.63,
+      "shear_MPa": 2.68,
+      "shear_SF": 7.53,
+      "bending_SF": 5.28,
+      "diameter_for_SF2_mm": 4.34
+     }
+    }
+   },
+   "alternatives_at_stall": {
+    "\u00d86 PLA as printed (walls only)": {
+     "cantilever (all through the gear end)": {
+      "sigma_MPa": 46.8,
+      "SF": 0.75
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "sigma_MPa": 33.6,
+      "SF": 1.04
+     },
+     "fixed-fixed (rigid plate)": {
+      "sigma_MPa": 7.5,
+      "SF": 4.7
+     }
+    },
+    "\u00d87 PLA as printed (walls only)": {
+     "cantilever (all through the gear end)": {
+      "sigma_MPa": 31.8,
+      "SF": 1.1
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "sigma_MPa": 22.8,
+      "SF": 1.53
+     },
+     "fixed-fixed (rigid plate)": {
+      "sigma_MPa": 5.1,
+      "SF": 6.91
+     }
+    },
+    "\u00d88 PLA as printed (walls only)": {
+     "cantilever (all through the gear end)": {
+      "sigma_MPa": 23.0,
+      "SF": 1.52
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "sigma_MPa": 16.5,
+      "SF": 2.12
+     },
+     "fixed-fixed (rigid plate)": {
+      "sigma_MPa": 3.7,
+      "SF": 9.57
+     }
+    },
+    "\u00d86 steel dowel (S_y 400 MPa, assumed)": {
+     "cantilever (all through the gear end)": {
+      "sigma_MPa": 39.5,
+      "SF": 10.14
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "sigma_MPa": 28.3,
+      "SF": 14.14
+     },
+     "fixed-fixed (rigid plate)": {
+      "sigma_MPa": 6.3,
+      "SF": 63.69
+     }
+    }
+   },
+   "alternatives_note": "a bigger printed pin needs a wider seat (6.2 -> d + 0.2), a re-sized cap and the gear's and knuckle's bores; the tower head is ~\u00d817.8, so \u00d88 leaves ~4.8 mm walls. A steel dowel pressed into the plate is the build plan's own first idea (full-build-plan.md, the hinge row)",
+   "bearing": {
+    "projected_MPa": 1.62,
+    "hertz_on_side_wall": {
+     "F_N": 109.9,
+     "half_width_mm": 0.154,
+     "p_max_MPa": 37.8
+    },
+    "hertz_in_U_seat_6_2": {
+     "F_N": 116.9,
+     "half_width_mm": 0.886,
+     "p_max_MPa": 7.0
+    },
+    "hertz_on_cap_PETG": {
+     "F_N": 40.0,
+     "half_width_mm": 0.145,
+     "p_max_MPa": 29.3
+    },
+    "note": "contact pressures are compressive and local; printed PLA's compressive yield is assumed at least its 35 MPa tensile strength, so the side wall's 38 MPa peak at stall is about at yield: expect the seat to bed in by a few microns at the first stall, and look for wear (README risk 4). The average bearing pressure, 1.6 MPa, is low."
+   },
+   "seat_friction_torsion": {
+    "T_Nmm": 122.8,
+    "tau_MPa": 2.9
+   },
+   "fatigue": {
+    "tilting, operating load": {
+     "cantilever (all through the gear end)": {
+      "F_N": 13.0,
+      "sigma_max_MPa": 5.49,
+      "goodman_n": 2.55,
+      "cycles": "infinite"
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "F_N": 13.0,
+      "sigma_max_MPa": 3.94,
+      "goodman_n": 3.55,
+      "cycles": "infinite"
+     },
+     "fixed-fixed (rigid plate)": {
+      "F_N": 13.0,
+      "sigma_max_MPa": 0.87,
+      "goodman_n": 16.01,
+      "cycles": "infinite"
+     }
+    },
+    "each stall (servo driven past a stop, 0 -> 117 N)": {
+     "cantilever (all through the gear end)": {
+      "F_N": 116.9,
+      "sigma_max_MPa": 46.81,
+      "goodman_n": 0.3,
+      "cycles": "fails on the first stall"
+     },
+     "clevis pin (gear and knuckle share it)": {
+      "F_N": 116.9,
+      "sigma_max_MPa": 33.57,
+      "goodman_n": 0.42,
+      "cycles": "4.3"
+     },
+     "fixed-fixed (rigid plate)": {
+      "F_N": 116.9,
+      "sigma_max_MPa": 7.45,
+      "goodman_n": 1.88,
+      "cycles": "infinite"
+     }
+    }
+   },
+   "fatigue_assumptions": {
+    "Se_MPa": 8.75,
+    "Sut_MPa": 35.0,
+    "SN": "log-linear, (1, Sut) to (1e6, Se)",
+    "operating_load": "0.6 kg on the plate over two pins and a 400 N mm holding moment (assumed; the bare plate's own moment is 73 N mm)"
+   },
+   "servos_fighting": {
+    "what": "if the two pinions are pressed out of phase, the two servos hold the plate at different angles and both sit at stall: each pin carries the 117 N resultant continuously, in opposite directions, and the plate twists",
+    "sigma_MPa": {
+     "cantilever (all through the gear end)": 46.81,
+     "clevis pin (gear and knuckle share it)": 33.57,
+     "fixed-fixed (rigid plate)": 7.45
+    },
+    "creep_note": "assumed: printed PLA carries roughly 40 % of its strength (about 14 MPa) for 1000 h at room temperature; above that it creeps to rupture. Only the rigid-plate model stays under it"
+   }
+  },
+  "safety_factor": {
+   "cantilever": 0.75,
+   "clevis": 1.04,
+   "fixed_fixed": 4.7
+  },
+  "verdict": "fails",
+  "verdict_why": "at stall the pin's 117 N gives 47 MPa (cantilever), 34 MPa (clevis) or 7 MPa (rigid plate) in the walls, against 35 MPa: SF 0.75 / 1.04 / 4.70. The FE decides which sharing is right; for SF 2 in the clevis model the pin needs \u00d87.5, in the cantilever model \u00d88.3. Steel M5 shanks (#193) had SF > 20"
+ },
+ "press_fits": {
+  "servo_pinion_on_spline": {
+   "inputs": {
+    "socket_d_mm": 5.6,
+    "socket_depth_mm": 4.7,
+    "hub_outer_r_mm": 7.475,
+    "spline_teeth": 25,
+    "spline_OD_mm": 5.9,
+    "spline_root_d_mm": 5.4,
+    "radial_engagement_mm": 0.15,
+    "friction": 0.35
+   },
+   "source": {
+    "socket": "measured: servo-pinion-arm.stl sections (r 2.80 to 4.7 mm deep, then the \u00d83.4 M3 hole)",
+    "hub": "measured: root circle r 7.475 (teeth add little hoop stiffness)",
+    "spline": "assumed: MG996R-type 25T, OD 5.9, root 5.4 mm; measure one before Monday",
+    "flow_pressure": "assumed: 3 x Sy to plough a groove (indentation hardness)"
+   },
+   "shigley": "Sec. 3-16 interface pressure; Sec. 3-14 Lame hoop stress for the yield cap; Sec. 7-8 F = pi f p l d and T = (pi/2) f p l d^2; Sec. 5-5 S_sy = 0.577 S_y",
+   "result": {
+    "elastic_pressure_if_smooth_MPa": 82.0,
+    "bore_first_yield_pressure_MPa": 15.0,
+    "fully_plastic_pressure_MPa": 34.4,
+    "hoop_strain_at_bore_pct": 5.36,
+    "push_N": {
+     "plough_25_grooves": 59.0,
+     "friction_at_first_yield_half_to_full_bore": {
+      "mu 0.2": [
+       124.0,
+       249.0
+      ],
+      "mu 0.35": [
+       218.0,
+       435.0
+      ],
+      "mu 0.5": [
+       311.0,
+       622.0
+      ]
+     },
+     "estimate_mu_0_35": [
+      277.0,
+      494.0
+     ]
+    },
+    "torque_holds_Nm": {
+     "friction_at_first_yield": 1.22,
+     "broached_teeth_shear": 2.59
+    },
+    "flank_bearing_at_stall_MPa": 19.7,
+    "flank_bearing_SF": 1.77,
+    "torque_needed_Nm": 1.0,
+    "with_OD_5_8": {
+     "engagement_mm": 0.1,
+     "flank_bearing_MPa": 29.9
+    },
+    "with_OD_6_0": {
+     "engagement_mm": 0.2,
+     "flank_bearing_MPa": 14.7
+    },
+    "arm_can_push": false,
+    "lever_ratio_needed": [
+     19,
+     33
+    ]
+   },
+   "verdict": "fails",
+   "verdict_why": "the push is about 277-494 N (hoop strain 5.4 % at the bore: the PLA yields and the spline ploughs its own grooves), 18-33 x the arm's 15 N. It holds stall by its broached teeth (shear 2.6 N m), but the flanks bear 20 MPa at stall, SF 1.8 with 0.15 mm engagement. A person presses it while centring the servo (they hold the tester anyway), or a 19-33:1 press"
+  },
+  "pinion_20T_on_D_shaft": {
+   "inputs": {
+    "bore_cad_mm": 5.2,
+    "bore_flat_from_axis_cad_mm": 2.1,
+    "shaft_d_mm": 5.0,
+    "shaft_flat_from_axis_mm": 2.0,
+    "zones": {
+     "teeth (root \u00d817.5)": {
+      "length_mm": 9.9,
+      "outer_r_mm": 8.75
+     },
+     "hub (\u00d89.0)": {
+      "length_mm": 6.2,
+      "outer_r_mm": 4.5
+     }
+    },
+    "round_contact_fraction": 0.795,
+    "friction": 0.35,
+    "holding_torque_Nm": 0.1
+   },
+   "source": {
+    "bore": "measured: stepper-pinion-20t-arm.stl sections (PR #170's bore, 0.5 mm 45 deg lead-ins added)",
+    "shaft": "assumed: NEMA 11 \u00d85 D-shaft, 0.5 mm flat",
+    "printed_bore": "assumed: printed holes come out 0.1-0.3 mm small, so the CAD's 0.2 mm clearance becomes anything from 0.1 clearance to 0.1 interference"
+   },
+   "shigley": "Sec. 3-16 interface pressure (hub on a solid steel shaft), capped at the bore's first yield (Lame/Tresca); Sec. 7-8 F = pi f p l d, T = (pi/2) f p l d^2",
+   "result": {
+    "cad_fit": "clearance: 0.2 mm on the diameter, 0.1 mm at the flat. PR #170 relies on the print closing it up",
+    "note_upper_bound": "these are Lame's numbers for a smooth bore; a printed bore's bead ridges (~0.05 mm) crush first, so a bore that measures tight at its ridges grips less than this. Treat them as an upper bound and measure the push on the first print (plan, job 2)",
+    "by_interference": [
+     {
+      "diametral_interference_mm": 0.0,
+      "hoop_strain_at_bore_pct": 0.0,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 0.0,
+       "p_elastic_MPa": 0.0,
+       "yielded": false,
+       "push_N": 0.0
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 0.0,
+       "p_elastic_MPa": 0.0,
+       "yielded": false,
+       "push_N": 0.0
+      },
+      "push_N_mu_0_35": 0.0,
+      "push_N_range_mu_0_2_to_0_5": [
+       0.0,
+       0.0
+      ],
+      "friction_torque_Nm": 0.0,
+      "arm_alone_15N": true
+     },
+     {
+      "diametral_interference_mm": 0.01,
+      "hoop_strain_at_bore_pct": 0.2,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 3.4,
+       "p_elastic_MPa": 3.4,
+       "yielded": false,
+       "push_N": 145.3
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 2.3,
+       "p_elastic_MPa": 2.3,
+       "yielded": false,
+       "push_N": 62.1
+      },
+      "push_N_mu_0_35": 207.4,
+      "push_N_range_mu_0_2_to_0_5": [
+       118.5,
+       296.4
+      ],
+      "friction_torque_Nm": 0.519,
+      "arm_alone_15N": false
+     },
+     {
+      "diametral_interference_mm": 0.02,
+      "hoop_strain_at_bore_pct": 0.4,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 6.7,
+       "p_elastic_MPa": 6.7,
+       "yielded": false,
+       "push_N": 290.7
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 4.6,
+       "p_elastic_MPa": 4.6,
+       "yielded": false,
+       "push_N": 124.2
+      },
+      "push_N_mu_0_35": 414.9,
+      "push_N_range_mu_0_2_to_0_5": [
+       237.1,
+       592.7
+      ],
+      "friction_torque_Nm": 1.037,
+      "arm_alone_15N": false
+     },
+     {
+      "diametral_interference_mm": 0.03,
+      "hoop_strain_at_bore_pct": 0.6,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 10.1,
+       "p_elastic_MPa": 10.1,
+       "yielded": false,
+       "push_N": 436.0
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 6.9,
+       "p_elastic_MPa": 6.9,
+       "yielded": false,
+       "push_N": 186.3
+      },
+      "push_N_mu_0_35": 622.3,
+      "push_N_range_mu_0_2_to_0_5": [
+       355.6,
+       889.1
+      ],
+      "friction_torque_Nm": 1.556,
+      "arm_alone_15N": false
+     },
+     {
+      "diametral_interference_mm": 0.05,
+      "hoop_strain_at_bore_pct": 1.0,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 16.1,
+       "p_elastic_MPa": 16.8,
+       "yielded": true,
+       "push_N": 695.6
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 11.5,
+       "p_elastic_MPa": 11.5,
+       "yielded": false,
+       "push_N": 310.6
+      },
+      "push_N_mu_0_35": 1006.1,
+      "push_N_range_mu_0_2_to_0_5": [
+       574.9,
+       1437.3
+      ],
+      "friction_torque_Nm": 2.515,
+      "arm_alone_15N": false
+     },
+     {
+      "diametral_interference_mm": 0.1,
+      "hoop_strain_at_bore_pct": 2.0,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 16.1,
+       "p_elastic_MPa": 33.6,
+       "yielded": true,
+       "push_N": 695.6
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 12.1,
+       "p_elastic_MPa": 22.9,
+       "yielded": true,
+       "push_N": 327.9
+      },
+      "push_N_mu_0_35": 1023.5,
+      "push_N_range_mu_0_2_to_0_5": [
+       584.9,
+       1462.1
+      ],
+      "friction_torque_Nm": 2.559,
+      "arm_alone_15N": false
+     },
+     {
+      "diametral_interference_mm": 0.15,
+      "hoop_strain_at_bore_pct": 3.0,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 16.1,
+       "p_elastic_MPa": 50.4,
+       "yielded": true,
+       "push_N": 695.6
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 12.1,
+       "p_elastic_MPa": 34.4,
+       "yielded": true,
+       "push_N": 327.9
+      },
+      "push_N_mu_0_35": 1023.5,
+      "push_N_range_mu_0_2_to_0_5": [
+       584.9,
+       1462.1
+      ],
+      "friction_torque_Nm": 2.559,
+      "arm_alone_15N": false
+     },
+     {
+      "diametral_interference_mm": 0.2,
+      "hoop_strain_at_bore_pct": 4.0,
+      "teeth (root \u00d817.5)": {
+       "p_MPa": 16.1,
+       "p_elastic_MPa": 67.2,
+       "yielded": true,
+       "push_N": 695.6
+      },
+      "hub (\u00d89.0)": {
+       "p_MPa": 12.1,
+       "p_elastic_MPa": 45.8,
+       "yielded": true,
+       "push_N": 327.9
+      },
+      "push_N_mu_0_35": 1023.5,
+      "push_N_range_mu_0_2_to_0_5": [
+       584.9,
+       1462.1
+      ],
+      "friction_torque_Nm": 2.559,
+      "arm_alone_15N": false
+     }
+    ],
+    "interference_the_push_reaches_um": {
+     "15 N": 0.7,
+     "75 N": 3.6,
+     "150 N": 7.2
+    },
+    "note_interference": "first yield at the bore comes at 0.048 mm (teeth zone) / 0.053 mm (hub) diametral interference; past 0.068 mm the bore's hoop strain passes PLA's 1.36 %, so the hub may split",
+    "D_flat": {
+     "width_mm": 3.0,
+     "p_max_MPa_at_holding_torque": 8.3,
+     "SF": 4.2,
+     "note": "the flat, not friction, carries the torque, whatever the fit"
+    },
+    "retention": "spur gears put no axial load on the pinion; the fit only has to keep it where the press put it, against vibration and the tapper. Any fit the arm can press (<= 15 N) also holds ~15 N",
+    "crush_ribs_length_mm_for_push": {
+     "15 N": 0.5,
+     "75 N": 2.6,
+     "150 N": 5.3
+    },
+    "crush_rib_assumption": "3 ribs, 90 deg, crushed 0.1 mm, flow pressure 3 Sy, friction 0.35 + ploughing 0.1",
+    "NEMA11_axial": "Nanotec ST2818 rates its 5 mm shaft for 7 N axially, running. A press load goes through the rear bearing to the case; keep it under ~75-100 N or support the shaft's far end (REV's pinion press does that)"
+   },
+   "verdict": "fails",
+   "verdict_why": "with 15 N the arm only reaches 1 um of interference (75 N: 4 um; 150 N: 7 um), far inside the \u00b1100 um a printed bore varies. A bore that prints even 0.05 mm tight takes ~1006 N. So the arm alone can only push a slip fit; the D-flat carries the torque at SF 4 regardless"
+  },
+  "lever_press": {
+   "shigley": "Sec. 3-10 sigma = Mc/I, Table A-9 cantilever deflection, Table 3-2 shear",
+   "designs": {
+    "5:1": {
+     "push_out_N": 75.0,
+     "pivot_to_pinion_mm": 15.0,
+     "pivot_to_arm_mm": 75.0,
+     "section_mm": [
+      12.0,
+      16.0
+     ],
+     "I_solid_mm4": 4096.0,
+     "I_walls_only_mm4": 1543.0,
+     "sigma_MPa": 4.7,
+     "SF": 7.5,
+     "arm_end_deflection_mm": 0.3,
+     "arm_travel_mm_for_10mm_press": 50.0,
+     "pivot_pin_d6_double_shear_MPa": 1.4,
+     "layout": "second-class lever: pivot at one end, the pinion's push 15 mm from it, the arm's push at the far end"
+    },
+    "10:1": {
+     "push_out_N": 150.0,
+     "pivot_to_pinion_mm": 15.0,
+     "pivot_to_arm_mm": 150.0,
+     "section_mm": [
+      12.0,
+      16.0
+     ],
+     "I_solid_mm4": 4096.0,
+     "I_walls_only_mm4": 1543.0,
+     "sigma_MPa": 10.5,
+     "SF": 3.3,
+     "arm_end_deflection_mm": 3.1,
+     "arm_travel_mm_for_10mm_press": 100.0,
+     "pivot_pin_d6_double_shear_MPa": 3.2,
+     "layout": "second-class lever: pivot at one end, the pinion's push 15 mm from it, the arm's push at the far end"
+    }
+   },
+   "recommendation": "10:1 (150 N) for the 20T with three 0.1 mm crush ribs ~3-4 mm long (see crush_ribs_length_mm_for_push), a hard stop at the pinion's depth, the motor nested by its face so the press load goes into the nest, not the arm. The build plan's 5:1 (75 N) is enough only for a slip fit plus ribs about 2 mm long. The servo pinions are better pressed by the person who centres the servos"
+  }
+ },
+ "auger_cap": {
+  "inputs": {
+   "thread": {
+    "pitch_mm": 3.5,
+    "starts": 1,
+    "hand": "right",
+    "minor_d_mm": 23.49,
+    "major_d_mm": 27.0,
+    "depth_mm": 1.75,
+    "flank_half_angle_deg": 13.4,
+    "crest_z_mm": [
+     -23.15,
+     -19.65,
+     -16.15,
+     -12.65,
+     -9.15,
+     -5.65,
+     -2.15
+    ],
+    "engaged_length_mm": 24.5,
+    "turns": 7.0
+   },
+   "mean_d_mm": 25.245,
+   "lead_mm": 3.5,
+   "flank_half_angle_used_deg": 15.0,
+   "friction_thread": 0.35,
+   "friction_collar": 0.35,
+   "collar_d_mm": 24.0,
+   "J6_window_deg": 90.0,
+   "stroke_deg": 80.0,
+   "J6_speed_deg_s": 15.0,
+   "J6_torque_limit_Nm": 1.4
+  },
+  "source": {
+   "thread": "measured: auger-cap-arm.stl, rays from its axis every 0.02 mm at 0/90/180/270 deg",
+   "friction": "assumed: 0.35 PLA on PLA",
+   "collar_d": "assumed: the tube's end face (\u00d825 tube)",
+   "preload": "assumed: 20-100 N to seat it snug against powder (no pressure to seal)",
+   "J6": "assumed: 1.5 A x 0.96 N m/A (PR #83 LIMITS.md, piper_sdk cal_effort); the joint's own rating isn't in the repo",
+   "stroke_time": "J6 at 15 deg/s (PR #83 settings), gripper 40 mm/s, 0.5 s to settle each open and close"
+  },
+  "shigley": "Sec. 8-2 power screws: raising torque with thread angle (Eq. 8-5), collar torque (Eq. 8-6), self-locking if pi f d_m > l (Eq. 8-3), efficiency (Eq. 8-4)",
+  "result": {
+   "self_locking": true,
+   "seating_torque": {
+    "20 N": {
+     "thread_Nm": 0.104,
+     "collar_Nm": 0.084,
+     "total_Nm": 0.188,
+     "SF_on_J6": 7.4
+    },
+    "50 N": {
+     "thread_Nm": 0.261,
+     "collar_Nm": 0.21,
+     "total_Nm": 0.471,
+     "SF_on_J6": 3.0
+    },
+    "100 N": {
+     "thread_Nm": 0.521,
+     "collar_Nm": 0.42,
+     "total_Nm": 0.941,
+     "SF_on_J6": 1.5
+    }
+   },
+   "efficiency_at_50N": 0.059,
+   "running_torque_Nm": "assumed 0.02-0.1: only the fit's own drag; the cap weighs 6 g",
+   "turns": 7.0,
+   "strokes_of_80_deg": 32,
+   "seconds_per_stroke": 11.8,
+   "minutes": 6.3,
+   "lugs_bearing": "the fingers turn the cap by its two 3 x 8 x 14 mm lugs at r ~15.5 mm: 0.5 N m is 16 N a lug, 0.14 MPa in shear at the lug's root",
+   "bayonet": {
+    "strokes": 1,
+    "seconds": 5.9,
+    "torque_at_50N_Nm": 0.458,
+    "lug_shear_at_100N_pull_MPa": 6.25,
+    "lug_SF": 3.2,
+    "assumptions": "2 lugs 4 x 2 mm at their roots on the tube, 0.5 mm ramp over 60 deg, a detent at the end",
+    "note": "changes powder-doser's auger and its seal, so it is theirs to adopt; one 80-90 deg stroke fits J6's window"
+   }
+  },
+  "verdict": "ok",
+  "verdict_why": "seating takes 0.47 N m at 50 N preload, inside J6's assumed 1.4 N m, but 7 turns are 32 strokes of 80 deg, about 6 min with a regrip each time, against one stroke for a bayonet"
+ },
+ "gears": {
+  "cases": {
+   "stepper drive, 20T pinion": {
+    "inputs": {
+     "teeth": 20,
+     "module": 1.0,
+     "face_mm": 9.9,
+     "torque_Nm": 0.1,
+     "Wt_N": 10.0,
+     "Y": 0.322,
+     "V_m_s": 0.314,
+     "Kv": 1.103,
+     "strength_direction": "XY (prints flat, teeth bend in the layers)",
+     "allowable_MPa": 35.0
+    },
+    "source": {
+     "face": "face measured: teeth z 0-9.9 on stepper-pinion-20t-arm.stl",
+     "torque": "assumed: stepper holding torque ~10 N cm",
+     "speed": "assumed: the stepper's pinion at 5 rev/s, the servo's at 0.5 rev/s (Kv ~1 either way)"
+    },
+    "shigley": "Sec. 14-1 Lewis equation (SI), Table 14-2 Y for 20 deg full depth (interpolated), Eq. 14-4a Kv",
+    "result": {
+     "sigma_MPa": 3.46,
+     "SF": 10.12
+    },
+    "verdict": "ok",
+    "verdict_why": "3.5 MPa against 35 MPa: SF 10.12. Unchanged from #193"
+   },
+   "stepper drive, 44T on the auger": {
+    "inputs": {
+     "teeth": 44,
+     "module": 1.0,
+     "face_mm": 9.9,
+     "torque_Nm": 0.1,
+     "Wt_N": 10.0,
+     "Y": 0.3987,
+     "V_m_s": 0.314,
+     "Kv": 1.103,
+     "strength_direction": "XY (the auger prints on its outlet end)",
+     "allowable_MPa": 35.0
+    },
+    "source": {
+     "face": "face assumed: about 10 mm (PR #83's still: gear 78-88 mm); the mesh is the narrower 9.9",
+     "torque": "assumed: stepper holding torque ~10 N cm",
+     "speed": "assumed: the stepper's pinion at 5 rev/s, the servo's at 0.5 rev/s (Kv ~1 either way)"
+    },
+    "shigley": "Sec. 14-1 Lewis equation (SI), Table 14-2 Y for 20 deg full depth (interpolated), Eq. 14-4a Kv",
+    "result": {
+     "sigma_MPa": 2.79,
+     "SF": 12.53
+    },
+    "verdict": "ok",
+    "verdict_why": "2.8 MPa against 35 MPa: SF 12.53. Unchanged from #193"
+   },
+   "tilt drive, 14T servo pinion": {
+    "inputs": {
+     "teeth": 14,
+     "module": 1.3,
+     "face_mm": 12.3,
+     "torque_Nm": 1.0,
+     "Wt_N": 109.9,
+     "Y": 0.277,
+     "V_m_s": 0.029,
+     "Kv": 1.009,
+     "strength_direction": "XY (prints flat)",
+     "allowable_MPa": 35.0
+    },
+    "source": {
+     "face": "face measured: servo-pinion-arm.stl 12.3 mm",
+     "torque": "assumed: servo stall ~1 N m",
+     "speed": "assumed: the stepper's pinion at 5 rev/s, the servo's at 0.5 rev/s (Kv ~1 either way)"
+    },
+    "shigley": "Sec. 14-1 Lewis equation (SI), Table 14-2 Y for 20 deg full depth (interpolated), Eq. 14-4a Kv",
+    "result": {
+     "sigma_MPa": 25.04,
+     "SF": 1.4
+    },
+    "verdict": "marginal",
+    "verdict_why": "25.0 MPa against 35 MPa: SF 1.40. Unchanged from #193"
+   },
+   "tilt drive, 28T on the plate": {
+    "inputs": {
+     "teeth": 28,
+     "module": 1.3,
+     "face_mm": 12.3,
+     "torque_Nm": 1.0,
+     "Wt_N": 109.9,
+     "Y": 0.353,
+     "V_m_s": 0.029,
+     "Kv": 1.009,
+     "strength_direction": "Z: the plate prints flat, the gear stands on edge, and the lowest teeth (the ones that mesh) bend across the layers",
+     "allowable_MPa": 31.0
+    },
+    "source": {
+     "face": "face measured: arm_doser.py GEARS, 12.3 mm",
+     "torque": "assumed: servo stall ~1 N m",
+     "speed": "assumed: the stepper's pinion at 5 rev/s, the servo's at 0.5 rev/s (Kv ~1 either way)"
+    },
+    "shigley": "Sec. 14-1 Lewis equation (SI), Table 14-2 Y for 20 deg full depth (interpolated), Eq. 14-4a Kv",
+    "result": {
+     "sigma_MPa": 19.65,
+     "SF": 1.58
+    },
+    "verdict": "marginal",
+    "verdict_why": "19.7 MPa against 31 MPa: SF 1.58. Unchanged from #193"
+   }
+  },
+  "note": "#193's gears; the redesign doesn't change a tooth. At stall the tilt pinion and the plate's 28T run at SF ~1.4-1.6, the same margins #193 has; the stepper drive at ~10-13"
+ },
+ "screws_193": {
+  "inputs": {
+   "K": 0.2,
+   "head_bearing_limit_MPa": 20.0,
+   "J6_torque_limit_Nm": 1.4
+  },
+  "source": {
+   "K": "Sec. 8-8: K = 0.2 when the finish isn't stated",
+   "bearing": "assumed: 20 MPa under the head on printed PLA, about 0.6 of its strength, to stay below creep",
+   "prevailing": "ISO 2320 first-assembly maxima for nylon-insert nuts (approximate; the station README quotes M3 0.43 N m from the same table)",
+   "sizes": "#193's fastener table (README); stand bolt size assumed M6 from the 7 mm holes",
+   "travel": "assumed: the screw drops through its clearance holes, and turns only through the nut (its height plus 2 threads) or its tapped engagement"
+  },
+  "shigley": "Sec. 8-8 bolt torque and tension, T = K Fi d (Eq. 8-27)",
+  "result": {
+   "joints": {
+    "hinge: 28T gear, tower, knuckle (a pivot, snug only)": {
+     "count": 2,
+     "size": "M5 x 40",
+     "ends_in": "nylon locknut",
+     "preload_N": 0.0,
+     "tightening_Nm": 0.0,
+     "prevailing_Nm": 1.6,
+     "total_Nm": 1.6,
+     "turns_under_torque": 8.2,
+     "strokes_of_80_deg": 38,
+     "over_J6_limit": true,
+     "nut_held": "a hex pocket in the nest, or a second hand"
+    },
+    "servo to the Base's posts": {
+     "count": 8,
+     "size": "M3 x 14",
+     "ends_in": "nylon locknut",
+     "preload_N": 294.0,
+     "tightening_Nm": 0.176,
+     "prevailing_Nm": 0.43,
+     "total_Nm": 0.606,
+     "turns_under_torque": 10.0,
+     "strokes_of_80_deg": 45,
+     "over_J6_limit": false,
+     "nut_held": "a hex pocket in the nest, or a second hand"
+    },
+    "servo pinion into the servo's shaft": {
+     "count": 2,
+     "size": "M3 x 10",
+     "ends_in": "tapped shaft",
+     "preload_N": 294.0,
+     "tightening_Nm": 0.176,
+     "prevailing_Nm": 0.0,
+     "total_Nm": 0.176,
+     "turns_under_torque": 10.0,
+     "strokes_of_80_deg": 45,
+     "over_J6_limit": false,
+     "nut_held": "-"
+    },
+    "stepper to the plate": {
+     "count": 4,
+     "size": "M2.5 x 8",
+     "ends_in": "tapped motor face",
+     "preload_N": 186.0,
+     "tightening_Nm": 0.093,
+     "prevailing_Nm": 0.0,
+     "total_Nm": 0.093,
+     "turns_under_torque": 8.9,
+     "strokes_of_80_deg": 40,
+     "over_J6_limit": false,
+     "nut_held": "-"
+    },
+    "C-clip to the plate": {
+     "count": 4,
+     "size": "M3 x 20",
+     "ends_in": "nylon locknut",
+     "preload_N": 294.0,
+     "tightening_Nm": 0.176,
+     "prevailing_Nm": 0.43,
+     "total_Nm": 0.606,
+     "turns_under_torque": 10.0,
+     "strokes_of_80_deg": 45,
+     "over_J6_limit": false,
+     "nut_held": "a hex pocket in the nest, or a second hand"
+    },
+    "tap-collar base (M3 x 25, M3 x 30)": {
+     "count": 2,
+     "size": "M3 x 27.5",
+     "ends_in": "nylon locknut",
+     "preload_N": 294.0,
+     "tightening_Nm": 0.176,
+     "prevailing_Nm": 0.43,
+     "total_Nm": 0.606,
+     "turns_under_torque": 10.0,
+     "strokes_of_80_deg": 45,
+     "over_J6_limit": false,
+     "nut_held": "a hex pocket in the nest, or a second hand"
+    },
+    "tap-collar clamp": {
+     "count": 1,
+     "size": "M3 x 20",
+     "ends_in": "nylon locknut",
+     "preload_N": 294.0,
+     "tightening_Nm": 0.176,
+     "prevailing_Nm": 0.43,
+     "total_Nm": 0.606,
+     "turns_under_torque": 10.0,
+     "strokes_of_80_deg": 45,
+     "over_J6_limit": false,
+     "nut_held": "a hex pocket in the nest, or a second hand"
+    },
+    "solenoid to the tap collar": {
+     "count": 2,
+     "size": "M3 x 5",
+     "ends_in": "tapped ears",
+     "preload_N": 294.0,
+     "tightening_Nm": 0.176,
+     "prevailing_Nm": 0.0,
+     "total_Nm": 0.176,
+     "turns_under_torque": 8.0,
+     "strokes_of_80_deg": 36,
+     "over_J6_limit": false,
+     "nut_held": "-"
+    },
+    "stand: brackets to the Base, legs to the brackets (M6 assumed)": {
+     "count": 12,
+     "size": "M6 x 30",
+     "ends_in": "plain nut",
+     "preload_N": 1578.0,
+     "tightening_Nm": 1.893,
+     "prevailing_Nm": 0.0,
+     "total_Nm": 1.893,
+     "turns_under_torque": 8.0,
+     "strokes_of_80_deg": 36,
+     "over_J6_limit": true,
+     "nut_held": "a hex pocket in the nest, or a second hand"
+    }
+   },
+   "screws": 37,
+   "turns_total": 334.0,
+   "strokes_total": 1505,
+   "hours_at_one_regrip_per_80_deg": 4.9,
+   "what_it_asks_of_the_arm": "a driver end effector (hex bits M2.5/M3/M5/M6, or the printed ratchet sleeve in ../printed/), every nut held (hex pockets in a nest) or a second hand, and J6 regripping every 80 deg: 1505 strokes, ~4.9 h. Torques of 0.1-0.6 N m (M2.5/M3) are inside J6's assumed 1.4 N m; the M5 pivots' 1.6 N m locknut and the M6 stand bolts' ~1.8 N m are over it"
+  },
+  "verdict": "context",
+  "verdict_why": "#193's screws, for comparison: the snaps replace all of this"
+ }
+}

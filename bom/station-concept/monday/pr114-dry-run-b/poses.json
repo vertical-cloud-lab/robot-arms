@@ -1,0 +1,96 @@
+{
+ "about": "Poses saved by clip_step.py teach (PiPER Sandbox Scripts/Doser Assembly). q_cmd: the joint angles sent (deg), which a run sends again exactly; q_read: the arm's own reading there (the mean of clip_settings.READ_SAMPLES readings) and its spread. tcp, tcp_read: where those put the TCP (mm, arm frame), TCP_MM from the flange. yaw: the fingers' closing line (deg). gripper_mm: the gripper's reading.",
+ "poses": {
+  "clip_pick": {
+   "name": "clip_pick",
+   "q_cmd": [
+    2.599,
+    83.34,
+    -41.976,
+    0.0,
+    53.636,
+    3.999
+   ],
+   "q_read": [
+    2.599,
+    83.34,
+    -41.976,
+    0.0,
+    53.636,
+    3.999
+   ],
+   "q_read_spread": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tcp": [
+    220.298,
+    10.0,
+    30.001
+   ],
+   "tcp_read": [
+    220.298,
+    10.0,
+    30.001
+   ],
+   "yaw": -27.1,
+   "tilt": 0.0,
+   "gripper_mm": 40.7,
+   "tcp_mm": 156.0,
+   "saved_utc": "2026-12-20T11:34:47Z",
+   "dry_run": true,
+   "note": "B's nominal rack spot, not taught",
+   "holding": true
+  },
+  "clip_release": {
+   "name": "clip_release",
+   "q_cmd": [
+    46.89,
+    85.052,
+    -56.695,
+    0.0,
+    66.643,
+    48.19
+   ],
+   "q_read": [
+    46.89,
+    85.052,
+    -56.695,
+    0.0,
+    66.643,
+    48.19
+   ],
+   "q_read_spread": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tcp": [
+    172.9,
+    184.7,
+    81.449
+   ],
+   "tcp_read": [
+    172.9,
+    184.7,
+    81.449
+   ],
+   "yaw": -27.0,
+   "tilt": 0.0,
+   "gripper_mm": 40.7,
+   "tcp_mm": 156.0,
+   "saved_utc": "2026-12-20T11:34:47Z",
+   "dry_run": true,
+   "note": "B's nominal wall spot, not taught",
+   "holding": true
+  }
+ },
+ "history": []
+}

@@ -1,0 +1,4 @@
+time_utc,pose,saved_utc,check,x_mm,y_mm,z_mm,from_saved_reading_mm,dry_run
+2026-12-20T11:58:23Z,clip_release,2026-12-20T11:56:52Z,1,173.156,183.364,81.102,0.000,True
+2026-12-20T11:58:23Z,clip_release,2026-12-20T11:56:52Z,2,173.156,183.364,81.102,0.000,True
+2026-12-20T11:58:23Z,clip_release,2026-12-20T11:56:52Z,3,173.156,183.364,81.102,0.000,True

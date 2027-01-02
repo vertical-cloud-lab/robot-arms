@@ -1,0 +1,36 @@
+$ python j5_along_paths.py <B's copy> poses.json 
+TRAVEL_Z_MM 88, SLOW_LAST_MM 5, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.41 deg, at z 88.0 mm, 215.2 mm out
+  down_rel  TCP z 88.0 -> 86.4 mm: J5 up to 68.18 deg, at z 88.0 mm, 253.0 mm out
+  onto_rel  TCP z 86.4 -> 81.4 mm: J5 up to 67.82 deg, at z 86.4 mm, 253.0 mm out
+  up_rel    TCP z 81.4 -> 88.0 mm: J5 up to 68.19 deg, at z 88.0 mm, 253.0 mm out
+  rise      TCP z 65.7 -> 88.0 mm: J5 up to 68.19 deg, at z 88.0 mm, 253.0 mm out
+  with the checks on: plan OK
+
+$ python j5_along_paths.py <B's copy> poses.json SLOW_LAST_MM=10
+TRAVEL_Z_MM 88, SLOW_LAST_MM 10, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.41 deg, at z 88.0 mm, 215.2 mm out
+  down_rel  TCP z 88.0 -> 91.4 mm: J5 up to 68.99 deg, at z 91.4 mm, 253.0 mm out
+  onto_rel  TCP z 91.4 -> 81.4 mm: J5 up to 68.99 deg, at z 91.4 mm, 253.0 mm out
+  up_rel    TCP z 81.4 -> 88.0 mm: J5 up to 68.19 deg, at z 88.0 mm, 253.0 mm out
+  rise      TCP z 65.7 -> 88.0 mm: J5 up to 68.19 deg, at z 88.0 mm, 253.0 mm out
+  with the checks on: plan OK
+
+$ python j5_along_paths.py <B's copy> poses.json TRAVEL_Z_MM=87
+TRAVEL_Z_MM 87, SLOW_LAST_MM 5, J5_MAX_DEG 69
+  carry     TCP z 87.0 -> 87.0 mm: J5 up to 68.16 deg, at z 87.0 mm, 215.2 mm out
+  down_rel  TCP z 87.0 -> 86.4 mm: J5 up to 67.95 deg, at z 87.0 mm, 253.0 mm out
+  onto_rel  TCP z 86.4 -> 81.4 mm: J5 up to 67.82 deg, at z 86.4 mm, 253.0 mm out
+  up_rel    TCP z 81.4 -> 87.0 mm: J5 up to 67.95 deg, at z 87.0 mm, 253.0 mm out
+  rise      TCP z 65.7 -> 87.0 mm: J5 up to 67.95 deg, at z 87.0 mm, 253.0 mm out
+  with the checks on: plan OK
+
+$ python j5_along_paths.py <B's copy> poses.json TRAVEL_Z_MM=87.5
+TRAVEL_Z_MM 87.5, SLOW_LAST_MM 5, J5_MAX_DEG 69
+  carry     TCP z 87.5 -> 87.5 mm: J5 up to 68.29 deg, at z 87.5 mm, 215.2 mm out
+  down_rel  TCP z 87.5 -> 86.4 mm: J5 up to 68.07 deg, at z 87.5 mm, 253.0 mm out
+  onto_rel  TCP z 86.4 -> 81.4 mm: J5 up to 67.82 deg, at z 86.4 mm, 253.0 mm out
+  up_rel    TCP z 81.4 -> 87.5 mm: J5 up to 68.07 deg, at z 87.5 mm, 253.0 mm out
+  rise      TCP z 65.7 -> 87.5 mm: J5 up to 68.07 deg, at z 87.5 mm, 253.0 mm out
+  with the checks on: plan OK
+

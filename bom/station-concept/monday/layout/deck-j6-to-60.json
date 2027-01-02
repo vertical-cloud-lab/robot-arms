@@ -1,0 +1,81 @@
+{
+ "name": "j6-to-60",
+ "tab": "as drawn",
+ "j6_window_deg": [
+  -52.0,
+  60.0
+ ],
+ "spots": {
+  "nest": [
+   0.215,
+   52.0
+  ],
+  "clip rack": [
+   0.2,
+   6.0
+  ],
+  "motor bin": [
+   0.325,
+   66.0
+  ]
+ },
+ "margins": {
+  "nest J6 (deg)": 4.8,
+  "J1 (deg)": 5.5,
+  "reach (mm)": 3.4,
+  "gap (mm)": 14.6,
+  "carry path past keep-outs (mm)": 17.9
+ },
+ "centres_mm": {
+  "nest": [
+   132,
+   169
+  ],
+  "clip rack": [
+   193,
+   24
+  ],
+  "motor holder": [
+   132,
+   297
+  ]
+ },
+ "fixture_x_deg": {
+  "nest": -117.0,
+  "clip rack": -117.1,
+  "motor holder": -55.2
+ },
+ "pick_place_mm": {
+  "motor pick": [
+   137.9,
+   288.7
+  ],
+  "clip pick": [
+   220.3,
+   10.0
+  ],
+  "motor seat": [
+   195.4,
+   173.2
+  ],
+  "clip seat": [
+   172.9,
+   184.7
+  ]
+ },
+ "pr114_clip_settings": {
+  "WALL_EXPECTED": [
+   172.9,
+   184.7,
+   -27.0
+  ],
+  "WALL_BASE_MM": 4.0,
+  "RACK_EXPECTED": [
+   220.3,
+   10.0,
+   -27.1
+  ],
+  "RACK_CAP_MM": 20.0,
+  "SLOW_LAST_MM": 5.0
+ }
+}

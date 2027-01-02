@@ -1,0 +1,37 @@
+DRY RUN: simulated arm and clip cell (sim_clip.py)
+TCP 156 mm from the flange (the sleeves' tips hold the tab); travel height 88 mm; J5 at most 69
+places (clip_settings' guesses, where teaching starts):
+  rack  TCP (204.1, 28.4, 30.00) mm, fingers +169.2 deg: J5 53.7 there, 68.7 at the travel height
+  wall  TCP (163.6, 177.2, 81.45) mm, fingers -139.0 deg: J5 66.6 there, 68.1 at the travel height
+saved poses (/tmp/c-dry/poses.json):
+  clip_pick    TCP (205.30, 29.17, 30.00) mm, fingers -10.80 deg, J5 53.6, gripper 40.70 mm, saved 2026-12-20T10:21:08Z (DRY RUN)
+  clip_release TCP (163.86, 175.86, 81.10) mm, fingers +41.00 deg, J5 66.5, gripper 40.70 mm, saved 2026-12-20T10:21:35Z (DRY RUN)
+the run: plan OK, every path checked
+  clip_pick    TCP (205.30, 29.17, 30.00) mm, fingers -10.8 deg, J1 8.1, J5 53.6, J6 -6.8; saved 2026-12-20T10:21:08Z (DRY RUN)
+  clip_release TCP (163.86, 175.86, 81.10) mm, fingers +41.0 deg, J1 47.0, J5 66.5, J6 -19.7; saved 2026-12-20T10:21:35Z (DRY RUN)
+  carried at TCP 88 mm (J5 up to 68.7); the press goes 15.7 mm down at 3 mm/s, stopping on a rise of 2/2/2/2/2/2 A; taught grip on the tab 40.70 mm
+NOTE: these poses came from a dry run: teach the real ones on the arm
+The arm will rise from its rest to READY. Workspace clear, someone at the E-stop? Enter = go, q = quit: (--yes)
+enabled in 0.01 s; rising to READY
+level the wrist: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30] over 2.6 s
+  reached in 2.6 s: [  -1.20,   -1.90,    2.10,    1.00,    4.80,  -52.30]
+up off the rest: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30] over 2.9 s
+  reached in 2.9 s: [  -1.20,   20.00,  -20.00,    1.00,    5.00,  -52.30]
+READY: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00] over 0.3 s
+  reached in 0.3 s: [  -1.20,   20.00,  -20.00,    0.00,    5.00,  -52.00]
+gripper shut on nothing at 34.70 mm
+---- run 1 (--until above)
+READY to above the rack: 241 mm, 9.5 s
+  peak current (A, J1-J6) 0.2/2.5/1.9/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+Above the clip in the rack, gripper open. Are the fingers lined up either side of its tab? Enter = back to READY: (--yes)
+back to READY: 241 mm, 9.5 s
+  peak current (A, J1-J6) 0.2/2.5/1.9/0.1/1.8/0.1; biggest jump 0.0/0.1/0.0/0.0/0.0/0.0, spike check 1/1/1/1/1/1
+practice run: stopped above the rack (--until above)
+down to home: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00] over 2.6 s
+  reached in 2.6 s: [  -1.20,    0.00,    0.00,    0.00,    5.00,  -52.00]
+land on the rest: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00] over 1.3 s
+  reached in 1.4 s: [  -1.20,   -1.50,    1.70,    0.00,    4.80,  -52.00]
+lower the gripper: J5 from 4.80 toward 24.80 at 4 deg/s until it rests (J5 holding -1.8 A now)
+  stopped at J5 = 23.39: resting: J5 carries -0.10 A (was -1.80 A hanging free)
+disabled; settled (deg): J1 +0.00, J2 -0.40, J3 +0.40, J4 +0.00, J5 +0.61, J6 +0.00
+firmware limits back to J2 >= 0, J3 <= 0

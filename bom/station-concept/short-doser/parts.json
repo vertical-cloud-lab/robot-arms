@@ -1,0 +1,1018 @@
+{
+ "bed": {
+  "printer": "Bambu Lab A1 mini",
+  "build_volume_mm": [
+   180.0,
+   180.0,
+   180.0
+  ],
+  "margin_mm": 3.0
+ },
+ "supports_rule": "faces pointing down and steeper than 45 degrees from vertical, off the bed. Those with only the bed under them need supports from the bed (likely needed above 20 mm2); those over the part itself are hole roofs and the flight inside the auger, which powder-doser prints without supports",
+ "base_halves_add_no_overhang": {
+  "whole_base_over_the_bed_mm2": 176.6,
+  "two_halves_over_the_bed_mm2": 176.6
+ },
+ "parts": [
+  {
+   "name": "auger-cap",
+   "what": "Auger cap, screws onto the auger's thread",
+   "count_per_doser": 1,
+   "file": "print/auger-cap.stl",
+   "source": {
+    "documentId": "ed14141d244f2b1f61474c0e",
+    "documentVersion": "5a25ce4a77c82f318c7bdc22",
+    "elementId": "fe0de1238e9c7c987d776d58",
+    "partId": "KFfT",
+    "url": "https://cad.onshape.com/documents/ed14141d244f2b1f61474c0e/v/5a25ce4a77c82f318c7bdc22/e/fe0de1238e9c7c987d776d58",
+    "exported_from": "ed1414_KFfT.stl.orig"
+   },
+   "change": "none",
+   "orientation": "closed end down",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     2.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    29.0,
+    29.0,
+    27.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 75.5,
+    "y": 75.5,
+    "z_headroom": 153.0
+   },
+   "volume_cm3": 4.37,
+   "bed_contact_area_mm2": 490.7,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 879.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "auger-short",
+   "what": "Auger: storage tube with the internal flight, 44T gear and cap thread, 75 mm shorter",
+   "count_per_doser": 1,
+   "file": "print/auger-short.stl",
+   "source": {
+    "documentId": "51aa3e7d16cc046d79714a7a",
+    "documentVersion": "c0b9d775bd4b0993a30d794d",
+    "elementId": "3c166b7f26f467535e63234e",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/51aa3e7d16cc046d79714a7a/v/c0b9d775bd4b0993a30d794d/e/3c166b7f26f467535e63234e",
+    "exported_from": "51aa3e_JHD.stl.orig"
+   },
+   "change": "75 mm of the plain storage tube taken out, z 146.17..221.17 of its part frame",
+   "orientation": "standing on its outlet end",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    46.0,
+    46.0,
+    175.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 67.0,
+    "y": 67.0,
+    "z_headroom": 5.0
+   },
+   "volume_cm3": 42.49,
+   "bed_contact_area_mm2": 484.1,
+   "supports": {
+    "likely_needs_supports": true,
+    "overhang_area_over_the_bed_mm2": 1024.9,
+    "overhang_area_over_the_part_mm2": 3020.0,
+    "highest_overhang_over_the_bed_mm": 78.3,
+    "largest_regions_over_the_bed": [
+     {
+      "area_mm2": 1024.5,
+      "z_mm": [
+       78.3,
+       78.3
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "back-bracket-short",
+   "what": "Stand bracket, back, 75 mm shorter",
+   "count_per_doser": 1,
+   "file": "print/back-bracket-short.stl",
+   "source": {
+    "documentId": "6cb5182c1e0e0193cfea81bb",
+    "documentVersion": "7a9139fa822d9a086eb96ea9",
+    "elementId": "ea82a43a82cf5f861b73a9e3",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/6cb5182c1e0e0193cfea81bb/v/7a9139fa822d9a086eb96ea9/e/ea82a43a82cf5f861b73a9e3",
+    "exported_from": "6cb518_JHD.stl"
+   },
+   "change": "75 mm of the two rails taken out, y -147.38..-72.38 of its part frame",
+   "orientation": "on its largest flat face",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     143.948448
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    72.0,
+    137.9,
+    25.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 54.0,
+    "y": 21.1,
+    "z_headroom": 155.0
+   },
+   "volume_cm3": 65.05,
+   "bed_contact_area_mm2": 6011.4,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 67.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "base-half-left",
+   "what": "Base, the half on the part's -x side (on your left standing at the outlet end, facing along the auger)",
+   "count_per_doser": 1,
+   "file": "print/base-half-left.stl",
+   "source": {
+    "documentId": "68b18e694d8672d95f496279",
+    "documentVersion": "62b5a42c09002d0c2f974a81",
+    "elementId": "9f7a9b5e682bc05529f15125",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/68b18e694d8672d95f496279/v/62b5a42c09002d0c2f974a81/e/9f7a9b5e682bc05529f15125",
+    "exported_from": "68b18e_JHD.stl"
+   },
+   "change": "the Base cut at x = 0 of its part frame; 2 M3 holes, countersunk at the top, for the splice",
+   "orientation": "on its largest flat face, the underside, knuckle up",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 64.75,
+   "part_to_print_transform_mm": [
+    [
+     0.426569,
+     -0.904455,
+     0.0,
+     -70.737392
+    ],
+    [
+     0.904455,
+     0.426569,
+     0.0,
+     83.48565
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    167.1,
+    167.0,
+    52.2
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 6.5,
+    "y": 6.5,
+    "z_headroom": 127.8
+   },
+   "volume_cm3": 75.25,
+   "bed_contact_area_mm2": 9745.7,
+   "supports": {
+    "likely_needs_supports": true,
+    "overhang_area_over_the_bed_mm2": 88.3,
+    "overhang_area_over_the_part_mm2": 115.8,
+    "highest_overhang_over_the_bed_mm": 36.9,
+    "largest_regions_over_the_bed": [
+     {
+      "area_mm2": 88.3,
+      "z_mm": [
+       34.3,
+       36.9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "base-half-right",
+   "what": "Base, the half on the part's +x side (on your right, likewise)",
+   "count_per_doser": 1,
+   "file": "print/base-half-right.stl",
+   "source": {
+    "documentId": "68b18e694d8672d95f496279",
+    "documentVersion": "62b5a42c09002d0c2f974a81",
+    "elementId": "9f7a9b5e682bc05529f15125",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/68b18e694d8672d95f496279/v/62b5a42c09002d0c2f974a81/e/9f7a9b5e682bc05529f15125",
+    "exported_from": "68b18e_JHD.stl"
+   },
+   "change": "the Base cut at x = 0 of its part frame; 2 M3 holes, countersunk at the top, for the splice",
+   "orientation": "on its largest flat face, the underside, knuckle up",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 25.25,
+   "part_to_print_transform_mm": [
+    [
+     0.904455,
+     -0.426569,
+     0.0,
+     -83.48565
+    ],
+    [
+     0.426569,
+     0.904455,
+     0.0,
+     70.737392
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    167.0,
+    167.1,
+    52.2
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 6.5,
+    "y": 6.5,
+    "z_headroom": 127.8
+   },
+   "volume_cm3": 75.25,
+   "bed_contact_area_mm2": 9745.7,
+   "supports": {
+    "likely_needs_supports": true,
+    "overhang_area_over_the_bed_mm2": 88.3,
+    "overhang_area_over_the_part_mm2": 115.8,
+    "highest_overhang_over_the_bed_mm": 36.9,
+    "largest_regions_over_the_bed": [
+     {
+      "area_mm2": 88.3,
+      "z_mm": [
+       34.3,
+       36.9
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "base-splice",
+   "what": "Splice plate under the Base's seam, 4 M3 countersunk screws",
+   "count_per_doser": 1,
+   "file": "print/base-splice.stl",
+   "source": {
+    "made_by": "bom/station-concept/short_doser.py: a new part, not in Onshape"
+   },
+   "change": "new: 44 x 58.6 x 4 mm under the Base's seam, 4 M3 clearance holes; use M3 x 16 countersunk screws with nylon locknuts underneath",
+   "orientation": "flat",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0,
+     -80.298447
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    44.0,
+    58.6,
+    4.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 68.0,
+    "y": 60.7,
+    "z_headroom": 176.0
+   },
+   "volume_cm3": 10.14,
+   "bed_contact_area_mm2": 2534.5,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 0.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "c-clip",
+   "what": "Flexible bracket (C-clip) holding the auger on the mounting plate",
+   "count_per_doser": 2,
+   "file": "print/c-clip.stl",
+   "source": {
+    "documentId": "5e6db88e8a8d5328b172ba6d",
+    "documentVersion": "a9beffa67344022457765a6c",
+    "elementId": "59890746941ebde49fa31a66",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/5e6db88e8a8d5328b172ba6d/v/a9beffa67344022457765a6c/e/59890746941ebde49fa31a66",
+    "exported_from": "5e6db8_JHD.stl"
+   },
+   "change": "none",
+   "orientation": "on the face with the least overhang",
+   "down_in_part_frame": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     24.92063
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     12.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    60.0,
+    49.8,
+    12.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 60.0,
+    "y": 65.1,
+    "z_headroom": 168.0
+   },
+   "volume_cm3": 10.77,
+   "bed_contact_area_mm2": 909.3,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 42.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "mounting-plate",
+   "what": "Mounting plate, one piece with both 28T tilt gears and links",
+   "count_per_doser": 1,
+   "file": "print/mounting-plate.stl",
+   "source": {
+    "documentId": "53e9cce7f09a50f89c120028",
+    "documentVersion": "c2adfee7bd3e884308866c96",
+    "elementId": "224d71f16476d8c27dc6e3e0",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/53e9cce7f09a50f89c120028/v/c2adfee7bd3e884308866c96/e/224d71f16476d8c27dc6e3e0",
+    "exported_from": "53e9cc_JHD.stl"
+   },
+   "change": "none",
+   "orientation": "on its underside, its largest flat face, as powder-doser prints it",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     1.831696
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    108.2,
+    149.5,
+    54.7
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 35.9,
+    "y": 15.3,
+    "z_headroom": 125.3
+   },
+   "volume_cm3": 91.68,
+   "bed_contact_area_mm2": 7744.0,
+   "supports": {
+    "likely_needs_supports": true,
+    "overhang_area_over_the_bed_mm2": 990.0,
+    "overhang_area_over_the_part_mm2": 675.7,
+    "highest_overhang_over_the_bed_mm": 34.7,
+    "largest_regions_over_the_bed": [
+     {
+      "area_mm2": 120.9,
+      "z_mm": [
+       27.8,
+       29.8
+      ]
+     },
+     {
+      "area_mm2": 120.9,
+      "z_mm": [
+       27.8,
+       29.8
+      ]
+     },
+     {
+      "area_mm2": 51.5,
+      "z_mm": [
+       0.0,
+       1.7
+      ]
+     },
+     {
+      "area_mm2": 51.5,
+      "z_mm": [
+       0.0,
+       1.7
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "servo-pinion",
+   "what": "Servo pinion, 14T",
+   "count_per_doser": 2,
+   "file": "print/servo-pinion.stl",
+   "source": {
+    "documentId": "35ecacf511109e3b823b3ed0",
+    "documentVersion": "2195478027cde74d501f135b",
+    "elementId": "ce683b15c3b969067abfe902",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/35ecacf511109e3b823b3ed0/v/2195478027cde74d501f135b/e/ce683b15c3b969067abfe902",
+    "exported_from": "35ecac_JHD.stl"
+   },
+   "change": "none",
+   "orientation": "gear axis vertical",
+   "down_in_part_frame": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     -1.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     12.299999
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    20.4,
+    20.8,
+    12.3
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 79.8,
+    "y": 79.6,
+    "z_headroom": 167.7
+   },
+   "volume_cm3": 2.99,
+   "bed_contact_area_mm2": 242.9,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 0.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "side-bracket-a",
+   "what": "Stand bracket, side (one of a mirror pair)",
+   "count_per_doser": 1,
+   "file": "print/side-bracket-a.stl",
+   "source": {
+    "documentId": "3493a07ffbb9b140e0fcdf21",
+    "documentVersion": "119ff9d1623649f51b8997c9",
+    "elementId": "7c0d89ca7e487cdf4a761fd7",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/3493a07ffbb9b140e0fcdf21/v/119ff9d1623649f51b8997c9/e/7c0d89ca7e487cdf4a761fd7",
+    "exported_from": "3493a0_JHD.stl"
+   },
+   "change": "none",
+   "orientation": "on its largest flat face",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     20.648445
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    116.0,
+    74.3,
+    25.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 32.0,
+    "y": 52.9,
+    "z_headroom": 155.0
+   },
+   "volume_cm3": 44.9,
+   "bed_contact_area_mm2": 3996.3,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 64.9,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "side-bracket-b",
+   "what": "Stand bracket, side (the mirror image)",
+   "count_per_doser": 1,
+   "file": "print/side-bracket-b.stl",
+   "source": {
+    "documentId": "3493a07ffbb9b140e0fcdf21",
+    "documentVersion": "e96578563a1e02953f8b5a49",
+    "elementId": "cbbebd3d1064640d9bce4c7f",
+    "partId": "JVD",
+    "url": "https://cad.onshape.com/documents/3493a07ffbb9b140e0fcdf21/v/e96578563a1e02953f8b5a49/e/cbbebd3d1064640d9bce4c7f",
+    "exported_from": "3493a0_JVD.stl"
+   },
+   "change": "none",
+   "orientation": "on its largest flat face",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     -70.648445
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    116.0,
+    74.3,
+    25.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 32.0,
+    "y": 52.9,
+    "z_headroom": 155.0
+   },
+   "volume_cm3": 44.9,
+   "bed_contact_area_mm2": 3996.3,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 64.9,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "stepper-pinion-193",
+   "what": "Stepper pinion, 20T, as in #193 (module 1.3; the auger's 44T gear is module 1.0)",
+   "count_per_doser": 1,
+   "file": "print/stepper-pinion-193.stl",
+   "source": {
+    "documentId": "0401d55bca2deb006cc69926",
+    "documentVersion": "3a977107d507a934cbe945a2",
+    "elementId": "5fa50b725c9798e330133171",
+    "partId": "JHD",
+    "url": "https://cad.onshape.com/documents/0401d55bca2deb006cc69926/v/3a977107d507a934cbe945a2/e/5fa50b725c9798e330133171",
+    "exported_from": "0401d5_JHD.stl"
+   },
+   "change": "none",
+   "orientation": "gear axis vertical",
+   "down_in_part_frame": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    28.4,
+    28.4,
+    16.1
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 75.8,
+    "y": 75.8,
+    "z_headroom": 163.9
+   },
+   "volume_cm3": 5.26,
+   "bed_contact_area_mm2": 499.9,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 0.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "tap-collar",
+   "what": "Tap collar, the solenoid taps the auger through it",
+   "count_per_doser": 1,
+   "file": "print/tap-collar.stl",
+   "source": {
+    "documentId": "b0b9aed3e11591e566530a68",
+    "documentVersion": "10bff3d869f7d14b5d83ebb8",
+    "elementId": "cf844b34a00ef7d2d52191c1",
+    "partId": "JFD",
+    "url": "https://cad.onshape.com/documents/b0b9aed3e11591e566530a68/v/10bff3d869f7d14b5d83ebb8/e/cf844b34a00ef7d2d52191c1",
+    "exported_from": "b0b9ae_JFD.stl"
+   },
+   "change": "none",
+   "orientation": "on the face with the least overhang",
+   "down_in_part_frame": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     3.025
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -18.300013
+    ],
+    [
+     0.0,
+     -1.0,
+     0.0,
+     17.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    46.0,
+    70.1,
+    17.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 67.0,
+    "y": 55.0,
+    "z_headroom": 163.0
+   },
+   "volume_cm3": 12.94,
+   "bed_contact_area_mm2": 1472.5,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 117.3,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  },
+  {
+   "name": "tap-collar-base",
+   "what": "Tap-collar base (hard stop)",
+   "count_per_doser": 1,
+   "file": "print/tap-collar-base.stl",
+   "source": {
+    "documentId": "ed14141d244f2b1f61474c0e",
+    "documentVersion": "5a25ce4a77c82f318c7bdc22",
+    "elementId": "fe0de1238e9c7c987d776d58",
+    "partId": "KFXT",
+    "url": "https://cad.onshape.com/documents/ed14141d244f2b1f61474c0e/v/5a25ce4a77c82f318c7bdc22/e/fe0de1238e9c7c987d776d58",
+    "exported_from": "ed1414_KFXT.stl"
+   },
+   "change": "none",
+   "orientation": "on the face with the least overhang",
+   "down_in_part_frame": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "turn_about_z_deg": 0.0,
+   "part_to_print_transform_mm": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "print_size_mm": [
+    60.0,
+    18.0,
+    21.0
+   ],
+   "fits_a1_mini_with_margin": true,
+   "margin_mm": {
+    "x": 60.0,
+    "y": 81.0,
+    "z_headroom": 159.0
+   },
+   "volume_cm3": 15.74,
+   "bed_contact_area_mm2": 1061.8,
+   "supports": {
+    "likely_needs_supports": false,
+    "overhang_area_over_the_bed_mm2": 0.0,
+    "overhang_area_over_the_part_mm2": 0.0,
+    "highest_overhang_over_the_bed_mm": null,
+    "largest_regions_over_the_bed": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+# A (as drawn), its dry run's poses (3_plan_after_teaching.txt and 4_plan_slow_last_5_travel_87.txt)
+TRAVEL_Z_MM 88, SLOW_LAST_MM 10, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  down_rel  TCP z 88.0 -> 91.1 mm: J5 up to 69.73 deg, at z 91.1 mm, 197.2 mm out
+  onto_rel  TCP z 91.1 -> 81.1 mm: J5 up to 69.73 deg, at z 91.1 mm, 197.2 mm out
+  up_rel    TCP z 81.1 -> 88.0 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  rise      TCP z 65.4 -> 88.0 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  with the checks on: NO PLAN: down to the let-go pose: J5 = 69.2 is over J5_MAX_DEG 69 (its limit is 70)
+TRAVEL_Z_MM 87, SLOW_LAST_MM 10, J5_MAX_DEG 69
+  carry     TCP z 87.0 -> 87.0 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  down_rel  TCP z 87.0 -> 91.1 mm: J5 up to 69.73 deg, at z 91.1 mm, 197.2 mm out
+  onto_rel  TCP z 91.1 -> 81.1 mm: J5 up to 69.73 deg, at z 91.1 mm, 197.2 mm out
+  up_rel    TCP z 81.1 -> 87.0 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  rise      TCP z 65.4 -> 87.0 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  with the checks on: NO PLAN: down to the let-go pose: J5 = 69.1 is over J5_MAX_DEG 69 (its limit is 70)
+TRAVEL_Z_MM 88, SLOW_LAST_MM 5, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  down_rel  TCP z 88.0 -> 86.1 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  onto_rel  TCP z 86.1 -> 81.1 mm: J5 up to 68.49 deg, at z 86.1 mm, 197.2 mm out
+  up_rel    TCP z 81.1 -> 88.0 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  rise      TCP z 65.4 -> 88.0 mm: J5 up to 68.96 deg, at z 88.0 mm, 197.2 mm out
+  with the checks on: plan OK
+TRAVEL_Z_MM 87, SLOW_LAST_MM 5, J5_MAX_DEG 69
+  carry     TCP z 87.0 -> 87.0 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  down_rel  TCP z 87.0 -> 86.1 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  onto_rel  TCP z 86.1 -> 81.1 mm: J5 up to 68.49 deg, at z 86.1 mm, 197.2 mm out
+  up_rel    TCP z 81.1 -> 87.0 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  rise      TCP z 65.4 -> 87.0 mm: J5 up to 68.71 deg, at z 87.0 mm, 197.2 mm out
+  with the checks on: plan OK
+
+# A with its wall 5 mm further out, taught again (3c_plan_wall_5mm_further_out.txt)
+TRAVEL_Z_MM 88, SLOW_LAST_MM 10, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.78 deg, at z 88.0 mm, 202.1 mm out
+  down_rel  TCP z 88.0 -> 91.1 mm: J5 up to 69.54 deg, at z 91.1 mm, 202.2 mm out
+  onto_rel  TCP z 91.1 -> 81.1 mm: J5 up to 69.54 deg, at z 91.1 mm, 202.2 mm out
+  up_rel    TCP z 81.1 -> 88.0 mm: J5 up to 68.78 deg, at z 88.0 mm, 202.2 mm out
+  rise      TCP z 65.4 -> 88.0 mm: J5 up to 68.78 deg, at z 88.0 mm, 202.2 mm out
+  with the checks on: NO PLAN: down to the let-go pose: J5 = 69.2 is over J5_MAX_DEG 69 (its limit is 70)
+
+# C (turned tab), ../pr114-dry-run-c/'s poses
+TRAVEL_Z_MM 88, SLOW_LAST_MM 10, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.67 deg, at z 88.0 mm, 205.5 mm out
+  down_rel  TCP z 88.0 -> 91.1 mm: J5 up to 68.86 deg, at z 91.1 mm, 240.4 mm out
+  onto_rel  TCP z 91.1 -> 81.1 mm: J5 up to 68.86 deg, at z 91.1 mm, 240.4 mm out
+  up_rel    TCP z 81.1 -> 88.0 mm: J5 up to 68.12 deg, at z 88.0 mm, 240.4 mm out
+  rise      TCP z 65.4 -> 88.0 mm: J5 up to 68.12 deg, at z 88.0 mm, 240.4 mm out
+  with the checks on: plan OK
+TRAVEL_Z_MM 88, SLOW_LAST_MM 5, J5_MAX_DEG 69
+  carry     TCP z 88.0 -> 88.0 mm: J5 up to 68.67 deg, at z 88.0 mm, 205.5 mm out
+  down_rel  TCP z 88.0 -> 86.1 mm: J5 up to 68.12 deg, at z 88.0 mm, 240.4 mm out
+  onto_rel  TCP z 86.1 -> 81.1 mm: J5 up to 67.67 deg, at z 86.1 mm, 240.4 mm out
+  up_rel    TCP z 81.1 -> 88.0 mm: J5 up to 68.12 deg, at z 88.0 mm, 240.4 mm out
+  rise      TCP z 65.4 -> 88.0 mm: J5 up to 68.12 deg, at z 88.0 mm, 240.4 mm out
+  with the checks on: plan OK

@@ -1,0 +1,41 @@
+# Version A's teach session in PR #114's dry run (clip_step.py teach --dry-run --commands this-file), with
+# clip_settings set for the as-drawn deck: WALL_EXPECTED (162.4, 113.3, -120.0), RACK_EXPECTED (214.0, 37.1, 171.1),
+# WALL_BASE_MM 4 and RACK_CAP_MM 20; EASE_MM and CLIP_TAB_MM stay PR #114's (1.0 and (8, 6, 12)).
+# sim_clip.py's offsets are PR #114's own; the wall's top is 4 mm higher than in PR #114's (the nest).
+
+# ---- clip_pick: the fingers on the first clip's tab (as drawn), in the rack
+goto rack
+gripper 50
+sim
+out 1.0
+step 0.1
+3x out
+left 0.5
+left
+down 50
+down 7
+sim
+10x down
+sim
+grip
+save clip_pick fingertips 1 mm over the cap
+up 58
+
+# ---- clip_release: holding the clip, its legs 0.1 mm over the wall's top
+goto wall
+down 6
+sim
+in 0.5
+3x in
+right 1.0
+right
+9x down
+sim
+save clip_release legs 0.1 mm over the wall's top
+check clip_release 3
+
+# ---- put the clip back, and finish
+goto clip_pick
+gripper 50
+up 58
+done

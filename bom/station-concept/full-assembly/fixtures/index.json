@@ -1,0 +1,842 @@
+{
+ "clearances_mm": {
+  "side": 0.5,
+  "down": 0.4,
+  "finger": 1.5,
+  "leg_socket": 0.3
+ },
+ "cell_mm": 0.5,
+ "fixtures": [
+  {
+   "name": "stand-jig",
+   "kind": "jig",
+   "units": [
+    "leg-1",
+    "leg-2",
+    "leg-3"
+   ],
+   "size_mm": [
+    275.5,
+    369.0,
+    288.6
+   ],
+   "volume_cm3": 1479.5,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 5183,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.255,
+     -0.02,
+     0.0058
+    ],
+    "yaw_deg": 180.0
+   }
+  },
+  {
+   "name": "auger-station",
+   "kind": "station",
+   "units": [
+    "collar",
+    "solenoid",
+    "strap",
+    "auger"
+   ],
+   "size_mm": [
+    100.5,
+    186.5,
+    71.4
+   ],
+   "volume_cm3": 243.3,
+   "watertight": true,
+   "finger_slot_cells": 350,
+   "cut_by_paths_cells": 29065,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     -0.04055,
+     0.22995,
+     0.0025
+    ],
+    "yaw_deg": -80.0
+   }
+  },
+  {
+   "name": "nest-01",
+   "kind": "nest",
+   "units": [
+    "back-bracket"
+   ],
+   "size_mm": [
+    230.0,
+    103.0,
+    24.6
+   ],
+   "volume_cm3": 294.0,
+   "watertight": true,
+   "finger_slot_cells": 949,
+   "cut_by_paths_cells": 58,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-02",
+   "kind": "nest",
+   "units": [
+    "pin leg 3 left"
+   ],
+   "size_mm": [
+    25.0,
+    32.0,
+    15.5
+   ],
+   "volume_cm3": 6.0,
+   "watertight": true,
+   "finger_slot_cells": 336,
+   "cut_by_paths_cells": 1,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-03",
+   "kind": "nest",
+   "units": [
+    "pin leg 3 right"
+   ],
+   "size_mm": [
+    25.0,
+    32.0,
+    15.4
+   ],
+   "volume_cm3": 6.0,
+   "watertight": true,
+   "finger_slot_cells": 336,
+   "cut_by_paths_cells": 0,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-04",
+   "kind": "nest",
+   "units": [
+    "base"
+   ],
+   "size_mm": [
+    230.0,
+    227.5,
+    52.2
+   ],
+   "volume_cm3": 162.4,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 85327,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-05",
+   "kind": "nest",
+   "units": [
+    "pin back left"
+   ],
+   "size_mm": [
+    23.5,
+    23.5,
+    24.9
+   ],
+   "volume_cm3": 7.9,
+   "watertight": true,
+   "finger_slot_cells": 776,
+   "cut_by_paths_cells": 14,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-06",
+   "kind": "nest",
+   "units": [
+    "pin back right"
+   ],
+   "size_mm": [
+    23.5,
+    23.5,
+    24.9
+   ],
+   "volume_cm3": 7.8,
+   "watertight": true,
+   "finger_slot_cells": 783,
+   "cut_by_paths_cells": 5,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-07",
+   "kind": "nest",
+   "units": [
+    "side-bracket-a"
+   ],
+   "size_mm": [
+    101.5,
+    135.5,
+    24.6
+   ],
+   "volume_cm3": 141.5,
+   "watertight": true,
+   "finger_slot_cells": 756,
+   "cut_by_paths_cells": 13,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-08",
+   "kind": "nest",
+   "units": [
+    "side-bracket-b"
+   ],
+   "size_mm": [
+    136.5,
+    119.5,
+    24.6
+   ],
+   "volume_cm3": 141.5,
+   "watertight": true,
+   "finger_slot_cells": 791,
+   "cut_by_paths_cells": 17,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-09",
+   "kind": "nest",
+   "units": [
+    "pin side-a front"
+   ],
+   "size_mm": [
+    23.5,
+    23.5,
+    27.1
+   ],
+   "volume_cm3": 8.7,
+   "watertight": true,
+   "finger_slot_cells": 764,
+   "cut_by_paths_cells": 16,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-10",
+   "kind": "nest",
+   "units": [
+    "pin side-a back"
+   ],
+   "size_mm": [
+    23.5,
+    23.5,
+    27.1
+   ],
+   "volume_cm3": 8.7,
+   "watertight": true,
+   "finger_slot_cells": 768,
+   "cut_by_paths_cells": 9,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-11",
+   "kind": "nest",
+   "units": [
+    "pin side-b front"
+   ],
+   "size_mm": [
+    23.5,
+    23.5,
+    27.1
+   ],
+   "volume_cm3": 8.1,
+   "watertight": true,
+   "finger_slot_cells": 901,
+   "cut_by_paths_cells": 0,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-12",
+   "kind": "nest",
+   "units": [
+    "pin side-b back"
+   ],
+   "size_mm": [
+    23.5,
+    23.5,
+    27.1
+   ],
+   "volume_cm3": 8.7,
+   "watertight": true,
+   "finger_slot_cells": 789,
+   "cut_by_paths_cells": 5,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-13",
+   "kind": "nest",
+   "units": [
+    "pin leg 1 front"
+   ],
+   "size_mm": [
+    31.5,
+    30.5,
+    15.4
+   ],
+   "volume_cm3": 6.1,
+   "watertight": true,
+   "finger_slot_cells": 320,
+   "cut_by_paths_cells": 2,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-14",
+   "kind": "nest",
+   "units": [
+    "pin leg 1 back"
+   ],
+   "size_mm": [
+    32.5,
+    26.5,
+    15.5
+   ],
+   "volume_cm3": 6.0,
+   "watertight": true,
+   "finger_slot_cells": 333,
+   "cut_by_paths_cells": 5,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-15",
+   "kind": "nest",
+   "units": [
+    "pin leg 2 front"
+   ],
+   "size_mm": [
+    26.5,
+    32.5,
+    15.6
+   ],
+   "volume_cm3": 6.0,
+   "watertight": true,
+   "finger_slot_cells": 328,
+   "cut_by_paths_cells": 0,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-16",
+   "kind": "nest",
+   "units": [
+    "pin leg 2 back"
+   ],
+   "size_mm": [
+    26.5,
+    32.5,
+    15.4
+   ],
+   "volume_cm3": 6.0,
+   "watertight": true,
+   "finger_slot_cells": 334,
+   "cut_by_paths_cells": 0,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-17",
+   "kind": "nest",
+   "units": [
+    "servo-r"
+   ],
+   "size_mm": [
+    70.5,
+    63.5,
+    20.3
+   ],
+   "volume_cm3": 22.7,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 7875,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-18",
+   "kind": "nest",
+   "units": [
+    "servo-l"
+   ],
+   "size_mm": [
+    63.5,
+    71.0,
+    21.1
+   ],
+   "volume_cm3": 22.7,
+   "watertight": true,
+   "finger_slot_cells": 197,
+   "cut_by_paths_cells": 22,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-19",
+   "kind": "nest",
+   "units": [
+    "plate"
+   ],
+   "size_mm": [
+    191.5,
+    141.5,
+    44.4
+   ],
+   "volume_cm3": 151.9,
+   "watertight": true,
+   "finger_slot_cells": 35,
+   "cut_by_paths_cells": 44858,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-20",
+   "kind": "nest",
+   "units": [
+    "hinge-cap-left"
+   ],
+   "size_mm": [
+    27.0,
+    25.5,
+    15.6
+   ],
+   "volume_cm3": 5.0,
+   "watertight": true,
+   "finger_slot_cells": 812,
+   "cut_by_paths_cells": 585,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-21",
+   "kind": "nest",
+   "units": [
+    "hinge-cap-right"
+   ],
+   "size_mm": [
+    26.0,
+    27.0,
+    15.6
+   ],
+   "volume_cm3": 5.0,
+   "watertight": true,
+   "finger_slot_cells": 813,
+   "cut_by_paths_cells": 6,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-22",
+   "kind": "nest",
+   "units": [
+    "c-clip-1"
+   ],
+   "size_mm": [
+    29.0,
+    72.5,
+    19.2
+   ],
+   "volume_cm3": 19.9,
+   "watertight": true,
+   "finger_slot_cells": 94,
+   "cut_by_paths_cells": 5,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-23",
+   "kind": "nest",
+   "units": [
+    "c-clip-2"
+   ],
+   "size_mm": [
+    71.5,
+    45.5,
+    27.3
+   ],
+   "volume_cm3": 19.7,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 6,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-24",
+   "kind": "nest",
+   "units": [
+    "stepper",
+    "pinion"
+   ],
+   "size_mm": [
+    81.0,
+    49.0,
+    23.4
+   ],
+   "volume_cm3": 27.3,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 6197,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-25",
+   "kind": "nest",
+   "units": [
+    "motor-clip"
+   ],
+   "size_mm": [
+    35.5,
+    48.0,
+    23.6
+   ],
+   "volume_cm3": 19.7,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 27,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-26",
+   "kind": "nest",
+   "units": [
+    "collar"
+   ],
+   "size_mm": [
+    77.0,
+    55.5,
+    38.8
+   ],
+   "volume_cm3": 26.3,
+   "watertight": true,
+   "finger_slot_cells": 0,
+   "cut_by_paths_cells": 159,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-27",
+   "kind": "nest",
+   "units": [
+    "solenoid"
+   ],
+   "size_mm": [
+    58.0,
+    42.5,
+    32.7
+   ],
+   "volume_cm3": 21.1,
+   "watertight": true,
+   "finger_slot_cells": 105,
+   "cut_by_paths_cells": 412,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-28",
+   "kind": "nest",
+   "units": [
+    "strap"
+   ],
+   "size_mm": [
+    33.0,
+    30.0,
+    37.2
+   ],
+   "volume_cm3": 13.1,
+   "watertight": true,
+   "finger_slot_cells": 559,
+   "cut_by_paths_cells": 7,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-29",
+   "kind": "nest",
+   "units": [
+    "auger"
+   ],
+   "size_mm": [
+    82.5,
+    186.5,
+    33.3
+   ],
+   "volume_cm3": 143.5,
+   "watertight": true,
+   "finger_slot_cells": 85,
+   "cut_by_paths_cells": 625,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-30",
+   "kind": "nest",
+   "units": [
+    "collar-clip"
+   ],
+   "size_mm": [
+    20.0,
+    28.5,
+    13.3
+   ],
+   "volume_cm3": 3.6,
+   "watertight": true,
+   "finger_slot_cells": 1190,
+   "cut_by_paths_cells": 4,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  },
+  {
+   "name": "nest-31",
+   "kind": "nest",
+   "units": [
+    "cap"
+   ],
+   "size_mm": [
+    44.0,
+    47.5,
+    23.6
+   ],
+   "volume_cm3": 17.9,
+   "watertight": true,
+   "finger_slot_cells": 1031,
+   "cut_by_paths_cells": 1,
+   "cut_through_cells": 0,
+   "frame": {
+    "origin_m": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "yaw_deg": 0.0
+   }
+  }
+ ]
+}

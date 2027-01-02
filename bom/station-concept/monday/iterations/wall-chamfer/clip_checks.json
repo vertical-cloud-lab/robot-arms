@@ -1,0 +1,3562 @@
+{
+ "runs": [
+  {
+   "check": "held",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "dx_mm": 1.0,
+   "dy_mm": 0.0,
+   "k_n_mm": 10.0,
+   "kz_n_mm": 30.0,
+   "mu_grip": 0.3,
+   "mu": 0.35,
+   "went_on": true,
+   "height_left_mm": 0.03,
+   "height_at_press_bottom_mm": 0.0,
+   "end_along_mm": -0.08,
+   "end_across_mm": 0.05,
+   "end_tilt_deg": 0.57,
+   "most_tilt_deg": 0.42,
+   "most_pitch_tongue_down_deg": 0.04,
+   "most_push_before_snap_N": 5.2,
+   "snapped": true,
+   "tips_reached_cap": true,
+   "arm_side_load_N": 9.9,
+   "most_across_N": 0.4,
+   "slid_up_in_fingers_mm": 1.0,
+   "slid_across_in_fingers_mm": 0.02,
+   "turned_in_fingers_deg": 0.01,
+   "clip_mass_g": 5.14,
+   "wall_s": 46.5
+  },
+  {
+   "check": "held",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "dx_mm": 0.0,
+   "dy_mm": 0.0,
+   "k_n_mm": 10.0,
+   "kz_n_mm": 30.0,
+   "mu_grip": 0.3,
+   "mu": 0.35,
+   "went_on": true,
+   "height_left_mm": 0.03,
+   "height_at_press_bottom_mm": 0.0,
+   "end_along_mm": -0.0,
+   "end_across_mm": 0.04,
+   "end_tilt_deg": 0.57,
+   "most_tilt_deg": 0.06,
+   "most_pitch_tongue_down_deg": -0.06,
+   "most_push_before_snap_N": 4.8,
+   "snapped": true,
+   "tips_reached_cap": true,
+   "arm_side_load_N": 0.8,
+   "most_across_N": 0.3,
+   "slid_up_in_fingers_mm": 1.0,
+   "slid_across_in_fingers_mm": 0.0,
+   "turned_in_fingers_deg": 0.06,
+   "clip_mass_g": 5.14,
+   "wall_s": 49.0
+  },
+  {
+   "check": "held",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "dx_mm": 0.0,
+   "dy_mm": -0.5,
+   "k_n_mm": 10.0,
+   "kz_n_mm": 30.0,
+   "mu_grip": 0.3,
+   "mu": 0.35,
+   "went_on": true,
+   "height_left_mm": 0.03,
+   "height_at_press_bottom_mm": 0.02,
+   "end_along_mm": 0.0,
+   "end_across_mm": 0.04,
+   "end_tilt_deg": 0.57,
+   "most_tilt_deg": 0.45,
+   "most_pitch_tongue_down_deg": -0.45,
+   "most_push_before_snap_N": 9.0,
+   "snapped": true,
+   "tips_reached_cap": true,
+   "arm_side_load_N": 0.9,
+   "most_across_N": 4.4,
+   "slid_up_in_fingers_mm": 1.0,
+   "slid_across_in_fingers_mm": 0.49,
+   "turned_in_fingers_deg": -0.3,
+   "clip_mass_g": 5.14,
+   "wall_s": 50.5
+  },
+  {
+   "check": "held",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "dx_mm": 0.0,
+   "dy_mm": 0.25,
+   "k_n_mm": 10.0,
+   "kz_n_mm": 30.0,
+   "mu_grip": 0.3,
+   "mu": 0.35,
+   "went_on": true,
+   "height_left_mm": 0.03,
+   "height_at_press_bottom_mm": 0.0,
+   "end_along_mm": 0.0,
+   "end_across_mm": 0.11,
+   "end_tilt_deg": 0.57,
+   "most_tilt_deg": 0.94,
+   "most_pitch_tongue_down_deg": 0.94,
+   "most_push_before_snap_N": 5.9,
+   "snapped": true,
+   "tips_reached_cap": true,
+   "arm_side_load_N": 0.5,
+   "most_across_N": 2.4,
+   "slid_up_in_fingers_mm": 1.0,
+   "slid_across_in_fingers_mm": -0.14,
+   "turned_in_fingers_deg": 0.08,
+   "clip_mass_g": 5.14,
+   "wall_s": 55.0
+  },
+  {
+   "check": "held",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "dx_mm": 1.0,
+   "dy_mm": 0.25,
+   "k_n_mm": 10.0,
+   "kz_n_mm": 30.0,
+   "mu_grip": 0.3,
+   "mu": 0.35,
+   "went_on": true,
+   "height_left_mm": 0.03,
+   "height_at_press_bottom_mm": 0.03,
+   "end_along_mm": -0.1,
+   "end_across_mm": 0.03,
+   "end_tilt_deg": 0.57,
+   "most_tilt_deg": 0.81,
+   "most_pitch_tongue_down_deg": 0.7,
+   "most_push_before_snap_N": 9.3,
+   "snapped": true,
+   "tips_reached_cap": true,
+   "arm_side_load_N": 9.7,
+   "most_across_N": 1.6,
+   "slid_up_in_fingers_mm": 1.0,
+   "slid_across_in_fingers_mm": -0.14,
+   "turned_in_fingers_deg": -0.6,
+   "clip_mass_g": 5.14,
+   "wall_s": 64.3
+  },
+  {
+   "check": "held",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "dx_mm": 1.0,
+   "dy_mm": -0.5,
+   "k_n_mm": 10.0,
+   "kz_n_mm": 30.0,
+   "mu_grip": 0.3,
+   "mu": 0.35,
+   "went_on": true,
+   "height_left_mm": 0.03,
+   "height_at_press_bottom_mm": 0.0,
+   "end_along_mm": -0.07,
+   "end_across_mm": 0.04,
+   "end_tilt_deg": 0.57,
+   "most_tilt_deg": 0.4,
+   "most_pitch_tongue_down_deg": 0.04,
+   "most_push_before_snap_N": 9.5,
+   "snapped": true,
+   "tips_reached_cap": true,
+   "arm_side_load_N": 9.9,
+   "most_across_N": 2.4,
+   "slid_up_in_fingers_mm": 1.0,
+   "slid_across_in_fingers_mm": 0.45,
+   "turned_in_fingers_deg": 0.0,
+   "clip_mass_g": 5.14,
+   "wall_s": 62.4
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "motor's front edge rose (mm)": 0.307,
+   "clip rose (mm)": 0.197,
+   "clip pitched (deg)": 0.08,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.99,
+   "load on the barbs (N)": 12.75,
+   "friction": 0.35,
+   "tilt": "motor end down",
+   "wall_s": 33.3
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "motor's front edge rose (mm)": 0.319,
+   "clip rose (mm)": 0.185,
+   "clip pitched (deg)": 0.45,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.45,
+   "load on the barbs (N)": 12.5,
+   "friction": 0.35,
+   "tilt": "pinion end down",
+   "wall_s": 34.2
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "motor's front edge rose (mm)": 0.335,
+   "clip rose (mm)": 0.201,
+   "clip pitched (deg)": 0.45,
+   "barbs' most spread (mm)": 0.245,
+   "load on the tongue (N)": 13.4,
+   "load on the barbs (N)": 14.62,
+   "friction": 0.0,
+   "tilt": "motor end down",
+   "wall_s": 25.9
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "motor's front edge rose (mm)": 0.334,
+   "clip rose (mm)": 0.2,
+   "clip pitched (deg)": 0.45,
+   "barbs' most spread (mm)": 0.231,
+   "load on the tongue (N)": 12.83,
+   "load on the barbs (N)": 13.99,
+   "friction": 0.0,
+   "tilt": "pinion end down",
+   "wall_s": 25.7
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "motor's front edge rose (mm)": 0.375,
+   "clip rose (mm)": 0.136,
+   "clip pitched (deg)": 1.76,
+   "barbs' most spread (mm)": 0.002,
+   "load on the tongue (N)": 14.64,
+   "load on the barbs (N)": 12.99,
+   "friction": 0.35,
+   "tilt": "pinion end down",
+   "wall_s": 18.8
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "motor's front edge rose (mm)": 0.311,
+   "clip rose (mm)": 0.198,
+   "clip pitched (deg)": 0.07,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.79,
+   "load on the barbs (N)": 12.55,
+   "friction": 0.35,
+   "tilt": "motor end down",
+   "wall_s": 22.0
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "motor's front edge rose (mm)": 0.427,
+   "clip rose (mm)": 0.115,
+   "clip pitched (deg)": 2.69,
+   "barbs' most spread (mm)": 0.273,
+   "load on the tongue (N)": 13.8,
+   "load on the barbs (N)": 15.67,
+   "friction": 0.0,
+   "tilt": "motor end down",
+   "wall_s": 25.0
+  },
+  {
+   "check": "gear",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "motor's front edge rose (mm)": 0.427,
+   "clip rose (mm)": 0.115,
+   "clip pitched (deg)": 2.69,
+   "barbs' most spread (mm)": 0.275,
+   "load on the tongue (N)": 13.2,
+   "load on the barbs (N)": 15.51,
+   "friction": 0.0,
+   "tilt": "pinion end down",
+   "wall_s": 24.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 1.98,
+   "wall_s": 7.9
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 5.5,
+   "most turned (deg)": 2.65,
+   "wall_s": 7.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 5.4,
+   "most turned (deg)": 4.33,
+   "wall_s": 7.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.9,
+   "most turned (deg)": 1.93,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 5.7,
+   "most turned (deg)": 2.85,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 5.6,
+   "most turned (deg)": 4.33,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 4.6,
+   "most turned (deg)": 1.78,
+   "wall_s": 7.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.7,
+   "most turned (deg)": 3.01,
+   "wall_s": 7.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.6,
+   "most turned (deg)": 4.28,
+   "wall_s": 7.2
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.7,
+   "most turned (deg)": 4.69,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.0,
+   "most turned (deg)": 4.32,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 4.69,
+   "wall_s": 7.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 6.7,
+   "most turned (deg)": 5.3,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 5.9,
+   "most turned (deg)": 5.12,
+   "wall_s": 6.9
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.0,
+   "most turned (deg)": 4.88,
+   "wall_s": 6.9
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 4.6,
+   "most turned (deg)": 1.49,
+   "wall_s": 7.3
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 4.9,
+   "most turned (deg)": 2.65,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 4.8,
+   "most turned (deg)": 4.29,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 4.6,
+   "most turned (deg)": 2.66,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 2.6,
+   "most turned (deg)": 2.93,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 2.5,
+   "most turned (deg)": 4.29,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 4.6,
+   "most turned (deg)": 2.52,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.6,
+   "most turned (deg)": 3.32,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 2.6,
+   "most turned (deg)": 4.28,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.6,
+   "most turned (deg)": 4.85,
+   "wall_s": 7.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 3.6,
+   "most turned (deg)": 4.52,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 3.7,
+   "most turned (deg)": 4.85,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.0,
+   "most turned (deg)": 5.51,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 3.4,
+   "most turned (deg)": 5.35,
+   "wall_s": 7.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.5,
+   "most turned (deg)": 5.36,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 1.38,
+   "wall_s": 9.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 2.77,
+   "wall_s": 7.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0,
+   "wall_s": 1.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 1.38,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 2.81,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0,
+   "wall_s": 1.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 2.5,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 2.94,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0,
+   "wall_s": 1.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 4.67,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.3,
+   "most turned (deg)": 4.99,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 5.19,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 4.91,
+   "wall_s": 7.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.3,
+   "most turned (deg)": 5.52,
+   "wall_s": 11.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 5.16,
+   "wall_s": 10.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 1.38,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 2.1,
+   "most turned (deg)": 2.77,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0,
+   "wall_s": 1.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 1.9,
+   "wall_s": 6.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 1.7,
+   "most turned (deg)": 2.9,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.1,
+   "most turned (deg)": 180.0,
+   "wall_s": 1.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 2.83,
+   "wall_s": 6.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 1.7,
+   "most turned (deg)": 3.2,
+   "wall_s": 6.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.1,
+   "most turned (deg)": 180.0,
+   "wall_s": 1.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 4.75,
+   "wall_s": 9.2
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 1.8,
+   "most turned (deg)": 4.83,
+   "wall_s": 9.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 1.7,
+   "most turned (deg)": 5.19,
+   "wall_s": 9.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 5.35,
+   "wall_s": 7.3
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 1.7,
+   "most turned (deg)": 5.65,
+   "wall_s": 6.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 1.7,
+   "most turned (deg)": 5.21,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.49,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.21,
+   "wall_s": 7.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.54,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.9,
+   "wall_s": 7.4
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.51,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.41,
+   "wall_s": 7.3
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.19,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 1.96,
+   "wall_s": 6.9
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.31,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.95,
+   "wall_s": 9.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.27,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.42,
+   "wall_s": 9.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 12.6,
+   "most turned (deg)": 2.56,
+   "wall_s": 9.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 12.9,
+   "most turned (deg)": 3.06,
+   "wall_s": 8.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 12.1,
+   "most turned (deg)": 4.42,
+   "wall_s": 9.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 2.19,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.76,
+   "wall_s": 10.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 14.9,
+   "most turned (deg)": 4.35,
+   "wall_s": 7.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 13.5,
+   "most turned (deg)": 4.56,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 16.9,
+   "most turned (deg)": 5.17,
+   "wall_s": 7.2
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 17.0,
+   "most turned (deg)": 5.11,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "drawn",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 13.8,
+   "most turned (deg)": 4.69,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 9.6,
+   "most turned (deg)": 2.25,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 9.7,
+   "most turned (deg)": 2.98,
+   "wall_s": 6.6
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 17.3,
+   "most turned (deg)": 4.41,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 6.8,
+   "most turned (deg)": 2.67,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 10.5,
+   "most turned (deg)": 3.03,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 10.2,
+   "most turned (deg)": 4.41,
+   "wall_s": 7.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.8,
+   "most turned (deg)": 2.93,
+   "wall_s": 7.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 4.0,
+   "most turned (deg)": 3.45,
+   "wall_s": 7.5
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.7,
+   "most turned (deg)": 4.42,
+   "wall_s": 6.7
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 11.8,
+   "most turned (deg)": 4.71,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.8,
+   "most turned (deg)": 4.47,
+   "wall_s": 6.8
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 4.7,
+   "wall_s": 6.9
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 13.2,
+   "most turned (deg)": 5.39,
+   "wall_s": 7.1
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 5.9,
+   "most turned (deg)": 5.35,
+   "wall_s": 7.0
+  },
+  {
+   "check": "let go",
+   "chamfer_mm": 1.0,
+   "clip": "gap",
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 5.1,
+   "wall_s": 6.8
+  }
+ ],
+ "compared with no chamfer": {
+  "chamfer 1 mm": {
+   "let go (clip_press.py's map)": {
+    "drawn, friction 0.2": {
+     "went on": "12 / 15",
+     "went on, no chamfer": "11 / 15",
+     "most press force, N (no chamfer)": [
+      3.2,
+      20.0
+     ],
+     "cases": [
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        1.38,
+        1.38
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.2,
+        2.2
+       ],
+       "most turned, deg (no chamfer)": [
+        2.77,
+        2.77
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "fell off",
+        "fell off"
+       ],
+       "most press force, N (no chamfer)": [
+        0.0,
+        0.0
+       ],
+       "most turned, deg (no chamfer)": [
+        180.0,
+        180.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        1.38,
+        1.38
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.2,
+        2.2
+       ],
+       "most turned, deg (no chamfer)": [
+        2.81,
+        2.78
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "fell off",
+        "fell off"
+       ],
+       "most press force, N (no chamfer)": [
+        0.0,
+        0.0
+       ],
+       "most turned, deg (no chamfer)": [
+        180.0,
+        180.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        2.5,
+        2.27
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.2,
+        2.3
+       ],
+       "most turned, deg (no chamfer)": [
+        2.94,
+        2.76
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "fell off",
+        "fell off"
+       ],
+       "most press force, N (no chamfer)": [
+        0.0,
+        0.0
+       ],
+       "most turned, deg (no chamfer)": [
+        180.0,
+        180.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        4.67,
+        4.56
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        2.3,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.99,
+        5.84
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.2,
+        2.3
+       ],
+       "most turned, deg (no chamfer)": [
+        5.19,
+        5.24
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        4.91,
+        4.67
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.3,
+        2.3
+       ],
+       "most turned, deg (no chamfer)": [
+        5.52,
+        5.76
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.2,
+        2.3
+       ],
+       "most turned, deg (no chamfer)": [
+        5.16,
+        5.2
+       ]
+      }
+     ]
+    },
+    "gap, friction 0.2": {
+     "went on": "12 / 15",
+     "went on, no chamfer": "12 / 15",
+     "most press force, N (no chamfer)": [
+      3.2,
+      3.2
+     ],
+     "cases": [
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        1.38,
+        1.48
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.1,
+        2.2
+       ],
+       "most turned, deg (no chamfer)": [
+        2.77,
+        2.77
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "fell off",
+        "fell off"
+       ],
+       "most press force, N (no chamfer)": [
+        0.0,
+        0.0
+       ],
+       "most turned, deg (no chamfer)": [
+        180.0,
+        180.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        1.9,
+        1.91
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        1.7,
+        1.7
+       ],
+       "most turned, deg (no chamfer)": [
+        2.9,
+        2.78
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "fell off",
+        "fell off"
+       ],
+       "most press force, N (no chamfer)": [
+        0.1,
+        0.1
+       ],
+       "most turned, deg (no chamfer)": [
+        180.0,
+        180.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        2.83,
+        2.74
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        1.7,
+        1.7
+       ],
+       "most turned, deg (no chamfer)": [
+        3.2,
+        3.56
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "fell off",
+        "fell off"
+       ],
+       "most press force, N (no chamfer)": [
+        0.1,
+        0.1
+       ],
+       "most turned, deg (no chamfer)": [
+        180.0,
+        180.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        4.75,
+        4.52
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        1.8,
+        2.1
+       ],
+       "most turned, deg (no chamfer)": [
+        4.83,
+        5.23
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        1.7,
+        2.2
+       ],
+       "most turned, deg (no chamfer)": [
+        5.19,
+        5.28
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.2,
+        3.2
+       ],
+       "most turned, deg (no chamfer)": [
+        5.35,
+        5.35
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        1.7,
+        2.2
+       ],
+       "most turned, deg (no chamfer)": [
+        5.65,
+        5.78
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        1.7,
+        1.7
+       ],
+       "most turned, deg (no chamfer)": [
+        5.21,
+        5.35
+       ]
+      }
+     ]
+    },
+    "drawn, friction 0.35": {
+     "went on": "15 / 15",
+     "went on, no chamfer": "15 / 15",
+     "most press force, N (no chamfer)": [
+      6.7,
+      6.6
+     ],
+     "cases": [
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.8,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        1.98,
+        1.68
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.5,
+        5.5
+       ],
+       "most turned, deg (no chamfer)": [
+        2.65,
+        2.56
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.4,
+        5.4
+       ],
+       "most turned, deg (no chamfer)": [
+        4.33,
+        4.31
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.9,
+        5.9
+       ],
+       "most turned, deg (no chamfer)": [
+        1.93,
+        1.78
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.7,
+        5.7
+       ],
+       "most turned, deg (no chamfer)": [
+        2.85,
+        2.73
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.6,
+        5.4
+       ],
+       "most turned, deg (no chamfer)": [
+        4.33,
+        4.28
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.6,
+        5.9
+       ],
+       "most turned, deg (no chamfer)": [
+        1.78,
+        2.31
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.7,
+        5.6
+       ],
+       "most turned, deg (no chamfer)": [
+        3.01,
+        2.84
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.6,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.28,
+        4.31
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.7,
+        6.6
+       ],
+       "most turned, deg (no chamfer)": [
+        4.69,
+        4.62
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.0,
+        6.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.32,
+        4.12
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.8,
+        6.6
+       ],
+       "most turned, deg (no chamfer)": [
+        4.69,
+        4.57
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.7,
+        6.6
+       ],
+       "most turned, deg (no chamfer)": [
+        5.3,
+        5.0
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.9,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        5.12,
+        4.91
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.0,
+        6.6
+       ],
+       "most turned, deg (no chamfer)": [
+        4.88,
+        4.96
+       ]
+      }
+     ]
+    },
+    "gap, friction 0.35": {
+     "went on": "15 / 15",
+     "went on, no chamfer": "15 / 15",
+     "most press force, N (no chamfer)": [
+      6.0,
+      5.8
+     ],
+     "cases": [
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.6,
+        5.1
+       ],
+       "most turned, deg (no chamfer)": [
+        1.49,
+        1.84
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.9,
+        5.1
+       ],
+       "most turned, deg (no chamfer)": [
+        2.65,
+        2.58
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.8,
+        5.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.29,
+        4.27
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.6,
+        4.6
+       ],
+       "most turned, deg (no chamfer)": [
+        2.66,
+        2.65
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.6,
+        2.6
+       ],
+       "most turned, deg (no chamfer)": [
+        2.93,
+        2.88
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.5,
+        2.5
+       ],
+       "most turned, deg (no chamfer)": [
+        4.29,
+        4.29
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.6,
+        4.6
+       ],
+       "most turned, deg (no chamfer)": [
+        2.52,
+        2.73
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.6,
+        2.6
+       ],
+       "most turned, deg (no chamfer)": [
+        3.32,
+        3.41
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        2.6,
+        2.5
+       ],
+       "most turned, deg (no chamfer)": [
+        4.28,
+        4.29
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.6,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.85,
+        4.5
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.6,
+        3.7
+       ],
+       "most turned, deg (no chamfer)": [
+        4.52,
+        4.46
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.7,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.85,
+        4.54
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.0,
+        4.5
+       ],
+       "most turned, deg (no chamfer)": [
+        5.51,
+        5.35
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.4,
+        3.5
+       ],
+       "most turned, deg (no chamfer)": [
+        5.35,
+        5.34
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.5,
+        3.5
+       ],
+       "most turned, deg (no chamfer)": [
+        5.36,
+        5.35
+       ]
+      }
+     ]
+    },
+    "drawn, friction 0.5": {
+     "went on": "8 / 15",
+     "went on, no chamfer": "7 / 15",
+     "most press force, N (no chamfer)": [
+      20.0,
+      20.0
+     ],
+     "cases": [
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        2.21,
+        2.06
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        2.9,
+        2.79
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.41,
+        4.41
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        1.96,
+        2.28
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        2.95,
+        2.78
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.42,
+        4.4
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        12.6,
+        12.3
+       ],
+       "most turned, deg (no chamfer)": [
+        2.56,
+        2.36
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        12.9,
+        12.7
+       ],
+       "most turned, deg (no chamfer)": [
+        3.06,
+        2.94
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        12.1,
+        12.3
+       ],
+       "most turned, deg (no chamfer)": [
+        4.42,
+        4.4
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "stuck",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        20.0,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.76,
+        4.29
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        14.9,
+        14.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.35,
+        4.2
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "stuck"
+       ],
+       "most press force, N (no chamfer)": [
+        13.5,
+        20.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.56,
+        4.54
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        16.9,
+        16.1
+       ],
+       "most turned, deg (no chamfer)": [
+        5.17,
+        4.88
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        17.0,
+        17.0
+       ],
+       "most turned, deg (no chamfer)": [
+        5.11,
+        4.9
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        13.8,
+        16.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.69,
+        4.65
+       ]
+      }
+     ]
+    },
+    "gap, friction 0.5": {
+     "went on": "15 / 15",
+     "went on, no chamfer": "15 / 15",
+     "most press force, N (no chamfer)": [
+      17.3,
+      12.2
+     ],
+     "cases": [
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        9.6,
+        6.8
+       ],
+       "most turned, deg (no chamfer)": [
+        2.25,
+        1.78
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        9.7,
+        9.6
+       ],
+       "most turned, deg (no chamfer)": [
+        2.98,
+        2.86
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        17.3,
+        9.0
+       ],
+       "most turned, deg (no chamfer)": [
+        4.41,
+        4.4
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.8,
+        6.8
+       ],
+       "most turned, deg (no chamfer)": [
+        2.67,
+        2.16
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        10.5,
+        4.0
+       ],
+       "most turned, deg (no chamfer)": [
+        3.03,
+        2.89
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        -0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        10.2,
+        3.6
+       ],
+       "most turned, deg (no chamfer)": [
+        4.41,
+        4.4
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.8,
+        6.8
+       ],
+       "most turned, deg (no chamfer)": [
+        2.93,
+        2.31
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        4.0,
+        4.0
+       ],
+       "most turned, deg (no chamfer)": [
+        3.45,
+        3.45
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.0
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        3.7,
+        3.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.42,
+        4.4
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        11.8,
+        12.2
+       ],
+       "most turned, deg (no chamfer)": [
+        4.71,
+        4.49
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        6.8,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        4.47,
+        4.46
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.25
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.8,
+        6.1
+       ],
+       "most turned, deg (no chamfer)": [
+        4.7,
+        4.61
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        13.2,
+        6.8
+       ],
+       "most turned, deg (no chamfer)": [
+        5.39,
+        5.35
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        0.5,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.9,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        5.35,
+        5.34
+       ]
+      },
+      {
+       "sideways, toward the motor (mm)": [
+        1.0,
+        0.5
+       ],
+       "result (no chamfer)": [
+        "on",
+        "on"
+       ],
+       "most press force, N (no chamfer)": [
+        5.8,
+        5.8
+       ],
+       "most turned, deg (no chamfer)": [
+        5.1,
+        5.26
+       ]
+      }
+     ]
+    }
+   },
+   "gear load (clip_press.gear_load, 2 s)": [
+    {
+     "clip": "drawn",
+     "tilt": "motor end down",
+     "friction": 0.35,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.307,
+      0.308
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.197,
+      0.196
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      0.08,
+      0.11
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.003,
+      0.002
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      11.99,
+      11.99
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      12.75,
+      12.91
+     ]
+    },
+    {
+     "clip": "drawn",
+     "tilt": "pinion end down",
+     "friction": 0.35,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.319,
+      0.318
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.185,
+      0.186
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      0.45,
+      0.41
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.003,
+      0.003
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      11.45,
+      11.46
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      12.5,
+      12.12
+     ]
+    },
+    {
+     "clip": "drawn",
+     "tilt": "motor end down",
+     "friction": 0.0,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.335,
+      0.334
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.201,
+      0.202
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      0.45,
+      0.42
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.245,
+      0.245
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      13.4,
+      13.4
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      14.62,
+      14.53
+     ]
+    },
+    {
+     "clip": "drawn",
+     "tilt": "pinion end down",
+     "friction": 0.0,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.334,
+      0.333
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.2,
+      0.201
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      0.45,
+      0.42
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.231,
+      0.231
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      12.83,
+      12.82
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      13.99,
+      13.9
+     ]
+    },
+    {
+     "clip": "gap",
+     "tilt": "motor end down",
+     "friction": 0.35,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.311,
+      0.313
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.198,
+      0.196
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      0.07,
+      0.13
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.003,
+      0.004
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      11.79,
+      11.79
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      12.55,
+      12.52
+     ]
+    },
+    {
+     "clip": "gap",
+     "tilt": "pinion end down",
+     "friction": 0.35,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.375,
+      0.371
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.136,
+      0.141
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      1.76,
+      1.65
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.002,
+      0.003
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      14.64,
+      14.84
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      12.99,
+      13.22
+     ]
+    },
+    {
+     "clip": "gap",
+     "tilt": "motor end down",
+     "friction": 0.0,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.427,
+      0.419
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.115,
+      0.122
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      2.69,
+      2.5
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.273,
+      0.255
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      13.8,
+      13.78
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      15.67,
+      15.0
+     ]
+    },
+    {
+     "clip": "gap",
+     "tilt": "pinion end down",
+     "friction": 0.0,
+     "motor's front edge rose (mm) (no chamfer)": [
+      0.427,
+      0.418
+     ],
+     "clip rose (mm) (no chamfer)": [
+      0.115,
+      0.121
+     ],
+     "clip pitched (deg) (no chamfer)": [
+      2.69,
+      2.5
+     ],
+     "barbs' most spread (mm) (no chamfer)": [
+      0.275,
+      0.241
+     ],
+     "load on the tongue (N) (no chamfer)": [
+      13.2,
+      13.18
+     ],
+     "load on the barbs (N) (no chamfer)": [
+      15.51,
+      14.35
+     ]
+    }
+   ],
+   "held press, k 10 N/mm (held_press.py)": [
+    {
+     "along, across (mm)": [
+      0.0,
+      -0.5
+     ],
+     "went_on (no chamfer)": [
+      true,
+      true
+     ],
+     "height_left_mm (no chamfer)": [
+      0.03,
+      0.03
+     ],
+     "most_push_before_snap_N (no chamfer)": [
+      9.0,
+      9.0
+     ],
+     "most_pitch_tongue_down_deg (no chamfer)": [
+      -0.45,
+      -0.37
+     ],
+     "turned_in_fingers_deg (no chamfer)": [
+      -0.3,
+      -0.13
+     ],
+     "arm_side_load_N (no chamfer)": [
+      0.9,
+      0.9
+     ]
+    },
+    {
+     "along, across (mm)": [
+      0.0,
+      0.0
+     ],
+     "went_on (no chamfer)": [
+      true,
+      true
+     ],
+     "height_left_mm (no chamfer)": [
+      0.03,
+      0.03
+     ],
+     "most_push_before_snap_N (no chamfer)": [
+      4.8,
+      4.8
+     ],
+     "most_pitch_tongue_down_deg (no chamfer)": [
+      -0.06,
+      -0.11
+     ],
+     "turned_in_fingers_deg (no chamfer)": [
+      0.06,
+      0.11
+     ],
+     "arm_side_load_N (no chamfer)": [
+      0.8,
+      0.0
+     ]
+    },
+    {
+     "along, across (mm)": [
+      0.0,
+      0.25
+     ],
+     "went_on (no chamfer)": [
+      true,
+      true
+     ],
+     "height_left_mm (no chamfer)": [
+      0.03,
+      0.03
+     ],
+     "most_push_before_snap_N (no chamfer)": [
+      5.9,
+      5.4
+     ],
+     "most_pitch_tongue_down_deg (no chamfer)": [
+      0.94,
+      0.95
+     ],
+     "turned_in_fingers_deg (no chamfer)": [
+      0.08,
+      -0.1
+     ],
+     "arm_side_load_N (no chamfer)": [
+      0.5,
+      0.3
+     ]
+    },
+    {
+     "along, across (mm)": [
+      1.0,
+      -0.5
+     ],
+     "went_on (no chamfer)": [
+      true,
+      true
+     ],
+     "height_left_mm (no chamfer)": [
+      0.03,
+      0.03
+     ],
+     "most_push_before_snap_N (no chamfer)": [
+      9.5,
+      9.4
+     ],
+     "most_pitch_tongue_down_deg (no chamfer)": [
+      0.04,
+      0.06
+     ],
+     "turned_in_fingers_deg (no chamfer)": [
+      0.0,
+      0.0
+     ],
+     "arm_side_load_N (no chamfer)": [
+      9.9,
+      9.8
+     ]
+    },
+    {
+     "along, across (mm)": [
+      1.0,
+      0.0
+     ],
+     "went_on (no chamfer)": [
+      true,
+      true
+     ],
+     "height_left_mm (no chamfer)": [
+      0.03,
+      0.03
+     ],
+     "most_push_before_snap_N (no chamfer)": [
+      5.2,
+      5.2
+     ],
+     "most_pitch_tongue_down_deg (no chamfer)": [
+      0.04,
+      0.06
+     ],
+     "turned_in_fingers_deg (no chamfer)": [
+      0.01,
+      0.01
+     ],
+     "arm_side_load_N (no chamfer)": [
+      9.9,
+      9.9
+     ]
+    },
+    {
+     "along, across (mm)": [
+      1.0,
+      0.25
+     ],
+     "went_on (no chamfer)": [
+      true,
+      true
+     ],
+     "height_left_mm (no chamfer)": [
+      0.03,
+      0.03
+     ],
+     "most_push_before_snap_N (no chamfer)": [
+      9.3,
+      9.0
+     ],
+     "most_pitch_tongue_down_deg (no chamfer)": [
+      0.7,
+      0.67
+     ],
+     "turned_in_fingers_deg (no chamfer)": [
+      -0.6,
+      -0.57
+     ],
+     "arm_side_load_N (no chamfer)": [
+      9.7,
+      9.7
+     ]
+    }
+   ]
+  }
+ }
+}

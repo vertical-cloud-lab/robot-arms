@@ -1,0 +1,915 @@
+{
+ "press, PETG, friction 0.2": {
+  "first touch, height over seated (mm)": 12.85,
+  "peak press (N)": 3.23,
+  "peak at height (mm)": 12.29,
+  "drag down the channels (N)": 0.59,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.197,
+  "hand estimate": {
+   "spread force per leg (N)": 1.2,
+   "peak press (N)": 3.12,
+   "drag (N)": 0.48
+  }
+ },
+ "press, PETG, friction 0.35": {
+  "first touch, height over seated (mm)": 12.86,
+  "peak press (N)": 4.6,
+  "peak at height (mm)": 12.29,
+  "drag down the channels (N)": 0.99,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.191,
+  "pull: most force (N)": 60.0,
+  "pull: let go": false,
+  "pull: lift while holding (mm)": 0.2,
+  "pull: barbs' spread at the most force (mm)": 0.0,
+  "hand estimate": {
+   "spread force per leg (N)": 1.2,
+   "peak press (N)": 4.23,
+   "drag (N)": 0.84
+  }
+ },
+ "press, PETG, friction 0.5": {
+  "first touch, height over seated (mm)": 12.87,
+  "peak press (N)": 6.88,
+  "peak at height (mm)": 12.29,
+  "drag down the channels (N)": 1.41,
+  "barbs' spread while dragging (mm)": 0.615,
+  "snaps in at height (mm)": 0.19,
+  "hand estimate": {
+   "spread force per leg (N)": 1.2,
+   "peak press (N)": 5.85,
+   "drag (N)": 1.2
+  }
+ },
+ "press, PLA, friction 0.2": {
+  "first touch, height over seated (mm)": 12.87,
+  "peak press (N)": 5.63,
+  "peak at height (mm)": 12.28,
+  "drag down the channels (N)": 1.07,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.183,
+  "hand estimate": {
+   "spread force per leg (N)": 2.1,
+   "peak press (N)": 5.46,
+   "drag (N)": 0.84
+  }
+ },
+ "press, PLA, friction 0.35": {
+  "first touch, height over seated (mm)": 12.87,
+  "peak press (N)": 8.08,
+  "peak at height (mm)": 12.28,
+  "drag down the channels (N)": 1.77,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.186,
+  "hand estimate": {
+   "spread force per leg (N)": 2.1,
+   "peak press (N)": 7.4,
+   "drag (N)": 1.47
+  }
+ },
+ "press, PLA, friction 0.5": {
+  "first touch, height over seated (mm)": 12.88,
+  "peak press (N)": 11.93,
+  "peak at height (mm)": 12.28,
+  "drag down the channels (N)": 2.5,
+  "barbs' spread while dragging (mm)": 0.614,
+  "snaps in at height (mm)": 0.174,
+  "hand estimate": {
+   "spread force per leg (N)": 2.1,
+   "peak press (N)": 10.24,
+   "drag (N)": 2.1
+  }
+ },
+ "pull, PETG, friction 0.0": {
+  "pull: most force (N)": 24.3,
+  "pull: let go": true,
+  "pull: barbs' spread at the most force (mm)": 0.615
+ },
+ "steady pull held 1.5 s, PETG, friction 0.1, 60 N": {
+  "barbs' spread after (mm)": {
+   "0.5 s": 0.0,
+   "1.0 s": 0.0,
+   "1.5 s": 0.0
+  },
+  "let go": false,
+  "lifted (mm)": 0.2
+ },
+ "steady pull held 1.5 s, PETG, friction 0.08, 35 N": {
+  "barbs' spread after (mm)": {
+   "0.5 s": 0.032,
+   "1.0 s": 0.062,
+   "1.5 s": 0.091
+  },
+  "let go": false,
+  "lifted (mm)": 0.206
+ },
+ "gear load, tilted 30 deg, PETG, friction 0.35": {
+  "motor's front edge rose (mm)": 0.306,
+  "clip rose (mm)": 0.199,
+  "clip pitched (deg)": 0.03,
+  "barbs' most spread (mm)": 0.002,
+  "load on the tongue (N)": 11.99,
+  "load on the barbs (N)": 12.83
+ },
+ "gear load, tilted 30 deg, PETG, friction 0.0": {
+  "motor's front edge rose (mm)": 0.334,
+  "clip rose (mm)": 0.202,
+  "clip pitched (deg)": 0.42,
+  "barbs' most spread (mm)": 0.245,
+  "load on the tongue (N)": 13.4,
+  "load on the barbs (N)": 14.53
+ },
+ "let go 0.5 mm toward the motor, no lead-ins": {
+  "went on": false,
+  "height left (mm)": 14.03,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   14.03,
+   0.0,
+   0.76
+  ],
+  "settled before the press: turned (deg)": 0.99,
+  "most turned (deg)": 1.02,
+  "turned at the end (deg)": 1.02,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.0,
+   0.77
+  ],
+  "most press force (N)": 20.0
+ },
+ "let go 0.5 mm toward the pinion, no lead-ins": {
+  "went on": false,
+  "height left (mm)": 4.01,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   13.9,
+   0.0,
+   -0.25
+  ],
+  "settled before the press: turned (deg)": 1.01,
+  "most turned (deg)": 1.78,
+  "turned at the end (deg)": 1.78,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.0,
+   -0.4
+  ],
+  "most press force (N)": 20.0
+ },
+ "let go 1.0 mm sideways, no lead-ins": {
+  "went on": false,
+  "height left (mm)": -11765.32,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   4.0,
+   16.23,
+   3.62
+  ],
+  "settled before the press: turned (deg)": 20.68,
+  "most turned (deg)": 180.0,
+  "turned at the end (deg)": 147.66,
+  "at the end: sideways, toward the motor (mm)": [
+   234.82,
+   3.3
+  ],
+  "most press force (N)": 0.1
+ },
+ "let go 0.5 mm toward the motor, with lead-ins": {
+  "went on": true,
+  "height left (mm)": 0.01,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.94,
+   0.0,
+   0.27
+  ],
+  "settled before the press: turned (deg)": 2.8,
+  "most turned (deg)": 5.0,
+  "turned at the end (deg)": 0.2,
+  "at the end: sideways, toward the motor (mm)": [
+   0.0,
+   0.06
+  ],
+  "most press force (N)": 6.6
+ },
+ "let go 0.5 mm toward the pinion, with lead-ins": {
+  "went on": true,
+  "height left (mm)": -0.0,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.89,
+   -0.0,
+   -0.18
+  ],
+  "settled before the press: turned (deg)": 0.7,
+  "most turned (deg)": 1.68,
+  "turned at the end (deg)": 0.0,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.06,
+   -0.0
+  ],
+  "most press force (N)": 5.8
+ },
+ "let go 1.0 mm sideways, with lead-ins": {
+  "went on": true,
+  "height left (mm)": 0.01,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.85,
+   0.97,
+   0.26
+  ],
+  "settled before the press: turned (deg)": 2.13,
+  "most turned (deg)": 4.31,
+  "turned at the end (deg)": 0.22,
+  "at the end: sideways, toward the motor (mm)": [
+   0.09,
+   0.05
+  ],
+  "most press force (N)": 5.8
+ },
+ "let go, with lead-ins: the window's corners and just outside it": {
+  "1.0 mm sideways, 0.5 mm toward the motor": {
+   "went on": true,
+   "height left (mm)": 0.01,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.89,
+    0.76,
+    0.38
+   ],
+   "settled before the press: turned (deg)": 2.84,
+   "most turned (deg)": 4.96,
+   "turned at the end (deg)": 0.2,
+   "at the end: sideways, toward the motor (mm)": [
+    -0.01,
+    0.05
+   ],
+   "most press force (N)": 6.6
+  },
+  "1.0 mm sideways, -0.5 mm toward the motor": {
+   "went on": true,
+   "height left (mm)": -0.0,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.85,
+    0.96,
+    -0.24
+   ],
+   "settled before the press: turned (deg)": 2.13,
+   "most turned (deg)": 4.31,
+   "turned at the end (deg)": 0.0,
+   "at the end: sideways, toward the motor (mm)": [
+    0.07,
+    -0.0
+   ],
+   "most press force (N)": 5.4
+  },
+  "0.0 mm sideways, 0.6 mm toward the motor": {
+   "went on": false,
+   "height left (mm)": 0.79,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.94,
+    0.0,
+    0.38
+   ],
+   "settled before the press: turned (deg)": 2.75,
+   "most turned (deg)": 4.94,
+   "turned at the end (deg)": 3.92,
+   "at the end: sideways, toward the motor (mm)": [
+    0.0,
+    0.22
+   ],
+   "most press force (N)": 20.0
+  },
+  "0.0 mm sideways, -0.6 mm toward the motor": {
+   "went on": false,
+   "height left (mm)": 3.2,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.89,
+    0.0,
+    -0.28
+   ],
+   "settled before the press: turned (deg)": 0.68,
+   "most turned (deg)": 1.64,
+   "turned at the end (deg)": 0.0,
+   "at the end: sideways, toward the motor (mm)": [
+    0.01,
+    -0.1
+   ],
+   "most press force (N)": 20.0
+  },
+  "1.1 mm sideways, 0.0 mm toward the motor": {
+   "went on": false,
+   "height left (mm)": -11605.13,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    0.99,
+    14.48,
+    2.34
+   ],
+   "settled before the press: turned (deg)": 14.82,
+   "most turned (deg)": 180.0,
+   "turned at the end (deg)": 97.56,
+   "at the end: sideways, toward the motor (mm)": [
+    242.44,
+    50.56
+   ],
+   "most press force (N)": 0.1
+  }
+ },
+ "let go centred, before the press: fingers wide open": {
+  "went on": false,
+  "height left (mm)": 7.91,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   9.34,
+   0.0,
+   22.96
+  ],
+  "settled before the press: turned (deg)": 102.34,
+  "most turned (deg)": 129.94,
+  "turned at the end (deg)": 129.81,
+  "at the end: sideways, toward the motor (mm)": [
+   0.01,
+   32.24
+  ],
+  "most press force (N)": 0.0
+ },
+ "let go centred, before the press: fingers eased 0.5 mm a side": {
+  "went on": false,
+  "height left (mm)": 12.89,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.89,
+   -0.0,
+   0.29
+  ],
+  "settled before the press: turned (deg)": 0.81,
+  "most turned (deg)": 1.17,
+  "turned at the end (deg)": 0.81,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.0,
+   0.29
+  ],
+  "most press force (N)": 0.0
+ },
+ "let go centred, then pressed": {
+  "went on": true,
+  "height left (mm)": 0.01,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.89,
+   -0.0,
+   0.29
+  ],
+  "settled before the press: turned (deg)": 0.81,
+  "most turned (deg)": 2.31,
+  "turned at the end (deg)": 0.17,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.0,
+   0.06
+  ],
+  "most press force (N)": 5.9
+ },
+ "let go 0.5 mm toward the pinion, fingers' friction on the clip 0.2": {
+  "went on": false,
+  "height left (mm)": 4.09,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.89,
+   -0.0,
+   -0.18
+  ],
+  "settled before the press: turned (deg)": 0.68,
+  "most turned (deg)": 2.88,
+  "turned at the end (deg)": 2.88,
+  "at the end: sideways, toward the motor (mm)": [
+   0.0,
+   -0.65
+  ],
+  "most press force (N)": 20.0
+ },
+ "let go 0.5 mm toward the pinion, fingers' friction on the clip 0.45": {
+  "went on": false,
+  "height left (mm)": 3.34,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.89,
+   0.0,
+   -0.18
+  ],
+  "settled before the press: turned (deg)": 0.7,
+  "most turned (deg)": 1.36,
+  "turned at the end (deg)": 0.0,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.03,
+   -0.24
+  ],
+  "most press force (N)": 20.0
+ },
+ "let go 0.2 mm toward the pinion, friction 0.5 on the wall": {
+  "went on": false,
+  "height left (mm)": 3.19,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.91,
+   -0.0,
+   0.04
+  ],
+  "settled before the press: turned (deg)": 1.0,
+  "most turned (deg)": 2.23,
+  "turned at the end (deg)": 0.0,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.0,
+   -0.09
+  ],
+  "most press force (N)": 20.0
+ },
+ "let go centred, friction 0.2 on the wall, 0.2 on the fingers": {
+  "went on": true,
+  "height left (mm)": 0.02,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.9,
+   0.0,
+   0.25
+  ],
+  "settled before the press: turned (deg)": 0.94,
+  "most turned (deg)": 3.48,
+  "turned at the end (deg)": 0.32,
+  "at the end: sideways, toward the motor (mm)": [
+   0.0,
+   0.02
+  ],
+  "most press force (N)": 3.2
+ },
+ "let go centred, friction 0.5 on the wall, 0.2 on the fingers": {
+  "went on": true,
+  "height left (mm)": 0.03,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.9,
+   -0.0,
+   0.24
+  ],
+  "settled before the press: turned (deg)": 1.0,
+  "most turned (deg)": 3.47,
+  "turned at the end (deg)": 0.53,
+  "at the end: sideways, toward the motor (mm)": [
+   -0.0,
+   0.04
+  ],
+  "most press force (N)": 10.1
+ },
+ "let go centred, friction 0.5 on the wall, 0.8 on the fingers": {
+  "went on": true,
+  "height left (mm)": 0.03,
+  "settled before the press: height, sideways, toward the motor (mm)": [
+   12.91,
+   -0.0,
+   0.24
+  ],
+  "settled before the press: turned (deg)": 0.99,
+  "most turned (deg)": 1.62,
+  "turned at the end (deg)": 0.55,
+  "at the end: sideways, toward the motor (mm)": [
+   0.0,
+   0.08
+  ],
+  "most press force (N)": 7.2
+ },
+ "window map": [
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 1.38
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 2.77
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 1.38
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 2.2,
+   "most turned (deg)": 2.78
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 2.27
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 2.3,
+   "most turned (deg)": 2.76
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.2,
+   "result": "fell off",
+   "height left (mm)": null,
+   "most press force (N)": 0.0,
+   "most turned (deg)": 180.0
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 4.56
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "stuck",
+   "height left (mm)": 4.24,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 5.84
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 2.3,
+   "most turned (deg)": 5.24
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 3.2,
+   "most turned (deg)": 4.67
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.3,
+   "most turned (deg)": 5.76
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.2,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 2.3,
+   "most turned (deg)": 5.2
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 1.68
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 5.5,
+   "most turned (deg)": 2.56
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": -0.0,
+   "most press force (N)": 5.4,
+   "most turned (deg)": 4.31
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 5.9,
+   "most turned (deg)": 1.78
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.7,
+   "most turned (deg)": 2.73
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.0,
+   "most press force (N)": 5.4,
+   "most turned (deg)": 4.28
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.9,
+   "most turned (deg)": 2.31
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 5.6,
+   "most turned (deg)": 2.84
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 4.31
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 6.6,
+   "most turned (deg)": 4.62
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 6.0,
+   "most turned (deg)": 4.12
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 6.6,
+   "most turned (deg)": 4.57
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 6.6,
+   "most turned (deg)": 5.0
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 5.8,
+   "most turned (deg)": 4.91
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.35,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 6.6,
+   "most turned (deg)": 4.96
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.46,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.06
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.51,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.79
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.5,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.49,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.41
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.25,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.28
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.26,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 2.78
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": -0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.25,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.4
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.03,
+   "most press force (N)": 12.3,
+   "most turned (deg)": 2.36
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 12.7,
+   "most turned (deg)": 2.94
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.0,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 12.3,
+   "most turned (deg)": 4.4
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.11,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.29
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 14.8,
+   "most turned (deg)": 4.2
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.25,
+   "friction": 0.5,
+   "result": "stuck",
+   "height left (mm)": 3.11,
+   "most press force (N)": 20.0,
+   "most turned (deg)": 4.54
+  },
+  {
+   "sideways (mm)": 0.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.02,
+   "most press force (N)": 16.1,
+   "most turned (deg)": 4.88
+  },
+  {
+   "sideways (mm)": 0.5,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 17.0,
+   "most turned (deg)": 4.9
+  },
+  {
+   "sideways (mm)": 1.0,
+   "toward the motor (mm)": 0.5,
+   "friction": 0.5,
+   "result": "on",
+   "height left (mm)": 0.01,
+   "most press force (N)": 16.8,
+   "most turned (deg)": 4.65
+  }
+ ],
+ "tilted 30 deg, motor idle, channels open, friction 0.2": {
+  "slid toward the motor (mm)": null,
+  "off the wall after (s)": 0.08
+ },
+ "tilted 30 deg, motor idle, channels open, friction 0.35": {
+  "slid toward the motor (mm)": null,
+  "off the wall after (s)": 0.08
+ },
+ "tilted 30 deg, motor idle, channels open, friction 0.5": {
+  "slid toward the motor (mm)": null,
+  "off the wall after (s)": 0.14
+ },
+ "tilted 30 deg, motor idle, channels closed, friction 0.2": {
+  "slid toward the motor (mm)": 0.11,
+  "off the wall after (s)": null
+ },
+ "tilted 30 deg, motor idle, channels closed, friction 0.35": {
+  "slid toward the motor (mm)": 0.11,
+  "off the wall after (s)": null
+ },
+ "tilted 30 deg, motor idle, channels closed, friction 0.5": {
+  "slid toward the motor (mm)": 0.11,
+  "off the wall after (s)": null
+ },
+ "model": {
+  "leg": "rigid bar on a sprung hinge at its root, k = 3EI/a with a = 12.85 mm to the barb",
+  "leg size (mm)": [
+   14.0,
+   1.2,
+   4.9
+  ],
+  "hinge stiffness, PETG (N m/rad)": 0.3295,
+  "barb spread to clear the wall (mm)": 0.6,
+  "barb slope (deg from horizontal)": 48.8,
+  "barb tip radius (mm)": 0.15,
+  "Young's modulus (GPa)": {
+   "PETG": 2.0,
+   "PLA": 3.5
+  },
+  "timestep (s)": 1e-05,
+  "press speed (mm/s)": 10.0,
+  "servo stiffness (N/mm)": 20.0
+ }
+}

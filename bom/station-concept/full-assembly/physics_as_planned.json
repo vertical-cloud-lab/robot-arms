@@ -1,0 +1,1883 @@
+{
+ "stand": {
+  "legs in their sockets": {
+   "free": {
+    "leg-1": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.39,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 0": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 90": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 180": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 270": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "level 0.05": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 90": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 180": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 270": {
+       "mm": 0.39,
+       "deg": 0.0
+      }
+     }
+    },
+    "leg-2": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.39,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 0": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 90": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 180": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "tilted 0.35 270": {
+       "mm": 0.36,
+       "deg": 0.06
+      },
+      "level 0.05": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 90": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 180": {
+       "mm": 0.39,
+       "deg": 0.0
+      },
+      "tilted 0.05 270": {
+       "mm": 0.39,
+       "deg": 0.0
+      }
+     }
+    },
+    "leg-3": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.39,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.33,
+       "deg": 0.05
+      },
+      "tilted 0.35 0": {
+       "mm": 0.33,
+       "deg": 0.05
+      },
+      "tilted 0.35 90": {
+       "mm": 0.33,
+       "deg": 0.05
+      },
+      "tilted 0.35 180": {
+       "mm": 0.33,
+       "deg": 0.05
+      },
+      "tilted 0.35 270": {
+       "mm": 0.33,
+       "deg": 0.05
+      },
+      "level 0.05": {
+       "mm": 0.39,
+       "deg": 0.03
+      },
+      "tilted 0.05 0": {
+       "mm": 0.39,
+       "deg": 0.03
+      },
+      "tilted 0.05 90": {
+       "mm": 0.39,
+       "deg": 0.03
+      },
+      "tilted 0.05 180": {
+       "mm": 0.39,
+       "deg": 0.03
+      },
+      "tilted 0.05 270": {
+       "mm": 0.39,
+       "deg": 0.03
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "back bracket over the back leg, before its pins": {
+   "free": {
+    "back-bracket": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 89.72,
+     "moves": {
+      "level 0.35": {
+       "mm": 3.77,
+       "deg": 1.28
+      },
+      "tilted 0.35 0": {
+       "mm": 3.09,
+       "deg": 1.16
+      },
+      "tilted 0.35 90": {
+       "mm": 4.02,
+       "deg": 1.23
+      },
+      "tilted 0.35 180": {
+       "mm": 2.84,
+       "deg": 1.19
+      },
+      "tilted 0.35 270": {
+       "mm": 3.47,
+       "deg": 1.26
+      },
+      "level 0.05": {
+       "mm": 81.65,
+       "deg": 0.35
+      },
+      "tilted 0.05 0": {
+       "mm": 88.94,
+       "deg": 0.89
+      },
+      "tilted 0.05 90": {
+       "mm": 80.14,
+       "deg": 0.46
+      },
+      "tilted 0.05 180": {
+       "mm": 89.72,
+       "deg": 1.24
+      },
+      "tilted 0.05 270": {
+       "mm": 80.04,
+       "deg": 0.66
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.02
+  },
+  "Base on the back bracket's rails, before its pins": {
+   "free": {
+    "base": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 91.26,
+     "moves": {
+      "level 0.35": {
+       "mm": 91.26,
+       "deg": 66.8
+      },
+      "tilted 0.35 0": {
+       "mm": 89.33,
+       "deg": 62.97
+      },
+      "tilted 0.35 90": {
+       "mm": 84.06,
+       "deg": 72.11
+      },
+      "tilted 0.35 180": {
+       "mm": 90.97,
+       "deg": 65.35
+      },
+      "tilted 0.35 270": {
+       "mm": 88.05,
+       "deg": 52.09
+      },
+      "level 0.05": {
+       "mm": 86.33,
+       "deg": 60.56
+      },
+      "tilted 0.05 0": {
+       "mm": 87.38,
+       "deg": 59.26
+      },
+      "tilted 0.05 90": {
+       "mm": 90.32,
+       "deg": 73.47
+      },
+      "tilted 0.05 180": {
+       "mm": 87.65,
+       "deg": 59.31
+      },
+      "tilted 0.05 270": {
+       "mm": 82.13,
+       "deg": 48.25
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "side bracket on the Base's ear, before its pins": {
+   "free": {
+    "side-bracket-a": {
+     "verdict": "held by shape",
+     "worst_move_mm": 0.93,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.58,
+       "deg": 0.27
+      },
+      "tilted 0.35 0": {
+       "mm": 0.58,
+       "deg": 0.27
+      },
+      "tilted 0.35 90": {
+       "mm": 0.58,
+       "deg": 0.27
+      },
+      "tilted 0.35 180": {
+       "mm": 0.58,
+       "deg": 0.27
+      },
+      "tilted 0.35 270": {
+       "mm": 0.58,
+       "deg": 0.27
+      },
+      "level 0.05": {
+       "mm": 0.93,
+       "deg": 0.1
+      },
+      "tilted 0.05 0": {
+       "mm": 0.93,
+       "deg": 0.1
+      },
+      "tilted 0.05 90": {
+       "mm": 0.93,
+       "deg": 0.1
+      },
+      "tilted 0.05 180": {
+       "mm": 0.93,
+       "deg": 0.1
+      },
+      "tilted 0.05 270": {
+       "mm": 0.93,
+       "deg": 0.1
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.41
+  }
+ },
+ "trays": {
+  "back-bracket": {
+   "free": {
+    "back-bracket": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.26,
+     "moves": {
+      "level 0.35": {
+       "mm": 6.83,
+       "deg": 4.18
+      },
+      "tilted 0.35 0": {
+       "mm": 6.8,
+       "deg": 4.18
+      },
+      "tilted 0.35 90": {
+       "mm": 6.92,
+       "deg": 4.23
+      },
+      "tilted 0.35 180": {
+       "mm": 6.93,
+       "deg": 4.19
+      },
+      "tilted 0.35 270": {
+       "mm": 6.96,
+       "deg": 4.24
+      },
+      "level 0.05": {
+       "mm": 21.21,
+       "deg": 4.29
+      },
+      "tilted 0.05 0": {
+       "mm": 31.02,
+       "deg": 4.18
+      },
+      "tilted 0.05 90": {
+       "mm": 83.26,
+       "deg": 5.48
+      },
+      "tilted 0.05 180": {
+       "mm": 21.11,
+       "deg": 4.33
+      },
+      "tilted 0.05 270": {
+       "mm": 81.9,
+       "deg": 8.27
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin leg 3 left": {
+   "free": {
+    "pin leg 3 left": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.59,
+     "moves": {
+      "level 0.35": {
+       "mm": 1.35,
+       "deg": 9.76
+      },
+      "tilted 0.35 0": {
+       "mm": 17.29,
+       "deg": 163.6
+      },
+      "tilted 0.35 90": {
+       "mm": 0.67,
+       "deg": 9.92
+      },
+      "tilted 0.35 180": {
+       "mm": 16.2,
+       "deg": 157.88
+      },
+      "tilted 0.35 270": {
+       "mm": 3.26,
+       "deg": 9.77
+      },
+      "level 0.05": {
+       "mm": 0.6,
+       "deg": 9.77
+      },
+      "tilted 0.05 0": {
+       "mm": 19.62,
+       "deg": 93.57
+      },
+      "tilted 0.05 90": {
+       "mm": 83.42,
+       "deg": 11.4
+      },
+      "tilted 0.05 180": {
+       "mm": 21.42,
+       "deg": 59.82
+      },
+      "tilted 0.05 270": {
+       "mm": 83.59,
+       "deg": 24.04
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin leg 3 right": {
+   "free": {
+    "pin leg 3 right": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.59,
+     "moves": {
+      "level 0.35": {
+       "mm": 1.35,
+       "deg": 9.77
+      },
+      "tilted 0.35 0": {
+       "mm": 17.35,
+       "deg": 166.13
+      },
+      "tilted 0.35 90": {
+       "mm": 0.67,
+       "deg": 9.92
+      },
+      "tilted 0.35 180": {
+       "mm": 55.6,
+       "deg": 178.1
+      },
+      "tilted 0.35 270": {
+       "mm": 3.22,
+       "deg": 9.77
+      },
+      "level 0.05": {
+       "mm": 0.62,
+       "deg": 9.77
+      },
+      "tilted 0.05 0": {
+       "mm": 19.09,
+       "deg": 86.38
+      },
+      "tilted 0.05 90": {
+       "mm": 83.29,
+       "deg": 10.47
+      },
+      "tilted 0.05 180": {
+       "mm": 80.96,
+       "deg": 174.81
+      },
+      "tilted 0.05 270": {
+       "mm": 83.59,
+       "deg": 23.79
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "base": {
+   "free": {
+    "base": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 84.46,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 180": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 84.46,
+       "deg": 0.03
+      },
+      "tilted 0.05 90": {
+       "mm": 80.03,
+       "deg": 0.01
+      },
+      "tilted 0.05 180": {
+       "mm": 80.03,
+       "deg": 0.01
+      },
+      "tilted 0.05 270": {
+       "mm": 80.03,
+       "deg": 0.01
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin back left": {
+   "free": {
+    "pin back left": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 82.8,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.47,
+       "deg": 0.54
+      },
+      "tilted 0.35 90": {
+       "mm": 0.47,
+       "deg": 0.5
+      },
+      "tilted 0.35 180": {
+       "mm": 0.47,
+       "deg": 0.53
+      },
+      "tilted 0.35 270": {
+       "mm": 0.47,
+       "deg": 0.5
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 80.57,
+       "deg": 111.97
+      },
+      "tilted 0.05 90": {
+       "mm": 82.8,
+       "deg": 88.39
+      },
+      "tilted 0.05 180": {
+       "mm": 39.5,
+       "deg": 97.53
+      },
+      "tilted 0.05 270": {
+       "mm": 81.83,
+       "deg": 84.75
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin back right": {
+   "free": {
+    "pin back right": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 83.33,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.47,
+       "deg": 0.52
+      },
+      "tilted 0.35 90": {
+       "mm": 0.52,
+       "deg": 0.9
+      },
+      "tilted 0.35 180": {
+       "mm": 0.47,
+       "deg": 0.52
+      },
+      "tilted 0.35 270": {
+       "mm": 0.52,
+       "deg": 0.9
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 82.63,
+       "deg": 82.06
+      },
+      "tilted 0.05 90": {
+       "mm": 83.26,
+       "deg": 81.89
+      },
+      "tilted 0.05 180": {
+       "mm": 55.81,
+       "deg": 156.5
+      },
+      "tilted 0.05 270": {
+       "mm": 83.33,
+       "deg": 80.53
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "side-bracket-a": {
+   "free": {
+    "side-bracket-a": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 82.73,
+     "moves": {
+      "level 0.35": {
+       "mm": 5.34,
+       "deg": 12.53
+      },
+      "tilted 0.35 0": {
+       "mm": 6.43,
+       "deg": 12.52
+      },
+      "tilted 0.35 90": {
+       "mm": 5.33,
+       "deg": 12.5
+      },
+      "tilted 0.35 180": {
+       "mm": 4.96,
+       "deg": 12.48
+      },
+      "tilted 0.35 270": {
+       "mm": 5.56,
+       "deg": 12.52
+      },
+      "level 0.05": {
+       "mm": 4.91,
+       "deg": 12.43
+      },
+      "tilted 0.05 0": {
+       "mm": 81.58,
+       "deg": 16.27
+      },
+      "tilted 0.05 90": {
+       "mm": 80.1,
+       "deg": 13.84
+      },
+      "tilted 0.05 180": {
+       "mm": 33.94,
+       "deg": 13.87
+      },
+      "tilted 0.05 270": {
+       "mm": 82.73,
+       "deg": 15.09
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "side-bracket-b": {
+   "free": {
+    "side-bracket-b": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.68,
+     "moves": {
+      "level 0.35": {
+       "mm": 5.34,
+       "deg": 12.52
+      },
+      "tilted 0.35 0": {
+       "mm": 5.16,
+       "deg": 12.49
+      },
+      "tilted 0.35 90": {
+       "mm": 6.23,
+       "deg": 12.51
+      },
+      "tilted 0.35 180": {
+       "mm": 5.74,
+       "deg": 12.56
+      },
+      "tilted 0.35 270": {
+       "mm": 5.03,
+       "deg": 12.49
+      },
+      "level 0.05": {
+       "mm": 4.9,
+       "deg": 12.45
+      },
+      "tilted 0.05 0": {
+       "mm": 83.68,
+       "deg": 12.48
+      },
+      "tilted 0.05 90": {
+       "mm": 81.28,
+       "deg": 12.54
+      },
+      "tilted 0.05 180": {
+       "mm": 28.04,
+       "deg": 14.85
+      },
+      "tilted 0.05 270": {
+       "mm": 83.02,
+       "deg": 12.42
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin side-a front": {
+   "free": {
+    "pin side-a front": {
+     "verdict": "not held against a 0.17 g push",
+     "worst_move_mm": 82.04,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 42.92,
+       "deg": 178.07
+      },
+      "tilted 0.35 90": {
+       "mm": 0.55,
+       "deg": 1.02
+      },
+      "tilted 0.35 180": {
+       "mm": 41.48,
+       "deg": 175.14
+      },
+      "tilted 0.35 270": {
+       "mm": 0.55,
+       "deg": 1.01
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 82.04,
+       "deg": 81.39
+      },
+      "tilted 0.05 90": {
+       "mm": 80.98,
+       "deg": 83.13
+      },
+      "tilted 0.05 180": {
+       "mm": 80.03,
+       "deg": 102.81
+      },
+      "tilted 0.05 270": {
+       "mm": 80.12,
+       "deg": 85.7
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin side-a back": {
+   "free": {
+    "pin side-a back": {
+     "verdict": "not held against a 0.17 g push",
+     "worst_move_mm": 80.83,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 33.89,
+       "deg": 178.93
+      },
+      "tilted 0.35 90": {
+       "mm": 0.55,
+       "deg": 1.0
+      },
+      "tilted 0.35 180": {
+       "mm": 80.83,
+       "deg": 178.96
+      },
+      "tilted 0.35 270": {
+       "mm": 0.55,
+       "deg": 1.01
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 80.71,
+       "deg": 84.47
+      },
+      "tilted 0.05 90": {
+       "mm": 80.34,
+       "deg": 86.81
+      },
+      "tilted 0.05 180": {
+       "mm": 80.79,
+       "deg": 84.18
+      },
+      "tilted 0.05 270": {
+       "mm": 80.14,
+       "deg": 101.45
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin side-b front": {
+   "free": {
+    "pin side-b front": {
+     "verdict": "not held against a 0.17 g push",
+     "worst_move_mm": 83.57,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.55,
+       "deg": 1.01
+      },
+      "tilted 0.35 90": {
+       "mm": 53.16,
+       "deg": 171.91
+      },
+      "tilted 0.35 180": {
+       "mm": 0.55,
+       "deg": 1.01
+      },
+      "tilted 0.35 270": {
+       "mm": 24.16,
+       "deg": 96.3
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 83.07,
+       "deg": 100.4
+      },
+      "tilted 0.05 90": {
+       "mm": 83.57,
+       "deg": 80.58
+      },
+      "tilted 0.05 180": {
+       "mm": 53.86,
+       "deg": 127.49
+      },
+      "tilted 0.05 270": {
+       "mm": 81.2,
+       "deg": 80.73
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin side-b back": {
+   "free": {
+    "pin side-b back": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 83.87,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.55,
+       "deg": 0.98
+      },
+      "tilted 0.35 90": {
+       "mm": 0.53,
+       "deg": 0.9
+      },
+      "tilted 0.35 180": {
+       "mm": 0.55,
+       "deg": 0.99
+      },
+      "tilted 0.35 270": {
+       "mm": 0.53,
+       "deg": 0.91
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 83.38,
+       "deg": 82.48
+      },
+      "tilted 0.05 90": {
+       "mm": 82.35,
+       "deg": 87.67
+      },
+      "tilted 0.05 180": {
+       "mm": 45.26,
+       "deg": 95.22
+      },
+      "tilted 0.05 270": {
+       "mm": 83.87,
+       "deg": 96.9
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin leg 1 front": {
+   "free": {
+    "pin leg 1 front": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.71,
+     "moves": {
+      "level 0.35": {
+       "mm": 1.34,
+       "deg": 9.77
+      },
+      "tilted 0.35 0": {
+       "mm": 80.16,
+       "deg": 179.05
+      },
+      "tilted 0.35 90": {
+       "mm": 80.01,
+       "deg": 177.99
+      },
+      "tilted 0.35 180": {
+       "mm": 70.33,
+       "deg": 179.64
+      },
+      "tilted 0.35 270": {
+       "mm": 19.98,
+       "deg": 179.79
+      },
+      "level 0.05": {
+       "mm": 0.54,
+       "deg": 9.77
+      },
+      "tilted 0.05 0": {
+       "mm": 17.22,
+       "deg": 10.13
+      },
+      "tilted 0.05 90": {
+       "mm": 80.58,
+       "deg": 31.15
+      },
+      "tilted 0.05 180": {
+       "mm": 82.99,
+       "deg": 174.95
+      },
+      "tilted 0.05 270": {
+       "mm": 83.71,
+       "deg": 119.47
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin leg 1 back": {
+   "free": {
+    "pin leg 1 back": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.03,
+     "moves": {
+      "level 0.35": {
+       "mm": 1.31,
+       "deg": 9.78
+      },
+      "tilted 0.35 0": {
+       "mm": 32.28,
+       "deg": 176.95
+      },
+      "tilted 0.35 90": {
+       "mm": 31.34,
+       "deg": 174.78
+      },
+      "tilted 0.35 180": {
+       "mm": 39.33,
+       "deg": 174.84
+      },
+      "tilted 0.35 270": {
+       "mm": 80.29,
+       "deg": 177.65
+      },
+      "level 0.05": {
+       "mm": 0.54,
+       "deg": 9.77
+      },
+      "tilted 0.05 0": {
+       "mm": 30.66,
+       "deg": 50.11
+      },
+      "tilted 0.05 90": {
+       "mm": 70.54,
+       "deg": 160.26
+      },
+      "tilted 0.05 180": {
+       "mm": 82.68,
+       "deg": 175.77
+      },
+      "tilted 0.05 270": {
+       "mm": 83.03,
+       "deg": 89.45
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin leg 2 front": {
+   "free": {
+    "pin leg 2 front": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 84.48,
+     "moves": {
+      "level 0.35": {
+       "mm": 1.32,
+       "deg": 9.77
+      },
+      "tilted 0.35 0": {
+       "mm": 55.33,
+       "deg": 178.84
+      },
+      "tilted 0.35 90": {
+       "mm": 18.71,
+       "deg": 179.8
+      },
+      "tilted 0.35 180": {
+       "mm": 81.86,
+       "deg": 175.65
+      },
+      "tilted 0.35 270": {
+       "mm": 2.7,
+       "deg": 9.77
+      },
+      "level 0.05": {
+       "mm": 0.57,
+       "deg": 9.77
+      },
+      "tilted 0.05 0": {
+       "mm": 81.98,
+       "deg": 178.19
+      },
+      "tilted 0.05 90": {
+       "mm": 17.7,
+       "deg": 12.02
+      },
+      "tilted 0.05 180": {
+       "mm": 80.16,
+       "deg": 171.3
+      },
+      "tilted 0.05 270": {
+       "mm": 84.48,
+       "deg": 24.96
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "pin leg 2 back": {
+   "free": {
+    "pin leg 2 back": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 84.65,
+     "moves": {
+      "level 0.35": {
+       "mm": 1.32,
+       "deg": 9.75
+      },
+      "tilted 0.35 0": {
+       "mm": 54.09,
+       "deg": 178.19
+      },
+      "tilted 0.35 90": {
+       "mm": 0.66,
+       "deg": 9.98
+      },
+      "tilted 0.35 180": {
+       "mm": 77.79,
+       "deg": 179.76
+      },
+      "tilted 0.35 270": {
+       "mm": 2.62,
+       "deg": 9.76
+      },
+      "level 0.05": {
+       "mm": 0.55,
+       "deg": 9.76
+      },
+      "tilted 0.05 0": {
+       "mm": 82.43,
+       "deg": 124.78
+      },
+      "tilted 0.05 90": {
+       "mm": 23.51,
+       "deg": 14.17
+      },
+      "tilted 0.05 180": {
+       "mm": 51.78,
+       "deg": 96.53
+      },
+      "tilted 0.05 270": {
+       "mm": 84.65,
+       "deg": 23.93
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "servo-r": {
+   "free": {
+    "servo-r": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 83.93,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.35,
+       "deg": 0.16
+      },
+      "tilted 0.35 0": {
+       "mm": 0.39,
+       "deg": 0.15
+      },
+      "tilted 0.35 90": {
+       "mm": 0.36,
+       "deg": 0.16
+      },
+      "tilted 0.35 180": {
+       "mm": 0.35,
+       "deg": 0.16
+      },
+      "tilted 0.35 270": {
+       "mm": 0.38,
+       "deg": 0.15
+      },
+      "level 0.05": {
+       "mm": 0.36,
+       "deg": 0.16
+      },
+      "tilted 0.05 0": {
+       "mm": 81.54,
+       "deg": 8.04
+      },
+      "tilted 0.05 90": {
+       "mm": 81.45,
+       "deg": 7.0
+      },
+      "tilted 0.05 180": {
+       "mm": 82.07,
+       "deg": 2.54
+      },
+      "tilted 0.05 270": {
+       "mm": 83.93,
+       "deg": 6.63
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "servo-l": {
+   "free": {
+    "servo-l": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 84.12,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.33,
+       "deg": 0.23
+      },
+      "tilted 0.35 0": {
+       "mm": 0.34,
+       "deg": 0.23
+      },
+      "tilted 0.35 90": {
+       "mm": 0.33,
+       "deg": 0.23
+      },
+      "tilted 0.35 180": {
+       "mm": 0.36,
+       "deg": 0.23
+      },
+      "tilted 0.35 270": {
+       "mm": 0.4,
+       "deg": 0.23
+      },
+      "level 0.05": {
+       "mm": 0.33,
+       "deg": 0.23
+      },
+      "tilted 0.05 0": {
+       "mm": 67.34,
+       "deg": 9.08
+      },
+      "tilted 0.05 90": {
+       "mm": 80.24,
+       "deg": 3.67
+      },
+      "tilted 0.05 180": {
+       "mm": 82.49,
+       "deg": 7.05
+      },
+      "tilted 0.05 270": {
+       "mm": 84.12,
+       "deg": 7.11
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "plate": {
+   "free": {
+    "plate": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 84.53,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.35 0": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "tilted 0.35 180": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.05 0": {
+       "mm": 80.17,
+       "deg": 0.02
+      },
+      "tilted 0.05 90": {
+       "mm": 84.53,
+       "deg": 2.42
+      },
+      "tilted 0.05 180": {
+       "mm": 84.29,
+       "deg": 0.02
+      },
+      "tilted 0.05 270": {
+       "mm": 80.09,
+       "deg": 0.03
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "hinge-cap-left": {
+   "free": {
+    "hinge-cap-left": {
+     "verdict": "not held against a 0.17 g push",
+     "worst_move_mm": 80.72,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.35 0": {
+       "mm": 34.25,
+       "deg": 160.17
+      },
+      "tilted 0.35 90": {
+       "mm": 32.64,
+       "deg": 162.92
+      },
+      "tilted 0.35 180": {
+       "mm": 0.43,
+       "deg": 0.33
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.01
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.05 0": {
+       "mm": 80.01,
+       "deg": 59.52
+      },
+      "tilted 0.05 90": {
+       "mm": 69.62,
+       "deg": 113.21
+      },
+      "tilted 0.05 180": {
+       "mm": 80.68,
+       "deg": 91.26
+      },
+      "tilted 0.05 270": {
+       "mm": 80.72,
+       "deg": 45.07
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "hinge-cap-right": {
+   "free": {
+    "hinge-cap-right": {
+     "verdict": "not held against a 0.17 g push",
+     "worst_move_mm": 84.21,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.35 0": {
+       "mm": 53.35,
+       "deg": 176.47
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.01
+      },
+      "tilted 0.35 180": {
+       "mm": 30.1,
+       "deg": 180.0
+      },
+      "tilted 0.35 270": {
+       "mm": 37.22,
+       "deg": 180.0
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.05 0": {
+       "mm": 84.2,
+       "deg": 97.36
+      },
+      "tilted 0.05 90": {
+       "mm": 81.75,
+       "deg": 46.96
+      },
+      "tilted 0.05 180": {
+       "mm": 82.44,
+       "deg": 58.31
+      },
+      "tilted 0.05 270": {
+       "mm": 84.21,
+       "deg": 52.61
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "c-clip-1": {
+   "free": {
+    "c-clip-1": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 84.18,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 180": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 80.65,
+       "deg": 90.59
+      },
+      "tilted 0.05 90": {
+       "mm": 80.1,
+       "deg": 0.09
+      },
+      "tilted 0.05 180": {
+       "mm": 84.18,
+       "deg": 7.18
+      },
+      "tilted 0.05 270": {
+       "mm": 80.8,
+       "deg": 8.78
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "c-clip-2": {
+   "free": {
+    "c-clip-2": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 83.67,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.35 0": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "tilted 0.35 180": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.02
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.02
+      },
+      "tilted 0.05 0": {
+       "mm": 80.65,
+       "deg": 10.79
+      },
+      "tilted 0.05 90": {
+       "mm": 83.2,
+       "deg": 2.85
+      },
+      "tilted 0.05 180": {
+       "mm": 82.38,
+       "deg": 90.78
+      },
+      "tilted 0.05 270": {
+       "mm": 83.67,
+       "deg": 0.16
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "stepper + pinion": {
+   "free": {
+    "stepper": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 84.1,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.01
+      },
+      "tilted 0.35 0": {
+       "mm": 0.42,
+       "deg": 0.01
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.01
+      },
+      "tilted 0.35 180": {
+       "mm": 0.42,
+       "deg": 0.01
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.01
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.01
+      },
+      "tilted 0.05 0": {
+       "mm": 83.49,
+       "deg": 0.07
+      },
+      "tilted 0.05 90": {
+       "mm": 83.15,
+       "deg": 12.44
+      },
+      "tilted 0.05 180": {
+       "mm": 84.1,
+       "deg": 0.17
+      },
+      "tilted 0.05 270": {
+       "mm": 82.56,
+       "deg": 12.14
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "motor-clip": {
+   "free": {
+    "motor-clip": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 82.49,
+     "moves": {
+      "level 0.35": {
+       "mm": 24.12,
+       "deg": 111.73
+      },
+      "tilted 0.35 0": {
+       "mm": 9.59,
+       "deg": 49.03
+      },
+      "tilted 0.35 90": {
+       "mm": 23.55,
+       "deg": 111.99
+      },
+      "tilted 0.35 180": {
+       "mm": 27.41,
+       "deg": 114.44
+      },
+      "tilted 0.35 270": {
+       "mm": 25.58,
+       "deg": 112.5
+      },
+      "level 0.05": {
+       "mm": 5.95,
+       "deg": 45.25
+      },
+      "tilted 0.05 0": {
+       "mm": 26.16,
+       "deg": 43.99
+      },
+      "tilted 0.05 90": {
+       "mm": 82.49,
+       "deg": 50.46
+      },
+      "tilted 0.05 180": {
+       "mm": 26.9,
+       "deg": 106.28
+      },
+      "tilted 0.05 270": {
+       "mm": 80.98,
+       "deg": 90.14
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "auger": {
+   "free": {
+    "auger": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.46,
+     "moves": {
+      "level 0.35": {
+       "mm": 3.45,
+       "deg": 7.5
+      },
+      "tilted 0.35 0": {
+       "mm": 81.92,
+       "deg": 179.71
+      },
+      "tilted 0.35 90": {
+       "mm": 5.94,
+       "deg": 7.59
+      },
+      "tilted 0.35 180": {
+       "mm": 82.58,
+       "deg": 178.9
+      },
+      "tilted 0.35 270": {
+       "mm": 2.07,
+       "deg": 0.61
+      },
+      "level 0.05": {
+       "mm": 43.94,
+       "deg": 10.37
+      },
+      "tilted 0.05 0": {
+       "mm": 82.69,
+       "deg": 23.12
+      },
+      "tilted 0.05 90": {
+       "mm": 83.09,
+       "deg": 10.36
+      },
+      "tilted 0.05 180": {
+       "mm": 80.02,
+       "deg": 10.42
+      },
+      "tilted 0.05 270": {
+       "mm": 83.46,
+       "deg": 7.53
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.57
+  },
+  "collar": {
+   "free": {
+    "collar": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 84.01,
+     "moves": {
+      "level 0.35": {
+       "mm": 4.15,
+       "deg": 8.62
+      },
+      "tilted 0.35 0": {
+       "mm": 3.59,
+       "deg": 8.63
+      },
+      "tilted 0.35 90": {
+       "mm": 6.05,
+       "deg": 8.64
+      },
+      "tilted 0.35 180": {
+       "mm": 5.41,
+       "deg": 8.71
+      },
+      "tilted 0.35 270": {
+       "mm": 0.41,
+       "deg": 0.13
+      },
+      "level 0.05": {
+       "mm": 5.44,
+       "deg": 8.62
+      },
+      "tilted 0.05 0": {
+       "mm": 84.01,
+       "deg": 70.55
+      },
+      "tilted 0.05 90": {
+       "mm": 80.4,
+       "deg": 18.1
+      },
+      "tilted 0.05 180": {
+       "mm": 82.47,
+       "deg": 13.38
+      },
+      "tilted 0.05 270": {
+       "mm": 82.74,
+       "deg": 9.34
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "solenoid": {
+   "free": {
+    "solenoid": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 82.32,
+     "moves": {
+      "level 0.35": {
+       "mm": 5.8,
+       "deg": 24.67
+      },
+      "tilted 0.35 0": {
+       "mm": 7.74,
+       "deg": 25.15
+      },
+      "tilted 0.35 90": {
+       "mm": 8.85,
+       "deg": 25.14
+      },
+      "tilted 0.35 180": {
+       "mm": 4.7,
+       "deg": 24.28
+      },
+      "tilted 0.35 270": {
+       "mm": 4.41,
+       "deg": 24.4
+      },
+      "level 0.05": {
+       "mm": 2.48,
+       "deg": 24.22
+      },
+      "tilted 0.05 0": {
+       "mm": 80.54,
+       "deg": 92.73
+      },
+      "tilted 0.05 90": {
+       "mm": 81.37,
+       "deg": 24.17
+      },
+      "tilted 0.05 180": {
+       "mm": 80.73,
+       "deg": 24.13
+      },
+      "tilted 0.05 270": {
+       "mm": 82.32,
+       "deg": 24.16
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "strap": {
+   "free": {
+    "strap": {
+     "verdict": "not held: moves with nothing pushing it",
+     "worst_move_mm": 83.05,
+     "moves": {
+      "level 0.35": {
+       "mm": 18.7,
+       "deg": 90.8
+      },
+      "tilted 0.35 0": {
+       "mm": 18.68,
+       "deg": 90.64
+      },
+      "tilted 0.35 90": {
+       "mm": 29.06,
+       "deg": 108.37
+      },
+      "tilted 0.35 180": {
+       "mm": 19.6,
+       "deg": 91.23
+      },
+      "tilted 0.35 270": {
+       "mm": 25.43,
+       "deg": 90.29
+      },
+      "level 0.05": {
+       "mm": 11.75,
+       "deg": 72.23
+      },
+      "tilted 0.05 0": {
+       "mm": 51.97,
+       "deg": 73.27
+      },
+      "tilted 0.05 90": {
+       "mm": 82.93,
+       "deg": 72.42
+      },
+      "tilted 0.05 180": {
+       "mm": 81.12,
+       "deg": 74.91
+      },
+      "tilted 0.05 270": {
+       "mm": 83.05,
+       "deg": 87.8
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "collar-clip": {
+   "free": {
+    "collar-clip": {
+     "verdict": "held by friction: slides under a 0.17 g push without it",
+     "worst_move_mm": 84.37,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.35 0": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 90": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 180": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "tilted 0.35 270": {
+       "mm": 0.42,
+       "deg": 0.0
+      },
+      "level 0.05": {
+       "mm": 0.41,
+       "deg": 0.0
+      },
+      "tilted 0.05 0": {
+       "mm": 84.37,
+       "deg": 15.38
+      },
+      "tilted 0.05 90": {
+       "mm": 84.15,
+       "deg": 15.62
+      },
+      "tilted 0.05 180": {
+       "mm": 52.82,
+       "deg": 180.0
+      },
+      "tilted 0.05 270": {
+       "mm": 81.06,
+       "deg": 15.62
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  },
+  "cap": {
+   "free": {
+    "cap": {
+     "verdict": "not held against a 0.17 g push",
+     "worst_move_mm": 81.71,
+     "moves": {
+      "level 0.35": {
+       "mm": 0.47,
+       "deg": 0.96
+      },
+      "tilted 0.35 0": {
+       "mm": 14.29,
+       "deg": 48.8
+      },
+      "tilted 0.35 90": {
+       "mm": 15.01,
+       "deg": 50.35
+      },
+      "tilted 0.35 180": {
+       "mm": 14.04,
+       "deg": 48.56
+      },
+      "tilted 0.35 270": {
+       "mm": 15.25,
+       "deg": 51.12
+      },
+      "level 0.05": {
+       "mm": 0.47,
+       "deg": 0.97
+      },
+      "tilted 0.05 0": {
+       "mm": 81.71,
+       "deg": 77.93
+      },
+      "tilted 0.05 90": {
+       "mm": 80.5,
+       "deg": 46.95
+      },
+      "tilted 0.05 180": {
+       "mm": 81.32,
+       "deg": 43.15
+      },
+      "tilted 0.05 270": {
+       "mm": 80.07,
+       "deg": 43.63
+      }
+     }
+    }
+   },
+   "start_overlap_mm": 0.0
+  }
+ }
+}

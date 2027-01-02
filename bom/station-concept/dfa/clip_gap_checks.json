@@ -1,0 +1,531 @@
+{
+ "mujoco": "4.2.0",
+ "leg as sliced (N/mm at the barb)": 1.433,
+ "first clip (dfa/motor-clip)": {
+  "press, PETG, friction 0.2": {
+   "first touch, height over seated (mm)": 12.85,
+   "peak press (N)": 3.23,
+   "peak at height (mm)": 12.29,
+   "drag down the channels (N)": 0.59,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.197
+  },
+  "press, PETG, friction 0.35": {
+   "first touch, height over seated (mm)": 12.86,
+   "peak press (N)": 4.6,
+   "peak at height (mm)": 12.29,
+   "drag down the channels (N)": 0.99,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.191,
+   "pull: most force (N)": 60.0,
+   "pull: let go": false,
+   "pull: lift while holding (mm)": 0.2,
+   "pull: barbs' spread at the most force (mm)": 0.0
+  },
+  "press, PETG, friction 0.5": {
+   "first touch, height over seated (mm)": 12.87,
+   "peak press (N)": 6.88,
+   "peak at height (mm)": 12.29,
+   "drag down the channels (N)": 1.41,
+   "barbs' spread while dragging (mm)": 0.615,
+   "snaps in at height (mm)": 0.19
+  },
+  "pull, PETG, friction 0.0": {
+   "pull: most force (N)": 24.3,
+   "pull: let go": true,
+   "pull: barbs' spread at the most force (mm)": 0.615
+  },
+  "press, PETG, friction 0.2, leg as sliced (1.43 N/mm)": {
+   "first touch, height over seated (mm)": 12.84,
+   "peak press (N)": 2.32,
+   "peak at height (mm)": 12.28,
+   "drag down the channels (N)": 0.41,
+   "barbs' spread while dragging (mm)": 0.615,
+   "snaps in at height (mm)": 0.199
+  },
+  "press, PETG, friction 0.35, leg as sliced (1.43 N/mm)": {
+   "first touch, height over seated (mm)": 12.85,
+   "peak press (N)": 3.3,
+   "peak at height (mm)": 12.29,
+   "drag down the channels (N)": 0.7,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.202,
+   "pull: most force (N)": 60.0,
+   "pull: let go": false,
+   "pull: lift while holding (mm)": 0.2,
+   "pull: barbs' spread at the most force (mm)": 0.0
+  },
+  "press, PETG, friction 0.5, leg as sliced (1.43 N/mm)": {
+   "first touch, height over seated (mm)": 12.86,
+   "peak press (N)": 4.63,
+   "peak at height (mm)": 12.28,
+   "drag down the channels (N)": 1.0,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.194
+  },
+  "pull, PETG, friction 0.0, leg as sliced (1.43 N/mm)": {
+   "pull: most force (N)": 17.5,
+   "pull: let go": true,
+   "pull: barbs' spread at the most force (mm)": 0.615
+  },
+  "steady pull held 1.5 s, PETG, friction 0.1, 60 N": {
+   "barbs' spread after (mm)": {
+    "0.5 s": 0.0,
+    "1.0 s": 0.0,
+    "1.5 s": 0.0
+   },
+   "let go": false,
+   "lifted (mm)": 0.2
+  },
+  "steady pull held 1.5 s, PETG, friction 0.08, 35 N": {
+   "barbs' spread after (mm)": {
+    "0.5 s": 0.032,
+    "1.0 s": 0.062,
+    "1.5 s": 0.091
+   },
+   "let go": false,
+   "lifted (mm)": 0.206
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.35": {
+   "motor's front edge rose (mm)": 0.308,
+   "clip rose (mm)": 0.196,
+   "clip pitched (deg)": 0.11,
+   "barbs' most spread (mm)": 0.002,
+   "load on the tongue (N)": 11.99,
+   "load on the barbs (N)": 12.91
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.35, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.307,
+   "clip rose (mm)": 0.198,
+   "clip pitched (deg)": 0.08,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.99,
+   "load on the barbs (N)": 12.73
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.35": {
+   "motor's front edge rose (mm)": 0.318,
+   "clip rose (mm)": 0.186,
+   "clip pitched (deg)": 0.41,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.46,
+   "load on the barbs (N)": 12.12
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.35, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.318,
+   "clip rose (mm)": 0.186,
+   "clip pitched (deg)": 0.41,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.45,
+   "load on the barbs (N)": 12.32
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.0": {
+   "motor's front edge rose (mm)": 0.334,
+   "clip rose (mm)": 0.202,
+   "clip pitched (deg)": 0.42,
+   "barbs' most spread (mm)": 0.245,
+   "load on the tongue (N)": 13.4,
+   "load on the barbs (N)": 14.53
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.0, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.346,
+   "clip rose (mm)": 0.214,
+   "clip pitched (deg)": 0.42,
+   "barbs' most spread (mm)": 0.395,
+   "load on the tongue (N)": 13.4,
+   "load on the barbs (N)": 14.49
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.0": {
+   "motor's front edge rose (mm)": 0.333,
+   "clip rose (mm)": 0.201,
+   "clip pitched (deg)": 0.42,
+   "barbs' most spread (mm)": 0.231,
+   "load on the tongue (N)": 12.82,
+   "load on the barbs (N)": 13.9
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.0, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.343,
+   "clip rose (mm)": 0.211,
+   "clip pitched (deg)": 0.42,
+   "barbs' most spread (mm)": 0.369,
+   "load on the tongue (N)": 12.82,
+   "load on the barbs (N)": 13.87
+  },
+  "tilted 30 deg motor end down, motor idle, friction 0.2": {
+   "slid toward the motor (mm)": 0.11,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg pinion end down, motor idle, friction 0.2": {
+   "slid toward the motor (mm)": -0.0,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg motor end down, motor idle, friction 0.35": {
+   "slid toward the motor (mm)": 0.11,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg pinion end down, motor idle, friction 0.35": {
+   "slid toward the motor (mm)": -0.0,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg motor end down, motor idle, friction 0.5": {
+   "slid toward the motor (mm)": 0.11,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg pinion end down, motor idle, friction 0.5": {
+   "slid toward the motor (mm)": -0.0,
+   "off the wall after (s)": null
+  },
+  "let go centred, then pressed, friction 0.2": {
+   "went on": true,
+   "height left (mm)": 0.01,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.89,
+    0.0,
+    0.25
+   ],
+   "settled before the press: turned (deg)": 0.94,
+   "most turned (deg)": 2.31,
+   "turned at the end (deg)": 0.22,
+   "at the end: sideways, toward the motor (mm)": [
+    0.02,
+    0.01
+   ],
+   "most press force (N)": 3.2
+  },
+  "let go centred, then pressed, friction 0.35": {
+   "went on": true,
+   "height left (mm)": 0.0,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.89,
+    -0.0,
+    0.29
+   ],
+   "settled before the press: turned (deg)": 0.81,
+   "most turned (deg)": 2.05,
+   "turned at the end (deg)": 0.04,
+   "at the end: sideways, toward the motor (mm)": [
+    -0.0,
+    0.06
+   ],
+   "most press force (N)": 5.9
+  },
+  "let go centred, then pressed, friction 0.5": {
+   "went on": true,
+   "height left (mm)": 0.03,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.91,
+    -0.0,
+    0.24
+   ],
+   "settled before the press: turned (deg)": 1.0,
+   "most turned (deg)": 2.36,
+   "turned at the end (deg)": 0.54,
+   "at the end: sideways, toward the motor (mm)": [
+    0.0,
+    0.04
+   ],
+   "most press force (N)": 12.4
+  }
+ },
+ "second clip, tongue 0.5 mm behind the wall (dfa/motor-clip-gap)": {
+  "press, PETG, friction 0.2": {
+   "first touch, height over seated (mm)": 12.85,
+   "peak press (N)": 3.22,
+   "peak at height (mm)": 12.28,
+   "drag down the channels (N)": 0.6,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.189
+  },
+  "press, PETG, friction 0.35": {
+   "first touch, height over seated (mm)": 12.86,
+   "peak press (N)": 4.6,
+   "peak at height (mm)": 12.29,
+   "drag down the channels (N)": 1.0,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.193,
+   "pull: most force (N)": 60.0,
+   "pull: let go": false,
+   "pull: lift while holding (mm)": 0.2,
+   "pull: barbs' spread at the most force (mm)": 0.0
+  },
+  "press, PETG, friction 0.5": {
+   "first touch, height over seated (mm)": 12.87,
+   "peak press (N)": 6.9,
+   "peak at height (mm)": 12.28,
+   "drag down the channels (N)": 1.41,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.19
+  },
+  "pull, PETG, friction 0.0": {
+   "pull: most force (N)": 24.3,
+   "pull: let go": true,
+   "pull: barbs' spread at the most force (mm)": 0.615
+  },
+  "press, PETG, friction 0.2, leg as sliced (1.43 N/mm)": {
+   "first touch, height over seated (mm)": 12.84,
+   "peak press (N)": 2.29,
+   "peak at height (mm)": 12.28,
+   "drag down the channels (N)": 0.41,
+   "barbs' spread while dragging (mm)": 0.615,
+   "snaps in at height (mm)": 0.203
+  },
+  "press, PETG, friction 0.35, leg as sliced (1.43 N/mm)": {
+   "first touch, height over seated (mm)": 12.85,
+   "peak press (N)": 3.29,
+   "peak at height (mm)": 12.29,
+   "drag down the channels (N)": 0.7,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.195,
+   "pull: most force (N)": 60.0,
+   "pull: let go": false,
+   "pull: lift while holding (mm)": 0.2,
+   "pull: barbs' spread at the most force (mm)": 0.0
+  },
+  "press, PETG, friction 0.5, leg as sliced (1.43 N/mm)": {
+   "first touch, height over seated (mm)": 12.86,
+   "peak press (N)": 4.91,
+   "peak at height (mm)": 12.28,
+   "drag down the channels (N)": 1.0,
+   "barbs' spread while dragging (mm)": 0.614,
+   "snaps in at height (mm)": 0.194
+  },
+  "pull, PETG, friction 0.0, leg as sliced (1.43 N/mm)": {
+   "pull: most force (N)": 17.5,
+   "pull: let go": true,
+   "pull: barbs' spread at the most force (mm)": 0.615
+  },
+  "steady pull held 1.5 s, PETG, friction 0.1, 60 N": {
+   "barbs' spread after (mm)": {
+    "0.5 s": 0.0,
+    "1.0 s": 0.0,
+    "1.5 s": 0.0
+   },
+   "let go": false,
+   "lifted (mm)": 0.2
+  },
+  "steady pull held 1.5 s, PETG, friction 0.08, 35 N": {
+   "barbs' spread after (mm)": {
+    "0.5 s": 0.032,
+    "1.0 s": 0.062,
+    "1.5 s": 0.091
+   },
+   "let go": false,
+   "lifted (mm)": 0.206
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.35": {
+   "motor's front edge rose (mm)": 0.313,
+   "clip rose (mm)": 0.196,
+   "clip pitched (deg)": 0.13,
+   "barbs' most spread (mm)": 0.004,
+   "load on the tongue (N)": 11.79,
+   "load on the barbs (N)": 12.52
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.35, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.315,
+   "clip rose (mm)": 0.195,
+   "clip pitched (deg)": 0.16,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 11.8,
+   "load on the barbs (N)": 12.53
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.35": {
+   "motor's front edge rose (mm)": 0.371,
+   "clip rose (mm)": 0.141,
+   "clip pitched (deg)": 1.65,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 14.84,
+   "load on the barbs (N)": 13.22
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.35, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.374,
+   "clip rose (mm)": 0.137,
+   "clip pitched (deg)": 1.74,
+   "barbs' most spread (mm)": 0.003,
+   "load on the tongue (N)": 14.86,
+   "load on the barbs (N)": 13.24
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.0": {
+   "motor's front edge rose (mm)": 0.419,
+   "clip rose (mm)": 0.122,
+   "clip pitched (deg)": 2.5,
+   "barbs' most spread (mm)": 0.255,
+   "load on the tongue (N)": 13.78,
+   "load on the barbs (N)": 15.0
+  },
+  "gear load, tilted 30 deg motor end down, PETG, friction 0.0, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.432,
+   "clip rose (mm)": 0.135,
+   "clip pitched (deg)": 2.5,
+   "barbs' most spread (mm)": 0.414,
+   "load on the tongue (N)": 13.78,
+   "load on the barbs (N)": 15.0
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.0": {
+   "motor's front edge rose (mm)": 0.418,
+   "clip rose (mm)": 0.121,
+   "clip pitched (deg)": 2.5,
+   "barbs' most spread (mm)": 0.241,
+   "load on the tongue (N)": 13.18,
+   "load on the barbs (N)": 14.35
+  },
+  "gear load, tilted 30 deg pinion end down, PETG, friction 0.0, leg as sliced (1.43 N/mm)": {
+   "motor's front edge rose (mm)": 0.43,
+   "clip rose (mm)": 0.132,
+   "clip pitched (deg)": 2.5,
+   "barbs' most spread (mm)": 0.387,
+   "load on the tongue (N)": 13.18,
+   "load on the barbs (N)": 14.35
+  },
+  "tilted 30 deg motor end down, motor idle, friction 0.2": {
+   "slid toward the motor (mm)": 0.11,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg pinion end down, motor idle, friction 0.2": {
+   "slid toward the motor (mm)": -0.5,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg motor end down, motor idle, friction 0.35": {
+   "slid toward the motor (mm)": 0.11,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg pinion end down, motor idle, friction 0.35": {
+   "slid toward the motor (mm)": -0.5,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg motor end down, motor idle, friction 0.5": {
+   "slid toward the motor (mm)": 0.11,
+   "off the wall after (s)": null
+  },
+  "tilted 30 deg pinion end down, motor idle, friction 0.5": {
+   "slid toward the motor (mm)": -0.5,
+   "off the wall after (s)": null
+  },
+  "let go centred, then pressed, friction 0.2": {
+   "went on": true,
+   "height left (mm)": 0.03,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.9,
+    0.0,
+    0.24
+   ],
+   "settled before the press: turned (deg)": 0.98,
+   "most turned (deg)": 2.91,
+   "turned at the end (deg)": 0.58,
+   "at the end: sideways, toward the motor (mm)": [
+    -0.01,
+    -0.18
+   ],
+   "most press force (N)": 3.2
+  },
+  "let go centred, then pressed, friction 0.35": {
+   "went on": true,
+   "height left (mm)": 0.0,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.89,
+    -0.0,
+    0.29
+   ],
+   "settled before the press: turned (deg)": 0.81,
+   "most turned (deg)": 2.75,
+   "turned at the end (deg)": 0.06,
+   "at the end: sideways, toward the motor (mm)": [
+    0.0,
+    -0.21
+   ],
+   "most press force (N)": 4.6
+  },
+  "let go centred, then pressed, friction 0.5": {
+   "went on": true,
+   "height left (mm)": 0.03,
+   "settled before the press: height, sideways, toward the motor (mm)": [
+    12.91,
+    0.0,
+    0.24
+   ],
+   "settled before the press: turned (deg)": 1.0,
+   "most turned (deg)": 2.95,
+   "turned at the end (deg)": 0.54,
+   "at the end: sideways, toward the motor (mm)": [
+    0.0,
+    -0.35
+   ],
+   "most press force (N)": 6.8
+  }
+ },
+ "the station's stability check, clip on, gear load, tilted 30 deg (animate_station.py)": {
+  "first clip": {
+   "pinion_teeth_moved_mm_xyz_plate_frame": [
+    -0.11,
+    0.68,
+    0.45
+   ],
+   "pinion_centre_moved_mm_xyz_plate_frame": [
+    -0.11,
+    0.7,
+    0.45
+   ],
+   "centre_distance_change_mm": 0.115,
+   "worst_centre_distance_change_mm": 0.235,
+   "moved_mm": 0.71,
+   "moved_mm_xyz_plate_frame": [
+    -0.03,
+    0.7,
+    0.15
+   ],
+   "turned_deg": 0.47,
+   "worst_moved_mm": 0.72,
+   "worst_turned_deg": 0.47,
+   "verdict": "in mesh: gears 0.12 mm further apart",
+   "ok": true
+  },
+  "second clip": {
+   "pinion_teeth_moved_mm_xyz_plate_frame": [
+    -0.11,
+    0.68,
+    0.45
+   ],
+   "pinion_centre_moved_mm_xyz_plate_frame": [
+    -0.11,
+    0.7,
+    0.45
+   ],
+   "centre_distance_change_mm": 0.115,
+   "worst_centre_distance_change_mm": 0.235,
+   "moved_mm": 0.71,
+   "moved_mm_xyz_plate_frame": [
+    -0.03,
+    0.7,
+    0.15
+   ],
+   "turned_deg": 0.47,
+   "worst_moved_mm": 0.72,
+   "worst_turned_deg": 0.47,
+   "verdict": "in mesh: gears 0.12 mm further apart",
+   "ok": true
+  },
+  "second clip, 0.1 mm toward the motor": {
+   "pinion_teeth_moved_mm_xyz_plate_frame": [
+    -0.11,
+    0.68,
+    0.45
+   ],
+   "pinion_centre_moved_mm_xyz_plate_frame": [
+    -0.11,
+    0.7,
+    0.45
+   ],
+   "centre_distance_change_mm": 0.115,
+   "worst_centre_distance_change_mm": 0.235,
+   "moved_mm": 0.71,
+   "moved_mm_xyz_plate_frame": [
+    -0.03,
+    0.7,
+    0.15
+   ],
+   "turned_deg": 0.47,
+   "worst_moved_mm": 0.72,
+   "worst_turned_deg": 0.47,
+   "verdict": "in mesh: gears 0.12 mm further apart",
+   "ok": true
+  }
+ }
+}

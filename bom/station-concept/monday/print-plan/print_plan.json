@@ -1,0 +1,1768 @@
+{
+ "jobs": {
+  "a1m-petg-basic-clips": {
+   "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf",
+   "printer": "A1 mini",
+   "nozzle_mm": 0.4,
+   "nozzle": "its only one",
+   "filament_preset": "Bambu PETG Basic @BBL A1M 0.4 nozzle",
+   "parts": "a clip as drawn and a turned one",
+   "why": "plate-clips in PETG Basic, the spool loaded in the A1 mini's AMS lite (slot 4)",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+   },
+   "plate_size_mm": [
+    82.0,
+    29.0,
+    16.0
+   ],
+   "model_time": "27m 14s",
+   "total_time": "33m 17s",
+   "prediction_s": 1997.0,
+   "filament_g": 10.23,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 10.23,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "filament_settings_id": "Bambu PETG Basic @BBL A1M 0.4 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "245"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Overhang wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PETG Basic @BBL A1M 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+     "245"
+    ],
+    "bed_temperature": [
+     "70"
+    ],
+    "bed_type": "Textured PEI Plate"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "a1m-petg-basic-clips-3x2": {
+   "file": "monday/print-plan/a1m-petg-basic-clips-3x2.gcode.3mf",
+   "printer": "A1 mini",
+   "nozzle_mm": 0.4,
+   "nozzle": "its only one",
+   "filament_preset": "Bambu PETG Basic @BBL A1M 0.4 nozzle",
+   "parts": "three clips as drawn and three turned",
+   "why": "spares, PETG Basic",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag"
+   },
+   "plate_size_mm": [
+    128.0,
+    68.0,
+    16.0
+   ],
+   "model_time": "1h 12m 37s",
+   "total_time": "1h 18m 40s",
+   "prediction_s": 4720.0,
+   "filament_g": 30.54,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 30.54,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "filament_settings_id": "Bambu PETG Basic @BBL A1M 0.4 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "245"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Overhang wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PETG Basic @BBL A1M 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+     "245"
+    ],
+    "bed_temperature": [
+     "70"
+    ],
+    "bed_type": "Textured PEI Plate"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "a1m-pla-nest": {
+   "file": "monday/print-plan/a1m-pla-nest.gcode.3mf",
+   "printer": "A1 mini",
+   "nozzle_mm": 0.4,
+   "nozzle": "its only one",
+   "filament_preset": "Bambu PLA Basic @BBL A1M",
+   "parts": "the nest",
+   "why": "sliced/nest.gcode.3mf again, with the A1 mini's own start G-code",
+   "overrides": {},
+   "plate_size_mm": [
+    120.0,
+    160.0,
+    16.0
+   ],
+   "model_time": "1h 5m 11s",
+   "total_time": "1h 11m 9s",
+   "prediction_s": 4269.0,
+   "filament_g": 51.89,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 51.89,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL A1M",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL A1M"
+    ],
+    "nozzle_temperature": [
+     "220"
+    ],
+    "bed_temperature": [
+     "65"
+    ],
+    "bed_type": "Textured PEI Plate"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "a1m-pla-fixtures": {
+   "file": "monday/print-plan/a1m-pla-fixtures.gcode.3mf",
+   "printer": "A1 mini",
+   "nozzle_mm": 0.4,
+   "nozzle": "its only one",
+   "filament_preset": "Bambu PLA Basic @BBL A1M",
+   "parts": "the motor cradle, the clip rack as drawn and the turned clip's rack",
+   "why": "fixtures/plate-fixtures.gcode.3mf again, with the A1 mini's own start G-code",
+   "overrides": {},
+   "plate_size_mm": [
+    156.0,
+    106.0,
+    20.0
+   ],
+   "model_time": "1h 35m 58s",
+   "total_time": "1h 41m 56s",
+   "prediction_s": 6116.0,
+   "filament_g": 56.78,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 56.78,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL A1M",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL A1M"
+    ],
+    "nozzle_temperature": [
+     "220"
+    ],
+    "bed_temperature": [
+     "65"
+    ],
+    "bed_type": "Textured PEI Plate"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "a1m-pla-clip-rack": {
+   "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf",
+   "printer": "A1 mini",
+   "nozzle_mm": 0.4,
+   "nozzle": "its only one",
+   "filament_preset": "Bambu PLA Basic @BBL A1M",
+   "parts": "the clip rack as drawn (dfa/tooling/clip_rack.stl)",
+   "why": "try 1 needs it: PR #114's first runs start with this rack, a clip in its first place, and the wall test print; also version A's rack. sliced/clip_rack.gcode.3mf again, with the A1 mini's own start G-code",
+   "overrides": {},
+   "plate_size_mm": [
+    48.0,
+    94.0,
+    20.0
+   ],
+   "model_time": "36m 30s",
+   "total_time": "42m 28s",
+   "prediction_s": 2548.0,
+   "filament_g": 21.1,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 21.1,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL A1M",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL A1M"
+    ],
+    "nozzle_temperature": [
+     "220"
+    ],
+    "bed_temperature": [
+     "65"
+    ],
+    "bed_type": "Textured PEI Plate"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "a1m-pla-cradle-turned-rack": {
+   "file": "monday/print-plan/a1m-pla-cradle-turned-rack.gcode.3mf",
+   "printer": "A1 mini",
+   "nozzle_mm": 0.4,
+   "nozzle": "its only one",
+   "filament_preset": "Bambu PLA Basic @BBL A1M",
+   "parts": "the motor cradle and the turned clip's rack",
+   "why": "plate-fixtures without the rack as drawn, for when that rack is printed on its own for try 1",
+   "overrides": {},
+   "plate_size_mm": [
+    98.0,
+    106.0,
+    20.0
+   ],
+   "model_time": "1h 2m 23s",
+   "total_time": "1h 8m 22s",
+   "prediction_s": 4102.0,
+   "filament_g": 35.82,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 35.82,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4",
+   "studio_warnings": [
+    "not_support_traditional_timelapse"
+   ],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL A1M",
+    "printer_settings_id": "Bambu Lab A1 mini 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL A1M",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL A1M"
+    ],
+    "nozzle_temperature": [
+     "220"
+    ],
+    "bed_temperature": [
+     "65"
+    ],
+    "bed_type": "Textured PEI Plate"
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-pla-fixtures": {
+   "file": "monday/print-plan/h2d-pla-fixtures.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "left",
+   "filament_preset": "Bambu PLA Basic @BBL H2D",
+   "parts": "the nest, the motor cradle, the clip rack as drawn and the turned clip's rack",
+   "why": "the nest and fixtures.py's plate-fixtures side by side, stock 0.20 mm Standard, left nozzle",
+   "overrides": {
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "1"
+    ]
+   },
+   "plate_size_mm": [
+    286.0,
+    160.0,
+    20.0
+   ],
+   "model_time": "2h 26m 40s",
+   "total_time": "2h 31m 58s",
+   "prediction_s": 9118.0,
+   "filament_g": 108.45,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 108.45,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL H2D",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL H2D"
+    ],
+    "nozzle_temperature": [
+     "220",
+     "220",
+     "220"
+    ],
+    "bed_temperature": [
+     "55"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "1"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "1",
+    "slice_info_nozzles": [
+     {
+      "id": "0",
+      "extruder_id": "1",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     1
+    ],
+    "nozzle_used": "left",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-petg-basic-clips": {
+   "file": "monday/print-plan/h2d-petg-basic-clips.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "left",
+   "filament_preset": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+   "parts": "a clip as drawn and a turned one",
+   "why": "plate-clips on the H2D's left nozzle, PETG Basic",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "1"
+    ]
+   },
+   "plate_size_mm": [
+    82.0,
+    29.0,
+    16.0
+   ],
+   "model_time": "24m 43s",
+   "total_time": "30m 5s",
+   "prediction_s": 1805.0,
+   "filament_g": 10.28,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 10.28,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "250"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Overhang wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PETG Basic @BBL H2D 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+     "250",
+     "250",
+     "250"
+    ],
+    "bed_temperature": [
+     "70"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "1"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "1",
+    "slice_info_nozzles": [
+     {
+      "id": "0",
+      "extruder_id": "1",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     1
+    ],
+    "nozzle_used": "left",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-petg-basic-clips-3x2": {
+   "file": "monday/print-plan/h2d-petg-basic-clips-3x2.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "left",
+   "filament_preset": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+   "parts": "three clips as drawn and three turned",
+   "why": "spares on the H2D's left nozzle, PETG Basic",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "1"
+    ]
+   },
+   "plate_size_mm": [
+    128.0,
+    68.0,
+    16.0
+   ],
+   "model_time": "1h 3m 46s",
+   "total_time": "1h 9m 7s",
+   "prediction_s": 4147.0,
+   "filament_g": 30.79,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 30.79,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "250"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Overhang wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PETG Basic @BBL H2D 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+     "250",
+     "250",
+     "250"
+    ],
+    "bed_temperature": [
+     "70"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "1"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "1",
+    "slice_info_nozzles": [
+     {
+      "id": "0",
+      "extruder_id": "1",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     1
+    ],
+    "nozzle_used": "left",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-pla-clip-rack": {
+   "file": "monday/print-plan/h2d-pla-clip-rack.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "left",
+   "filament_preset": "Bambu PLA Basic @BBL H2D",
+   "parts": "the clip rack as drawn (dfa/tooling/clip_rack.stl)",
+   "why": "the rack try 1 needs, on the H2D's left nozzle",
+   "overrides": {
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "1"
+    ]
+   },
+   "plate_size_mm": [
+    48.0,
+    94.0,
+    20.0
+   ],
+   "model_time": "31m 43s",
+   "total_time": "37m 1s",
+   "prediction_s": 2221.0,
+   "filament_g": 21.03,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 21.03,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL H2D",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL H2D"
+    ],
+    "nozzle_temperature": [
+     "220",
+     "220",
+     "220"
+    ],
+    "bed_temperature": [
+     "55"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "1"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "1",
+    "slice_info_nozzles": [
+     {
+      "id": "0",
+      "extruder_id": "1",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     1
+    ],
+    "nozzle_used": "left",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-pla-fixtures-right": {
+   "file": "monday/print-plan/h2d-pla-fixtures-right.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "right",
+   "filament_preset": "Bambu PLA Basic @BBL H2D",
+   "parts": "the nest, the motor cradle, the clip rack as drawn and the turned clip's rack",
+   "why": "the nest and fixtures.py's plate-fixtures side by side, stock 0.20 mm Standard, right nozzle",
+   "overrides": {
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "2"
+    ]
+   },
+   "plate_size_mm": [
+    286.0,
+    160.0,
+    20.0
+   ],
+   "model_time": "2h 26m 58s",
+   "total_time": "2h 32m 16s",
+   "prediction_s": 9136.0,
+   "filament_g": 108.45,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 108.45,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL H2D",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL H2D"
+    ],
+    "nozzle_temperature": [
+     "220",
+     "220",
+     "220"
+    ],
+    "bed_temperature": [
+     "55"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "2"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "2",
+    "slice_info_nozzles": [
+     {
+      "id": "1",
+      "extruder_id": "2",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     0
+    ],
+    "nozzle_used": "right",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-petg-basic-clips-right": {
+   "file": "monday/print-plan/h2d-petg-basic-clips-right.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "right",
+   "filament_preset": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+   "parts": "a clip as drawn and a turned one",
+   "why": "plate-clips on the H2D's right nozzle, PETG Basic",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "2"
+    ]
+   },
+   "plate_size_mm": [
+    82.0,
+    29.0,
+    16.0
+   ],
+   "model_time": "24m 43s",
+   "total_time": "30m 5s",
+   "prediction_s": 1805.0,
+   "filament_g": 10.28,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 10.28,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "250"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Overhang wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PETG Basic @BBL H2D 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+     "250",
+     "250",
+     "250"
+    ],
+    "bed_temperature": [
+     "70"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "2"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "2",
+    "slice_info_nozzles": [
+     {
+      "id": "1",
+      "extruder_id": "2",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     0
+    ],
+    "nozzle_used": "right",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-petg-basic-clips-3x2-right": {
+   "file": "monday/print-plan/h2d-petg-basic-clips-3x2-right.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "right",
+   "filament_preset": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+   "parts": "three clips as drawn and three turned",
+   "why": "spares on the H2D's right nozzle, PETG Basic",
+   "overrides": {
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "skeleton_infill_density": "100%",
+    "skin_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "2"
+    ]
+   },
+   "plate_size_mm": [
+    128.0,
+    68.0,
+    16.0
+   ],
+   "model_time": "1h 3m 46s",
+   "total_time": "1h 9m 7s",
+   "prediction_s": 4147.0,
+   "filament_g": 30.79,
+   "support_g": 0.0,
+   "layers": 80,
+   "filaments": [
+    {
+     "type": "PETG",
+     "used_g": 30.79,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PETG Basic @BBL H2D 0.4 nozzle",
+    "wall_loops": "3",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "250"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Overhang wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PETG Basic @BBL H2D 0.4 nozzle"
+    ],
+    "nozzle_temperature": [
+     "250",
+     "250",
+     "250"
+    ],
+    "bed_temperature": [
+     "70"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "2"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "2",
+    "slice_info_nozzles": [
+     {
+      "id": "1",
+      "extruder_id": "2",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     0
+    ],
+    "nozzle_used": "right",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  },
+  "h2d-pla-clip-rack-right": {
+   "file": "monday/print-plan/h2d-pla-clip-rack-right.gcode.3mf",
+   "printer": "H2D",
+   "nozzle_mm": 0.4,
+   "nozzle": "right",
+   "filament_preset": "Bambu PLA Basic @BBL H2D",
+   "parts": "the clip rack as drawn (dfa/tooling/clip_rack.stl)",
+   "why": "the rack try 1 needs, on the H2D's right nozzle",
+   "overrides": {
+    "filament_map_mode": "Manual",
+    "filament_map": [
+     "2"
+    ]
+   },
+   "plate_size_mm": [
+    48.0,
+    94.0,
+    20.0
+   ],
+   "model_time": "31m 39s",
+   "total_time": "36m 57s",
+   "prediction_s": 2217.0,
+   "filament_g": 21.03,
+   "support_g": 0.0,
+   "layers": 100,
+   "filaments": [
+    {
+     "type": "PLA",
+     "used_g": 21.03,
+     "nozzle_diameter": "0.40"
+    }
+   ],
+   "nozzle_diameters": "0.4,0.4",
+   "studio_warnings": [],
+   "settings": {
+    "print_settings_id": "0.20mm Standard @BBL H2D",
+    "printer_settings_id": "Bambu Lab H2D 0.4 nozzle",
+    "filament_settings_id": "Bambu PLA Basic @BBL H2D",
+    "wall_loops": "2",
+    "sparse_infill_density": "15%",
+    "sparse_infill_pattern": "grid",
+    "enable_support": "0",
+    "curr_bed_type": "Textured PEI Plate",
+    "nozzle_temperature": "220"
+   },
+   "check": {
+    "own_start_gcode": true,
+    "ams_load_in_start": true,
+    "tool_changes_in_body": [],
+    "features": [
+     "Bottom surface",
+     "Bridge",
+     "Custom",
+     "Floating vertical shell",
+     "Gap infill",
+     "Inner wall",
+     "Internal solid infill",
+     "Outer wall",
+     "Sparse infill",
+     "Top surface"
+    ],
+    "prime_tower": false,
+    "supports_printed": false,
+    "filament_settings_id": [
+     "Bambu PLA Basic @BBL H2D"
+    ],
+    "nozzle_temperature": [
+     "220",
+     "220",
+     "220"
+    ],
+    "bed_temperature": [
+     "55"
+    ],
+    "bed_type": "Textured PEI Plate",
+    "filament_map": [
+     "2"
+    ],
+    "filament_map_mode": "Manual",
+    "slice_info_filament_maps": "2",
+    "slice_info_nozzles": [
+     {
+      "id": "1",
+      "extruder_id": "2",
+      "diameter_mm": "0.4"
+     }
+    ],
+    "heats_firmware_T": [
+     0
+    ],
+    "nozzle_used": "right",
+    "one_nozzle_only": true
+   },
+   "supports_if_allowed_anywhere": {
+    "support_g": 0.0,
+    "support_z_mm": null
+   }
+  }
+ },
+ "bambu_studio": "02.09.02.62",
+ "job_times": {
+  "plate": {
+   "file": "sliced/mounting-plate-dfa.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PLA",
+   "parts": "the changed plate",
+   "studio_s_as_sliced": 9807.0,
+   "start_sequence_s_added": 0,
+   "prediction_s": 9807.0,
+   "filament_g": 73.67
+  },
+  "wall": {
+   "file": "sliced/wall-test-print.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PLA",
+   "parts": "PR #114's wall test print",
+   "studio_s_as_sliced": 3168.0,
+   "start_sequence_s_added": 0,
+   "prediction_s": 3168.0,
+   "filament_g": 17.94
+  },
+  "clips": {
+   "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PETG Basic",
+   "parts": "a clip as drawn and a turned one",
+   "prediction_s": 1997.0,
+   "filament_g": 10.23
+  },
+  "spare clips": {
+   "file": "monday/print-plan/a1m-petg-basic-clips-3x2.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PETG Basic",
+   "parts": "three clips as drawn and three turned",
+   "prediction_s": 4720.0,
+   "filament_g": 30.54
+  },
+  "nest": {
+   "file": "monday/print-plan/a1m-pla-nest.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PLA",
+   "parts": "the nest",
+   "prediction_s": 4269.0,
+   "filament_g": 51.89
+  },
+  "fixtures": {
+   "file": "monday/print-plan/a1m-pla-fixtures.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PLA",
+   "parts": "the motor cradle, the clip rack as drawn and the turned clip's rack",
+   "prediction_s": 6116.0,
+   "filament_g": 56.78
+  },
+  "rack": {
+   "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PLA",
+   "parts": "the clip rack as drawn (dfa/tooling/clip_rack.stl)",
+   "prediction_s": 2548.0,
+   "filament_g": 21.1
+  },
+  "cradle+turned rack": {
+   "file": "monday/print-plan/a1m-pla-cradle-turned-rack.gcode.3mf",
+   "printer": "A1 mini",
+   "material": "PLA",
+   "parts": "the motor cradle and the turned clip's rack",
+   "prediction_s": 4102.0,
+   "filament_g": 35.82
+  },
+  "nest+fixtures@H2D": {
+   "file": "monday/print-plan/h2d-pla-fixtures.gcode.3mf",
+   "printer": "H2D",
+   "material": "PLA",
+   "parts": "the nest, the motor cradle, the clip rack as drawn and the turned clip's rack",
+   "prediction_s": 9118.0,
+   "filament_g": 108.45
+  },
+  "clips@H2D": {
+   "file": "monday/print-plan/h2d-petg-basic-clips.gcode.3mf",
+   "printer": "H2D",
+   "material": "PETG Basic",
+   "parts": "a clip as drawn and a turned one",
+   "prediction_s": 1805.0,
+   "filament_g": 10.28
+  },
+  "spare clips@H2D": {
+   "file": "monday/print-plan/h2d-petg-basic-clips-3x2.gcode.3mf",
+   "printer": "H2D",
+   "material": "PETG Basic",
+   "parts": "three clips as drawn and three turned",
+   "prediction_s": 4147.0,
+   "filament_g": 30.79
+  },
+  "rack@H2D": {
+   "file": "monday/print-plan/h2d-pla-clip-rack.gcode.3mf",
+   "printer": "H2D",
+   "material": "PLA",
+   "parts": "the clip rack as drawn (dfa/tooling/clip_rack.stl)",
+   "prediction_s": 2221.0,
+   "filament_g": 21.03
+  },
+  "nest+fixtures@H2D right": {
+   "file": "monday/print-plan/h2d-pla-fixtures-right.gcode.3mf",
+   "printer": "H2D",
+   "material": "PLA",
+   "parts": "the nest, the motor cradle, the clip rack as drawn and the turned clip's rack",
+   "prediction_s": 9136.0,
+   "filament_g": 108.45
+  },
+  "clips@H2D right": {
+   "file": "monday/print-plan/h2d-petg-basic-clips-right.gcode.3mf",
+   "printer": "H2D",
+   "material": "PETG Basic",
+   "parts": "a clip as drawn and a turned one",
+   "prediction_s": 1805.0,
+   "filament_g": 10.28
+  },
+  "spare clips@H2D right": {
+   "file": "monday/print-plan/h2d-petg-basic-clips-3x2-right.gcode.3mf",
+   "printer": "H2D",
+   "material": "PETG Basic",
+   "parts": "three clips as drawn and three turned",
+   "prediction_s": 4147.0,
+   "filament_g": 30.79
+  },
+  "rack@H2D right": {
+   "file": "monday/print-plan/h2d-pla-clip-rack-right.gcode.3mf",
+   "printer": "H2D",
+   "material": "PLA",
+   "parts": "the clip rack as drawn (dfa/tooling/clip_rack.stl)",
+   "prediction_s": 2217.0,
+   "filament_g": 21.03
+  }
+ },
+ "swap_min": 10.0,
+ "schedules": {
+  "(i) the A1 mini by the arm alone": {
+   "jobs": [
+    {
+     "printer": "A1 mini (arm)",
+     "job": "wall",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 53,
+     "studio_min": 53,
+     "file": "sliced/wall-test-print.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "clips",
+     "material": "PETG Basic",
+     "start_min": 63,
+     "end_min": 96,
+     "studio_min": 33,
+     "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "rack",
+     "material": "PLA",
+     "start_min": 106,
+     "end_min": 149,
+     "studio_min": 42,
+     "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "plate",
+     "material": "PLA",
+     "start_min": 159,
+     "end_min": 322,
+     "studio_min": 163,
+     "file": "sliced/mounting-plate-dfa.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "nest",
+     "material": "PLA",
+     "start_min": 332,
+     "end_min": 403,
+     "studio_min": 71,
+     "file": "monday/print-plan/a1m-pla-nest.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "cradle+turned rack",
+     "material": "PLA",
+     "start_min": 413,
+     "end_min": 482,
+     "studio_min": 68,
+     "file": "monday/print-plan/a1m-pla-cradle-turned-rack.gcode.3mf"
+    }
+   ],
+   "ready_min": {
+    "try 1": 149,
+    "try 3": 482,
+    "try 1 without the rack": 96
+   },
+   "all_done_min": 482
+  },
+  "(ii) the A1 mini by the arm + the H2D": {
+   "jobs": [
+    {
+     "printer": "A1 mini (arm)",
+     "job": "wall",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 53,
+     "studio_min": 53,
+     "file": "sliced/wall-test-print.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "clips",
+     "material": "PETG Basic",
+     "start_min": 63,
+     "end_min": 96,
+     "studio_min": 33,
+     "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "plate",
+     "material": "PLA",
+     "start_min": 106,
+     "end_min": 270,
+     "studio_min": 163,
+     "file": "sliced/mounting-plate-dfa.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "rack@H2D",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 37,
+     "studio_min": 37,
+     "file": "monday/print-plan/h2d-pla-clip-rack.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "nest+fixtures@H2D",
+     "material": "PLA",
+     "start_min": 47,
+     "end_min": 199,
+     "studio_min": 152,
+     "file": "monday/print-plan/h2d-pla-fixtures.gcode.3mf"
+    }
+   ],
+   "ready_min": {
+    "try 1": 96,
+    "try 3": 270,
+    "try 1 without the rack": 96
+   },
+   "all_done_min": 270
+  },
+  "(ii-b) as (ii), with the clips on the H2D (PETG on its left nozzle too)": {
+   "jobs": [
+    {
+     "printer": "A1 mini (arm)",
+     "job": "wall",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 53,
+     "studio_min": 53,
+     "file": "sliced/wall-test-print.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "plate",
+     "material": "PLA",
+     "start_min": 63,
+     "end_min": 226,
+     "studio_min": 163,
+     "file": "sliced/mounting-plate-dfa.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "clips@H2D",
+     "material": "PETG Basic",
+     "start_min": 0,
+     "end_min": 30,
+     "studio_min": 30,
+     "file": "monday/print-plan/h2d-petg-basic-clips.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "rack@H2D",
+     "material": "PLA",
+     "start_min": 40,
+     "end_min": 77,
+     "studio_min": 37,
+     "file": "monday/print-plan/h2d-pla-clip-rack.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "nest+fixtures@H2D",
+     "material": "PLA",
+     "start_min": 87,
+     "end_min": 239,
+     "studio_min": 152,
+     "file": "monday/print-plan/h2d-pla-fixtures.gcode.3mf"
+    }
+   ],
+   "ready_min": {
+    "try 1": 77,
+    "try 3": 239,
+    "try 1 without the rack": 53
+   },
+   "all_done_min": 239
+  },
+  "(iii) both A1 minis (the H2D busy), PLA only on the second": {
+   "jobs": [
+    {
+     "printer": "A1 mini (arm)",
+     "job": "clips",
+     "material": "PETG Basic",
+     "start_min": 0,
+     "end_min": 33,
+     "studio_min": 33,
+     "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "rack",
+     "material": "PLA",
+     "start_min": 43,
+     "end_min": 86,
+     "studio_min": 42,
+     "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "plate",
+     "material": "PLA",
+     "start_min": 96,
+     "end_min": 259,
+     "studio_min": 163,
+     "file": "sliced/mounting-plate-dfa.gcode.3mf"
+    },
+    {
+     "printer": "second A1 mini",
+     "job": "wall",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 53,
+     "studio_min": 53,
+     "file": "sliced/wall-test-print.gcode.3mf"
+    },
+    {
+     "printer": "second A1 mini",
+     "job": "nest",
+     "material": "PLA",
+     "start_min": 63,
+     "end_min": 134,
+     "studio_min": 71,
+     "file": "monday/print-plan/a1m-pla-nest.gcode.3mf"
+    },
+    {
+     "printer": "second A1 mini",
+     "job": "cradle+turned rack",
+     "material": "PLA",
+     "start_min": 144,
+     "end_min": 212,
+     "studio_min": 68,
+     "file": "monday/print-plan/a1m-pla-cradle-turned-rack.gcode.3mf"
+    }
+   ],
+   "ready_min": {
+    "try 1": 86,
+    "try 3": 259,
+    "try 1 without the rack": 53
+   },
+   "all_done_min": 259
+  },
+  "(iv) all three printers": {
+   "jobs": [
+    {
+     "printer": "A1 mini (arm)",
+     "job": "clips",
+     "material": "PETG Basic",
+     "start_min": 0,
+     "end_min": 33,
+     "studio_min": 33,
+     "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "plate",
+     "material": "PLA",
+     "start_min": 43,
+     "end_min": 207,
+     "studio_min": 163,
+     "file": "sliced/mounting-plate-dfa.gcode.3mf"
+    },
+    {
+     "printer": "second A1 mini",
+     "job": "wall",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 53,
+     "studio_min": 53,
+     "file": "sliced/wall-test-print.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "rack@H2D",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 37,
+     "studio_min": 37,
+     "file": "monday/print-plan/h2d-pla-clip-rack.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "nest+fixtures@H2D",
+     "material": "PLA",
+     "start_min": 47,
+     "end_min": 199,
+     "studio_min": 152,
+     "file": "monday/print-plan/h2d-pla-fixtures.gcode.3mf"
+    }
+   ],
+   "ready_min": {
+    "try 1": 53,
+    "try 3": 207,
+    "try 1 without the rack": 53
+   },
+   "all_done_min": 207
+  },
+  "(iv-b) all three, the plate started first": {
+   "jobs": [
+    {
+     "printer": "A1 mini (arm)",
+     "job": "wall",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 53,
+     "studio_min": 53,
+     "file": "sliced/wall-test-print.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "clips",
+     "material": "PETG Basic",
+     "start_min": 63,
+     "end_min": 96,
+     "studio_min": 33,
+     "file": "monday/print-plan/a1m-petg-basic-clips.gcode.3mf"
+    },
+    {
+     "printer": "A1 mini (arm)",
+     "job": "rack",
+     "material": "PLA",
+     "start_min": 106,
+     "end_min": 149,
+     "studio_min": 42,
+     "file": "monday/print-plan/a1m-pla-clip-rack.gcode.3mf"
+    },
+    {
+     "printer": "second A1 mini",
+     "job": "plate",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 163,
+     "studio_min": 163,
+     "file": "sliced/mounting-plate-dfa.gcode.3mf"
+    },
+    {
+     "printer": "H2D",
+     "job": "nest+fixtures@H2D",
+     "material": "PLA",
+     "start_min": 0,
+     "end_min": 152,
+     "studio_min": 152,
+     "file": "monday/print-plan/h2d-pla-fixtures.gcode.3mf"
+    }
+   ],
+   "ready_min": {
+    "try 1": 149,
+    "try 3": 163,
+    "try 1 without the rack": 96
+   },
+   "all_done_min": 163
+  }
+ }
+}

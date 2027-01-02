@@ -1,0 +1,369 @@
+{
+ "cut": {
+  "length_mm": 75.0,
+  "auger_own_z_mm": [
+   146.17,
+   221.17
+  ]
+ },
+ "auger": {
+  "height_mm": {
+   "#193": 250.0,
+   "short": 175.0
+  },
+  "fits_a1_mini_height": true,
+  "a1_mini_headroom_mm": 5.0,
+  "volume_cm3": {
+   "#193": 53.76,
+   "short": 42.92,
+   "removed": 10.837
+  },
+  "watertight": true,
+  "bodies": 1,
+  "section_in_the_cut": {
+   "plastic_mm2": 144.46,
+   "bore_mm2": 346.12,
+   "outer_d_mm": 24.99,
+   "bore_d_mm": 20.99
+  },
+  "section_either_side_of_the_join": [
+   {
+    "plastic_mm2": 144.43,
+    "bore_mm2": 346.11,
+    "outer_d_mm": 24.99,
+    "bore_d_mm": 20.99
+   },
+   {
+    "plastic_mm2": 144.43,
+    "bore_mm2": 346.11,
+    "outer_d_mm": 24.99,
+    "bore_d_mm": 20.99
+   }
+  ],
+  "plain_tube_own_z_mm": {
+   "#193": [
+    88.33,
+    222.52
+   ],
+   "short": [
+    88.33,
+    147.52
+   ]
+  },
+  "plain_tube_holds_cm3": {
+   "#193": 46.4,
+   "short": 20.5
+  },
+  "note": "The plain tube is the powder's store: the flight below it only carries powder to the outlet. Volumes are the bore's, not counting the cap's own space."
+ },
+ "at_rest": {
+  "#193's auger, clip as drawn (checks.json)": [
+   [
+    "auger",
+    "cap",
+    594.48
+   ],
+   [
+    "solenoid-coil",
+    "solenoid-plunger",
+    0.47
+   ],
+   [
+    "solenoid-yoke",
+    "tap-collar",
+    1.3
+   ]
+  ],
+  "short auger, clip as drawn": [
+   [
+    "auger",
+    "cap",
+    594.48
+   ],
+   [
+    "solenoid-coil",
+    "solenoid-plunger",
+    0.47
+   ],
+   [
+    "solenoid-yoke",
+    "tap-collar",
+    1.3
+   ]
+  ],
+  "short auger, turned clip": [
+   [
+    "auger",
+    "cap",
+    594.48
+   ],
+   [
+    "solenoid-coil",
+    "solenoid-plunger",
+    0.47
+   ],
+   [
+    "solenoid-yoke",
+    "tap-collar",
+    1.3
+   ]
+  ],
+  "#193's auger, turned clip": [
+   [
+    "auger",
+    "cap",
+    594.48
+   ],
+   [
+    "solenoid-coil",
+    "solenoid-plunger",
+    0.47
+   ],
+   [
+    "solenoid-yoke",
+    "tap-collar",
+    1.3
+   ]
+  ]
+ },
+ "along_the_axis_mm": {
+  "#193's auger": {
+   "auger": [
+    -0.0,
+    250.0
+   ],
+   "cap": [
+    225.0,
+    252.02
+   ],
+   "c-clip-1": [
+    129.0,
+    141.0
+   ],
+   "c-clip-2": [
+    47.33,
+    59.33
+   ],
+   "stepper": [
+    80.33,
+    144.83
+   ],
+   "motor-clip": [
+    94.33,
+    110.33
+   ],
+   "tap-collar": [
+    60.33,
+    77.33
+   ],
+   "mounting-plate-arm": [
+    -8.47,
+    147.53
+   ]
+  },
+  "short": {
+   "auger": [
+    -0.0,
+    175.0
+   ],
+   "cap": [
+    150.0,
+    177.02
+   ],
+   "c-clip-1": [
+    129.0,
+    141.0
+   ],
+   "c-clip-2": [
+    47.33,
+    59.33
+   ],
+   "stepper": [
+    80.33,
+    144.83
+   ],
+   "motor-clip": [
+    94.33,
+    110.33
+   ],
+   "tap-collar": [
+    60.33,
+    77.33
+   ],
+   "mounting-plate-arm": [
+    -8.47,
+    147.53
+   ]
+  }
+ },
+ "rear_c_clip_on_the_plain_tube": {
+  "clip_mm": [
+   129.0,
+   141.0
+  ],
+  "plain_tube_ends_mm": 147.52,
+  "room_mm": 6.52
+ },
+ "cap_turning_seated": {
+  "hits_while_turning": {},
+  "radial_room": {
+   "mounting-plate-arm": {
+    "swept_radius_of_cap_mm": 18.24,
+    "nearest_radius_of_part_within_caps_length_mm": null
+   },
+   "stepper": {
+    "swept_radius_of_cap_mm": 18.24,
+    "nearest_radius_of_part_within_caps_length_mm": null
+   },
+   "c-clip-1": {
+    "swept_radius_of_cap_mm": 18.24,
+    "nearest_radius_of_part_within_caps_length_mm": null
+   },
+   "motor-clip": {
+    "swept_radius_of_cap_mm": 18.24,
+    "nearest_radius_of_part_within_caps_length_mm": null
+   }
+  }
+ },
+ "tilt": {
+  "short auger, clip as drawn": {
+   "outlet up": {
+    "angle_deg": -1.0,
+    "hits": [
+     [
+      "mounting-plate-arm",
+      "base",
+      18.08
+     ]
+    ]
+   }
+  },
+  "short auger, turned clip": {
+   "outlet up": {
+    "angle_deg": -1.0,
+    "hits": [
+     [
+      "mounting-plate-arm",
+      "base",
+      18.08
+     ]
+    ]
+   }
+  },
+  "#193's auger, turned clip": {
+   "outlet up": {
+    "angle_deg": -1.0,
+    "hits": [
+     [
+      "mounting-plate-arm",
+      "base",
+      18.08
+     ]
+    ]
+   }
+  }
+ },
+ "moment_about_hinge": {
+  "#193's auger": {
+   "mass_g": 484.3,
+   "moment_Nmm": -401.6,
+   "com_from_hinge_mm": -84.53
+  },
+  "short": {
+   "mass_g": 471.6,
+   "moment_Nmm": -371.6,
+   "com_from_hinge_mm": -80.33
+  }
+ },
+ "insertion_short_auger_turned_clip": {
+  "tapper station: solenoid slides in along its plunger, 2.5 mm over its seat": {},
+  "tapper station: solenoid drops onto the pegs": {
+   "solenoid-yoke / tap-collar": {
+    "from_mm": 1.7,
+    "to_mm": -0.0,
+    "max_mm3": 1.3
+   }
+  },
+  "tapper station: strap pushed down over the solenoid": {
+   "solenoid-strap / tap-collar": {
+    "from_mm": 2.0,
+    "to_mm": 0.2,
+    "max_mm3": 3.59
+   }
+  },
+  "auger station: tapper slid along the auger from its outlet end": {},
+  "servo, right, down into its channels": {
+   "servo-body-1 / base": {
+    "from_mm": 20.0,
+    "to_mm": 0.25,
+    "max_mm3": 10.27
+   }
+  },
+  "servo, left, down into its channels": {
+   "servo-body-2 / base": {
+    "from_mm": 20.25,
+    "to_mm": 0.25,
+    "max_mm3": 10.26
+   }
+  },
+  "C-clips down onto the plate": {
+   "c-clip-1 / mounting-plate-arm": {
+    "from_mm": 5.5,
+    "to_mm": 0.5,
+    "max_mm3": 12.24
+   },
+   "c-clip-2 / mounting-plate-arm": {
+    "from_mm": 5.5,
+    "to_mm": 0.5,
+    "max_mm3": 11.56
+   }
+  },
+  "stepper down into its cradle": {
+   "stepper / mounting-plate-arm": {
+    "from_mm": 21.0,
+    "to_mm": 7.25,
+    "max_mm3": 0.06
+   }
+  },
+  "motor clip pushed down over the stepper (this PR's clip; clip_press.py simulates its snap)": {
+   "motor-clip / mounting-plate-arm": {
+    "from_mm": 12.8,
+    "to_mm": 0.3,
+    "max_mm3": 6.13
+   }
+  },
+  "auger and tapper down into the C-clips": {
+   "auger / c-clip-1": {
+    "from_mm": 20.0,
+    "to_mm": 0.5,
+    "max_mm3": 303.72
+   },
+   "auger / c-clip-2": {
+    "from_mm": 20.0,
+    "to_mm": 0.5,
+    "max_mm3": 305.74
+   }
+  },
+  "collar clip pushed down over the collar's ears": {
+   "collar-clip / tap-collar": {
+    "from_mm": 8.2,
+    "to_mm": 0.1,
+    "max_mm3": 1.68
+   }
+  },
+  "plate, with everything on it, down onto the towers": {},
+  "hinge caps down into the seats": {
+   "hinge-cap-left / base": {
+    "from_mm": 2.5,
+    "to_mm": 0.25,
+    "max_mm3": 2.55
+   },
+   "hinge-cap-right / base": {
+    "from_mm": 2.5,
+    "to_mm": 0.25,
+    "max_mm3": 2.55
+   }
+  }
+ },
+ "seconds": 72.5
+}

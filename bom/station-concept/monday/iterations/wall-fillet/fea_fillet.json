@@ -1,0 +1,2285 @@
+{
+ "_about": "CalculiX: a fillet where the outer rail's lip meets the motor wall's back face (#94).\n\nwall-chamfer/fea_wall.py found the wall's weak spot: the inside corner where the outer rail's lip meets the wall's\nback face (x -48.3, z 25.05 mm, the plate's frame). Case B (the motor let go 0.75 mm toward the wall at effort 3's\ngrip limit, all on the outer post) takes it, as printed (rounded 0.21 mm), to 1.42 %; case C (the hardest clip\npress) to 0.78 %. This rounds that corner on purpose and asks whether it fits and what it buys.\n\nThe fillet goes on the three inside edges fea_wall.py rounds to 0.21 mm \"as printed\" (lip_corner_segments()): the\nrail's outer face, the lip's top and the lip's 45-degree lead-in, each where it meets the wall's back face. The lip's\ninner face, the rail's top and the inner rail stay as they are: the motor sits on them, flush with the back face.\nIt is CadQuery's fillet (OCC) on the section fea_wall.py cuts from doser_dfa.plate_dfa() with Monday's 1 mm back\nchamfer; doser_dfa.py is not edited and nothing under dfa/ or sliced/ is rewritten.\n\n1. Interference. The material the fillet adds (filleted section minus the section) against\n   - the motor, doser_dfa.motor_solids() (the vendor STEP, 11HS18-0674S, seated as MOTOR_IN_PLATE): seated\n     (0 to 0.7 mm back from the wall, the stop's play, and 0.15 mm either way across, the boss's play in the slot);\n     and on its way straight down, let go from 0.5 mm toward the wall to 1.75 mm back, as far across toward the lip\n     as the boss in the slot allows (0.15 mm while it is in the slot's full depth, 0.65 mm in the 0.5 mm counterbore\n     alone, 2 mm once it is behind the wall), from 6 mm over the seat down to where the motor first touches the\n     plate as drawn (the lip or the wall);\n   - both clips, doser_dfa.clip_solid() and clip_solid(TONGUE_GAP), seated (the press only comes down to there).\n2. CalculiX, cases A, B and C exactly as fea_wall.py (its loads, materials, slice, mesh boxes, held slab), with\n   Monday's 1 mm chamfer, for: the corner as printed (0.21 mm, fea_wall.py's own model, meshed at 0.06 mm: the\n   baseline) and fillets of 0.5, 1.0 and 1.5 mm meshed at radius/5 round the corner (and 1.0 mm at radius/10 for\n   B and C, the mesh check). The fillet is the corner's radius, so it gets no extra 0.21 mm rounding. The corner the\n   fillet ends at (the lip's inner face on the back face) is sharp in those; for 1.0 and 1.5 mm, B and C are rerun\n   with it rounded to 0.21 mm as printed and meshed at 0.06 mm.\n3. Bambu Studio (--slice R): the whole plate with the fillet, sliced as sliced/mounting-plate-dfa (A1 mini, PLA,\n   bambu_slice.DOSER_PLATE), written here and read back beside the committed slice.\n\n    OMP_NUM_THREADS=1 MUJOCO_GL=egl python monday/iterations/wall-fillet/fea_fillet.py    # about 10 min, 4 cores\n    ... fea_fillet.py --slice 1               # Bambu Studio, the 1 mm fillet, 20 s (after the run above)\n    ... fea_fillet.py --only-interference     # the geometry checks alone, about 2 min\n    ... fea_fillet.py --jobs r1mm-fine        # rerun some CalculiX jobs (JOBS' labels), keep the rest\n    ... fea_fillet.py --figure-only           # redraw fea_fillet.png from fea_fillet.json\n\nWrites fea_fillet.json and fea_fillet.png here; the CalculiX decks go to $FEA_WORK/monday-fea (default /tmp).",
+ "allowable_strain_pct": {
+  "once": 1.36,
+  "repeated": 0.81
+ },
+ "loads, slice, materials": "fea_wall.py's, unchanged (wall-chamfer/fea_wall.json); case A's contact forces are read from fea_wall.json's loads (as fea_wall.py --reuse-loads)",
+ "interference": {
+  "motor": "doser_dfa.motor_solids(): 11HS18-0674S's STEP, seated as animate_station.MOTOR_IN_PLATE (its front face on the wall's back face, y 32.233; its long edges are rounded 3 mm)",
+  "poses": "dx across (- toward the lip), dy back from the wall (- toward it), dz over the seat (mm)",
+  "radii": {
+   "0.5 mm": {
+    "added_mm3": 1.174,
+    "added material's extent (x0, x1, y0, y1, z0, z1)": [
+     -48.8,
+     -46.3,
+     32.233,
+     32.733,
+     6.0,
+     25.55
+    ],
+    "motor seated (0 to 0.7 mm back, the stop; 0.15 mm across, the boss in the slot)": {
+     "dx -0.15, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.108
+     },
+     "dx +0.00, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.256
+     },
+     "dx +0.15, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.403
+     },
+     "dx -0.15, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.202
+     },
+     "dx +0.00, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.333
+     },
+     "dx +0.15, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.469
+     },
+     "dx -0.15, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.427
+     },
+     "dx +0.00, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.53
+     },
+     "dx +0.15, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.643
+     }
+    },
+    "the seated motor's least clearance to the fillet (mm)": 0.108,
+    "motor on its way down": {
+     "poses": 84,
+     "with any overlap": 0,
+     "worst": {
+      "overlap_mm3": 0.0
+     },
+     "cases with overlap": [],
+     "let go toward the wall (dy < 0)": "stopped by the wall itself at 6 mm over the seat: the back chamfer has to push it back first, so it reaches the lip only at dy >= 0"
+    },
+    "clips": {
+     "first clip (dfa/motor-clip), seated": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 13.844
+     },
+     "second clip, tongue 0.5 mm back (dfa/motor-clip-gap), seated": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 13.844
+     }
+    }
+   },
+   "1 mm": {
+    "added_mm3": 4.738,
+    "added material's extent (x0, x1, y0, y1, z0, z1)": [
+     -49.3,
+     -46.3,
+     32.233,
+     33.233,
+     6.0,
+     26.05
+    ],
+    "motor seated (0 to 0.7 mm back, the stop; 0.15 mm across, the boss in the slot)": {
+     "dx -0.15, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.074
+     },
+     "dx +0.00, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.222
+     },
+     "dx +0.15, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.371
+     },
+     "dx -0.15, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.105
+     },
+     "dx +0.00, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.252
+     },
+     "dx +0.15, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.4
+     },
+     "dx -0.15, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.14
+     },
+     "dx +0.00, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.282
+     },
+     "dx +0.15, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.425
+     }
+    },
+    "the seated motor's least clearance to the fillet (mm)": 0.074,
+    "motor on its way down": {
+     "poses": 84,
+     "with any overlap": 0,
+     "worst": {
+      "overlap_mm3": 0.0
+     },
+     "cases with overlap": [],
+     "let go toward the wall (dy < 0)": "stopped by the wall itself at 6 mm over the seat: the back chamfer has to push it back first, so it reaches the lip only at dy >= 0"
+    },
+    "clips": {
+     "first clip (dfa/motor-clip), seated": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 13.345
+     },
+     "second clip, tongue 0.5 mm back (dfa/motor-clip-gap), seated": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 13.345
+     }
+    }
+   },
+   "1.5 mm": {
+    "added_mm3": 10.76,
+    "added material's extent (x0, x1, y0, y1, z0, z1)": [
+     -49.8,
+     -46.3,
+     32.233,
+     33.733,
+     6.0,
+     26.55
+    ],
+    "motor seated (0 to 0.7 mm back, the stop; 0.15 mm across, the boss in the slot)": {
+     "dx -0.15, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.05
+     },
+     "dx +0.00, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.2
+     },
+     "dx +0.15, dy 0.00": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.35
+     },
+     "dx -0.15, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.073
+     },
+     "dx +0.00, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.221
+     },
+     "dx +0.15, dy 0.35": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.37
+     },
+     "dx -0.15, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.1
+     },
+     "dx +0.00, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.247
+     },
+     "dx +0.15, dy 0.70": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 0.395
+     }
+    },
+    "the seated motor's least clearance to the fillet (mm)": 0.05,
+    "motor on its way down": {
+     "poses": 84,
+     "with any overlap": 0,
+     "worst": {
+      "overlap_mm3": 0.0
+     },
+     "cases with overlap": [],
+     "let go toward the wall (dy < 0)": "stopped by the wall itself at 6 mm over the seat: the back chamfer has to push it back first, so it reaches the lip only at dy >= 0"
+    },
+    "clips": {
+     "first clip (dfa/motor-clip), seated": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 12.847
+     },
+     "second clip, tongue 0.5 mm back (dfa/motor-clip-gap), seated": {
+      "overlap_mm3": 0.0,
+      "clearance_mm": 12.847
+     }
+    }
+   }
+  },
+  "the seated motor's clearance to the lip as drawn (mm)": {
+   "dx -0.15, dy 0.00": 0.108,
+   "dx +0.00, dy 0.00": 0.256,
+   "dx +0.15, dy 0.00": 0.403,
+   "dx -0.15, dy 0.35": 0.108,
+   "dx +0.00, dy 0.35": 0.256,
+   "dx +0.15, dy 0.35": 0.403,
+   "dx -0.15, dy 0.70": 0.108,
+   "dx +0.00, dy 0.70": 0.256,
+   "dx +0.15, dy 0.70": 0.403
+  },
+  "seconds": 168.5
+ },
+ "CalculiX": {
+  "as-printed-0.21mm": {
+   "fillet_mm": 0.21,
+   "what": "the corner as printed (fea_wall.py's printed_lip)",
+   "section_volume_mm3": 14364.44,
+   "added_to_the_section_mm3": 0.206,
+   "nodes": 101136,
+   "elements": 63590,
+   "mesh_at_the_corner_mm": 0.06,
+   "mesh_boxes": [
+    [
+     -48.75000000000001,
+     -47.50000000000001,
+     31.982999999999997,
+     32.683,
+     24.299999999999997,
+     25.499999999999996,
+     0.06
+    ],
+    [
+     -49.300000000000004,
+     -46.00000000000001,
+     31.432999999999996,
+     33.233,
+     23.049999999999997,
+     26.549999999999997,
+     0.2
+    ]
+   ],
+   "cases": {
+    "A": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.1782,
+       "at_mm": [
+        -47.79,
+        32.3,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1014,
+       "at_mm": [
+        -47.96,
+        31.1,
+        26.63
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.117,
+       "at_mm": [
+        -46.32,
+        32.27,
+        23.71
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.1235,
+       "at_mm": [
+        -48.54,
+        31.14,
+        41.61
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0396,
+       "at_mm": [
+        -49.36,
+        29.69,
+        10.22
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       18.841,
+       -36.282,
+       9.427
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -19.852,
+       -42.605,
+       10.383
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 46.032
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.98,
+        -0.008
+       ],
+       "patch_area_mm2": 1.4578
+      },
+      {
+       "force_on_wall_N": [
+        0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3736
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8633
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.979,
+        -0.008
+       ],
+       "patch_area_mm2": 1.9323
+      },
+      {
+       "force_on_wall_N": [
+        -0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3689
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8516
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      0.083,
+      -13.366
+     ],
+     "ccx_seconds": 90.5
+    },
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 1.415,
+       "at_mm": [
+        -48.32,
+        32.35,
+        25.07
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.3529,
+       "at_mm": [
+        -47.96,
+        31.1,
+        26.63
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.6749,
+       "at_mm": [
+        -46.32,
+        32.27,
+        23.71
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.3538,
+       "at_mm": [
+        -48.04,
+        32.68,
+        24.82
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1,
+       "at_mm": [
+        -48.81,
+        26.32,
+        5.29
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -25.267,
+       -368.619,
+       24.212
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -10.867,
+       -20.093,
+       1.35
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 402.545
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      -0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 78.9
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.7841,
+       "at_mm": [
+        -48.32,
+        32.35,
+        25.07
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1614,
+       "at_mm": [
+        -47.91,
+        32.85,
+        24.76
+       ],
+       "region": "solid"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.3329,
+       "at_mm": [
+        -46.32,
+        32.27,
+        23.71
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.1992,
+       "at_mm": [
+        -48.04,
+        32.68,
+        24.82
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0761,
+       "at_mm": [
+        -48.81,
+        26.32,
+        5.29
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -20.039,
+       -201.987,
+       -1.013
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -8.626,
+       -12.696,
+       0.999
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 216.303
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.4578
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      -0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 78.1
+    }
+   },
+   "wall_seconds": 289.1
+  },
+  "r0.5mm": {
+   "fillet_mm": 0.5,
+   "what": "filleted on purpose",
+   "section_volume_mm3": 14365.408,
+   "added_to_the_section_mm3": 1.174,
+   "nodes": 125494,
+   "elements": 80665,
+   "mesh_at_the_corner_mm": 0.1,
+   "mesh_boxes": [
+    [
+     -49.1,
+     -46.0,
+     31.882999999999996,
+     33.083,
+     22.849999999999998,
+     25.9,
+     0.1
+    ],
+    [
+     -49.800000000000004,
+     -45.3,
+     31.232999999999997,
+     33.933,
+     20.5,
+     27.049999999999997,
+     0.25
+    ]
+   ],
+   "cases": {
+    "A": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.1177,
+       "at_mm": [
+        -47.84,
+        32.3,
+        25.27
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.0598,
+       "at_mm": [
+        -47.19,
+        31.08,
+        26.49
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.1011,
+       "at_mm": [
+        -46.31,
+        32.24,
+        23.79
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.1355,
+       "at_mm": [
+        -15.46,
+        31.14,
+        41.58
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0395,
+       "at_mm": [
+        -17.18,
+        31.44,
+        11.69
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       19.231,
+       -36.246,
+       9.485
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -19.666,
+       -42.606,
+       10.32
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 46.121
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.98,
+        -0.008
+       ],
+       "patch_area_mm2": 1.443
+      },
+      {
+       "force_on_wall_N": [
+        0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3736
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8633
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.979,
+        -0.008
+       ],
+       "patch_area_mm2": 1.9323
+      },
+      {
+       "force_on_wall_N": [
+        -0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3689
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8516
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      0.083,
+      -13.366
+     ],
+     "ccx_seconds": 166.4
+    },
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.89,
+       "at_mm": [
+        -48.32,
+        32.57,
+        25.07
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.2774,
+       "at_mm": [
+        -48.25,
+        31.11,
+        25.17
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.6099,
+       "at_mm": [
+        -46.31,
+        32.24,
+        23.79
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.5379,
+       "at_mm": [
+        -48.27,
+        32.74,
+        25.02
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1408,
+       "at_mm": [
+        -45.08,
+        26.27,
+        5.32
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -24.179,
+       -366.972,
+       23.877
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -10.892,
+       -20.019,
+       1.289
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 400.094
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      -0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 123.5
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.5018,
+       "at_mm": [
+        -48.32,
+        32.57,
+        25.07
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1608,
+       "at_mm": [
+        -48.25,
+        31.11,
+        25.17
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.3066,
+       "at_mm": [
+        -46.31,
+        32.24,
+        23.79
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.3095,
+       "at_mm": [
+        -48.27,
+        32.74,
+        25.02
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1063,
+       "at_mm": [
+        -45.08,
+        26.27,
+        5.32
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -19.6,
+       -201.076,
+       -1.327
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -8.676,
+       -12.647,
+       0.949
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 215.02
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.443
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      -0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 89.1
+    }
+   },
+   "wall_seconds": 423.3
+  },
+  "r1mm": {
+   "fillet_mm": 1.0,
+   "what": "filleted on purpose",
+   "section_volume_mm3": 14368.973,
+   "added_to_the_section_mm3": 4.738,
+   "nodes": 100809,
+   "elements": 62888,
+   "mesh_at_the_corner_mm": 0.2,
+   "mesh_boxes": [
+    [
+     -49.6,
+     -46.0,
+     31.882999999999996,
+     33.583,
+     22.849999999999998,
+     26.4,
+     0.2
+    ],
+    [
+     -50.300000000000004,
+     -45.3,
+     31.232999999999997,
+     34.433,
+     20.5,
+     27.549999999999997,
+     0.25
+    ]
+   ],
+   "cases": {
+    "A": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.0855,
+       "at_mm": [
+        -47.84,
+        32.26,
+        25.73
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.0583,
+       "at_mm": [
+        -45.78,
+        31.14,
+        26.59
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.0667,
+       "at_mm": [
+        -46.33,
+        32.24,
+        24.04
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.1374,
+       "at_mm": [
+        -48.54,
+        31.14,
+        41.61
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0316,
+       "at_mm": [
+        -16.68,
+        27.6,
+        3.37
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       19.261,
+       -35.563,
+       9.472
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -20.048,
+       -42.625,
+       10.394
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 45.497
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.98,
+        -0.008
+       ],
+       "patch_area_mm2": 1.4432
+      },
+      {
+       "force_on_wall_N": [
+        0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3736
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8633
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.979,
+        -0.008
+       ],
+       "patch_area_mm2": 1.9323
+      },
+      {
+       "force_on_wall_N": [
+        -0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3689
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8516
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      0.083,
+      -13.366
+     ],
+     "ccx_seconds": 90.0
+    },
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.5789,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.2617,
+       "at_mm": [
+        -48.41,
+        31.19,
+        24.8
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.3948,
+       "at_mm": [
+        -46.33,
+        32.24,
+        24.04
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.5789,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1056,
+       "at_mm": [
+        -49.17,
+        27.24,
+        3.93
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -26.01,
+       -365.25,
+       23.161
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -11.436,
+       -19.697,
+       1.276
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 398.482
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 77.0
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.331,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1571,
+       "at_mm": [
+        -48.41,
+        31.19,
+        24.8
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.1967,
+       "at_mm": [
+        -46.33,
+        32.24,
+        24.04
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.331,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0819,
+       "at_mm": [
+        -49.17,
+        27.24,
+        3.93
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -20.795,
+       -200.421,
+       -1.854
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -9.111,
+       -12.433,
+       0.954
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 214.332
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.4432
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 77.0
+    }
+   },
+   "wall_seconds": 295.5
+  },
+  "r1.5mm": {
+   "fillet_mm": 1.5,
+   "what": "filleted on purpose",
+   "section_volume_mm3": 14374.994,
+   "added_to_the_section_mm3": 10.76,
+   "nodes": 91218,
+   "elements": 56282,
+   "mesh_at_the_corner_mm": 0.3,
+   "mesh_boxes": [
+    [
+     -50.1,
+     -46.0,
+     31.882999999999996,
+     34.083,
+     22.849999999999998,
+     26.9,
+     0.3
+    ],
+    [
+     -50.800000000000004,
+     -45.3,
+     31.232999999999997,
+     34.933,
+     20.5,
+     28.049999999999997,
+     0.3
+    ]
+   ],
+   "cases": {
+    "A": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.0846,
+       "at_mm": [
+        -48.2,
+        31.64,
+        23.97
+       ],
+       "region": "infill"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.0846,
+       "at_mm": [
+        -48.2,
+        31.64,
+        23.97
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.0564,
+       "at_mm": [
+        -18.58,
+        32.1,
+        21.39
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.1324,
+       "at_mm": [
+        -48.54,
+        31.14,
+        41.61
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0347,
+       "at_mm": [
+        -15.31,
+        26.42,
+        3.35
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       18.869,
+       -35.306,
+       9.338
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -19.961,
+       -42.706,
+       10.443
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 45.033
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.98,
+        -0.008
+       ],
+       "patch_area_mm2": 1.4432
+      },
+      {
+       "force_on_wall_N": [
+        0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3736
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8633
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        -0.979,
+        -0.008
+       ],
+       "patch_area_mm2": 1.9323
+      },
+      {
+       "force_on_wall_N": [
+        -0.127,
+        -0.052,
+        6.686
+       ],
+       "patch_area_mm2": 1.3689
+      },
+      {
+       "force_on_wall_N": [
+        0.0,
+        0.99,
+        0.005
+       ],
+       "patch_area_mm2": 2.8516
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      0.083,
+      -13.366
+     ],
+     "ccx_seconds": 74.4
+    },
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.4414,
+       "at_mm": [
+        -48.35,
+        33.24,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.2607,
+       "at_mm": [
+        -47.98,
+        31.12,
+        28.01
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.3167,
+       "at_mm": [
+        -46.34,
+        32.27,
+        24.01
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.4214,
+       "at_mm": [
+        -48.41,
+        33.1,
+        25.16
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1109,
+       "at_mm": [
+        -49.12,
+        27.51,
+        4.69
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -24.681,
+       -359.425,
+       23.147
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -10.47,
+       -20.187,
+       1.248
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 392.201
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 67.6
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.2546,
+       "at_mm": [
+        -48.35,
+        33.24,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1348,
+       "at_mm": [
+        -47.84,
+        31.36,
+        24.68
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.1579,
+       "at_mm": [
+        -46.34,
+        32.27,
+        24.01
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.2411,
+       "at_mm": [
+        -48.36,
+        33.14,
+        25.14
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0866,
+       "at_mm": [
+        -49.12,
+        27.51,
+        4.69
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -19.459,
+       -196.769,
+       -1.737
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -8.37,
+       -12.737,
+       0.924
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 210.172
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.4432
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 53.0
+    }
+   },
+   "wall_seconds": 244.5
+  },
+  "r1mm-fine": {
+   "fillet_mm": 1.0,
+   "what": "filleted on purpose",
+   "section_volume_mm3": 14368.973,
+   "added_to_the_section_mm3": 4.738,
+   "nodes": 148634,
+   "elements": 96849,
+   "mesh_at_the_corner_mm": 0.1,
+   "mesh_boxes": [
+    [
+     -49.6,
+     -46.0,
+     31.882999999999996,
+     33.583,
+     22.849999999999998,
+     26.4,
+     0.1
+    ],
+    [
+     -50.300000000000004,
+     -45.3,
+     31.232999999999997,
+     34.433,
+     20.5,
+     27.549999999999997,
+     0.25
+    ]
+   ],
+   "cases": {
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.587,
+       "at_mm": [
+        -48.35,
+        32.89,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.26,
+       "at_mm": [
+        -45.19,
+        32.18,
+        24.07
+       ],
+       "region": "solid"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.5059,
+       "at_mm": [
+        -46.29,
+        32.22,
+        24.05
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.587,
+       "at_mm": [
+        -48.35,
+        32.89,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1201,
+       "at_mm": [
+        -51.34,
+        27.29,
+        4.25
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -25.775,
+       -365.258,
+       23.311
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -11.291,
+       -19.966,
+       1.306
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 398.481
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 154.4
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.3356,
+       "at_mm": [
+        -48.35,
+        32.89,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1315,
+       "at_mm": [
+        -48.69,
+        31.04,
+        25.19
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.2523,
+       "at_mm": [
+        -46.29,
+        32.22,
+        24.01
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.3356,
+       "at_mm": [
+        -48.35,
+        32.89,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.094,
+       "at_mm": [
+        -51.34,
+        27.29,
+        4.25
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -20.269,
+       -200.457,
+       -1.656
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -8.911,
+       -12.67,
+       0.959
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 214.252
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.4432
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 149.5
+    }
+   },
+   "wall_seconds": 354.3
+  },
+  "r1mm-end-as-printed": {
+   "fillet_mm": 1.0,
+   "what": "filleted on purpose",
+   "the corner it ends at (lip's inner face)": "rounded to 0.21 mm, as printed",
+   "section_volume_mm3": 14369.005,
+   "added_to_the_section_mm3": 4.77,
+   "nodes": 129578,
+   "elements": 83085,
+   "mesh_at_the_corner_mm": 0.2,
+   "mesh_boxes": [
+    [
+     -49.6,
+     -46.0,
+     31.882999999999996,
+     33.583,
+     22.849999999999998,
+     26.4,
+     0.2
+    ],
+    [
+     -50.300000000000004,
+     -45.3,
+     31.232999999999997,
+     34.433,
+     20.5,
+     27.549999999999997,
+     0.25
+    ],
+    [
+     -46.6,
+     -45.95,
+     31.982999999999997,
+     32.683,
+     20.9,
+     25.264213562373094,
+     0.06
+    ]
+   ],
+   "cases": {
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.5788,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.2591,
+       "at_mm": [
+        -45.19,
+        32.18,
+        24.08
+       ],
+       "region": "solid"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.4024,
+       "at_mm": [
+        -46.29,
+        32.35,
+        24.03
+       ],
+       "region": "solid"
+      },
+      "where the fillet ends: the lip's inner face on the wall's back face (x -46.3, z 21.15 up to the fillet's top), within 0.5 mm; sharp unless rounded as printed": {
+       "strain_pct": 0.4068,
+       "at_mm": [
+        -46.29,
+        32.37,
+        24.11
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.5788,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.1051,
+       "at_mm": [
+        -49.17,
+        27.24,
+        3.93
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -25.755,
+       -368.043,
+       23.725
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -11.145,
+       -20.826,
+       1.325
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 401.358
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 68.9
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.3304,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1411,
+       "at_mm": [
+        -47.78,
+        31.24,
+        24.58
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.2009,
+       "at_mm": [
+        -46.29,
+        32.35,
+        24.03
+       ],
+       "region": "solid"
+      },
+      "where the fillet ends: the lip's inner face on the wall's back face (x -46.3, z 21.15 up to the fillet's top), within 0.5 mm; sharp unless rounded as printed": {
+       "strain_pct": 0.2013,
+       "at_mm": [
+        -46.29,
+        32.37,
+        24.11
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.3304,
+       "at_mm": [
+        -48.33,
+        32.91,
+        25.08
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0816,
+       "at_mm": [
+        -49.17,
+        27.24,
+        3.93
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -20.384,
+       -201.88,
+       -1.478
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -8.857,
+       -13.166,
+       0.973
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 215.918
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.4432
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 68.5
+    }
+   },
+   "wall_seconds": 160.3
+  },
+  "r1.5mm-end-as-printed": {
+   "fillet_mm": 1.5,
+   "what": "filleted on purpose",
+   "the corner it ends at (lip's inner face)": "rounded to 0.21 mm, as printed",
+   "section_volume_mm3": 14375.032,
+   "added_to_the_section_mm3": 10.798,
+   "nodes": 122541,
+   "elements": 78165,
+   "mesh_at_the_corner_mm": 0.3,
+   "mesh_boxes": [
+    [
+     -50.1,
+     -46.0,
+     31.882999999999996,
+     34.083,
+     22.849999999999998,
+     26.9,
+     0.3
+    ],
+    [
+     -50.800000000000004,
+     -45.3,
+     31.232999999999997,
+     34.933,
+     20.5,
+     28.049999999999997,
+     0.3
+    ],
+    [
+     -46.6,
+     -45.95,
+     31.982999999999997,
+     32.683,
+     20.9,
+     25.97132034355964,
+     0.06
+    ]
+   ],
+   "cases": {
+    "B": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.4441,
+       "at_mm": [
+        -48.35,
+        33.24,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.2853,
+       "at_mm": [
+        -48.31,
+        31.07,
+        28.08
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.3374,
+       "at_mm": [
+        -46.27,
+        32.32,
+        24.04
+       ],
+       "region": "solid"
+      },
+      "where the fillet ends: the lip's inner face on the wall's back face (x -46.3, z 21.15 up to the fillet's top), within 0.5 mm; sharp unless rounded as printed": {
+       "strain_pct": 0.3643,
+       "at_mm": [
+        -46.3,
+        32.38,
+        24.55
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.4295,
+       "at_mm": [
+        -47.66,
+        32.79,
+        25.36
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.124,
+       "at_mm": [
+        -44.58,
+        28.19,
+        11.72
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -24.694,
+       -361.983,
+       22.781
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -11.053,
+       -19.691,
+       1.245
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 394.813
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -8.2,
+        -16.17
+       ],
+       "patch_area_mm2": 0.4332
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      -0.0,
+      8.2,
+      16.17
+     ],
+     "ccx_seconds": 57.7
+    },
+    "C": {
+     "peak_principal_strain": {
+      "at the fillet: within r + 0.35 mm of the corner, 0.5 mm or more from the loads and the sharp corners": {
+       "strain_pct": 0.2572,
+       "at_mm": [
+        -48.35,
+        33.24,
+        25.1
+       ],
+       "region": "solid"
+      },
+      "0.5 mm or more from the fillet's surface (within r + 2 mm of the corner)": {
+       "strain_pct": 0.1561,
+       "at_mm": [
+        -48.68,
+        31.2,
+        25.1
+       ],
+       "region": "infill"
+      },
+      "the corners left sharp (lip's inner face, rail tops), within 0.5 mm: grows as the mesh is refined": {
+       "strain_pct": 0.1705,
+       "at_mm": [
+        -46.27,
+        32.32,
+        24.04
+       ],
+       "region": "solid"
+      },
+      "where the fillet ends: the lip's inner face on the wall's back face (x -46.3, z 21.15 up to the fillet's top), within 0.5 mm; sharp unless rounded as printed": {
+       "strain_pct": 0.1799,
+       "at_mm": [
+        -46.29,
+        32.37,
+        24.43
+       ],
+       "region": "solid"
+      },
+      "the posts' root: z 20-45 mm (the bore's sides, the channels and grooves), 0.5 mm or more from a load and from the rails' corners (fea_wall's own measure)": {
+       "strain_pct": 0.2431,
+       "at_mm": [
+        -48.41,
+        33.1,
+        25.16
+       ],
+       "region": "solid"
+      },
+      "the wall's base on the slab, z < 12 mm": {
+       "strain_pct": 0.0922,
+       "at_mm": [
+        -44.58,
+        28.19,
+        11.72
+       ],
+       "region": "infill"
+      }
+     },
+     "deflection_um": {
+      "the tongue's bearing face, outer post: mean (ux, uy, uz); uy < 0 is toward the pinion": [
+       -19.6,
+       -198.652,
+       -2.039
+      ],
+      "the tongue's bearing face, inner post: mean (ux, uy, uz)": [
+       -8.794,
+       -12.477,
+       0.923
+      ],
+      "the outer post's top back edge (the chamfer), most |u|": 212.154
+     },
+     "loads": [
+      {
+       "force_on_wall_N": [
+        0.0,
+        -5.767,
+        -17.3
+       ],
+       "patch_area_mm2": 1.4432
+      }
+     ],
+     "reaction_at_the_slab_N": [
+      -0.0,
+      5.767,
+      17.3
+     ],
+     "ccx_seconds": 58.0
+    }
+   },
+   "wall_seconds": 137.9
+  }
+ },
+ "summary": {
+  "as-printed-0.21mm": {
+   "fillet_mm": 0.21,
+   "mesh_at_the_corner_mm": 0.06,
+   "A": {
+    "corner_pct": 0.1782,
+    "0.5_mm_away_pct": 0.1014,
+    "sharp_corners_pct": 0.117,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 36.3
+   },
+   "B": {
+    "corner_pct": 1.415,
+    "0.5_mm_away_pct": 0.3529,
+    "sharp_corners_pct": 0.6749,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 368.6
+   },
+   "C": {
+    "corner_pct": 0.7841,
+    "0.5_mm_away_pct": 0.1614,
+    "sharp_corners_pct": 0.3329,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 202.0
+   }
+  },
+  "r0.5mm": {
+   "fillet_mm": 0.5,
+   "mesh_at_the_corner_mm": 0.1,
+   "A": {
+    "corner_pct": 0.1177,
+    "0.5_mm_away_pct": 0.0598,
+    "sharp_corners_pct": 0.1011,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 36.2
+   },
+   "B": {
+    "corner_pct": 0.89,
+    "0.5_mm_away_pct": 0.2774,
+    "sharp_corners_pct": 0.6099,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 367.0
+   },
+   "C": {
+    "corner_pct": 0.5018,
+    "0.5_mm_away_pct": 0.1608,
+    "sharp_corners_pct": 0.3066,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 201.1
+   }
+  },
+  "r1mm": {
+   "fillet_mm": 1.0,
+   "mesh_at_the_corner_mm": 0.2,
+   "A": {
+    "corner_pct": 0.0855,
+    "0.5_mm_away_pct": 0.0583,
+    "sharp_corners_pct": 0.0667,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 35.6
+   },
+   "B": {
+    "corner_pct": 0.5789,
+    "0.5_mm_away_pct": 0.2617,
+    "sharp_corners_pct": 0.3948,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 365.2
+   },
+   "C": {
+    "corner_pct": 0.331,
+    "0.5_mm_away_pct": 0.1571,
+    "sharp_corners_pct": 0.1967,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 200.4
+   }
+  },
+  "r1.5mm": {
+   "fillet_mm": 1.5,
+   "mesh_at_the_corner_mm": 0.3,
+   "A": {
+    "corner_pct": 0.0846,
+    "0.5_mm_away_pct": 0.0846,
+    "sharp_corners_pct": 0.0564,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 35.3
+   },
+   "B": {
+    "corner_pct": 0.4414,
+    "0.5_mm_away_pct": 0.2607,
+    "sharp_corners_pct": 0.3167,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 359.4
+   },
+   "C": {
+    "corner_pct": 0.2546,
+    "0.5_mm_away_pct": 0.1348,
+    "sharp_corners_pct": 0.1579,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 196.8
+   }
+  },
+  "r1mm-fine": {
+   "fillet_mm": 1.0,
+   "mesh_at_the_corner_mm": 0.1,
+   "B": {
+    "corner_pct": 0.587,
+    "0.5_mm_away_pct": 0.26,
+    "sharp_corners_pct": 0.5059,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 365.3
+   },
+   "C": {
+    "corner_pct": 0.3356,
+    "0.5_mm_away_pct": 0.1315,
+    "sharp_corners_pct": 0.2523,
+    "fillet_end_corner_pct": null,
+    "post_top_toward_pinion_um": 200.5
+   }
+  },
+  "r1mm-end-as-printed": {
+   "fillet_mm": 1.0,
+   "mesh_at_the_corner_mm": 0.2,
+   "B": {
+    "corner_pct": 0.5788,
+    "0.5_mm_away_pct": 0.2591,
+    "sharp_corners_pct": 0.4024,
+    "fillet_end_corner_pct": 0.4068,
+    "post_top_toward_pinion_um": 368.0
+   },
+   "C": {
+    "corner_pct": 0.3304,
+    "0.5_mm_away_pct": 0.1411,
+    "sharp_corners_pct": 0.2009,
+    "fillet_end_corner_pct": 0.2013,
+    "post_top_toward_pinion_um": 201.9
+   }
+  },
+  "r1.5mm-end-as-printed": {
+   "fillet_mm": 1.5,
+   "mesh_at_the_corner_mm": 0.3,
+   "B": {
+    "corner_pct": 0.4441,
+    "0.5_mm_away_pct": 0.2853,
+    "sharp_corners_pct": 0.3374,
+    "fillet_end_corner_pct": 0.3643,
+    "post_top_toward_pinion_um": 362.0
+   },
+   "C": {
+    "corner_pct": 0.2572,
+    "0.5_mm_away_pct": 0.1561,
+    "sharp_corners_pct": 0.1705,
+    "fillet_end_corner_pct": 0.1799,
+    "post_top_toward_pinion_um": 198.7
+   }
+  },
+  "fea_wall.json, as printed, for comparison": {
+   "B": {
+    "corner_pct": 1.415,
+    "post_top_toward_pinion_um": 368.6
+   },
+   "C": {
+    "corner_pct": 0.7841,
+    "post_top_toward_pinion_um": 202.0
+   },
+   "A": {
+    "post_top_toward_pinion_um": 36.04
+   }
+  }
+ },
+ "wall_seconds": 604.6,
+ "Bambu Studio": {
+  "radius_mm": 1.0,
+  "plate_volume_mm3 (filleted, as drawn)": [
+   98498.19,
+   98493.45
+  ],
+  "settings": "bambu_slice.DOSER_PLATE on the A1 mini, PLA Basic, as sliced/mounting-plate-dfa",
+  "filleted": {
+   "total_time": "2h 43m 44s",
+   "model_time": "2h 37m 46s",
+   "prediction_s": 9824.0,
+   "filament_g": 73.66,
+   "support_g": 5.35,
+   "support_z_mm": [
+    0.2,
+    37.8
+   ],
+   "layers": 274
+  },
+  "committed sliced/mounting-plate-dfa.gcode.3mf": {
+   "total_time": "2h 43m 27s",
+   "model_time": "2h 37m 29s",
+   "prediction_s": 9807.0,
+   "filament_g": 73.67,
+   "support_g": 5.35,
+   "support_z_mm": [
+    0.2,
+    37.8
+   ],
+   "layers": 274
+  },
+  "studio_warnings": [
+   "not_support_traditional_timelapse"
+  ],
+  "slice_seconds": 20.1
+ }
+}

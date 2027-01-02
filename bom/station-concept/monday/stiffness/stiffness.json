@@ -1,0 +1,1947 @@
+{
+ "_what": "How stiff the PiPER is at Monday's poses (#94), estimated from what already exists, before anyone pushes on it.",
+ "traces": {
+  "files": 54,
+  "steps": 433,
+  "readings": 88798
+ },
+ "reading_steps": {
+  "J1": {
+   "n": 1146,
+   "median_deg": 0.1,
+   "share_under_0p05": 0.259
+  },
+  "J2": {
+   "n": 15335,
+   "median_deg": 0.09,
+   "share_under_0p05": 0.309
+  },
+  "J3": {
+   "n": 5826,
+   "median_deg": 0.09,
+   "share_under_0p05": 0.299
+  },
+  "J5": {
+   "n": 1047,
+   "median_deg": 0.11,
+   "share_under_0p05": 0.202
+  },
+  "J6": {
+   "n": 2031,
+   "median_deg": 0.11,
+   "share_under_0p05": 0.149
+  }
+ },
+ "gravity_fit": {
+  "J2": {
+   "N_m_per_A": 2.98,
+   "friction_A": 0.17,
+   "offset_A": 0.5,
+   "r2": 0.968,
+   "n": 5120,
+   "by payload": {
+    "payload 0 kg": 2.8,
+    "payload 0.15 kg": 2.98,
+    "payload 0.3 kg": 3.16
+   },
+   "AgileX pyAgxArm": 4.725,
+   "piper_sdk 0.6.2": 1.18125
+  },
+  "J3": {
+   "N_m_per_A": 5.47,
+   "friction_A": 0.15,
+   "offset_A": -0.21,
+   "r2": 0.91,
+   "n": 3814,
+   "by payload": {
+    "payload 0 kg": 4.83,
+    "payload 0.15 kg": 5.47,
+    "payload 0.3 kg": 6.11
+   },
+   "AgileX pyAgxArm": 4.725,
+   "piper_sdk 0.6.2": 1.18125
+  },
+  "J5": {
+   "N_m_per_A": 1.06,
+   "friction_A": 0.07,
+   "offset_A": 0.01,
+   "r2": 0.953,
+   "n": 1901,
+   "by payload": {
+    "payload 0 kg": 0.93,
+    "payload 0.15 kg": 1.06,
+    "payload 0.3 kg": 1.19
+   },
+   "AgileX pyAgxArm": 0.779,
+   "piper_sdk 0.6.2": 0.95844
+  }
+ },
+ "servo": {
+  "_note": "free moves: the reading against gravity's share of the current (gravity_load) and the rest (other_load), means over 10 readings with speed, direction and acceleration as the other terms. gravity_load shows the firmware cancels gravity: no error for many N m. other_load changes with the window (J2 and J5 turn negative at 25 and 50 readings), so it is not used. The outside loads are 'per step at the clips': each pull out of the clips and push into them on its own.",
+  "J1 free moves": {
+   "n": 1724,
+   "lag_s": 0.0174,
+   "other_load": {
+    "slope_deg_per_A": 0.1007,
+    "se": 0.013,
+    "K_N_m_per_rad": 2688,
+    "K_95pct_low": 2137,
+    "load_sd_N_m": 0.59
+   }
+  },
+  "J2 free moves": {
+   "n": 5120,
+   "lag_s": 0.0193,
+   "other_load": {
+    "slope_deg_per_A": 0.0092,
+    "se": 0.0035,
+    "K_N_m_per_rad": 29292,
+    "K_95pct_low": 16678,
+    "load_sd_N_m": 0.87
+   },
+   "gravity_load": {
+    "slope_deg_per_A": 0.0021,
+    "se": 0.0007,
+    "K_N_m_per_rad": 128944,
+    "K_95pct_low": 78037,
+    "load_range_N_m": [
+     -12.14,
+     -1.35
+    ]
+   }
+  },
+  "J3 free moves": {
+   "n": 3814,
+   "lag_s": 0.0179,
+   "other_load": {
+    "slope_deg_per_A": 0.0872,
+    "se": 0.0051,
+    "K_N_m_per_rad": 3106,
+    "K_95pct_low": 2778,
+    "load_sd_N_m": 0.74
+   },
+   "gravity_load": {
+    "slope_deg_per_A": 0.0022,
+    "se": 0.0026,
+    "K_N_m_per_rad": 124794,
+    "K_95pct_low": 36434,
+    "load_range_N_m": [
+     -5.36,
+     -3.27
+    ]
+   }
+  },
+  "J5 free moves": {
+   "n": 1926,
+   "lag_s": 0.0237,
+   "other_load": {
+    "slope_deg_per_A": -0.0129,
+    "se": 0.0048,
+    "K_N_m_per_rad": null,
+    "K_95pct_low": null,
+    "load_sd_N_m": 0.12
+   },
+   "gravity_load": {
+    "slope_deg_per_A": 0.0025,
+    "se": 0.001,
+    "K_N_m_per_rad": 17651,
+    "K_95pct_low": 9738,
+    "load_range_N_m": [
+     -1.35,
+     -0.01
+    ]
+   }
+  },
+  "per step at the clips": {
+   "J2: leg 8's push, blocked on the clip": {
+    "steps": 1,
+    "torque_change_N_m": 28.4,
+    "K_median_N_m_per_rad": 24590,
+    "K_each": [
+     24590
+    ]
+   },
+   "J2: pull out of the clips": {
+    "steps": 27,
+    "torque_change_N_m": 4.1,
+    "K_median_N_m_per_rad": 43461,
+    "K_each": [
+     31019,
+     15478,
+     19017,
+     101787,
+     50544,
+     11403,
+     25819,
+     null,
+     73413,
+     19430,
+     17515,
+     null,
+     57971,
+     null,
+     18241,
+     18105,
+     null,
+     null,
+     null,
+     26655,
+     25003,
+     null,
+     43461,
+     null,
+     19898,
+     47689,
+     13451
+    ]
+   },
+   "J2: push into the clips": {
+    "steps": 23,
+    "torque_change_N_m": 6.1,
+    "K_median_N_m_per_rad": 4694,
+    "K_each": [
+     5439,
+     5692,
+     5658,
+     5225,
+     4195,
+     4764,
+     4694,
+     4823,
+     3184,
+     4470,
+     4071,
+     3461,
+     3981,
+     4738,
+     5102,
+     3817,
+     3107,
+     3708,
+     3575,
+     5300,
+     4859,
+     7000,
+     3737
+    ]
+   },
+   "J3: leg 8's push, blocked on the clip": {
+    "steps": 1,
+    "torque_change_N_m": 14.7,
+    "K_median_N_m_per_rad": 37066,
+    "K_each": [
+     37066
+    ]
+   },
+   "J3: pull out of the clips": {
+    "steps": 8,
+    "torque_change_N_m": 2.5,
+    "K_median_N_m_per_rad": 4203,
+    "K_each": [
+     2908,
+     2916,
+     3416,
+     11131,
+     6446,
+     5461,
+     null,
+     2677
+    ]
+   },
+   "J3: push into the clips": {
+    "steps": 23,
+    "torque_change_N_m": 2.8,
+    "K_median_N_m_per_rad": 6333,
+    "K_each": [
+     3622,
+     4254,
+     3978,
+     4741,
+     5328,
+     5892,
+     8171,
+     6696,
+     6369,
+     7108,
+     5990,
+     6333,
+     4789,
+     6219,
+     7569,
+     5796,
+     10342,
+     3543,
+     6362,
+     8298,
+     null,
+     569080,
+     9090
+    ]
+   },
+   "J5: leg 8's push, blocked on the clip": {
+    "steps": 1,
+    "torque_change_N_m": 3.3,
+    "K_median_N_m_per_rad": 8381,
+    "K_each": [
+     8381
+    ]
+   },
+   "J5: pull out of the clips": {
+    "steps": 3,
+    "torque_change_N_m": 2.4,
+    "K_median_N_m_per_rad": null,
+    "K_each": [
+     null,
+     13038,
+     null
+    ]
+   },
+   "J5: push into the clips": {
+    "steps": 23,
+    "torque_change_N_m": 0.8,
+    "K_median_N_m_per_rad": 683,
+    "K_each": [
+     972,
+     683,
+     672,
+     620,
+     626,
+     933,
+     609,
+     859,
+     714,
+     749,
+     1205,
+     653,
+     569,
+     782,
+     729,
+     517,
+     715,
+     593,
+     239,
+     685,
+     929,
+     239,
+     461
+    ]
+   }
+  }
+ },
+ "squeeze": {
+  "J1": {
+   "file": "session-20261210/run7/traces/run07.csv",
+   "torque_change_N_m": -3.73,
+   "reading_change_deg": 0.0,
+   "K_at_least_N_m_per_rad": 1944
+  },
+  "J2": {
+   "file": "session-20261210/traces/run05.csv",
+   "torque_change_N_m": -3.64,
+   "reading_change_deg": 0.08,
+   "K_at_least_N_m_per_rad": 1895
+  },
+  "J3": {
+   "file": "session-20261210/traces/run05.csv",
+   "torque_change_N_m": -8.11,
+   "reading_change_deg": 0.0,
+   "K_at_least_N_m_per_rad": 4225
+  },
+  "J4": {
+   "file": "session-20261210/white-end/traces/run06.csv",
+   "torque_change_N_m": -1.51,
+   "reading_change_deg": 0.0,
+   "K_at_least_N_m_per_rad": 784
+  },
+  "J5": {
+   "file": "session-20261210/traces/run05.csv",
+   "torque_change_N_m": -3.44,
+   "reading_change_deg": 0.01,
+   "K_at_least_N_m_per_rad": 1793
+  },
+  "J6": {
+   "file": "session-20261210/white-end/traces/run06.csv",
+   "torque_change_N_m": -0.21,
+   "reading_change_deg": -0.02,
+   "K_at_least_N_m_per_rad": 111
+  }
+ },
+ "servo_ranges_used_N_m_per_rad": {
+  "J1-J3": [
+   3000.0,
+   40000.0
+  ],
+  "J4-J6": [
+   700.0,
+   20000.0
+  ]
+ },
+ "gear_ranges_assumed_N_m_per_rad": {
+  "J1-J3": [
+   1500.0,
+   13000.0
+  ],
+  "J4-J6": [
+   500.0,
+   5700.0
+  ]
+ },
+ "links_ranges_assumed_N_mm": {
+  "horizontal": [
+   100.0,
+   600.0
+  ],
+  "down": [
+   200.0,
+   1000.0
+  ]
+ },
+ "poses": {
+  "C: wall: let go": {
+   "joints_deg": [
+    47.3,
+    82.7,
+    -54.3,
+    0.0,
+    66.6,
+    -19.4
+   ],
+   "tcp_mm": [
+    163.6,
+    177.3,
+    81.6
+   ],
+   "reach_mm": 241.2,
+   "wall_deg": -139.0,
+   "lever_mm": {
+    "along": {
+     "J1": 26.5,
+     "J2": 41.1,
+     "J3": 324.4,
+     "J4": 24.9,
+     "J5": 245.5
+    },
+    "across": {
+     "J1": 239.8,
+     "J2": 4.5,
+     "J3": 35.8,
+     "J4": 225.3,
+     "J5": 27.1
+    },
+    "down": {
+     "J2": 241.2,
+     "J3": 238.9
+    }
+   },
+   "encoders on the motors": {
+    "along": {
+     "median": 8.8,
+     "p10": 5.7,
+     "p90": 15.3,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.616
+    },
+    "across": {
+     "median": 12.1,
+     "p10": 7.5,
+     "p90": 21.3,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.331
+    },
+    "down": {
+     "median": 21.5,
+     "p10": 14.7,
+     "p90": 34.8,
+     "p_ge_50": 0.01,
+     "p_le_10": 0.001
+    }
+   },
+   "encoders on the joints": {
+    "along": {
+     "median": 27.3,
+     "p10": 12.5,
+     "p90": 59.7,
+     "p_ge_50": 0.173,
+     "p_le_10": 0.022
+    },
+    "across": {
+     "median": 37.5,
+     "p10": 15.6,
+     "p90": 77.7,
+     "p_ge_50": 0.322,
+     "p_le_10": 0.0
+    },
+    "down": {
+     "median": 65.6,
+     "p10": 38.9,
+     "p90": 128.0,
+     "p_ge_50": 0.711,
+     "p_le_10": 0.0
+    }
+   },
+   "middle_of_ranges": {
+    "along": {
+     "J1 servo": {
+      "share": 0.001,
+      "n_mm": 15631.2
+     },
+     "J1 gearbox": {
+      "share": 0.002,
+      "n_mm": 6301.1
+     },
+     "J2 servo": {
+      "share": 0.002,
+      "n_mm": 6471.5
+     },
+     "J2 gearbox": {
+      "share": 0.004,
+      "n_mm": 2608.8
+     },
+     "J3 servo": {
+      "share": 0.106,
+      "n_mm": 104.1
+     },
+     "J3 gearbox": {
+      "share": 0.263,
+      "n_mm": 42.0
+     },
+     "J4 servo": {
+      "share": 0.002,
+      "n_mm": 6046.9
+     },
+     "J4 gearbox": {
+      "share": 0.004,
+      "n_mm": 2728.3
+     },
+     "J5 servo": {
+      "share": 0.178,
+      "n_mm": 62.1
+     },
+     "J5 gearbox": {
+      "share": 0.394,
+      "n_mm": 28.0
+     },
+     "links, gripper, base": {
+      "share": 0.045,
+      "n_mm": 244.9
+     },
+     "total N/mm": 11.0
+    },
+    "across": {
+     "J1 servo": {
+      "share": 0.078,
+      "n_mm": 190.5
+     },
+     "J1 gearbox": {
+      "share": 0.194,
+      "n_mm": 76.8
+     },
+     "J2 servo": {
+      "share": 0.0,
+      "n_mm": 530958.5
+     },
+     "J2 gearbox": {
+      "share": 0.0,
+      "n_mm": 214036.2
+     },
+     "J3 servo": {
+      "share": 0.002,
+      "n_mm": 8538.3
+     },
+     "J3 gearbox": {
+      "share": 0.004,
+      "n_mm": 3441.9
+     },
+     "J4 servo": {
+      "share": 0.202,
+      "n_mm": 73.7
+     },
+     "J4 gearbox": {
+      "share": 0.449,
+      "n_mm": 33.3
+     },
+     "J5 servo": {
+      "share": 0.003,
+      "n_mm": 5093.1
+     },
+     "J5 gearbox": {
+      "share": 0.006,
+      "n_mm": 2298.0
+     },
+     "links, gripper, base": {
+      "share": 0.061,
+      "n_mm": 244.9
+     },
+     "total N/mm": 14.9
+    },
+    "down": {
+     "J2 servo": {
+      "share": 0.137,
+      "n_mm": 188.2
+     },
+     "J2 gearbox": {
+      "share": 0.339,
+      "n_mm": 75.9
+     },
+     "J3 servo": {
+      "share": 0.134,
+      "n_mm": 192.0
+     },
+     "J3 gearbox": {
+      "share": 0.333,
+      "n_mm": 77.4
+     },
+     "links, gripper, base": {
+      "share": 0.058,
+      "n_mm": 447.2
+     },
+     "total N/mm": 25.7
+    }
+   }
+  },
+  "C: wall: bottom of the press": {
+   "joints_deg": [
+    47.3,
+    83.9,
+    -51.6,
+    0.0,
+    62.8,
+    -19.4
+   ],
+   "tcp_mm": [
+    163.3,
+    177.0,
+    65.4
+   ],
+   "reach_mm": 240.8,
+   "wall_deg": -139.0,
+   "lever_mm": {
+    "along": {
+     "J1": 26.4,
+     "J2": 57.2,
+     "J3": 340.4,
+     "J4": 24.1,
+     "J5": 245.5
+    },
+    "across": {
+     "J1": 239.4,
+     "J2": 6.3,
+     "J3": 37.6,
+     "J4": 218.4,
+     "J5": 27.1
+    },
+    "down": {
+     "J2": 240.8,
+     "J3": 232.5
+    }
+   },
+   "encoders on the motors": {
+    "along": {
+     "median": 8.5,
+     "p10": 5.5,
+     "p90": 14.6,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.657
+    },
+    "across": {
+     "median": 12.6,
+     "p10": 7.8,
+     "p90": 22.0,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.292
+    },
+    "down": {
+     "median": 22.1,
+     "p10": 15.1,
+     "p90": 35.7,
+     "p_ge_50": 0.012,
+     "p_le_10": 0.0
+    }
+   },
+   "encoders on the joints": {
+    "along": {
+     "median": 26.1,
+     "p10": 12.2,
+     "p90": 57.2,
+     "p_ge_50": 0.155,
+     "p_le_10": 0.027
+    },
+    "across": {
+     "median": 38.6,
+     "p10": 16.4,
+     "p90": 79.5,
+     "p_ge_50": 0.338,
+     "p_le_10": 0.0
+    },
+    "down": {
+     "median": 67.1,
+     "p10": 39.8,
+     "p90": 130.6,
+     "p_ge_50": 0.732,
+     "p_le_10": 0.0
+    }
+   },
+   "middle_of_ranges": {
+    "along": {
+     "J1 servo": {
+      "share": 0.001,
+      "n_mm": 15685.4
+     },
+     "J1 gearbox": {
+      "share": 0.002,
+      "n_mm": 6323.0
+     },
+     "J2 servo": {
+      "share": 0.003,
+      "n_mm": 3345.9
+     },
+     "J2 gearbox": {
+      "share": 0.008,
+      "n_mm": 1348.8
+     },
+     "J3 servo": {
+      "share": 0.112,
+      "n_mm": 94.5
+     },
+     "J3 gearbox": {
+      "share": 0.278,
+      "n_mm": 38.1
+     },
+     "J4 servo": {
+      "share": 0.002,
+      "n_mm": 6438.4
+     },
+     "J4 gearbox": {
+      "share": 0.004,
+      "n_mm": 2904.9
+     },
+     "J5 servo": {
+      "share": 0.171,
+      "n_mm": 62.1
+     },
+     "J5 gearbox": {
+      "share": 0.378,
+      "n_mm": 28.0
+     },
+     "links, gripper, base": {
+      "share": 0.043,
+      "n_mm": 244.9
+     },
+     "total N/mm": 10.6
+    },
+    "across": {
+     "J1 servo": {
+      "share": 0.081,
+      "n_mm": 191.2
+     },
+     "J1 gearbox": {
+      "share": 0.202,
+      "n_mm": 77.1
+     },
+     "J2 servo": {
+      "share": 0.0,
+      "n_mm": 274513.0
+     },
+     "J2 gearbox": {
+      "share": 0.0,
+      "n_mm": 110659.7
+     },
+     "J3 servo": {
+      "share": 0.002,
+      "n_mm": 7756.2
+     },
+     "J3 gearbox": {
+      "share": 0.005,
+      "n_mm": 3126.6
+     },
+     "J4 servo": {
+      "share": 0.198,
+      "n_mm": 78.5
+     },
+     "J4 gearbox": {
+      "share": 0.439,
+      "n_mm": 35.4
+     },
+     "J5 servo": {
+      "share": 0.003,
+      "n_mm": 5093.2
+     },
+     "J5 gearbox": {
+      "share": 0.007,
+      "n_mm": 2298.0
+     },
+     "links, gripper, base": {
+      "share": 0.063,
+      "n_mm": 244.9
+     },
+     "total N/mm": 15.5
+    },
+    "down": {
+     "J2 servo": {
+      "share": 0.14,
+      "n_mm": 188.9
+     },
+     "J2 gearbox": {
+      "share": 0.347,
+      "n_mm": 76.1
+     },
+     "J3 servo": {
+      "share": 0.13,
+      "n_mm": 202.7
+     },
+     "J3 gearbox": {
+      "share": 0.323,
+      "n_mm": 81.7
+     },
+     "J5 servo": {
+      "share": 0.0,
+      "n_mm": 20133339.5
+     },
+     "J5 gearbox": {
+      "share": 0.0,
+      "n_mm": 9083939.4
+     },
+     "links, gripper, base": {
+      "share": 0.059,
+      "n_mm": 447.2
+     },
+     "total N/mm": 26.4
+    }
+   }
+  },
+  "C: rack: pick": {
+   "joints_deg": [
+    7.9,
+    80.4,
+    -39.1,
+    0.0,
+    53.7,
+    -7.0
+   ],
+   "tcp_mm": [
+    204.1,
+    28.3,
+    30.2
+   ],
+   "reach_mm": 206.0,
+   "wall_deg": 169.2,
+   "lever_mm": {
+    "along": {
+     "J1": 66.1,
+     "J2": 87.9,
+     "J3": 357.8,
+     "J4": 63.8,
+     "J5": 234.0
+    },
+    "across": {
+     "J1": 195.2,
+     "J2": 29.8,
+     "J3": 121.1,
+     "J4": 188.6,
+     "J5": 79.2
+    },
+    "down": {
+     "J2": 206.0,
+     "J3": 215.1
+    }
+   },
+   "encoders on the motors": {
+    "along": {
+     "median": 8.0,
+     "p10": 5.4,
+     "p90": 13.2,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.717
+    },
+    "across": {
+     "median": 14.1,
+     "p10": 9.3,
+     "p90": 22.1,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.154
+    },
+    "down": {
+     "median": 27.5,
+     "p10": 18.8,
+     "p90": 44.1,
+     "p_ge_50": 0.053,
+     "p_le_10": 0.0
+    }
+   },
+   "encoders on the joints": {
+    "along": {
+     "median": 24.6,
+     "p10": 12.4,
+     "p90": 50.6,
+     "p_ge_50": 0.105,
+     "p_le_10": 0.023
+    },
+    "across": {
+     "median": 41.3,
+     "p10": 19.9,
+     "p90": 73.9,
+     "p_ge_50": 0.349,
+     "p_le_10": 0.0
+    },
+    "down": {
+     "median": 81.2,
+     "p10": 48.9,
+     "p90": 153.5,
+     "p_ge_50": 0.887,
+     "p_le_10": 0.0
+    }
+   },
+   "middle_of_ranges": {
+    "along": {
+     "J1 servo": {
+      "share": 0.004,
+      "n_mm": 2510.1
+     },
+     "J1 gearbox": {
+      "share": 0.01,
+      "n_mm": 1011.9
+     },
+     "J2 servo": {
+      "share": 0.007,
+      "n_mm": 1416.3
+     },
+     "J2 gearbox": {
+      "share": 0.018,
+      "n_mm": 570.9
+     },
+     "J3 servo": {
+      "share": 0.118,
+      "n_mm": 85.6
+     },
+     "J3 gearbox": {
+      "share": 0.292,
+      "n_mm": 34.5
+     },
+     "J4 servo": {
+      "share": 0.011,
+      "n_mm": 918.6
+     },
+     "J4 gearbox": {
+      "share": 0.024,
+      "n_mm": 414.5
+     },
+     "J5 servo": {
+      "share": 0.148,
+      "n_mm": 68.4
+     },
+     "J5 gearbox": {
+      "share": 0.327,
+      "n_mm": 30.8
+     },
+     "links, gripper, base": {
+      "share": 0.041,
+      "n_mm": 244.9
+     },
+     "total N/mm": 10.1
+    },
+    "across": {
+     "J1 servo": {
+      "share": 0.061,
+      "n_mm": 287.6
+     },
+     "J1 gearbox": {
+      "share": 0.151,
+      "n_mm": 115.9
+     },
+     "J2 servo": {
+      "share": 0.001,
+      "n_mm": 12362.2
+     },
+     "J2 gearbox": {
+      "share": 0.004,
+      "n_mm": 4983.3
+     },
+     "J3 servo": {
+      "share": 0.023,
+      "n_mm": 746.9
+     },
+     "J3 gearbox": {
+      "share": 0.058,
+      "n_mm": 301.1
+     },
+     "J4 servo": {
+      "share": 0.166,
+      "n_mm": 105.2
+     },
+     "J4 gearbox": {
+      "share": 0.369,
+      "n_mm": 47.5
+     },
+     "J5 servo": {
+      "share": 0.029,
+      "n_mm": 596.6
+     },
+     "J5 gearbox": {
+      "share": 0.065,
+      "n_mm": 269.2
+     },
+     "links, gripper, base": {
+      "share": 0.072,
+      "n_mm": 244.9
+     },
+     "total N/mm": 17.5
+    },
+    "down": {
+     "J2 servo": {
+      "share": 0.127,
+      "n_mm": 258.0
+     },
+     "J2 gearbox": {
+      "share": 0.316,
+      "n_mm": 104.0
+     },
+     "J3 servo": {
+      "share": 0.139,
+      "n_mm": 236.8
+     },
+     "J3 gearbox": {
+      "share": 0.344,
+      "n_mm": 95.4
+     },
+     "links, gripper, base": {
+      "share": 0.073,
+      "n_mm": 447.2
+     },
+     "total N/mm": 32.9
+    }
+   }
+  },
+  "A: wall: let go": {
+   "joints_deg": [
+    34.9,
+    73.8,
+    -46.1,
+    0.0,
+    67.3,
+    -50.8
+   ],
+   "tcp_mm": [
+    162.4,
+    113.3,
+    81.5
+   ],
+   "reach_mm": 198.1,
+   "wall_deg": -30.0,
+   "lever_mm": {
+    "along": {
+     "J1": 179.4,
+     "J2": 17.6,
+     "J3": 137.2,
+     "J4": 206.3,
+     "J5": 104.8
+    },
+    "across": {
+     "J1": 84.0,
+     "J2": 37.6,
+     "J3": 292.9,
+     "J4": 96.7,
+     "J5": 223.7
+    },
+    "down": {
+     "J2": 198.1,
+     "J3": 239.8
+    }
+   },
+   "encoders on the motors": {
+    "along": {
+     "median": 12.0,
+     "p10": 7.9,
+     "p90": 19.0,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.306
+    },
+    "across": {
+     "median": 9.4,
+     "p10": 6.3,
+     "p90": 15.0,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.573
+    },
+    "down": {
+     "median": 25.5,
+     "p10": 17.2,
+     "p90": 41.1,
+     "p_ge_50": 0.033,
+     "p_le_10": 0.0
+    }
+   },
+   "encoders on the joints": {
+    "along": {
+     "median": 35.8,
+     "p10": 16.9,
+     "p90": 65.4,
+     "p_ge_50": 0.248,
+     "p_le_10": 0.0
+    },
+    "across": {
+     "median": 28.2,
+     "p10": 13.9,
+     "p90": 55.0,
+     "p_ge_50": 0.139,
+     "p_le_10": 0.004
+    },
+    "down": {
+     "median": 76.4,
+     "p10": 44.6,
+     "p90": 145.3,
+     "p_ge_50": 0.827,
+     "p_le_10": 0.0
+    }
+   },
+   "middle_of_ranges": {
+    "along": {
+     "J1 servo": {
+      "share": 0.044,
+      "n_mm": 340.5
+     },
+     "J1 gearbox": {
+      "share": 0.11,
+      "n_mm": 137.3
+     },
+     "J2 servo": {
+      "share": 0.0,
+      "n_mm": 35294.7
+     },
+     "J2 gearbox": {
+      "share": 0.001,
+      "n_mm": 14227.8
+     },
+     "J3 servo": {
+      "share": 0.026,
+      "n_mm": 581.7
+     },
+     "J3 gearbox": {
+      "share": 0.064,
+      "n_mm": 234.5
+     },
+     "J4 servo": {
+      "share": 0.171,
+      "n_mm": 87.9
+     },
+     "J4 gearbox": {
+      "share": 0.38,
+      "n_mm": 39.6
+     },
+     "J5 servo": {
+      "share": 0.044,
+      "n_mm": 340.8
+     },
+     "J5 gearbox": {
+      "share": 0.098,
+      "n_mm": 153.8
+     },
+     "links, gripper, base": {
+      "share": 0.061,
+      "n_mm": 244.9
+     },
+     "total N/mm": 15.1
+    },
+    "across": {
+     "J1 servo": {
+      "share": 0.008,
+      "n_mm": 1551.7
+     },
+     "J1 gearbox": {
+      "share": 0.019,
+      "n_mm": 625.5
+     },
+     "J2 servo": {
+      "share": 0.002,
+      "n_mm": 7744.7
+     },
+     "J2 gearbox": {
+      "share": 0.004,
+      "n_mm": 3122.0
+     },
+     "J3 servo": {
+      "share": 0.092,
+      "n_mm": 127.7
+     },
+     "J3 gearbox": {
+      "share": 0.228,
+      "n_mm": 51.5
+     },
+     "J4 servo": {
+      "share": 0.029,
+      "n_mm": 400.5
+     },
+     "J4 gearbox": {
+      "share": 0.065,
+      "n_mm": 180.7
+     },
+     "J5 servo": {
+      "share": 0.157,
+      "n_mm": 74.8
+     },
+     "J5 gearbox": {
+      "share": 0.348,
+      "n_mm": 33.7
+     },
+     "links, gripper, base": {
+      "share": 0.048,
+      "n_mm": 244.9
+     },
+     "total N/mm": 11.8
+    },
+    "down": {
+     "J2 servo": {
+      "share": 0.109,
+      "n_mm": 279.2
+     },
+     "J2 gearbox": {
+      "share": 0.269,
+      "n_mm": 112.6
+     },
+     "J3 servo": {
+      "share": 0.159,
+      "n_mm": 190.5
+     },
+     "J3 gearbox": {
+      "share": 0.395,
+      "n_mm": 76.8
+     },
+     "links, gripper, base": {
+      "share": 0.068,
+      "n_mm": 447.2
+     },
+     "total N/mm": 30.3
+    }
+   }
+  },
+  "C: motor let-go": {
+   "joints_deg": [
+    41.278,
+    83.271,
+    -51.901,
+    0.0,
+    63.63,
+    0.0
+   ],
+   "tcp_mm": [
+    180.1,
+    158.1,
+    69.3
+   ],
+   "reach_mm": 239.6,
+   "wall_deg": -139.0,
+   "lever_mm": {
+    "along": {
+     "J1": 1.2,
+     "J2": 53.7,
+     "J3": 338.7,
+     "J4": 1.1,
+     "J5": 247.0
+    },
+    "across": {
+     "J1": 239.6,
+     "J3": 1.6,
+     "J4": 221.3,
+     "J5": 1.2
+    },
+    "down": {
+     "J2": 239.6,
+     "J3": 234.4
+    }
+   },
+   "note": "IK here: straight down, tips 63.3 mm up at the seat",
+   "encoders on the motors": {
+    "along": {
+     "median": 8.5,
+     "p10": 5.5,
+     "p90": 14.8,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.649
+    },
+    "across": {
+     "median": 12.6,
+     "p10": 7.8,
+     "p90": 22.4,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.297
+    },
+    "down": {
+     "median": 22.0,
+     "p10": 15.0,
+     "p90": 35.6,
+     "p_ge_50": 0.012,
+     "p_le_10": 0.0
+    }
+   },
+   "encoders on the joints": {
+    "along": {
+     "median": 26.4,
+     "p10": 12.2,
+     "p90": 58.4,
+     "p_ge_50": 0.162,
+     "p_le_10": 0.028
+    },
+    "across": {
+     "median": 38.8,
+     "p10": 16.2,
+     "p90": 81.8,
+     "p_ge_50": 0.345,
+     "p_le_10": 0.0
+    },
+    "down": {
+     "median": 67.0,
+     "p10": 39.8,
+     "p90": 130.3,
+     "p_ge_50": 0.729,
+     "p_le_10": 0.0
+    }
+   },
+   "middle_of_ranges": {
+    "along": {
+     "J1 servo": {
+      "share": 0.0,
+      "n_mm": 8102118.1
+     },
+     "J1 gearbox": {
+      "share": 0.0,
+      "n_mm": 3266068.2
+     },
+     "J2 servo": {
+      "share": 0.003,
+      "n_mm": 3798.9
+     },
+     "J2 gearbox": {
+      "share": 0.007,
+      "n_mm": 1531.4
+     },
+     "J3 servo": {
+      "share": 0.112,
+      "n_mm": 95.5
+     },
+     "J3 gearbox": {
+      "share": 0.277,
+      "n_mm": 38.5
+     },
+     "J4 servo": {
+      "share": 0.0,
+      "n_mm": 3245391.0
+     },
+     "J4 gearbox": {
+      "share": 0.0,
+      "n_mm": 1464284.4
+     },
+     "J5 servo": {
+      "share": 0.174,
+      "n_mm": 61.3
+     },
+     "J5 gearbox": {
+      "share": 0.385,
+      "n_mm": 27.7
+     },
+     "links, gripper, base": {
+      "share": 0.043,
+      "n_mm": 244.9
+     },
+     "total N/mm": 10.7
+    },
+    "across": {
+     "J1 servo": {
+      "share": 0.081,
+      "n_mm": 190.7
+     },
+     "J1 gearbox": {
+      "share": 0.202,
+      "n_mm": 76.9
+     },
+     "J2 servo": {
+      "share": 0.0,
+      "n_mm": 161363458.1
+     },
+     "J2 gearbox": {
+      "share": 0.0,
+      "n_mm": 65047689.5
+     },
+     "J3 servo": {
+      "share": 0.0,
+      "n_mm": 4056635.6
+     },
+     "J3 gearbox": {
+      "share": 0.0,
+      "n_mm": 1635282.1
+     },
+     "J4 servo": {
+      "share": 0.203,
+      "n_mm": 76.4
+     },
+     "J4 gearbox": {
+      "share": 0.45,
+      "n_mm": 34.5
+     },
+     "J5 servo": {
+      "share": 0.0,
+      "n_mm": 2605128.8
+     },
+     "J5 gearbox": {
+      "share": 0.0,
+      "n_mm": 1175405.2
+     },
+     "links, gripper, base": {
+      "share": 0.063,
+      "n_mm": 244.9
+     },
+     "total N/mm": 15.5
+    },
+    "down": {
+     "J2 servo": {
+      "share": 0.138,
+      "n_mm": 190.7
+     },
+     "J2 gearbox": {
+      "share": 0.343,
+      "n_mm": 76.9
+     },
+     "J3 servo": {
+      "share": 0.132,
+      "n_mm": 199.3
+     },
+     "J3 gearbox": {
+      "share": 0.328,
+      "n_mm": 80.4
+     },
+     "links, gripper, base": {
+      "share": 0.059,
+      "n_mm": 447.2
+     },
+     "total N/mm": 26.4
+    }
+   }
+  },
+  "try 2: try 1's wall spot": {
+   "joints_deg": [
+    5.503,
+    84.446,
+    -55.011,
+    0.0,
+    65.565,
+    -25.997
+   ],
+   "tcp_mm": [
+    247.3,
+    23.8,
+    77.1
+   ],
+   "reach_mm": 248.5,
+   "wall_deg": 5.5,
+   "lever_mm": {
+    "along": {
+     "J2": 45.9,
+     "J3": 330.7,
+     "J5": 247.0
+    },
+    "across": {
+     "J1": 248.5,
+     "J4": 224.9
+    },
+    "down": {
+     "J2": 248.5,
+     "J3": 237.4
+    }
+   },
+   "note": "along = out and in (w/s), across = sideways (a/d)",
+   "encoders on the motors": {
+    "along": {
+     "median": 8.7,
+     "p10": 5.6,
+     "p90": 15.2,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.629
+    },
+    "across": {
+     "median": 12.1,
+     "p10": 7.4,
+     "p90": 21.4,
+     "p_ge_50": 0.0,
+     "p_le_10": 0.332
+    },
+    "down": {
+     "median": 21.0,
+     "p10": 14.3,
+     "p90": 34.0,
+     "p_ge_50": 0.008,
+     "p_le_10": 0.001
+    }
+   },
+   "encoders on the joints": {
+    "along": {
+     "median": 27.0,
+     "p10": 12.3,
+     "p90": 59.7,
+     "p_ge_50": 0.172,
+     "p_le_10": 0.026
+    },
+    "across": {
+     "median": 37.3,
+     "p10": 15.6,
+     "p90": 79.1,
+     "p_ge_50": 0.322,
+     "p_le_10": 0.0
+    },
+    "down": {
+     "median": 64.3,
+     "p10": 38.0,
+     "p90": 125.9,
+     "p_ge_50": 0.693,
+     "p_le_10": 0.0
+    }
+   },
+   "middle_of_ranges": {
+    "along": {
+     "J2 servo": {
+      "share": 0.002,
+      "n_mm": 5199.7
+     },
+     "J2 gearbox": {
+      "share": 0.005,
+      "n_mm": 2096.1
+     },
+     "J3 servo": {
+      "share": 0.109,
+      "n_mm": 100.2
+     },
+     "J3 gearbox": {
+      "share": 0.269,
+      "n_mm": 40.4
+     },
+     "J5 servo": {
+      "share": 0.177,
+      "n_mm": 61.3
+     },
+     "J5 gearbox": {
+      "share": 0.393,
+      "n_mm": 27.7
+     },
+     "links, gripper, base": {
+      "share": 0.044,
+      "n_mm": 244.9
+     },
+     "total N/mm": 10.9
+    },
+    "across": {
+     "J1 servo": {
+      "share": 0.084,
+      "n_mm": 177.5
+     },
+     "J1 gearbox": {
+      "share": 0.208,
+      "n_mm": 71.5
+     },
+     "J4 servo": {
+      "share": 0.201,
+      "n_mm": 74.0
+     },
+     "J4 gearbox": {
+      "share": 0.446,
+      "n_mm": 33.4
+     },
+     "links, gripper, base": {
+      "share": 0.061,
+      "n_mm": 244.9
+     },
+     "total N/mm": 14.9
+    },
+    "down": {
+     "J2 servo": {
+      "share": 0.142,
+      "n_mm": 177.5
+     },
+     "J2 gearbox": {
+      "share": 0.352,
+      "n_mm": 71.5
+     },
+     "J3 servo": {
+      "share": 0.129,
+      "n_mm": 194.4
+     },
+     "J3 gearbox": {
+      "share": 0.321,
+      "n_mm": 78.4
+     },
+     "links, gripper, base": {
+      "share": 0.056,
+      "n_mm": 447.2
+     },
+     "total N/mm": 25.2
+    }
+   }
+  }
+ },
+ "resonance_check": {
+  "source": "iit-DLSLab/piper-ros2-dls, ros2_ws/src/agx_arm_pd_g_controller/models/README.md: 'The rigid-body model does not represent the arm's ~15-19 Hz structural resonance.' (a PiPER-L; pose, joint and method not given)",
+  "inertia_about_J1_kg_m2": 0.099,
+  "J1_total_N_m_per_rad": [
+   880,
+   1411
+  ],
+  "k_tangential_n_mm": [
+   15.1,
+   24.3
+  ],
+  "reading": "if that mode is the arm swinging about J1 at C's let-go pose, J1 as a whole (servo, gearbox, base) is that stiff; a mode at another pose or joint changes the number"
+ },
+ "summary": {
+  "across_C_wall_let_go_n_mm": {
+   "encoders on the motors": {
+    "median": 12.1,
+    "p10": 7.5,
+    "p90": 21.3,
+    "p_ge_50": 0.0,
+    "p_le_10": 0.331
+   },
+   "encoders on the joints": {
+    "median": 37.5,
+    "p10": 15.6,
+    "p90": 77.7,
+    "p_ge_50": 0.322,
+    "p_le_10": 0.0
+   }
+  },
+  "along_C_wall_let_go_n_mm": {
+   "encoders on the motors": {
+    "median": 8.8,
+    "p10": 5.7,
+    "p90": 15.3,
+    "p_ge_50": 0.0,
+    "p_le_10": 0.616
+   },
+   "encoders on the joints": {
+    "median": 27.3,
+    "p10": 12.5,
+    "p90": 59.7,
+    "p_ge_50": 0.173,
+    "p_le_10": 0.022
+   }
+  },
+  "down_C_wall_let_go_n_mm": {
+   "encoders on the motors": {
+    "median": 21.5,
+    "p10": 14.7,
+    "p90": 34.8,
+    "p_ge_50": 0.01,
+    "p_le_10": 0.001
+   },
+   "encoders on the joints": {
+    "median": 65.6,
+    "p10": 38.9,
+    "p90": 128.0,
+    "p_ge_50": 0.711,
+    "p_le_10": 0.0
+   }
+  },
+  "p_ge_50_if_80pct_on_motors": {
+   "across": 0.064,
+   "along": 0.035,
+   "down": 0.15
+  },
+  "C_let_go_push_mm": {
+   "encoders on the motors": {
+    "across": {
+     "5 N": [
+      0.23,
+      0.41,
+      0.67
+     ],
+     "10 N": [
+      0.47,
+      0.83,
+      1.34
+     ]
+    },
+    "along": {
+     "5 N": [
+      0.33,
+      0.57,
+      0.88
+     ],
+     "10 N": [
+      0.65,
+      1.13,
+      1.76
+     ]
+    },
+    "down": {
+     "5 N": [
+      0.14,
+      0.23,
+      0.34
+     ],
+     "10 N": [
+      0.29,
+      0.47,
+      0.68
+     ]
+    }
+   },
+   "encoders on the joints": {
+    "across": {
+     "5 N": [
+      0.06,
+      0.13,
+      0.32
+     ],
+     "10 N": [
+      0.13,
+      0.27,
+      0.64
+     ]
+    },
+    "along": {
+     "5 N": [
+      0.08,
+      0.18,
+      0.4
+     ],
+     "10 N": [
+      0.17,
+      0.37,
+      0.8
+     ]
+    },
+    "down": {
+     "5 N": [
+      0.04,
+      0.08,
+      0.13
+     ],
+     "10 N": [
+      0.08,
+      0.15,
+      0.26
+     ]
+    }
+   }
+  },
+  "try2_push_mm": {
+   "encoders on the motors": {
+    "across": {
+     "5 N": [
+      0.23,
+      0.41,
+      0.67
+     ],
+     "10 N": [
+      0.47,
+      0.83,
+      1.34
+     ]
+    },
+    "along": {
+     "5 N": [
+      0.33,
+      0.57,
+      0.89
+     ],
+     "10 N": [
+      0.66,
+      1.15,
+      1.78
+     ]
+    },
+    "down": {
+     "5 N": [
+      0.15,
+      0.24,
+      0.35
+     ],
+     "10 N": [
+      0.29,
+      0.48,
+      0.7
+     ]
+    }
+   },
+   "encoders on the joints": {
+    "across": {
+     "5 N": [
+      0.06,
+      0.13,
+      0.32
+     ],
+     "10 N": [
+      0.13,
+      0.27,
+      0.64
+     ]
+    },
+    "along": {
+     "5 N": [
+      0.08,
+      0.19,
+      0.41
+     ],
+     "10 N": [
+      0.17,
+      0.37,
+      0.81
+     ]
+    },
+    "down": {
+     "5 N": [
+      0.04,
+      0.08,
+      0.13
+     ],
+     "10 N": [
+      0.08,
+      0.16,
+      0.26
+     ]
+    }
+   }
+  },
+  "try2_n_mm": {
+   "encoders on the motors": {
+    "across": [
+     7.4,
+     12.1,
+     21.4
+    ],
+    "along": [
+     5.6,
+     8.7,
+     15.2
+    ],
+    "down": [
+     14.3,
+     21.0,
+     34.0
+    ]
+   },
+   "encoders on the joints": {
+    "across": [
+     15.6,
+     37.3,
+     79.1
+    ],
+    "along": [
+     12.3,
+     27.0,
+     59.7
+    ],
+    "down": [
+     38.0,
+     64.3,
+     125.9
+    ]
+   }
+  },
+  "C_over_try2": {
+   "encoders on the motors": {
+    "across": [
+     0.98,
+     1.0,
+     1.02
+    ],
+    "along": [
+     1.01,
+     1.01,
+     1.02
+    ],
+    "down": [
+     1.01,
+     1.02,
+     1.04
+    ]
+   },
+   "encoders on the joints": {
+    "across": [
+     0.97,
+     1.0,
+     1.02
+    ],
+    "along": [
+     1.0,
+     1.01,
+     1.02
+    ],
+    "down": [
+     1.0,
+     1.02,
+     1.04
+    ]
+   }
+  },
+  "push_note": "mm at the fingers for 5 N and 10 N, and N/mm: 10th, 50th and 90th percentile. At try 2's spot (try 1's wall, 249 mm out) 'across' is sideways (a/d) and 'along' out and in (w/s). C_over_try2: multiply what try 2 measures by this to get C's let-go (241 mm out, the wall 6 deg off out and in)",
+  "press_stop_2A": {
+   "across": {
+    "trips_first": "J4",
+    "N_agilex": 6.9,
+    "N_gravity_fit": 9.4,
+    "every_joint_N": {
+     "J1": 39.4,
+     "J3": 264.0,
+     "J4": 6.9,
+     "J5": 57.5
+    }
+   },
+   "along": {
+    "trips_first": "J5",
+    "N_agilex": 6.3,
+    "N_gravity_fit": 8.6,
+    "every_joint_N": {
+     "J1": 356.6,
+     "J2": 229.9,
+     "J3": 29.1,
+     "J4": 62.6,
+     "J5": 6.3
+    }
+   },
+   "down": {
+    "trips_first": "J2",
+    "N_agilex": 39.2,
+    "N_gravity_fit": 24.7,
+    "every_joint_N": {
+     "J2": 39.2,
+     "J3": 39.6
+    }
+   }
+  },
+  "press_stop_note": "PR #114's PRESS_STOP_A is a 2 A rise on any joint. Newtons at the fingers at C's let-go for a push in each direction, from the levers above: J4 and J5 have about a sixth of J1-J3's newton-metres per amp on similar levers",
+  "try2_wrist_load": {
+   "5 N": {
+    "across": {
+     "joint": "J4",
+     "N_m": 1.12,
+     "A_agilex": 1.4,
+     "A_gravity_fit": 1.1
+    },
+    "along": {
+     "joint": "J5",
+     "N_m": 1.24,
+     "A_agilex": 1.6,
+     "A_gravity_fit": 1.2
+    }
+   },
+   "10 N": {
+    "across": {
+     "joint": "J4",
+     "N_m": 2.25,
+     "A_agilex": 2.9,
+     "A_gravity_fit": 2.1
+    },
+    "along": {
+     "joint": "J5",
+     "N_m": 2.47,
+     "A_agilex": 3.2,
+     "A_gravity_fit": 2.3
+    }
+   }
+  },
+  "try2_wrist_note": "the wrist's load from try 2's pushes. piper_sdk issue #120 (firmware S-V1.8-6) has J5 slipping at 3.7 A or less under outside torque, with the reading still on its target",
+  "encoders_weight_on_motors": 0.8,
+  "encoders_evidence": [
+   "piper_sdk issue #120: under outside torque the joint slips while its reported angle keeps tracking the target; the reporter infers the runtime position comes from the rotor, with an output-side absolute reference read only at boot or a 0x150 reset",
+   "DexWrist (arXiv 2507.01008, sec. V-A): the PiPER 'has six DOFs and highly backdrivable QDD joints', the kind that usually has one encoder, on the motor",
+   "resonance_check above: a 15-19 Hz mode fits the encoders-on-the-motors case"
+  ],
+  "play_note": "not in the numbers. Across C's wall J1 and J4 carry no gravity, so their gearboxes' play is free. Joint modules of this size quote 9-15 arcmin of backlash (CubeMars AK80-9: 11-15), about +-0.35-0.5 mm at the fingers per joint; nobody has measured the PiPER's"
+ }
+}
