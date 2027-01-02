@@ -1,10 +1,11 @@
 """Seeing the cell: take a still with mpzy's camera, find the AprilTags in it, and turn them
 into where the holder and the box are, in the arm's frame.
 
-1. capture(): a full-resolution still. mpzy livestreams this camera (livestream/device.py,
-   PR #81), and a stream holds its camera, so each still borrows it: write our PID to
-   /tmp/picam-pause-<camera>, wait for the stream to let go, take the still. The stream sends
-   a "camera in use" card meanwhile and takes the camera back 5 s after the still.
+1. capture(): a full-resolution still. mpzy livestreams this camera. If livestream/camera.py
+   shares it, the still is its newest full-size frame and the stream carries on. If not, the
+   still borrows the camera: write our PID to /tmp/picam-pause-<camera>, wait for the stream to
+   let go, take the still. The stream sends a "camera in use" card meanwhile and takes the
+   camera back 5 s after the still.
 2. detect(): every tag36h11 tag in the image (OpenCV's ArUco module, which has the AprilTag
    families), with its four corners.
 3. Camera.tag_in_arm(): one tag's pose in the arm frame. solvePnP gives it relative to the
@@ -20,6 +21,8 @@ import json
 import math
 import os
 import subprocess
+import sys
+import time
 
 import cv2
 import numpy as np
@@ -113,11 +116,47 @@ class Camera:
 
 
 # ---------------------------------------------------------------- taking and reading images
+def shared_camera(video=False):
+    """A frameshare Reader of this Pi's shared camera (livestream/camera.py), or None if it isn't
+    shared, or not at the size and focus the calibration was made with. video: the smaller feed."""
+    for folder in (os.path.expanduser("~/picam-stream"), os.path.join(HERE, "..", "..", "livestream")):
+        if os.path.exists(os.path.join(folder, "frameshare.py")) and folder not in sys.path:
+            sys.path.append(folder)
+    try:
+        import frameshare
+    except ImportError:  # not installed here, or not Linux
+        return None
+    info = frameshare.read_info(S.CAMERA_FEED)
+    if info is None:
+        return None
+    want = (S.CAMERA_INDEX, *S.CAMERA_SIZE, S.CAMERA_LENS_POSITION)
+    got = (info["index"], info["width"], info["height"], info["lens_position"])
+    if got != want:
+        print(f"  camera: shared as {got} (index, size, focus), but settings.py has {want}: "
+              "not using the shared frames", flush=True)
+        return None
+    return frameshare.Reader(info["video"] if video else S.CAMERA_FEED)
+
+
 def capture(path, camera_index=None):
-    """Take a full-resolution still on this Pi, borrowing the camera from its livestream."""
+    """Take a full-resolution still on this Pi: the shared camera's next frame, or else a still
+    borrowing the camera from its livestream."""
     idx = S.CAMERA_INDEX if camera_index is None else camera_index
     w, h = S.CAMERA_SIZE
-    stream = f"pgrep -f 'rpicam-vid .*--codec yuv420 .*--camera {idx} ' >/dev/null"
+    cam = shared_camera() if idx == S.CAMERA_INDEX else None
+    if cam is not None:
+        try:
+            time.sleep(S.CAMERA_SETTLE_S)
+            image = cam.read(timeout=5.0)  # exposed after this call
+            if not cv2.imwrite(path, image, [cv2.IMWRITE_JPEG_QUALITY, 93]):
+                raise RuntimeError(f"couldn't write {path}")
+            return image
+        except TimeoutError as e:
+            print(f"  camera: {e}; borrowing it instead", flush=True)
+        finally:
+            cam.close()
+    # [r]: or it would match this very script's command line, and always wait the full 10 s
+    stream = f"pgrep -f '[r]picam-vid .*--codec yuv420 .*--camera {idx} ' >/dev/null"
     script = (f"echo $$ > /tmp/picam-pause-{idx}; "
               f"for i in $(seq 100); do {stream} || break; sleep 0.1; done; "
               f"exec rpicam-still -n --camera {idx} -t 1500 --width {w} --height {h} "

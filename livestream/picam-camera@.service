@@ -1,0 +1,22 @@
+[Unit]
+# One per camera on a Pi with several: reads my_secrets_<name>.py.
+Description=PiPER cell camera %i, shared with the livestream and local code (livestream/camera.py)
+StartLimitIntervalSec=3600
+StartLimitBurst=6
+
+[Service]
+User=@USER@
+WorkingDirectory=@HOME@/picam-stream
+Environment=PICAM_INSTANCE=%i
+ExecStart=/usr/bin/python3 -u @HOME@/picam-stream/camera.py
+Restart=always
+RestartSec=10
+# Where the frames are shared (frameshare.py). Kept when one camera's service stops, since
+# another's feeds may be in it.
+RuntimeDirectory=camhub
+RuntimeDirectoryPreserve=yes
+Nice=5
+OOMScoreAdjust=300
+
+[Install]
+WantedBy=multi-user.target
