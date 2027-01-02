@@ -2,7 +2,8 @@
 
 Goal (Sterling): print the powder doser's 14T servo pinion several to a plate on the A1 mini (*Thumbelina*), sweep
 each plate clear with the PiPER, and repeat with no 👍 per motion. 50 are needed for 25 dosers; 2 are done, so up to
-48 more. `legs=5 motion=unattended effort=high`. Branch `claude/gear-campaign`. The previous campaign's state
+48 more. `legs=5 motion=unattended effort=high`. Leg 1 ran on PR 138 (branch `claude/gear-campaign`); from leg 2 the campaign runs
+on [issue 139](https://github.com/vertical-cloud-lab/robot-arms/issues/139), branch `claude/issue-139-20270102-0901` (PR 138 couldn't start leg 2). The previous campaign's state
 (PR 136, the scraper) is in this file's history at commit b01da14.
 
 **Cutoffs:** last print sent by 04:00 UTC on 3 January (9 pm Saturday MST). Arm parked and off by 06:00 UTC (11 pm),
@@ -13,7 +14,8 @@ then `stop`. Nothing runs on Sunday.
 | Plate | Gears | Sent | Finished | Swept off | Good | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 4 (one row, Y 70) | 03:12:50 | 04:01:34 | 05:08:49 | 4 | Bed 30 °C at 04:29. Sweeps 04:30–05:08: 18 `sweep` commands, 3 of them held on a current ceiling, learning the lanes (below). A purge blob at the front-left corner went with gear 1. Parked 05:12:34. |
-| 2 | 8 (rows at Y 72 and 32) | 05:19:22 | 06:50:54 | front row 07:20–07:32 | 4 so far | First layers all down at 05:28; checked every ≤15 min; all 8 whole (1 h 31 min 32 s). Bed 30 °C at 07:19. Front row off (X 148, 108, 68, 28). **The back row's 4 are still on the plate** for leg 2. Parked 07:38:46. |
+| 2 | 8 (rows at Y 72 and 32) | 05:19:22 | 06:50:54 | front row 07:20–07:32, back row 09:12–10:07 (leg 2) | 8 | First layers all down at 05:28; checked every ≤15 min; all 8 whole (1 h 31 min 32 s). Bed 30 °C at 07:19. Front row off (X 148, 108, 68, 28). Parked 07:38:46. Leg 2 swept the back row: 30 strokes, 11 of them held, see below. One stopped just past the plate's front-right corner, by the screen. |
+| 3 | 8 (rows at Y 72 and 32) | 10:18:23 | | | | Sent from leg 2, fresh frame 10:16:08, no replies in the 90 s. |
 
 ### Plate 1's sweeps (04:30–05:08, `jog_run_20270102a`)
 
@@ -43,6 +45,32 @@ went in one stroke. The back row's X 28 gear (lane −31, down at TCP Y 60): two
 the camera showed it where it was. Far out at −X the sleeves meet the gear's top unless they are low: go to low ≈ −1
 to −2 there. Parking: `ready` from over the plate was refused as too long (386 mm); `pto 47 60 150` first, then
 `ready`, then `park`.
+
+### Plate 2's back row (leg 2, 09:12–10:07, `jog_run_20270102c`)
+
+Same setup as leg 1 (`gone clip1/2`, `plateat -8.2`, `target both`, `joint 6 62`, `pto X 60 150`, `pto X 60 75`, `pitch` up
+to −60), then leg 1's lanes for the back row (TCP Y 60, lanes 89 and 9). **Both gears moved about 28 mm backward (+Y),
+not forward**, each after a J4 hold at contact. Lane −31 held on J4 three times without moving the X 28 gear.
+What the arm's model shows (`pr_kin.body_points`): only sleeve A reaches a 12 mm gear. Sleeve B's lowest point is
+about 18 mm above A's. Sleeve A's bottom edge runs diagonally (about 40° off plate X at J6 2°) and rises about 11 mm
+along its 47 mm, so it pushes with a corner and the gear slides +X along the face. Coming down too far forward
+puts that slanted face on the gear's back half, and the tilt wedges it backward.
+
+What worked, with J6 at 2° (`joint 6 -8` from leg 1's 10°), gears found on the printer camera each time:
+**lane = gear X − 67, lowered with the TCP at gear Y − 11, low +0.5 to +1.5, strokes of 40–60 mm** (some with a +X
+part, e.g. `sweep 10 -30`, to follow the drift). Each stroke carried the gear 20–36 mm and drifted it +5 to +20 mm
+in X, then lost it. So: stroke, lift 8 mm, look, re-aim. The four back-row gears took 5, 4, 7 and 6 strokes. Lift
+to low ≥ 12 before crossing over a gear; at low 7–8 the sleeves cleared gear tops by only 3 mm.
+
+Finding gears: `campaign/tools/printer_cam_plate.py` fits a homography from the printer camera to slicer (X, Y), from the 8 gear tops in
+`frames/20270102T065139Z_a1mini_p2_finished.jpg` (pixel (478,597) = (28,72), (238,890) = (148,72),
+(367,595) = (28,32), (115,860) = (148,32)). Image +x is plate +Y, image +y is plate +X. It reads gears to a few mm.
+The first hard case: the printer camera's view, with its parallax from a raised sleeve, put the sleeves 20 mm off.
+Judge the sleeves at gear-top height, or by what the gear does.
+
+Where they land: gears pushed off at X ≥ 140 drifted to the front-right corner. One stopped on the printer's
+base in front of the plate, by the screen (the printer camera sees it at the bed's front edge). The bed travelled
+over it at the start of plate 3 with no alert. Keep the exit X at 130 or less.
 
 ## Leg 1 (02:45–08:00 UTC, 2 January)
 
